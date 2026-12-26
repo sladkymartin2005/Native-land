@@ -14,6 +14,8 @@ export const store = {
   get(k, d = null) { try { const v = localStorage.getItem('nl2:' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('nl2:' + k, JSON.stringify(v)); } catch (e) { /* nic */ } },
 };
+// odznaky a sbírání zvířat v aplikaci už nejsou, jejich starý zápis se uklidí
+try { ['badges', 'fauna'].forEach((k) => localStorage.removeItem('nl2:' + k)); } catch (e) { /* nic */ }
 // jazyk zvolený ve staré verzi aplikace platí dál
 let old = null; try { old = localStorage.getItem('lang'); } catch (e) { /* nic */ }
 
@@ -149,6 +151,9 @@ export const popNow = (n) => [...n.pop].reverse().find((p) => p.year >= 1990 && 
 
 /* ---------- deník ---------- */
 export const seen = () => store.get('seen', []);
+/* otázka dne: číslo dne v místním čase; dny v řadě platí, když je poslední odpověď z dneška nebo ze včerejška */
+export const today = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
+export const streak = () => { const d = store.get('daily', null); return d && d.d >= today() - 1 ? d.run : 0; };
 export const favs = () => store.get('favs', []);
 export const markSeen = (id) => { const s = seen(); if (!s.includes(id)) { s.push(id); store.set('seen', s); emit('journal'); } };
 export const toggleFav = (id) => { const f = favs(), i = f.indexOf(id); if (i < 0) f.push(id); else f.splice(i, 1); store.set('favs', f); emit('journal'); return i < 0; };

@@ -10,7 +10,6 @@ import { credit, dayNation, nextDay, randomNation, frameFilter, swRow } from 'nl
 import { setMode, renderTime, setYear } from 'nl/time';
 import { gotoStep, endStory } from 'nl/story';
 import { startQuiz, answer, answerDay, clickMap, nextQ, endQuiz, quizOn } from 'nl/quiz';
-import { fresh, medal } from 'nl/badges';
 import { DOCS, wipe } from 'nl/legal';
 import { showIntro, skipIntro, soundButton } from 'nl/intro';
 import { loadShapes } from 'nl/shapes';
@@ -55,21 +54,12 @@ function peek() {
 let toastT = 0;
 export function toast(m, ms = 4200) { const el = $('toast'); el.textContent = m; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, ms); }
 on('toast', toast);
-/* nový odznak: krátké oznámení nad vším, klepnutí otevře deník */
-let queue = [];
-function progress() { const n = fresh(); if (!n.length) return; const idle = !queue.length; queue.push(...n); if (idle) nextBadge(); }
-function nextBadge() {
-  const b = queue[0], el = $('badge'); if (!b) return;
-  el.innerHTML = `<button type="button" data-tab="journal">${medal(b)}<span><small>${esc(t('newBadge'))}</small><b>${esc(L(b.name))}</b></span></button>`; el.hidden = false;
-  setTimeout(() => { el.hidden = true; queue.shift(); setTimeout(nextBadge, 350); }, 4600);
-}
-on('progress', () => setTimeout(progress, 700));
 
 /* ---------- nastavení mapy (v panelu, aby byla mapa vidět) ---------- */
 addView('mapset', () => ({ title: t('mapH'), html: `<div class="body top"><h2 class="big">${esc(t('mapH'))}</h2>
   <section class="sec"><h3>${esc(t('colorH'))}</h3><div class="seg wide">${[['region', 'cRegion'], ['family', 'cFamily'], ['eco', 'cEco']].map(([k, l]) => `<button type="button" data-color="${k}" aria-pressed="${S.colorBy === k}">${esc(t(l))}</button>`).join('')}</div>
-  <div class="lg">${S.colorBy === 'region' ? Object.values(D.regions).map((r) => `<span><i style="background:${PIGMENT[r.id].c}"></i>${esc(L(r.name))}</span>`).join('') : S.colorBy === 'family' ? Object.values(D.families).map((f) => `<span><i style="background:${esc(f.color)}"></i>${esc(L(f.name))}</span>`).join('') : ECO.map((e) => `<span><i style="background:${ECOLOR[e]}"></i>${esc(t('eco_' + e))}</span>`).join('')}</div></section>
-  <section class="sec"><h3>${esc(t('showH'))}</h3>${[['names', 'lNames'], ['own', 'lOwn'], ['events', 'lEvents'], ['ancient', 'lAncient'], ['places', 'lPlaces'], ['cities', 'lCities'], ['fauna', 'lFauna'], ['marks', 'lMarks'], ['borders', 'lBorders'], ['resus', 'lResUs'], ['resca', 'lResCa'], ['geo', 'lGeo'], ['relief', 'lRelief'], ['d3', 'l3d']].map(([k, l]) => swRow('l:' + k, t(l), k === 'own' ? S.ownNames : k === 'ancient' ? S.ancient : map.layerOn(k))).join('')}</section></div>` }));
+  <div class="lg">${S.colorBy === 'region' ? Object.values(D.regions).map((r) => `<span><i style="background:${map.mute(PIGMENT[r.id].c)}"></i>${esc(L(r.name))}</span>`).join('') : S.colorBy === 'family' ? Object.values(D.families).map((f) => `<span><i style="background:${map.mute(f.color)}"></i>${esc(L(f.name))}</span>`).join('') : ECO.map((e) => `<span><i style="background:${map.mute(ECOLOR[e])}"></i>${esc(t('eco_' + e))}</span>`).join('')}</div></section>
+  <section class="sec"><h3>${esc(t('showH'))}</h3>${[['names', 'lNames'], ['own', 'lOwn'], ['events', 'lEvents'], ['ancient', 'lAncient'], ['places', 'lPlaces'], ['cities', 'lCities'], ['fauna', 'lFauna'], ['borders', 'lBorders'], ['resus', 'lResUs'], ['resca', 'lResCa'], ['geo', 'lGeo'], ['relief', 'lRelief'], ['d3', 'l3d']].map(([k, l]) => swRow('l:' + k, t(l), k === 'own' ? S.ownNames : k === 'ancient' ? S.ancient : map.layerOn(k))).join('')}</section></div>` }));
 
 /* ---------- klepnutí ---------- */
 function openNation(id, o = {}) {
@@ -101,7 +91,7 @@ const ACT = {
   async share() { const url = location.href.split('?')[0], n = nation(S.sel); try { if (navigator.share && matchMedia('(hover: none)').matches) await navigator.share({ title: n ? nName(n) : 'Native Land', url }); else { await navigator.clipboard.writeText(url); toast(t('copied')); } } catch (e) { /* zrušeno */ } },
   showmap() { frameFilter(); if (isPhone()) setDetent('closed'); }, clear() { for (const k of ['region', 'family', 'eco', 'house', 'era']) S.filter[k] = null; rerender(); emit('changed'); map.goHome(); },
   nextq: nextQ, intro() { close(); showIntro(() => layout()); },
-  reset() { if (confirm(t('resetQ'))) { for (const k of ['seen', 'favs', 'read', 'fauna', 'spots']) store.set(k, []); store.set('best', null); store.set('daily', null); store.set('badges', {}); rerender(); } },
+  reset() { if (confirm(t('resetQ'))) { for (const k of ['seen', 'favs', 'read', 'spots']) store.set(k, []); store.set('best', null); store.set('daily', null); rerender(); } },
   /* smaže všechno, co aplikace v tomto prohlížeči uložila, a otevře ji znovu jako poprvé */
   wipe() { if (!confirm(t('wipeQ'))) return; const ok = wipe(); toast(t(ok ? 'wiped' : 'wipeFail'), 4000); if (ok) setTimeout(() => { wipe(); location.replace(location.pathname); }, 1500); },
 };
@@ -208,7 +198,6 @@ async function setLang(l) { if (S.lang === l) return; S.lang = l; store.set('lan
 
 /* ---------- adresa: #cherokee, #story/trail, #region/plains, #compare/a/b ---------- */
 let own = '';
-on('route', (c) => { if (c && ['nation', 'animal', 'spot'].includes(c.name)) emit('progress'); });
 on('route', (c) => { const h = c && c.name === 'nation' ? c.arg : c && ['story', 'region', 'family', 'compare', 'legal'].includes(c.name) ? c.name + '/' + c.arg : ''; own = '#' + h; history.replaceState(null, '', h ? own : location.pathname + location.search); });
 on('closed', () => { own = '#'; history.replaceState(null, '', location.pathname + location.search); });
 function fromHash(from = location.hash) { const h = decodeURIComponent(from.slice(1)); if (!h) return false; const i = h.indexOf('/'), name = i < 0 ? 'nation' : h.slice(0, i), arg = i < 0 ? h : h.slice(i + 1); if (name === 'nation' ? nation(arg) : name === 'story' ? D.stories.some((s) => s.id === arg) : name === 'compare' ? arg.split('/').every((x) => nation(x)) : name === 'legal' ? DOCS.includes(arg) : (D[name === 'region' ? 'regions' : 'families'] || {})[arg]) { route(name, arg); return true; } return false; }
@@ -239,7 +228,7 @@ document.addEventListener('visibilitychange', checkUpdate); addEventListener('pa
   layout(false); document.body.classList.add('ready');
   const extra = Promise.all([loadExtra(), loadShapes()]);
   await map.initMap(); map.goHome(true);
-  extra.then(() => { fresh(true); map.redraw(); map.drawFauna(); const c = current(); if (c && ['explore', 'journal', 'nation', 'quiz'].includes(c.name)) rerender(); });
+  extra.then(() => { map.redraw(); map.drawFauna(); const c = current(); if (c && ['explore', 'journal', 'nation', 'quiz'].includes(c.name)) rerender(); });
   if (deep) fromHash(start);
   if (resumed) toast(t('updated'), 3000);
 })();

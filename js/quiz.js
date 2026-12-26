@@ -1,11 +1,10 @@
 /* Kvíz: osm otázek z dat aplikace. */
-import { S, D, L, t, esc, nation, nName, profile, people, store, num, distTo, isPhone, emit, V } from 'nl/core';
+import { S, D, L, t, esc, nation, nName, profile, people, store, num, distTo, isPhone, emit, V, today, streak } from 'nl/core';
 import { icon, houseIcon, eagleMark } from 'nl/art';
 import { discovery } from 'nl/shapes';
 import { addView, open, setDetent, rerender } from 'nl/panel';
 import * as map from 'nl/map';
 import { setMode } from 'nl/time';
-import { today, streak } from 'nl/badges';
 
 let rnd = Math.random;
 const shuffle = (a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
@@ -61,7 +60,7 @@ function finish(ok, v, d) {
   map.setQuiz(true, q.n.main.map((i) => q.n.terr[i].k)); if (q.k !== 'who') map.fit(q.n.main.map((i) => q.n.terr[i].box), { maxZoom: 4 });
   rerender(); setDetent(isPhone() ? 'mini' : 'full');
 }
-export function nextQ() { if (!G) return; if (G.i + 1 >= G.qs.length) { const b = store.get('best', null); if (G.kind === 'mix' && (b == null || G.right > b)) store.set('best', G.right); const r = G; endQuiz(); LAST = r; map.goHome(); open('score', null, { root: true }); emit('progress'); return; } G.i++; ask(); }
+export function nextQ() { if (!G) return; if (G.i + 1 >= G.qs.length) { const b = store.get('best', null); if (G.kind === 'mix' && (b == null || G.right > b)) store.set('best', G.right); const r = G; endQuiz(); LAST = r; map.goHome(); open('score', null, { root: true }); return; } G.i++; ask(); }
 let LAST = null;
 const TXT = { where: (q) => t('qWhere', nName(q.n)), who: () => t('qWho'), person: (q) => t('qPerson', q.p[0], q.p[2]), home: () => t('qHome'), fam: (q) => t('qFam', nName(q.n)), own: (q) => t('qOwn', q.n.own) };
 addView('play', () => {
@@ -90,7 +89,7 @@ function dayQ(d) {
 export function answerDay(v) {
   const d = today(), old = store.get('daily', null), q = dayQ(d); if (!q || (old && old.d === d)) return;
   const ok = q.k === 'fam' ? v === q.n.family : v === q.n.id, run = old && old.d === d - 1 ? old.run + 1 : 1;
-  store.set('daily', { d, v, ok, run, best: Math.max(run, (old && old.best) || 0) }); rerender(); emit('progress'); const a = document.querySelector('#view .qa'); if (a) a.scrollIntoView({ block: 'nearest' });
+  store.set('daily', { d, v, ok, run, best: Math.max(run, (old && old.best) || 0) }); rerender(); const a = document.querySelector('#view .qa'); if (a) a.scrollIntoView({ block: 'nearest' });
 }
 addView('daily', () => {
   const d = today(), st = store.get('daily', null), a = st && st.d === d ? st : null, q = dayQ(d), run = streak();

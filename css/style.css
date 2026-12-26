@@ -460,7 +460,7 @@ body[data-mode="time"] #attr, body[data-mode="time"] .maplibregl-ctrl-bottom-rig
 .track { height: 118px; display: grid; place-items: center start; margin-bottom: 14px; } .track .beast { height: 110px; max-width: 230px; }
 .zoo { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 4px; margin: 10px -4px 0; }
 .zoo button { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; min-height: 86px; padding: 8px 4px; border-radius: 12px; text-align: center; }
-.zoo .beast { height: 44px; max-width: 72px; } .zoo small { font-size: 12.5px; line-height: 1.2; color: var(--ink2); } .zoo .none .beast { fill: #b9c5bb; }
+.zoo .beast { height: 44px; max-width: 72px; } .zoo small { font-size: 12.5px; line-height: 1.2; color: var(--ink2); }
 .lead + .care, .care + .exts { margin-top: 14px; } .body > .care:first-child { margin-top: 14px; }
 /* větší dotyková plocha u nízkých tlačítek */
 #modes button, .gh button, .facts button, .ecol button, .over .chip { position: relative; } #modes button::after, .gh button::after, .facts button::after, .over .chip::after { content: ""; position: absolute; inset: -6px 0; } #attr { padding: 14px 0 6px; }
@@ -530,25 +530,15 @@ body[data-mode="time"] #attr, body[data-mode="time"] .maplibregl-ctrl-bottom-rig
   .destinations button:hover b { color: var(--pig-deep); }
 }
 
-/* deník a odznaky */
-.jh dl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 18px 0 0; } .jh dl div { display: flex; flex-direction: column-reverse; justify-content: flex-end; } .jh dt { font-size: 13px; color: #c3d3cb; } .jh dd { margin: 0; font: 650 32px/1 var(--disp); color: #fff; } .jh dd small { font: 400 13px/1 var(--text); color: #a9bdb4; }
-.medals { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 10px; } .medals li { text-align: center; min-width: 0; }
-.medals b { display: block; margin-top: 8px; font: 650 17px/1.1 var(--disp); text-wrap: balance; } .medals small { display: block; margin-top: 3px; font-size: 13px; line-height: 1.3; color: var(--ink2); font-variant-numeric: tabular-nums; }
-.medal { display: grid; place-items: center; width: 78px; height: 78px; margin: 0 auto; border-radius: 50%; border: 2px dashed #a9b7ac; background: var(--fog2); }
-.medal .beast { width: 48px; height: 40px; fill: #8b9b90; } .medal .eagle-mark { width: 58px; --eb: #8b9b90; --ew: #c9d3ca; } .medal > svg:not(.beast, .eagle-mark) { width: 58px; height: 40px; filter: grayscale(1); opacity: .5; }
-.medal.got { border: 3px solid var(--rim); background: var(--m); box-shadow: inset 0 0 0 3px var(--fog); } .medal.got .beast { fill: #fffaf0; } .medal.got .eagle-mark { --eb: #f2b632; --ew: #fbf8ec; } .medal.got > svg:not(.beast, .eagle-mark) { filter: none; opacity: 1; }
-#badge { position: fixed; z-index: 45; left: 0; right: 0; top: calc(12px + var(--sat)); display: flex; justify-content: center; pointer-events: none; animation: badge .5s var(--ease); }
-#badge button { pointer-events: auto; display: flex; align-items: center; gap: 14px; max-width: calc(100% - 24px); padding: 8px 24px 8px 8px; border-radius: 48px; background: var(--s900); color: #fff; box-shadow: 0 8px 28px rgba(5, 20, 24, .4); }
-#badge .medal { width: 62px; height: 62px; margin: 0; box-shadow: none; flex: none; } #badge .medal .beast { width: 38px; height: 32px; } #badge .medal .eagle-mark { width: 46px; } #badge .medal > svg:not(.beast, .eagle-mark) { width: 44px; height: 32px; }
-#badge small { display: block; font-size: 13px; color: #c3d3cb; } #badge b { display: block; font: 650 22px/1.1 var(--disp); }
-@keyframes badge { from { transform: translateY(-90px); opacity: 0; } }
+/* deník */
+.jh dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 18px 0 0; } .jh dl div { display: flex; flex-direction: column-reverse; justify-content: flex-end; } .jh dt { font-size: 13px; color: #c3d3cb; } .jh dd { margin: 0; font: 650 32px/1 var(--disp); color: #fff; } .jh dd small { font: 400 13px/1 var(--text); color: #a9bdb4; }
 .qz .next { margin-top: 14px; }
 .phone .xh { padding: 28px 18px 18px; }
 @media (max-height: 500px) and (orientation: landscape) {
   .xh.discover { padding: 16px; } .discover .big { font-size: 30px; } .flights { margin-top: 12px; }
   .xfly { min-height: 68px; padding: 10px; } .xfly b { font-size: 20px; }
   .xfly .eagle-mark { width: 60px; } .day-main { min-height: 176px; }
-  .jh dd { font-size: 25px; } .medal { width: 66px; height: 66px; } .medal .beast { width: 40px; height: 34px; } }
+  .jh dd { font-size: 25px; } }
 
 /* ---------- právní stránky a řádek dole ---------- */
 .inl { display: inline; padding: 10px 0; margin: -10px 0; color: #1c5f63; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; user-select: text; -webkit-user-select: text; }
@@ -665,7 +655,6 @@ body.ready.phone #panel.drag { transition: none; }
 .sdate, .kick { letter-spacing: .035em; }
 .qk .main { background: var(--s900) url(../media/contours.webp) center / 600px auto; background-blend-mode: soft-light; }
 .qd i.on { width: 20px; border-radius: 5px; }
-.medal.got { box-shadow: inset 0 0 0 3px var(--fog), 0 4px 12px #112c2817; }
 @media (max-width: 450px) {
   .hero-t.of .tile, .day-t .tile { width: 50px; height: 50px; }
   .hero-t.of, .day-t { gap: 10px; }

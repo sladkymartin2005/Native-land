@@ -20,9 +20,9 @@ dem = ndi.gaussian_filter(dem, 1.2)
 lon = W0 + np.arange(W) / K; dx = (lon + 180) / 360 * n; dy = (1 - np.log(np.tan(math.pi / 4 + np.radians(lat) / 2)) / math.pi) / 2 * n - 256
 gy, gx = np.meshgrid(dy, dx, indexing='ij'); h = ndi.map_coordinates(dem, [gy, gx], order=1, mode='nearest')
 
-# barva podle hloubky: mělčiny světlejší, příkopy skoro v barvě smrku
+# barva podle hloubky: mělčiny světlejší, příkopy tmavě modrošedé
 hx = lambda c: [int(c[i:i + 2], 16) for i in (1, 3, 5)]
-STOPS = [(0, '#6fb0a6'), (60, '#549b97'), (200, '#3b8085'), (900, '#296a73'), (2500, '#1d5561'), (4200, '#174652'), (5600, '#113743'), (8000, '#0b2832')]
+STOPS = [(0, '#93b3b1'), (60, '#789ea1'), (200, '#587f89'), (900, '#416874'), (2500, '#325563'), (4200, '#284856'), (5600, '#203c49'), (8000, '#152c37')]
 dep = np.clip(-h, 0, 8000); xs = [s[0] for s in STOPS]; col = np.array([hx(s[1]) for s in STOPS], 'f4')
 rgb = np.stack([np.interp(ndi.gaussian_filter(dep, 1.4), xs, col[:, i]) for i in range(3)], -1)
 # stín a světlo od severozápadu, dvě měřítka: velké tvary a drobné hřbety
@@ -30,10 +30,10 @@ def shade(sig, k):
     q = ndi.gaussian_filter(np.minimum(h, 40), sig); gy, gx = np.gradient(q); m = 111320 * np.cos(np.radians(lat))[:, None] / K; sx, sy = gx / m * k, gy / m * k
     nrm = np.sqrt(sx * sx + sy * sy + 1); return (0.55 * sx + 0.55 * sy + 0.63) / nrm / 0.63 - 1
 s = np.clip(shade(1.1, 16) * 0.55 + shade(4, 26) * 0.6, -0.62, 0.62)[..., None]
-rgb = np.where(s > 0, rgb + (np.array([190, 226, 214]) - rgb) * s * 0.42, rgb * (1 + s * 0.62))
+rgb = np.where(s > 0, rgb + (np.array([196, 216, 216]) - rgb) * s * 0.42, rgb * (1 + s * 0.62))
 rng = np.random.default_rng(3); g = ndi.gaussian_filter(rng.standard_normal((H, W)).astype('f4'), 30); rgb *= (1 + 0.03 * g / g.std())[..., None]
 # okraje výřezu splynou s barvou pozadí mapy
-BG = np.array(hx('#17414b'), 'f4'); yy, xx = np.mgrid[0:H, 0:W]
+BG = np.array(hx('#254552'), 'f4'); yy, xx = np.mgrid[0:H, 0:W]
 f = np.clip(np.minimum(np.minimum(xx / (9 * K), (W - 1 - xx) / (20 * K)), np.minimum((lat[:, None] - S0) / 10, yy / 40)), 0, 1); f = (f * f * (3 - 2 * f))[..., None]
 rgb = rgb * f + BG * (1 - f)
 # nad pevninou a těsně u břehu je obrázek průhledný, ostré pobřeží kreslí mapa sama

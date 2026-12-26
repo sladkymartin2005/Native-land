@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Z data/territories.geojson vyrobí data/base/glow.geojson (barevný lem uvnitř hranic území, bez břehů jezer)
-a z obrysu pevniny data/base/sea.geojson (poledníky, rovnoběžky a paprsky větrné růžice jen na moři).
+a z obrysu pevniny data/base/sea.geojson (poledníky a rovnoběžky jen na moři).
 Spusť po změně území: python3 scripts/build_glow.py   (potřebuje shapely)"""
 import json, math, os
 from shapely import make_valid
@@ -26,14 +26,9 @@ for f in read('territories.geojson'):
 save('glow.geojson', out)
 
 land = unary_union([make_valid(shape(f['geometry'])).buffer(0) for f in read('base/land.geojson')]).simplify(0.05).buffer(0.05); sea = []
-my = lambda la: math.degrees(math.log(math.tan(math.pi / 4 + math.radians(la) / 2))); iy = lambda y: math.degrees(2 * math.atan(math.exp(math.radians(y))) - math.pi / 2)
 def add(pts):
     for q in parts(LineString(pts).difference(land)):
         if q.length > 0.6: sea.append({'type': 'Feature', 'properties': {}, 'geometry': {'type': 'LineString', 'coordinates': rnd(q, 2)}})
 for lo in range(-180, 0, 15): add([(lo, la) for la in range(-60, 84, 3)])
 for la in range(-45, 76, 15): add([(lo, la) for lo in range(-180, 1, 3)])
-x0, y0 = -140, my(33)                                                  # střed růžice, stejný jako ROSE v js/map.js
-for i in range(32):
-    a = math.radians(i * 11.25); p = [(x0 + math.cos(a) * d, iy(y0 + math.sin(a) * d)) for d in range(9, 120, 3)]; p = [q for q in p if -179.9 < q[0] < -5 and -60 < q[1] < 82]
-    if len(p) > 1: add(p)
 save('sea.geojson', sea)

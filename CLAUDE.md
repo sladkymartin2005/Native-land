@@ -1,6 +1,6 @@
 # Native Land – pravidla projektu
 
-Interaktivní mapa domovin původních národů USA, Kanady a Mexika: 72 národů a kultur, tisíce měst, 173 míst, zvířata, příběhy s orlem, události, kvíz, odznaky.
+Interaktivní mapa domovin původních národů USA, Kanady a Mexika: 72 národů a kultur, tisíce měst, 173 míst, zvířata, příběhy s orlem, události, kvíz.
 Čeština a angličtina.
 
 - Běží jako statický web na **GitHub Pages**: https://sladkymartin2005.github.io/Native-land/
@@ -29,9 +29,8 @@ Interaktivní mapa domovin původních národů USA, Kanady a Mexika: 72 národ�
 - `js/views.js` – obrazovky v panelu. `js/time.js` – časová osa. `js/story.js` – přehrávač příběhů. `js/quiz.js` – kvíz.
 - `js/art.js` – barevné obrázky obydlí, ikony, znak orla `eagleMark()` (SVG v kódu, barvy `--eb` a `--ew`) a barvy oblastí `PIGMENT`.
 - `js/scene.js` – kreslené krajiny 11 oblastí s obydlími (SVG kódem): `landPic`, `bandPic` (pruh v Národech), `nationPic`, `storyPic`. Denní dobu příběhu určuje `TIME`, Kolumbus má vlastní moře `carib`.
-- `js/ink.js` – kreslené značky mapy: hory, lesy, tráva, větrná růžice, siluety zvířat (`beast`) a značky míst (`placeIcon`).
+- `js/ink.js` – značky na mapě: siluety zvířat (`beast`), města, místa (`placeIcon`) a směrovka s orlem.
 - `js/eagle.js` – orel shora: mávání (`pose`), průvodce příběhem (`guide`), let k náhodnému objevu (`flight`).
-- `js/badges.js` – 25 odznaků, série otázky dne, počítadla deníku. Nový odznak = řádek v `LIST`. Obrázky jen zvířata, krajiny a orel.
 - `js/shapes.js` – malé mapky v panelu ve stejnoplochém zobrazení: tvar domoviny (`homeland`), srovnání rozlohy s Českem, anglicky s ostrovem Irsko (`scalePair`), dvě domoviny v porovnání (`twoLands`),
   trasa příběhu (`routeMark`) a mapa objevů v Deníku (`discovery`). Kreslí se jen z dat aplikace.
 - `js/legal.js` – právní stránky (soukromí, úložiště, podmínky, licence, respekt), řádek dole a mazání uložených dat.
@@ -41,7 +40,7 @@ Interaktivní mapa domovin původních národů USA, Kanady a Mexika: 72 národ�
   `data/facets.json` (obživa, obydlí, hlavní domovina), `data/base/` (podklad z Natural Earth, `scripts/build_base.py`), rezervace.
 - `content/places.txt` (místa na mapě) a `content/fauna.txt` (zvířata) mají vlastní skripty `scripts/build_places.py` a `scripts/build_fauna.py`.
 - `data/towns/` – města a obce z GeoNames po čtvercích 4°; `base.json` se načte první, čtverce až po přiblížení (`needTowns`, `loadTowns` v `js/map.js`).
-- `data/base/biomes.webp`, `marks.json`, `glow.geojson`, `sea.geojson` – malovaný podklad mapy se stínovanými horami (`scripts/build_land.py`, `build_glow.py`).
+- `data/base/biomes.webp`, `glow.geojson`, `sea.geojson` – tlumený podklad mapy se stínovanými horami, lem území a poledníky (`scripts/build_land.py`, `build_glow.py`).
 - `data/base/ocean.webp` a `ocean.geojson` – mořské dno podle skutečných hloubek (`scripts/build_ocean.py`; `k: 1` = výřez pod obrázkem, `k: 0` = zbytek světa v barvě pozadí).
 - `data/base/outline.json` – zjednodušené obrysy Severní Ameriky, Česka a ostrova Irsko pro malé mapky (`scripts/build_outline.py`).
 - `media/icon.svg` – zdroj ikony; `icon-512.png`, `apple-touch-icon.png` a `favicon.png` jsou z něj vykreslené. `media/contours.webp` – vrstevnice Denali do tmavých záhlaví.
@@ -57,11 +56,13 @@ Interaktivní mapa domovin původních národů USA, Kanady a Mexika: 72 národ�
 ## Dohodnutá pravidla (neměnit bez výslovného přání majitele)
 
 - **Hlavní je mapa a objevování národů.** Časová osa je jen doplněk, který si člověk zapne tlačítkem „V čase“. Ve výchozím stavu není vidět, nedominuje obrazovce a **nikdy se sama nespouští**.
-- **Mapa průzkumníka:** malovaná krajina s reliéfem, kreslené hory a lesy, větrná růžice s orlem. Města a místa přibývají při přibližování; při kvízu a časové ose se schovají.
+- **Mapa je střízlivý atlas, ne dětská mapa** (přání majitele 26. 12. 2026): tlumené přírodní barvy, skutečný stínovaný reliéf a mořské dno, tenké linky území, popisky písmem BC Sans,
+  nenápadná směrovka s orlem. **Žádné kreslené hory, stromy ani kaktusy, bílé obrysy, záře a syté barvy.** Města a místa přibývají při přibližování; při kvízu a časové ose se schovají.
+- **Zvířata jsou na mapě jako malé siluety** a klepnutím se otevře jejich příběh. **Nic se nesbírá:** žádné počítání nalezených zvířat, žádné odznaky, medaile ani oznámení o nich.
 - **Obrazový atlas v panelu:** Objevuj začíná horou z úvodu s nápisem za štítem (`media/intro-head*.webp`), oblasti v Národech mají kreslený pruh krajiny, každý národ domeček a tvar domoviny,
   příběhy jsou kreslené karty se skutečnou trasou, kvíz má obrázky z dat aplikace a Deník mapu objevů, která se vybarvuje.
 - **Orel je symbol aplikace:** znak v liště, ikona, růžice na mapě, průvodce příběhy, let k náhodnému objevu, řádek dole. Nikdy ne orlí pera jako odměna ani ozdoba.
-- **Vzhled:** tmavý smrk s vrstevnicemi v záhlaví, šedozelená mlha, akcent kukuřičná žlutá; ohnivá `--ember` jen pro Náhodný objev a ikonu; jinak má barvu jen národ, krajina a odznak.
+- **Vzhled:** tmavý smrk s vrstevnicemi v záhlaví, šedozelená mlha, akcent kukuřičná žlutá; ohnivá `--ember` jen pro Náhodný objev a ikonu; jinak má barvu jen národ a krajina.
   Nadpisy Grenze, text BC Sans. Žádné přechodové tapety, emoji ani cizí ikony.
 - **Úvod:** fotka hory The Watchman nad řekou Virgin při západu slunce (Zion, Keith Yahl, CC BY 2.0; `media/intro-wide*.webp` na šířku a `intro-tall*.webp` na výšku vyrábí `scripts/build_intro.py`) s nápisem za vrcholky, Vstoupit, přelet orla (na výšku zdola nahoru), který odkrývá mapu. Klepnutím se dá přeskočit,
   v Nastavení vypnout. Orel letí i při „Omezit pohyb“. Majitel chce na fotce hory bez sněhu, řeku, stromy a západ slunce.

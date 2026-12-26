@@ -3,83 +3,83 @@ import * as M from 'nl/maplibre';
 import { S, D, L, t, on, emit, onMap, inside, dist, getJson, calm, isPhone, V, nation, esc, store } from 'nl/core';
 import { PIGMENT } from 'nl/art';
 import { ECOLOR } from 'nl/strings';
-import { addMarks, addFauna, addRose, addIcons, variants, PLCOL } from 'nl/ink';
+import { addFauna, addRose, addIcons, PLCOL } from 'nl/ink';
 
 M.setWorkerUrl(new URL('vendor/maplibre/maplibre-gl-worker.js?v=' + V, document.baseURI).href);
 export let map = null;
 export const pad = { top: 0, bottom: 0, left: 0, right: 0 };             // místo zakryté panelem a lištami
 const FC = (f = []) => ({ type: 'FeatureCollection', features: f });
-const INK = '#10211d', HALO = 'rgba(240,243,234,.9)';
-const ROSE = [-140, 33];                                                                                  // střed paprsků v data/base/sea.geojson
+const INK = '#1c2a28', HALO = 'rgba(240,240,230,.82)';
+const ROSE = [-140, 33];                                                                                  // směrovka v Tichém oceánu
 const zi = (...a) => ['interpolate', ['linear'], ['zoom'], ...a];
-const KEEP = ['names', 'geo', 'events', 'borders', 'cities', 'places', 'marks', 'fauna', 'relief'];                                    // volby, které si aplikace pamatuje
+const KEEP = ['names', 'geo', 'events', 'borders', 'cities', 'places', 'fauna', 'relief'];                                    // volby, které si aplikace pamatuje
 const noRelief = new URLSearchParams(location.search).has('norelief');
-const layersOn = { names: true, geo: true, events: false, borders: false, cities: true, places: true, resus: false, resca: false, relief: true, marks: true, fauna: true, d3: false, ...store.get('layers', {}) };
+const layersOn = { names: true, geo: true, events: false, borders: false, cities: true, places: true, resus: false, resca: false, relief: true, fauna: true, d3: false, ...store.get('layers', {}) };
 
 /* ---------- styl ---------- */
 function style() {
   return {
     version: 8, projection: { type: 'globe' },
-    sky: { 'sky-color': '#07191e', 'horizon-color': '#8ab8b6', 'fog-color': '#17383b', 'fog-ground-blend': 0.6, 'horizon-fog-blend': 0.5, 'sky-horizon-blend': 0.8, 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 0.7, 5, 0.35, 7, 0] },
+    sky: { 'sky-color': '#07191e', 'horizon-color': '#93b2b8', 'fog-color': '#1d3a42', 'fog-ground-blend': 0.6, 'horizon-fog-blend': 0.5, 'sky-horizon-blend': 0.8, 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 0.7, 5, 0.35, 7, 0] },
     sources: {
       dem: { type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, maxzoom: 10 },
       land: { type: 'geojson', data: 'data/base/land.geojson?v=' + V }, ocean: { type: 'geojson', data: 'data/base/ocean.geojson?v=' + V }, lakes: { type: 'geojson', data: 'data/base/lakes.geojson?v=' + V }, rivers: { type: 'geojson', data: 'data/base/rivers.geojson?v=' + V },
       paint: { type: 'image', url: 'data/base/biomes.webp?v=' + V, coordinates: [[-180, 84], [-10, 84], [-10, -6], [-180, -6]] }, sea: { type: 'geojson', data: 'data/base/sea.geojson?v=' + V }, deep: { type: 'image', url: 'data/base/ocean.webp?v=' + V, coordinates: [[-180, 84], [-10, 84], [-10, -6], [-180, -6]] },
-      marks: { type: 'geojson', data: FC(), buffer: 32 }, fauna: { type: 'geojson', data: FC(), promoteId: 'i' }, rose: { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: ROSE } } },
+      fauna: { type: 'geojson', data: FC(), promoteId: 'i' }, rose: { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: ROSE } } },
       borders: { type: 'geojson', data: FC() }, resus: { type: 'geojson', data: FC() }, resca: { type: 'geojson', data: FC() },
       terr: { type: 'geojson', data: FC(), promoteId: 'k' }, pts: { type: 'geojson', data: FC(), promoteId: 'k' }, names: { type: 'geojson', data: FC() }, cities: { type: 'geojson', data: FC(), buffer: 64 }, places: { type: 'geojson', data: FC() }, glow: { type: 'geojson', data: FC(), promoteId: 'k' },
       events: { type: 'geojson', data: FC() }, route: { type: 'geojson', data: FC() }, stops: { type: 'geojson', data: FC() }, moves: { type: 'geojson', data: FC() },
     },
     layers: [
-      { id: 'bg', type: 'background', paint: { 'background-color': '#17414b' } },
-      { id: 'land', type: 'fill', source: 'land', paint: { 'fill-color': '#b9bfa0', 'fill-antialias': true } },
-      { id: 'paint', type: 'raster', source: 'paint', paint: { 'raster-fade-duration': 500, 'raster-resampling': 'linear' } },       // malovaná krajina: lesy, prérie, pouště, tundra, led
-      { id: 'hills', type: 'hillshade', source: 'dem', minzoom: 3.6, paint: { 'hillshade-exaggeration': zi(3.6, 0, 5, 0.34, 7, 0.5), 'hillshade-shadow-color': '#3b4637', 'hillshade-highlight-color': '#fff8e2', 'hillshade-accent-color': '#6a6b4f', 'hillshade-illumination-direction': 315 } },
-      { id: 'ocean', type: 'fill', source: 'ocean', paint: { 'fill-color': ['match', ['get', 'k'], 1, '#4a9294', '#17414b'], 'fill-antialias': false } },                    // ostré pobřeží, mělká voda
+      { id: 'bg', type: 'background', paint: { 'background-color': '#254552' } },
+      { id: 'land', type: 'fill', source: 'land', paint: { 'fill-color': '#b4b8a3', 'fill-antialias': true } },
+      { id: 'paint', type: 'raster', source: 'paint', paint: { 'raster-fade-duration': 500, 'raster-resampling': 'linear' } },       // barvy krajiny (lesy, prérie, pouště, tundra, led) a stínované hory
+      { id: 'hills', type: 'hillshade', source: 'dem', minzoom: 3.6, paint: { 'hillshade-exaggeration': zi(3.6, 0, 5, 0.34, 7, 0.5), 'hillshade-shadow-color': '#3c4440', 'hillshade-highlight-color': '#fbf8ec', 'hillshade-accent-color': '#66695c', 'hillshade-illumination-direction': 315 } },
+      { id: 'ocean', type: 'fill', source: 'ocean', paint: { 'fill-color': ['match', ['get', 'k'], 1, '#7499a0', '#254552'], 'fill-antialias': false } },                    // ostré pobřeží, mělká voda
       { id: 'deep', type: 'raster', source: 'deep', paint: { 'raster-fade-duration': 400, 'raster-resampling': 'linear' } },            // mořské dno podle skutečných hloubek (scripts/build_ocean.py)
       { id: 'relief', type: 'color-relief', source: 'dem', minzoom: 5, paint: { 'color-relief-opacity': zi(5, 0, 7, 0.72), 'color-relief-color': ['interpolate', ['linear'], ['elevation'],
-        -6500, '#0c2730', -4500, '#11333d', -2500, '#17414d', -600, '#205865', -150, '#2c6d78', -40, '#3b8690', -8, '#4b98a0', -1, 'rgba(75,152,160,0)', 0, 'rgba(75,152,160,0)', 9000, 'rgba(75,152,160,0)'] } },
-      { id: 'sea', type: 'line', source: 'sea', paint: { 'line-color': '#b9d6cf', 'line-width': 0.7, 'line-opacity': zi(1, 0.16, 4, 0.13, 6, 0) } },              // poledníky, rovnoběžky a paprsky růžice
-      ...[[3, 0.5], [6.5, 0.32], [10.5, 0.18]].map(([o, a], i) => ({ id: 'shore' + i, type: 'line', source: 'land', layout: { 'line-join': 'round' }, paint: { 'line-color': '#a9d3cd', 'line-width': 0.8, 'line-offset': zi(2, -o * 0.45, 5, -o), 'line-opacity': zi(2, a * 0.5, 4, a, 8, a * 0.8) } })),       // rytecké linky podél břehů
-      { id: 'coast', type: 'line', source: 'land', layout: { 'line-join': 'round' }, paint: { 'line-color': '#1d3b3a', 'line-width': zi(2, 0.6, 6, 1.3), 'line-opacity': 0.75 } },
-      { id: 'lakes', type: 'fill', source: 'lakes', filter: ['<=', ['get', 'z'], ['zoom']], paint: { 'fill-color': '#3f8791' } },
-      { id: 'lakes-l', type: 'line', source: 'lakes', filter: ['<=', ['get', 'z'], ['zoom']], paint: { 'line-color': '#1f4e55', 'line-width': zi(2, 0.3, 6, 0.9), 'line-opacity': 0.7 } },
-      { id: 'rivers', type: 'line', source: 'rivers', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#3a808b', 'line-opacity': zi(2, 0.45, 4, 0.95), 'line-width': zi(2, 0.5, 5, ['interpolate', ['linear'], ['get', 'r'], 1, 1.9, 7, 0.9], 8, ['interpolate', ['linear'], ['get', 'r'], 1, 4, 7, 2]) } },
+        -6500, '#1a333f', -4500, '#25424f', -2500, '#305260', -600, '#3f6672', -150, '#537984', -40, '#688e97', -8, '#769ca3', -1, 'rgba(118,156,163,0)', 0, 'rgba(118,156,163,0)', 9000, 'rgba(118,156,163,0)'] } },
+      { id: 'sea', type: 'line', source: 'sea', paint: { 'line-color': '#c6d5d6', 'line-width': 0.6, 'line-opacity': zi(1, 0.16, 4, 0.12, 6, 0) } },              // poledníky a rovnoběžky
+      { id: 'coast', type: 'line', source: 'land', layout: { 'line-join': 'round' }, paint: { 'line-color': '#2b4248', 'line-width': zi(2, 0.5, 6, 1), 'line-opacity': 0.7 } },
+      { id: 'lakes', type: 'fill', source: 'lakes', filter: ['<=', ['get', 'z'], ['zoom']], paint: { 'fill-color': '#6b909a' } },
+      { id: 'lakes-l', type: 'line', source: 'lakes', filter: ['<=', ['get', 'z'], ['zoom']], paint: { 'line-color': '#3d5e69', 'line-width': zi(2, 0.3, 6, 0.8), 'line-opacity': 0.6 } },
+      { id: 'rivers', type: 'line', source: 'rivers', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#5c8492', 'line-opacity': zi(2, 0.4, 4, 0.9), 'line-width': zi(2, 0.4, 5, ['interpolate', ['linear'], ['get', 'r'], 1, 1.5, 7, 0.7], 8, ['interpolate', ['linear'], ['get', 'r'], 1, 3.2, 7, 1.6]) } },
       { id: 'resca-f', type: 'fill', source: 'resca', paint: { 'fill-color': ['match', ['get', 't'], 'c', '#2f6f7d', '#3a2a1c'], 'fill-opacity': ['match', ['get', 't'], 'c', 0.2, 0.55] } },
       { id: 'resca-l', type: 'line', source: 'resca', paint: { 'line-color': ['match', ['get', 't'], 'c', '#2f6f7d', '#3a2a1c'], 'line-width': zi(3, 0.4, 7, 1), 'line-opacity': 0.8 } },
       { id: 'resus-f', type: 'fill', source: 'resus', paint: { 'fill-color': '#3a2a1c', 'fill-opacity': 0.42 } },
       { id: 'resus-l', type: 'line', source: 'resus', paint: { 'line-color': '#3a2a1c', 'line-width': zi(3, 0.5, 7, 1.2) } },
-      { id: 'marks', type: 'symbol', source: 'marks', filter: ['<=', ['get', 'z'], ['zoom']], layout: { 'icon-image': ['get', 'i'], 'icon-size': zi(2, 0.68, 4, 1, 6, 1.22, 9, 1.7), 'icon-padding': 0, 'icon-anchor': 'bottom', 'symbol-z-order': 'viewport-y' }, paint: { 'icon-opacity': zi(2, 0.8, 6.5, 0.85, 8.5, 0) } },
-      { id: 'terr-f', type: 'fill', source: 'terr', paint: { 'fill-color': ['get', 'c'], 'fill-opacity': ['*', ['coalesce', ['feature-state', 'v'], 0], ['case', ['boolean', ['feature-state', 'h'], false], 0.5, ['get', 'o']]] } },
-      { id: 'terr-g', type: 'line', source: 'glow', layout: { 'line-join': 'round' }, paint: { 'line-color': ['get', 'c'], 'line-width': zi(2, 4, 4, 9, 7, 24), 'line-offset': zi(2, 3, 4, 5, 7, 13), 'line-blur': zi(2, 2, 4, 4, 7, 14), 'line-opacity': ['*', ['coalesce', ['feature-state', 'v'], 0], ['case', ['boolean', ['feature-state', 'h'], false], 0.95, 0.48]] } },
-      { id: 'terr-l', type: 'line', source: 'terr', layout: { 'line-join': 'round' }, paint: { 'line-color': ['get', 'd'], 'line-width': zi(2, 0.9, 6, 2), 'line-opacity': ['*', ['coalesce', ['feature-state', 'v'], 0], 0.9] } },
-      { id: 'terr-s', type: 'line', source: 'terr', filter: ['==', ['get', 'id'], ''], layout: { 'line-join': 'round' }, paint: { 'line-color': '#fffbe8', 'line-width': zi(2, 1.8, 6, 3.4), 'line-opacity': ['coalesce', ['feature-state', 'v'], 0] } },
+      { id: 'terr-f', type: 'fill', source: 'terr', paint: { 'fill-color': ['get', 'c'], 'fill-opacity': ['*', ['coalesce', ['feature-state', 'v'], 0], ['case', ['boolean', ['feature-state', 'h'], false], 0.42, ['get', 'o']]] } },
+      { id: 'terr-g', type: 'line', source: 'glow', layout: { 'line-join': 'round' }, paint: { 'line-color': ['get', 'c'], 'line-width': zi(2, 2, 4, 4, 7, 8), 'line-offset': zi(2, 1, 4, 2, 7, 4), 'line-blur': zi(2, 0.6, 4, 1.4, 7, 3), 'line-opacity': ['*', ['coalesce', ['feature-state', 'v'], 0], ['case', ['boolean', ['feature-state', 'h'], false], 0.6, 0.3]] } },
+      { id: 'terr-l', type: 'line', source: 'terr', layout: { 'line-join': 'round' }, paint: { 'line-color': ['get', 'd'], 'line-width': zi(2, 0.7, 6, 1.3), 'line-opacity': ['*', ['coalesce', ['feature-state', 'v'], 0], 0.85] } },
+      { id: 'terr-s', type: 'line', source: 'terr', filter: ['==', ['get', 'id'], ''], layout: { 'line-join': 'round' }, paint: { 'line-color': '#fbf8ec', 'line-width': zi(2, 1.4, 6, 2.4), 'line-opacity': ['coalesce', ['feature-state', 'v'], 0] } },
       { id: 'borders', type: 'line', source: 'borders', layout: { visibility: 'none', 'line-join': 'round' }, paint: { 'line-color': '#33463f', 'line-width': ['match', ['get', 'k'], 0, 1.6, 0.8], 'line-opacity': ['match', ['get', 'k'], 0, 0.75, 0.45], 'line-dasharray': [3, 2] } },
-      { id: 'dots', type: 'circle', source: 'pts', filter: ['==', ['get', 'dot'], 1], maxzoom: 6.5, paint: { 'circle-radius': zi(2, 3.4, 5, 6), 'circle-color': ['get', 'c'], 'circle-stroke-color': '#fffbe8', 'circle-stroke-width': 1.6, 'circle-opacity': ['coalesce', ['feature-state', 'v'], 0], 'circle-stroke-opacity': ['coalesce', ['feature-state', 'v'], 0] } },
+      { id: 'dots', type: 'circle', source: 'pts', filter: ['==', ['get', 'dot'], 1], maxzoom: 6.5, paint: { 'circle-radius': zi(2, 2.8, 5, 4.6), 'circle-color': ['get', 'd'], 'circle-stroke-color': '#f4f2e6', 'circle-stroke-width': 1.1, 'circle-opacity': ['coalesce', ['feature-state', 'v'], 0], 'circle-stroke-opacity': ['coalesce', ['feature-state', 'v'], 0] } },
       { id: 'moves', type: 'line', source: 'moves', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fffbe8', 'line-width': 2.4, 'line-dasharray': [0.2, 2.2], 'line-opacity': 0.95 } },
       { id: 'route-b', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#10211d', 'line-width': zi(2, 5, 7, 8), 'line-opacity': ['match', ['get', 'p'], 1, 0.55, 0.2] } },
       { id: 'route-l', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['match', ['get', 'p'], 1, '#f2b632', '#f4f1dc'], 'line-width': zi(2, 2.4, 7, 4.2), 'line-opacity': ['match', ['get', 'p'], 1, 1, 0.45] } },
-      { id: 'n-sea', type: 'symbol', source: 'names', filter: ['all', ['in', ['get', 'k'], ['literal', ['sea', 'lake', 'river']]], ['<=', ['get', 'z'], ['zoom']]], layout: { 'text-field': ['get', 'n'], 'text-font': ['BC Sans Italic'], 'text-size': ['match', ['get', 'k'], 'sea', 13, 11], 'text-letter-spacing': ['match', ['get', 'k'], 'sea', 0.16, 0.06], 'text-max-width': 7 }, paint: { 'text-color': ['match', ['get', 'k'], 'river', '#1f5a64', '#cfe4e2'], 'text-halo-color': ['match', ['get', 'k'], 'river', 'rgba(228,233,214,.8)', 'rgba(20,60,70,.35)'], 'text-halo-width': 1, 'text-opacity': 0.9 } },
-      { id: 'n-land', type: 'symbol', source: 'names', filter: ['all', ['in', ['get', 'k'], ['literal', ['mount', 'plain']]], ['<=', ['get', 'z'], ['zoom']]], layout: { 'text-field': ['get', 'n'], 'text-font': ['BC Sans Italic'], 'text-size': 11, 'text-letter-spacing': 0.14, 'text-max-width': 8 }, paint: { 'text-color': '#5a5135', 'text-halo-color': 'rgba(232,230,205,.75)', 'text-halo-width': 1.1, 'text-opacity': 0.85 } },
-      { id: 'rose', type: 'symbol', source: 'rose', maxzoom: 5.5, layout: { 'icon-image': 'rose', 'icon-size': zi(1, 0.55, 3, 1.3, 5, 2.4), 'icon-rotation-alignment': 'map', 'icon-allow-overlap': true, 'icon-ignore-placement': true }, paint: { 'icon-opacity': zi(1, 0.8, 4.4, 0.8, 5.4, 0) } },
-      { id: 'fauna', type: 'symbol', source: 'fauna', filter: ['<=', ['get', 'z'], ['zoom']], layout: { 'icon-image': ['get', 'f'], 'icon-size': zi(1.5, 0.62, 4, 0.92, 7, 1.35), 'icon-padding': 1 }, paint: { 'icon-opacity': ['case', ['boolean', ['feature-state', 'on'], false], 1, 0.86] } },
+      { id: 'n-sea', type: 'symbol', source: 'names', filter: ['all', ['in', ['get', 'k'], ['literal', ['sea', 'lake', 'river']]], ['<=', ['get', 'z'], ['zoom']]], layout: { 'text-field': ['get', 'n'], 'text-font': ['BC Sans Italic'], 'text-size': ['match', ['get', 'k'], 'sea', 13, 11], 'text-letter-spacing': ['match', ['get', 'k'], 'sea', 0.16, 0.06], 'text-max-width': 7 }, paint: { 'text-color': ['match', ['get', 'k'], 'river', '#2f5563', '#d3dfe0'], 'text-halo-color': ['match', ['get', 'k'], 'river', 'rgba(232,233,220,.75)', 'rgba(32,58,70,.35)'], 'text-halo-width': 1, 'text-opacity': 0.9 } },
+      { id: 'n-land', type: 'symbol', source: 'names', filter: ['all', ['in', ['get', 'k'], ['literal', ['mount', 'plain']]], ['<=', ['get', 'z'], ['zoom']]], layout: { 'text-field': ['get', 'n'], 'text-font': ['BC Sans Italic'], 'text-size': 11, 'text-letter-spacing': 0.14, 'text-max-width': 8 }, paint: { 'text-color': '#56533f', 'text-halo-color': 'rgba(232,231,214,.7)', 'text-halo-width': 1.1, 'text-opacity': 0.85 } },
+      { id: 'rose', type: 'symbol', source: 'rose', maxzoom: 5.5, layout: { 'icon-image': 'rose', 'icon-size': zi(1, 0.42, 3, 0.9, 5, 1.5), 'icon-rotation-alignment': 'map', 'icon-allow-overlap': true, 'icon-ignore-placement': true }, paint: { 'icon-opacity': zi(1, 0.5, 4.4, 0.5, 5.4, 0) } },
+      { id: 'fauna', type: 'symbol', source: 'fauna', filter: ['<=', ['get', 'z'], ['zoom']], layout: { 'icon-image': ['get', 'f'], 'icon-size': zi(1.5, 0.5, 4, 0.72, 7, 1), 'icon-padding': 1 }, paint: { 'icon-opacity': 0.72 } },
       { id: 'city', type: 'symbol', source: 'cities', minzoom: 3.6, filter: ['<=', ['get', 'z'], ['zoom']], layout: { 'icon-image': ['step', ['get', 'p'], 'town0', 2e4, 'town1', 3e5, 'town2'], 'text-field': ['get', 'n'], 'text-font': ['BC Sans Map'], 'text-size': ['interpolate', ['linear'], ['zoom'], 4, ['step', ['get', 'p'], 10.5, 2e4, 11, 3e5, 12], 8, ['step', ['get', 'p'], 11.5, 2e4, 13, 3e5, 16]], 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 0.55, 'text-padding': 3, 'icon-padding': 1, 'text-max-width': 9, 'symbol-sort-key': ['-', 0, ['get', 'p']] }, paint: { 'text-color': '#3a372b', 'text-halo-color': 'rgba(243,240,222,.92)', 'text-halo-width': 1.3, 'text-opacity': zi(3.6, 0, 4, 1), 'icon-opacity': zi(3.6, 0, 4, 1) } },
-      { id: 'place', type: 'symbol', source: 'places', minzoom: 3.2, filter: ['<=', ['get', 'z'], ['zoom']], layout: { 'icon-image': ['concat', 'p-', ['get', 'k']], 'icon-size': zi(3.4, 0.72, 6, 1, 10, 1.25), 'icon-padding': 1, 'text-field': ['step', ['zoom'], '', 5.4, ['get', 'n']], 'text-font': ['NL Label'], 'text-size': zi(5, 12.5, 9, 16), 'text-anchor': 'top', 'text-offset': [0, 0.75], 'text-max-width': 8, 'text-line-height': 1, 'text-optional': true, 'text-padding': 2 }, paint: { 'text-color': ['get', 'c'], 'text-halo-color': 'rgba(246,243,226,.95)', 'text-halo-width': 1.6, 'icon-opacity': zi(3.2, 0, 3.6, 1) } },
-      { id: 'label', type: 'symbol', source: 'pts', filter: ['==', ['get', 'k'], ''], layout: { 'text-field': ['get', 'n'], 'text-font': ['NL Label'], 'text-size': zi(1.6, ['match', ['get', 's'], 3, 13.5, 2, 12.5, 11.5], 3, ['match', ['get', 's'], 3, 17, 2, 15, 13.5], 6, ['match', ['get', 's'], 3, 27, 2, 23, 18]), 'text-letter-spacing': 0.018, 'text-max-width': 8, 'text-line-height': 1.06, 'text-padding': 4, 'symbol-sort-key': ['get', 'r'], 'text-variable-anchor': ['center', 'top', 'bottom'], 'text-radial-offset': 0.4 }, paint: { 'text-color': INK, 'text-halo-color': HALO, 'text-halo-width': 1.45, 'text-halo-blur': 0.25 } },
+      { id: 'place', type: 'symbol', source: 'places', minzoom: 3.2, filter: ['<=', ['get', 'z'], ['zoom']], layout: { 'icon-image': ['concat', 'p-', ['get', 'k']], 'icon-size': zi(3.4, 0.66, 6, 0.92, 10, 1.15), 'icon-padding': 1, 'text-field': ['step', ['zoom'], '', 5.4, ['get', 'n']], 'text-font': ['BC Sans Map'], 'text-size': zi(5, 11, 9, 13.5), 'text-anchor': 'top', 'text-offset': [0, 0.75], 'text-max-width': 9, 'text-line-height': 1.1, 'text-optional': true, 'text-padding': 2 }, paint: { 'text-color': ['get', 'c'], 'text-halo-color': 'rgba(244,242,230,.9)', 'text-halo-width': 1.3, 'icon-opacity': zi(3.2, 0, 3.6, 1) } },
+      { id: 'label', type: 'symbol', source: 'pts', filter: ['==', ['get', 'k'], ''], layout: { 'text-field': ['get', 'n'], 'text-font': ['BC Sans Bold'], 'text-size': zi(1.6, ['match', ['get', 's'], 3, 11.5, 2, 10.6, 10], 3, ['match', ['get', 's'], 3, 14, 2, 12.4, 11.4], 6, ['match', ['get', 's'], 3, 20, 2, 17, 14.5]), 'text-letter-spacing': 0.03, 'text-max-width': 8, 'text-line-height': 1.12, 'text-padding': 4, 'symbol-sort-key': ['get', 'r'], 'text-variable-anchor': ['center', 'top', 'bottom'], 'text-radial-offset': 0.4 }, paint: { 'text-color': INK, 'text-halo-color': HALO, 'text-halo-width': 1.2, 'text-halo-blur': 0.4 } },
       { id: 'ev-d', type: 'circle', source: 'events', layout: { visibility: 'none' }, paint: { 'circle-radius': zi(2, 5, 6, 8), 'circle-color': '#fffbe8', 'circle-stroke-color': ['get', 'c'], 'circle-stroke-width': zi(2, 2.6, 6, 4) } },
-      { id: 'ev-n', type: 'symbol', source: 'events', minzoom: 4, layout: { visibility: 'none', 'text-field': ['get', 'y'], 'text-font': ['NL Label'], 'text-size': 13, 'text-offset': [0, 1.1], 'text-anchor': 'top' }, paint: { 'text-color': INK, 'text-halo-color': HALO, 'text-halo-width': 1.5 } },
+      { id: 'ev-n', type: 'symbol', source: 'events', minzoom: 4, layout: { visibility: 'none', 'text-field': ['get', 'y'], 'text-font': ['BC Sans Bold'], 'text-size': 11.5, 'text-offset': [0, 1.1], 'text-anchor': 'top' }, paint: { 'text-color': INK, 'text-halo-color': HALO, 'text-halo-width': 1.5 } },
       { id: 'stop-d', type: 'circle', source: 'stops', paint: { 'circle-radius': ['match', ['get', 'on'], 1, 9, 5], 'circle-color': ['match', ['get', 'on'], 1, '#f2b632', '#fffbe8'], 'circle-stroke-color': INK, 'circle-stroke-width': 2 } },
-      { id: 'stop-n', type: 'symbol', source: 'stops', layout: { 'text-field': ['get', 'n'], 'text-font': ['NL Label'], 'text-size': 15, 'text-anchor': 'left', 'text-offset': [0.9, 0], 'text-optional': true, 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 0.9 }, paint: { 'text-color': INK, 'text-halo-color': HALO, 'text-halo-width': 1.8 } },
+      { id: 'stop-n', type: 'symbol', source: 'stops', layout: { 'text-field': ['get', 'n'], 'text-font': ['BC Sans Bold'], 'text-size': 13, 'text-anchor': 'left', 'text-offset': [0.9, 0], 'text-optional': true, 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 0.9 }, paint: { 'text-color': INK, 'text-halo-color': HALO, 'text-halo-width': 1.8 } },
     ],
   };
 }
 
 /* ---------- barvy území ---------- */
 function mix(hex, to, k) { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), a = p(hex), b = p(to); return '#' + a.map((v, i) => Math.round(v + (b[i] - v) * k).toString(16).padStart(2, '0')).join(''); }
+/* na mapě jsou barvy tlumené: sytá barva se smísí se šedí stejné světlosti */
+export const mute = (hex) => { const g = Math.round([1, 3, 5].reduce((s, i, k) => s + parseInt(hex.slice(i, i + 2), 16) * [0.3, 0.59, 0.11][k], 0)).toString(16).padStart(2, '0'); return mix(hex, '#' + g + g + g, 0.34); };
 export function colorOf(n) {
   const base = S.colorBy === 'family' ? (D.families[n.family] || {}).color || '#777777' : S.colorBy === 'eco' ? ECOLOR[n.eco[0]] : (PIGMENT[n.region] || PIGMENT.plains).c;
   const same = D.nations.filter((x) => x.region === n.region), k = same.indexOf(n) % 4;      // sousedé stejné barvy se jemně liší světlostí
-  return mix(base, k % 2 ? '#ffffff' : '#0b1c1f', [0, 0.13, 0.12, 0.22][k]);
+  return mix(mute(base), k % 2 ? '#ffffff' : '#0b1c1f', [0, 0.13, 0.12, 0.22][k]);
 }
 const keyName = (n) => (S.ownNames ? n.own : L(n.name));
 function terrData() {
@@ -152,7 +152,6 @@ export function redraw() {
   if (!map || !map._nlReady) return;
   const [p, q, g] = terrData(); map.getSource('terr').setData(p); map.getSource('pts').setData(q); map.getSource('glow').setData(g);
   for (const [k, o] of vis) for (const source of SRC) map.setFeatureState({ source, id: k }, { v: o.v });
-  map.setLayoutProperty('label', 'text-font', [S.ownNames ? 'BC Sans Bold' : 'NL Label']);
   map.getSource('names').setData(FC(D.names.map((x) => ({ type: 'Feature', properties: { k: x.k, n: L(x), z: x.z }, geometry: { type: 'Point', coordinates: x.p } }))));
   drawTowns(); drawPlaces();
   drawEvents(); refresh();
@@ -163,14 +162,7 @@ export function drawEvents() {
   map.getSource('events').setData(FC(D.events.map((e, i) => ({ e, i })).filter(({ e }) => S.mode !== 'time' || e.y <= S.year).map(({ e, i }) => ({ type: 'Feature', properties: { i, y: String(e.y), c: EVCOL[e.k] || INK }, geometry: { type: 'Point', coordinates: e.p } }))));
 }
 
-/* ---------- kresby: značky krajiny, růžice, zvířata ---------- */
-async function drawInk() {
-  try {
-    const m = await getJson('data/base/marks.json'), out = [];
-    for (const [k, z, a] of m.m) { let x = 0, y = 0; const n = m.k[k], v = variants(n); for (let i = 0; i < a.length; i += 2) { x += a[i]; y += a[i + 1]; out.push({ type: 'Feature', properties: { i: n + ((i / 2) % v), z: z > 2 ? z : 0 }, geometry: { type: 'Point', coordinates: [x / 20, y / 20] } }); } }
-    map.getSource('marks').setData(FC(out));
-  } catch (e) { /* bez kreseb mapa funguje dál */ }
-}
+/* ---------- zvířata a směrovka ---------- */
 export function drawFauna() {
   if (!map || !map._nlReady || !D.fauna.length) return;
   addRose(map, D.eagle); addFauna(map, D.fauna);
@@ -213,7 +205,7 @@ function quiet() {
 /* ---------- vrstvy ---------- */
 const lazy = {};
 async function need(src, url, conv) { if (lazy[src]) return true; try { const d = await getJson(url); map.getSource(src).setData(conv ? conv(d) : d); lazy[src] = 1; return true; } catch (e) { emit('toast', t('layerFail')); return false; } }
-const GROUP = { names: [], geo: ['n-sea', 'n-land'], events: ['ev-d', 'ev-n'], borders: ['borders'], cities: ['city'], places: ['place'], resus: ['resus-f', 'resus-l'], resca: ['resca-f', 'resca-l'], relief: ['relief', 'hills'], marks: ['marks', 'shore0', 'shore1', 'shore2', 'sea', 'rose'], fauna: ['fauna'] };
+const GROUP = { names: [], geo: ['n-sea', 'n-land'], events: ['ev-d', 'ev-n'], borders: ['borders'], cities: ['city'], places: ['place'], resus: ['resus-f', 'resus-l'], resca: ['resca-f', 'resca-l'], relief: ['relief', 'hills'], fauna: ['fauna'] };
 export const layerOn = (k) => layersOn[k];
 export async function setLayer(k, v) {
   layersOn[k] = v; if (KEEP.includes(k)) store.set('layers', Object.fromEntries(KEEP.filter((x) => x !== 'relief' || !noRelief).map((x) => [x, layersOn[x]])));
@@ -267,7 +259,7 @@ export const marker = (el, p, o = {}) => new M.Marker({ element: el, ...o }).set
 
 /* ---------- start ---------- */
 export async function initMap() {
-  await Promise.all([document.fonts.load('20px "NL Label"', 'Čřá A'), document.fonts.load('20px "BC Sans Bold"', 'Čřá A ᐃ'), document.fonts.load('16px "BC Sans Italic"', 'Čřá A'), document.fonts.load('16px "BC Sans Map"', 'Čřá A')]).catch(() => {});
+  await Promise.all([document.fonts.load('20px "BC Sans Bold"', 'Čřá A ᐃ'), document.fonts.load('16px "BC Sans Italic"', 'Čřá A'), document.fonts.load('16px "BC Sans Map"', 'Čřá A')]).catch(() => {});
   if (noRelief) layersOn.relief = false;                 // rychlé zkoušení bez výškových dat
   const st = style();
   if (!layersOn.relief) st.layers.forEach((l) => { if (GROUP.relief.includes(l.id)) l.layout = { visibility: 'none' }; });
@@ -281,7 +273,7 @@ export async function initMap() {
   map.on('error', (e) => { if (e && e.sourceId === 'dem' && !demErr && !navigator.onLine) { demErr = true; emit('toast', t('offline')); } });
   await new Promise((ok) => { let d = false; const f = () => { if (!d) { d = true; ok(); } }; map.once('style.load', f); setTimeout(f, 8000); });
   map._nlReady = true;
-  addIcons(map); redraw(); addMarks(map); drawInk(); drawFauna();
+  addIcons(map); redraw(); drawFauna();
   for (const k of KEEP) if (!layersOn[k] && k !== 'names') GROUP[k].forEach((id) => map.setLayoutProperty(id, 'visibility', 'none'));
   if (layersOn.events) setLayer('events', true); if (layersOn.borders) setLayer('borders', true);
   map.on('moveend', loadTowns);

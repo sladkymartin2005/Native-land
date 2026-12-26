@@ -9,9 +9,9 @@ Interaktivní mapa domovin původních národů USA, Kanady a Mexika. Česky a a
 
 ## Co umí
 
-- Mapa průzkumníka na zeměkouli: malovaná krajina s horami, lesy, prériemi a pouštěmi, 72 národů a kultur v barvách jedenácti krajin.
+- Mapa na zeměkouli: skutečný reliéf hor i mořského dna v tlumených přírodních barvách, 72 národů a kultur v barvách jedenácti krajin.
 - Přes 31 tisíc dnešních měst a obcí, které přibývají s přiblížením, a 173 míst k objevení (historická a posvátná místa, bojiště, parky, muzea).
-- Zvířata krajiny ukrytá na mapě, každé s příběhem.
+- Siluety zvířat na mapě, po klepnutí s krátkým příběhem.
 - Tři pohledy: **Domoviny** (před vysídlením), **Dnes** (kde národy žijí teď, včetně rezervací) a **V čase** (osa od roku 1000).
 - Profil každého národa: historie, krajina a obydlí, obživa, kultura, jazyk, osobnosti, dnešek, galerie, území v čase, zdroje.
 - Hledání národů, měst i osobností a filtry podle oblasti, obživy, obydlí, jazyka a období.
@@ -19,8 +19,7 @@ Interaktivní mapa domovin původních národů USA, Kanady a Mexika. Česky a a
 - 15 příběhů krok za krokem na mapě, kterými provází orel, a události od roku 1050.
 - Let orla k náhodnému národu nebo do jedné z jedenácti krajin. V části **Objevuj → Vybrat krajinu** vidíš, kolik národů už máš v deníku. Orel dává přednost dosud neotevřeným profilům.
 - Tlačítko se čtyřmi rohy na mapě skryje ovládání. Stejným tlačítkem nebo klávesou Esc ho vrátíš. Klávesou / otevřeš hledání.
-- Otázka dne, kvíz a 25 odznaků v deníku.
-- Kvíz, porovnání dvou národů, oblíbené, náhodný národ a deník otevřených národů.
+- Otázka dne, kvíz, porovnání dvou národů, oblíbené, náhodný národ a deník otevřených národů.
 
 ## Spuštění na počítači
 
@@ -62,7 +61,7 @@ GitHub Pages a `s3.amazonaws.com` (výšky pro reliéf). Texty jsou v `js/legal.
 - **Reliéf:** [Tilezen Joerd / Mapzen Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) přes AWS Open Data. Ze stejných dat jsou hloubky moří (`scripts/build_ocean.py`) a stínování pohoří na malované mapě.
 - **Obrys Severní Ameriky, Česka a ostrova Irsko** v malých mapkách: Natural Earth (volné dílo), připravuje `scripts/build_outline.py`.
 - **Obrysy, jezera, řeky, hranice:** [Natural Earth](https://www.naturalearthdata.com) (volné dílo), připravuje `scripts/build_base.py`.
-- **Krajinné typy malovaného podkladu:** [Ecoregions 2017, RESOLVE](https://ecoregions.appspot.com), CC BY 4.0, zjednodušeno a překresleno (`scripts/build_land.py`).
+- **Krajinné typy v barvách podkladu:** [Ecoregions 2017, RESOLVE](https://ecoregions.appspot.com), CC BY 4.0, zjednodušeno a překresleno (`scripts/build_land.py`).
 - **Města a obce:** [GeoNames](https://www.geonames.org), CC BY 4.0, výběr (`scripts/build_places.py`).
 - **Siluety zvířat a znak orla:** [PhyloPic](https://www.phylopic.org), volná díla a CC0; orel Andy Wilson, ostatní autoři jsou v `content/fauna.txt` a u každého zvířete v aplikaci.
 - **Rezervace:** U.S. Census Bureau (volné dílo), Natural Resources Canada (Contains information licensed under the Open Government Licence – Canada).

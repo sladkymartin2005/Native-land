@@ -40,7 +40,7 @@ addView('story', (id) => {
 function box(s) { const p = (s.route || []).concat(s.steps.map((x) => x.p)); return [Math.min(...p.map((q) => q[0])), Math.min(...p.map((q) => q[1])), Math.max(...p.map((q) => q[0])), Math.max(...p.map((q) => q[1]))]; }
 export function gotoStep(v) {
   if (!cur) return;
-  if (v === 'end') { const r = store.get('read', []); if (!r.includes(cur.id)) { r.push(cur.id); store.set('read', r); } endStory(); open('stories'); map.goHome(); emit('progress'); return; }
+  if (v === 'end') { const r = store.get('read', []); if (!r.includes(cur.id)) { r.push(cur.id); store.set('read', r); } endStory(); open('stories'); map.goHome(); return; }
   at = Math.max(-1, Math.min(cur.steps.length - 1, +v));
   open('story', cur.id, { replace: true, det: isPhone() ? (at < 0 ? 'half' : 'mini') : 'full' });
   if (at < 0) {

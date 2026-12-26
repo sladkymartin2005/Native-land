@@ -40,7 +40,7 @@ The Mountain Shoshone hunted it high in the Rockies. From horns softened in hot 
 == orca | Kosatka | Orca | 46 | -135.4,51.6 | haida,tlingit,kwakwakawakw | c8cbec13-a69c-40d8-836b-902a6b1defcf |
 Rody Haidů, Tlingitů a Kvakiutlů ji nosí jako svůj erb, vyřezávaný na sloupech a malovaný na průčelích domů.
 Haida, Tlingit and Kwakwa̱ka̱ʼwakw families carry it as a crest, carved on poles and painted across house fronts.
-== humpback | Keporkak | Humpback whale | 34 | -130.2,45.6 -160.5,53.2 | coastsalish,aleut | 012afb33-55c3-4fc6-9ae3-3a91fda32fd5 |
+== humpback | Keporkak | Humpback whale | 48 | -130.2,45.6 -160.5,53.2 | coastsalish,aleut | fd8d3e5e-24a0-4aa2-9211-987ff86007dd |
 Za velrybami vyplouvali Makahové z mysu Flattery v kánoích z jediného cedrového kmene. Právo na lov si nechali výslovně zapsat do smlouvy z roku 1855.
 The Makah of Cape Flattery went after whales in canoes carved from a single cedar log. They had their right to hunt written into their treaty of 1855.
 == salmon | Losos | Salmon | 40 | -120.9,46.6 -127.6,54.4 | chinook,nezperce,coastsalish | 3c098bb8-4158-4777-b567-80e48049409c | xgirouxb

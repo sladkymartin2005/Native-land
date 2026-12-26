@@ -13,9 +13,8 @@ const KEYS = [
   [['lang'], ['Jazyk', 'Language'], ['Aby se aplikace příště otevřela ve stejném jazyce.', 'So the app opens in the same language next time.']],
   [['intro', 'sound'], ['Úvod s orlem a jeho zvuk', 'Eagle intro and its sound'], ['Pamatuje si, jestli je máš zapnuté.', 'Remembers whether you have them on.']],
   [['layers', 'colorBy', 'ownNames'], ['Vzhled mapy', 'Map appearance'], ['Zapnuté vrstvy, barvení území a vlastní jména národů.', 'Layers you turned on, how lands are colored, and nations’ own names.']],
-  [['seen', 'read', 'fauna', 'spots'], ['Deník', 'Journal'], ['Které národy, příběhy, zvířata a místa už máš za sebou.', 'Which nations, stories, animals and places you have visited.']],
+  [['seen', 'read', 'spots'], ['Deník', 'Journal'], ['Které národy, příběhy a místa už máš za sebou.', 'Which nations, stories and places you have visited.']],
   [['favs'], ['Oblíbené', 'Favorites'], ['Národy, které si označíš srdcem.', 'Nations you mark with a heart.']],
-  [['badges'], ['Odznaky', 'Badges'], ['Které odznaky máš a od kterého dne.', 'Which badges you have and since which day.']],
   [['best', 'daily'], ['Kvíz a otázka dne', 'Quiz and daily question'], ['Nejlepší výsledek, dnešní odpověď a počet dnů v řadě.', 'Best score, today’s answer and your run of days.']],
 ];
 /* údaje, které mohly zůstat po starších verzích aplikace */
