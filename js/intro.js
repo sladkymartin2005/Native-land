@@ -7,14 +7,17 @@ const hush = () => cry.pause();
 document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); });
 addEventListener('pagehide', hush);
 
-/* Fotka 2400×1830 je oříznutá jako object-fit: cover, zarovnaná k hornímu okraji. Hlavní štít je v y = 463.
-   Účaří nápisu leží těsně pod ním, takže hory zakrývají jen spodek písmen. */
+/* Fotka 2400×1841 je oříznutá jako object-fit: cover, zarovnaná k hornímu okraji; štít je v bodě 1354, 492.
+   Na výšku je štít uprostřed displeje. Účaří nápisu leží těsně pod ním, takže hory zakrývají jen spodek písmen. */
 function placeTitle() {
-  const W = innerWidth, H = innerHeight, s = Math.max(W / 2400, H / 1830), narrow = W / H < 0.9, el = $('intro-title');
+  const W = innerWidth, H = innerHeight, s = Math.max(W / 2400, H / 1841), narrow = W / H < 0.9, el = $('intro-title');
   el.classList.toggle('lines2', narrow);
-  const base = 535 * s, minTop = Math.max(12, H * 0.02), k = narrow ? 1.58 : 0.74;
+  const free = W - 2400 * s; $('intro').style.setProperty('--px', (free > -1 ? 50 : Math.min(100, Math.max(0, (W / 2 - (narrow ? 1354 : 1200) * s) / free * 100))).toFixed(2) + '%');
+  const base = (narrow ? 560 : 522) * s, minTop = Math.max(12, H * 0.02), k = narrow ? 1.58 : 0.74;
   const size = Math.min(narrow ? W / 3.35 : W / 5.4, narrow ? 1e4 : 345 * s, (base - minTop) / k);
-  el.style.setProperty('--fs', size.toFixed(1) + 'px'); el.style.setProperty('--ty', (base - size * k).toFixed(1) + 'px');
+  // Telefon na šířku: fotka se posune výš, aby text a tlačítko ležely na tmavých hřebenech.
+  const up = H < 500 ? Math.min(1841 * s - H, Math.max(0, base - size * k - 14)) : 0; $('intro').style.setProperty('--py', (-up).toFixed(1) + 'px');
+  el.style.setProperty('--fs', size.toFixed(1) + 'px'); el.style.setProperty('--ty', (base - size * k - up).toFixed(1) + 'px');
 }
 addEventListener('resize', placeTitle);
 

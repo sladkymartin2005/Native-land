@@ -178,7 +178,7 @@ const CREDITS = [
     [['Mapová knihovna', 'Map library'], 'MapLibre GL JS', 'bsd', 'https://maplibre.org'],
   ]],
   [['Obrázky', 'Images'], [
-    [['Fotka hor v úvodu', 'Mountains in the intro'], 'NPS / S. Tevebaugh', PD, 'https://npgallery.nps.gov/AssetDetail/daffbcbe-b7ad-4467-bfc3-946e23e06597', ['obloha prodloužená', 'sky extended']],
+    [['Fotka hor v úvodu', 'Mountains in the intro'], 'NPS / Kent Miller', PD, 'https://npgallery.nps.gov/AssetDetail/17cb11cd-47da-4f78-b511-5d7ecc99ba62', ['obloha prodloužená', 'sky extended']],
     [['Letící orel', 'Flying eagle'], 'Casey Helton', 'sa4', 'https://commons.wikimedia.org/wiki/File:Bald_eagle_-_Cannon_Beach,_Oregon,_5-2026_3.jpg', ['upraveno na pohled shora', 'reworked into a view from above']],
     [['Znak orla a ikona aplikace', 'Eagle mark and app icon'], 'Andy Wilson, PhyloPic', 'cc0', 'https://www.phylopic.org', ['silueta přebarvená a doplněná', 'silhouette recolored and extended']],
     [['Siluety zvířat', 'Animal silhouettes'], 'PhyloPic', ['volná díla a CC0, autor u každého zvířete', 'public domain and CC0, author shown with each animal'], 'https://www.phylopic.org'],
