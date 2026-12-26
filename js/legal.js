@@ -164,7 +164,7 @@ export const DOCS = Object.keys(DOC);
 const table = () => `<dl class="keys">${KEYS.map(([k, n, why]) => `<div><dt>${esc(L(n))}</dt><dd>${esc(L(why))}<code>${k.map((x) => 'nl2:' + x).join(', ')}</code></dd></div>`).join('')}</dl>`;
 const eraser = () => { const n = mine().length; return `<div class="eraser"><p>${esc(n ? t('wipeN', n) : t('wipeNone'))}</p><button type="button" class="btn danger" data-act="wipe"${n ? '' : ' disabled'}><span>${esc(t('wipeBtn'))}</span></button></div>`; };
 
-const CC = { by4: ['CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'], sa4: ['CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/'], sa3: ['CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/'], cc0: ['CC0', 'https://creativecommons.org/publicdomain/zero/1.0/'], bsd: ['BSD-3-Clause', 'https://github.com/maplibre/maplibre-gl-js/blob/main/LICENSE.txt'], ofl: ['SIL OFL 1.1', 'https://openfontlicense.org'], ogl: ['Open Government Licence – Canada', 'https://open.canada.ca/en/open-government-licence-canada'] };
+const CC = { by2: ['CC BY 2.0', 'https://creativecommons.org/licenses/by/2.0/'], by4: ['CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'], sa4: ['CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/'], sa3: ['CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/'], cc0: ['CC0', 'https://creativecommons.org/publicdomain/zero/1.0/'], bsd: ['BSD-3-Clause', 'https://github.com/maplibre/maplibre-gl-js/blob/main/LICENSE.txt'], ofl: ['SIL OFL 1.1', 'https://openfontlicense.org'], ogl: ['Open Government Licence – Canada', 'https://open.canada.ca/en/open-government-licence-canada'] };
 const PD = ['volné dílo', 'public domain'];
 /* [co], autor, licence, zdroj, [poznámka] */
 const CREDITS = [
@@ -178,7 +178,7 @@ const CREDITS = [
     [['Mapová knihovna', 'Map library'], 'MapLibre GL JS', 'bsd', 'https://maplibre.org'],
   ]],
   [['Obrázky', 'Images'], [
-    [['Fotka hor v úvodu', 'Mountains in the intro'], 'NPS / Kent Miller', PD, 'https://npgallery.nps.gov/AssetDetail/17cb11cd-47da-4f78-b511-5d7ecc99ba62', ['obloha prodloužená', 'sky extended']],
+    [['Fotka hor v úvodu', 'Mountains in the intro'], 'Keith Yahl', CC.by2, 'https://commons.wikimedia.org/wiki/File:Watchman_and_Virgin_River.jpg', ['oříznuto, barvy doladěné, na telefonu doplněná obloha', 'cropped, colors adjusted, sky extended on phones']],
     [['Letící orel', 'Flying eagle'], 'Casey Helton', 'sa4', 'https://commons.wikimedia.org/wiki/File:Bald_eagle_-_Cannon_Beach,_Oregon,_5-2026_3.jpg', ['upraveno na pohled shora', 'reworked into a view from above']],
     [['Znak orla a ikona aplikace', 'Eagle mark and app icon'], 'Andy Wilson, PhyloPic', 'cc0', 'https://www.phylopic.org', ['silueta přebarvená a doplněná', 'silhouette recolored and extended']],
     [['Siluety zvířat', 'Animal silhouettes'], 'PhyloPic', ['volná díla a CC0, autor u každého zvířete', 'public domain and CC0, author shown with each animal'], 'https://www.phylopic.org'],

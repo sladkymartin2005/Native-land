@@ -7,17 +7,17 @@ const hush = () => cry.pause();
 document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); });
 addEventListener('pagehide', hush);
 
-/* Fotka 2400×1841 je oříznutá jako object-fit: cover, zarovnaná k hornímu okraji; štít je v bodě 1354, 492.
-   Na výšku je štít uprostřed displeje. Účaří nápisu leží těsně pod ním, takže hory zakrývají jen spodek písmen. */
+/* Fotka má dva výřezy, na šířku a na výšku: [šířka, výška, štít x, štít y] (vypisuje scripts/build_intro.py).
+   Je oříznutá jako object-fit: cover, zarovnaná nahoru, na výšku se štítem uprostřed. Účaří nápisu leží těsně pod štítem,
+   takže hory zakrývají jen spodek písmen; na šířku končí nápis před stromem. Stejná podmínka jako u <picture> v index.html. */
+const PIC = { wide: [2400, 1648, 1095, 201], tall: [1130, 1507, 683, 419] }, portrait = matchMedia('(max-aspect-ratio: 1/1)');
 function placeTitle() {
-  const W = innerWidth, H = innerHeight, s = Math.max(W / 2400, H / 1841), narrow = W / H < 0.9, el = $('intro-title');
-  el.classList.toggle('lines2', narrow);
-  const free = W - 2400 * s; $('intro').style.setProperty('--px', (free > -1 ? 50 : Math.min(100, Math.max(0, (W / 2 - (narrow ? 1354 : 1200) * s) / free * 100))).toFixed(2) + '%');
-  const base = (narrow ? 560 : 522) * s, minTop = Math.max(12, H * 0.02), k = narrow ? 1.58 : 0.74;
-  const size = Math.min(narrow ? W / 3.35 : W / 5.4, narrow ? 1e4 : 345 * s, (base - minTop) / k);
-  // Telefon na šířku: fotka se posune výš, aby text a tlačítko ležely na tmavých hřebenech.
-  const up = H < 500 ? Math.min(1841 * s - H, Math.max(0, base - size * k - 14)) : 0; $('intro').style.setProperty('--py', (-up).toFixed(1) + 'px');
-  el.style.setProperty('--fs', size.toFixed(1) + 'px'); el.style.setProperty('--ty', (base - size * k - up).toFixed(1) + 'px');
+  const tall = portrait.matches, [w, h, x, y] = PIC[tall ? 'tall' : 'wide'], W = innerWidth, H = innerHeight, s = Math.max(W / w, H / h), el = $('intro-title');
+  el.classList.toggle('lines2', tall);
+  const free = W - w * s, px = free > -1 ? 50 : Math.min(100, Math.max(0, (W / 2 - x * s) / free * 100)), cx = x * s + free * px / 100;
+  $('intro').style.setProperty('--px', px.toFixed(2) + '%');
+  const base = (y + (tall ? 44 : 46)) * s, minTop = Math.max(10, H * 0.02), k = tall ? 1.58 : 0.74, size = Math.min(tall ? W / 3.35 : 256 * s, (base - minTop) / k);
+  el.style.setProperty('--fs', size.toFixed(1) + 'px'); el.style.setProperty('--ty', (base - size * k).toFixed(1) + 'px'); el.style.setProperty('--tx', (tall ? 0 : cx - W / 2).toFixed(1) + 'px');
 }
 addEventListener('resize', placeTitle);
 

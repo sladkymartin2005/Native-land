@@ -56,9 +56,9 @@
 
   <!-- Úvod: nápis je mezi oblohou a horami, takže vrcholky zakrývají jeho spodní část. Prohlížeče pustí zvuk až po klepnutí. -->
   <div id="intro">
-    <img class="intro-bg" src="media/intro-denali.webp" alt="">
+    <picture><source media="(max-aspect-ratio: 1/1)" srcset="media/intro-tall.webp"><img class="intro-bg" src="media/intro-wide.webp" alt=""></picture>
     <h1 id="intro-title"><span>Native</span> <span>Land</span></h1>
-    <img class="intro-fg" src="media/intro-denali-front.webp" alt="">
+    <picture><source media="(max-aspect-ratio: 1/1)" srcset="media/intro-tall-front.webp"><img class="intro-fg" src="media/intro-wide-front.webp" alt=""></picture>
     <div class="intro-cta">
       <p id="intro-sub"></p>
       <button id="intro-go" type="button"></button>
