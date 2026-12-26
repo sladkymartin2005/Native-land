@@ -22,7 +22,7 @@ tomatl = rajče (odtud tomato) = tomato
 tlazohcamati = děkuji = thank you
 [lidé]
 Nezahualcoyotl | 1402–1472 | vládce Texcoca, básník a stavitel | ruler of Texcoco, poet and builder
-Moctezuma II. (Motecuhzoma Xocoyotzin) | asi 1466–1520 | vládce v době příchodu Cortése | ruler when Cortés arrived
+Moctezuma II. (Motecuhzoma Xocoyotzin) || Moctezuma II (Motecuhzoma Xocoyotzin) | asi 1466–1520 | vládce v době příchodu Cortése | ruler when Cortés arrived
 Cuauhtémoc | asi 1497–1525 | poslední vládce Tenochtitlánu | last ruler of Tenochtitlan
 Malintzin (Malinche) | asi 1500–1529 | zotročená Nahuyanka, Cortésova tlumočnice | enslaved Nahua woman, Cortés’s interpreter
 Luz Jiménez | 1897–1965 | vypravěčka a modelka Diega Rivery | storyteller and model for Diego Rivera
@@ -95,7 +95,7 @@ nakichani = ahoj, jak se máš = hello, how are you
 diosï meiamu = děkuji = thank you
 [lidé]
 Tariácuri | 14. století | zakladatel říše | founder of the empire
-Tangaxuan II. | zemř. 1530 | poslední vládce | last ruler
+Tangaxuan II. || Tangaxuan II | zemř. 1530 | poslední vládce | last ruler
 Eréndira | 16. století | podle pověsti kněžna, která bojovala na koni proti Španělům | princess who, legend says, fought the Spanish on horseback
 [dnes]
 Obec Cherán roku 2011 vyhnala ozbrojené dřevorubce i politiky a od té doby si vládne sama podle tradičního práva. Les znovu vysázeli.
@@ -129,7 +129,7 @@ guelaguetza = vzájemná pomoc, dar = mutual help, gift
 [lidé]
 Cosijoeza | asi 1450–1529 | vládce, který odolal Aztékům | ruler who withstood the Aztecs
 Benito Juárez | 1806–1872 | prezident Mexika, který porazil francouzskou intervenci | president of Mexico who defeated the French intervention
-Natalia Toledo | nar. 1967 | básnířka píšící zapotécky a španělsky | poet writing in Zapotec and Spanish
+Natalia Toledo | nar. 1968 | básnířka píšící zapotécky a španělsky | poet writing in Zapotec and Spanish
 [dnes]
 Žijí v Oaxace, ve městě Mexiko i v Los Angeles. V Sierra Norte spravují obce společně své lesy, což je vzorem pro celý svět.
 They live in Oaxaca, Mexico City and Los Angeles. In the Sierra Norte communities manage their forests in common, a model for the world.
@@ -160,8 +160,8 @@ Mixtec, tu’un savi, has many varieties and about half a million speakers. It i
 [slova]
 savi = déšť = rain
 [lidé]
-Eight Deer (Osm Jelen, Jaguáří spár) | 1063–1115 | dobyvatel, hrdina kodexů | conqueror and hero of the codices
-Six Monkey (Šest Opice) | 11. století | vládkyně a válečnice | queen and warrior
+Eight Deer (Osm Jelen, Jaguáří spár) || Eight Deer Jaguar Claw | 1063–1115 | dobyvatel, hrdina kodexů | conqueror and hero of the codices
+Six Monkey (Šest Opice) || Six Monkey | 11. století | vládkyně a válečnice | queen and warrior
 Yalitza Aparicio | nar. 1993 | herečka nominovaná na Oscara za film Roma | actress nominated for an Oscar for “Roma”
 [dnes]
 V Mexiku žije kolem 800 tisíc Mixtéků. Mnoho rodin odchází za prací do Baja California, Kalifornie a New Yorku, odkud posílají peníze domů na slavnosti a opravy.
@@ -191,7 +191,7 @@ In San Pablito, amate paper is still beaten by hand from bark. The colorful anim
 Hñähñu patří k otomangským jazykům a má asi 300 tisíc mluvčích. Je tónový a má několik nářečí, která si navzájem dobře nerozumějí.
 Hñähñu is an Oto-Manguean language with about 300,000 speakers. It is tonal and has several varieties that are not always mutually intelligible.
 [lidé]
-Conín (Fernando de Tapia) | asi 1486–1571 | zakladatel Querétara | founder of Querétaro
+Conín (Fernando de Tapia) | 16. století | zakladatel Querétara | founder of Querétaro
 [dnes]
 Žijí ve státech Hidalgo, México, Querétaro, Puebla a Veracruz. Mnoho rodin z Mezquitalu pracuje v USA, zejména na Floridě.
 They live in the states of Hidalgo, México, Querétaro, Puebla and Veracruz. Many Mezquital families work in the United States, especially Florida.
@@ -222,7 +222,7 @@ Totonac and its relative Tepehua form a language family of their own. More than 
 [slova]
 xanat = květ (jméno pro vanilku) = flower (a name for vanilla)
 [lidé]
-Xicomecoatl (Tlustý náčelník) | 16. století | vládce Cempoaly, Cortésův spojenec | ruler of Cempoala and ally of Cortés
+Xicomecoatl (Tlustý náčelník) || Xicomecoatl (the “Fat Chief”) | 16. století | vládce Cempoaly, Cortésův spojenec | ruler of Cempoala and ally of Cortés
 Juan Simbrón | asi 1916–2015 | starší, který hájil zemědělce a tradice z Papantly | elder who defended the farmers and traditions of Papantla
 [dnes]
 Kolem 400 tisíc lidí žije ve Veracruzu a Pueble. Centrum původních umění u El Tajínu učí mladé hrnčířství, léčitelství i let voladores.

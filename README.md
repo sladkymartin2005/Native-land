@@ -51,6 +51,7 @@ Po každé změně zvyš číslo ve `version.json`. Otevřené aplikace se pak s
 - **Rezervace:** U.S. Census Bureau (volné dílo), Natural Resources Canada (Open Government Licence – Canada).
 - **Mapová knihovna:** [MapLibre GL JS](https://maplibre.org) (BSD-3).
 - **Písma:** Grenze (Omnibus-Type) a BC Sans (Province of British Columbia), obě SIL OFL 1.1.
+- **Díla v galeriích národů:** [The Metropolitan Museum of Art](https://www.metmuseum.org), [The Cleveland Museum of Art](https://www.clevelandart.org), [Art Institute of Chicago](https://www.artic.edu) (CC0) a [Minneapolis Institute of Art](https://collections.artsmia.org) (volná díla). Autor, licence a odkaz u každého snímku jsou v `data/gallery.json` a v aplikaci.
 - **Kresby krajin, obydlí a ikony:** vytvořené pro tuto aplikaci (`js/art.js`).
 - **Orel:** Casey Helton, [Bald eagle, Cannon Beach](https://commons.wikimedia.org/wiki/File:Bald_eagle_-_Cannon_Beach,_Oregon,_5-2026_3.jpg), CC BY-SA 4.0, upraveno na pohled shora (`scripts/eagle_topview.py`).
 - **Hudba:** Ron Perry, indiánská flétna: [Prayer Song](https://archive.org/details/RonPerry-PrayerSonglekom), [Awakening](https://archive.org/details/RonPerry-awakening), [Variation](https://archive.org/details/RonPerryvariation), CC BY-NC-SA 3.0 (jen nekomerční použití), upraveno.

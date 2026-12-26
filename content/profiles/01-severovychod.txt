@@ -126,7 +126,7 @@ wetu = dům = house
 [lidé]
 Massasoit (Ousamequin) | asi 1581–1661 | sachem, který uzavřel mír s Plymouthem | sachem who made peace with Plymouth
 Tisquantum (Squanto) | asi 1585–1622 | Patuxet unesený do Evropy, později tlumočník osadníků | Patuxet man kidnapped to Europe, later the settlers’ interpreter
-Metacom (král Filip) | asi 1638–1676 | vůdce povstání proti koloniím | leader of the uprising against the colonies
+Metacom (král Filip) || Metacom (King Philip) | asi 1638–1676 | vůdce povstání proti koloniím | leader of the uprising against the colonies
 Weetamoo | asi 1635–1676 | ženská sachem kmene Pocasset | woman sachem of the Pocasset
 [dnes]
 Federálně uznané jsou dva kmeny: Mashpee na mysu Cod a Aquinnah na ostrově Martha’s Vineyard. V Plymouthu mnoho lidí drží na Den díkůvzdání od roku 1970 Národní den smutku.
@@ -226,7 +226,7 @@ Powhatan was an Eastern Algonquian language that fell silent by the end of the 1
 mockasin = bota (odtud mokasín) = shoe (the source of “moccasin”)
 aroughcun = mýval (odtud anglické raccoon) = raccoon
 [lidé]
-Wahunsenacah (Pauhatan) | asi 1547–1618 | vládce asi třiceti kmenů | ruler of about thirty tribes
+Wahunsenacah (Pauhatan) || Wahunsenacah (Powhatan) | asi 1547–1618 | vládce asi třiceti kmenů | ruler of about thirty tribes
 Pocahontas (Matoaka) | asi 1596–1617 | dcera Wahunsenacaha, zemřela v Anglii | daughter of Wahunsenacah, died in England
 Opechancanough | asi 1554–1646 | vůdce odporu v letech 1622 a 1644 | leader of the resistance in 1622 and 1644
 [dnes]
@@ -294,7 +294,7 @@ The Myaamia language had no speakers from the 1960s. The linguist David Costa an
 aya = ahoj = hello
 neewe = děkuji = thank you
 [lidé]
-Little Turtle (Mihšihkinaahkwa, Malá Želva) | asi 1747–1812 | vojevůdce a později zastánce míru | war leader and later advocate of peace
+Little Turtle (Mihšihkinaahkwa, Malá Želva) || Little Turtle (Mihšihkinaahkwa) | asi 1747–1812 | vojevůdce a později zastánce míru | war leader and later advocate of peace
 Frances Slocum (Maconaquah) | 1773–1847 | dcera kvakerů, která po únosu zůstala doživotně s Miamii | Quaker child who was captured and chose to stay with the Miami for life
 Daryl Baldwin | nar. 1962 | oživovatel jazyka, držitel ceny MacArthurovy nadace | language revitalizer and MacArthur Fellow
 [dnes]
@@ -330,7 +330,7 @@ miigwech = děkuji = thank you
 manoomin = divoká rýže = wild rice
 [lidé]
 Buffalo (Kechewaishke) | asi 1759–1855 | náčelník, který v devadesáti letech dojel do Washingtonu a zastavil vysídlení | chief who traveled to Washington in his nineties and halted removal
-Norval Morrisseau | 1931–2007 | malíř, zakladatel woodlandské školy | painter, founder of the Woodland school
+Norval Morrisseau | 1932–2007 | malíř, zakladatel woodlandské školy | painter, founder of the Woodland school
 Winona LaDuke | nar. 1959 | ekonomka a obhájkyně půdy a divoké rýže | economist and defender of land and wild rice
 Louise Erdrich | nar. 1954 | spisovatelka, nositelka Pulitzerovy ceny | novelist and Pulitzer Prize winner
 [dnes]
@@ -399,7 +399,7 @@ pinagigi = děkuji = thank you
 [lidé]
 Red Bird | asi 1788–1828 | vůdce povstání z roku 1827, který se obětoval, aby zabránil válce | leader of the 1827 uprising who gave himself up to prevent war
 Mountain Wolf Woman | 1884–1960 | vypravěčka jedné z prvních autobiografií indiánské ženy | narrator of one of the first autobiographies of a Native woman
-Mitchell Red Cloud Jr. | 1924–1950 | hrdina korejské války, držitel Medaile cti | Korean War hero and Medal of Honor recipient
+Mitchell Red Cloud Jr. | 1925–1950 | hrdina korejské války, držitel Medaile cti | Korean War hero and Medal of Honor recipient
 [dnes]
 Ho-Chunk Nation ve Wisconsinu má asi 8 tisíc občanů a půdu roztroušenou ve více než třinácti okresech. Winnebago Tribe má rezervaci v Nebrasce. Oba národy vrací na svou půdu bizony.
 The Ho-Chunk Nation in Wisconsin has about 8,000 citizens and land scattered over more than thirteen counties. The Winnebago Tribe has a reservation in Nebraska. Both nations are bringing bison back to their land.

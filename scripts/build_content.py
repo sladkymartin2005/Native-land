@@ -88,7 +88,7 @@ for fn in sorted(glob.glob(f'{R}/content/profiles/*.txt')):
                 c['words'], e['words'] = [[x[0], x[1]] for x in w], [[x[0], x[2]] for x in w]
             elif k == 'lidé':
                 w = [[x.strip() for x in l.split(' | ')] for l in v]; assert all(len(x) == 4 for x in w), (i, w)
-                c['people'], e['people'] = [x[:3] for x in w], [[x[0], years_en(x[1]), x[3]] for x in w]
+                c['people'], e['people'] = [[x[0].split(' || ')[0], *x[1:3]] for x in w], [[x[0].split(' || ')[-1], years_en(x[1]), x[3]] for x in w]   # jméno: „česky || anglicky“, když se liší
             elif k == 'odkazy': c['links'] = e['links'] = [[x.strip() for x in l.split(' = ', 1)] for l in v]
             else: raise SystemExit(f'{i}: neznámá část [{k}]')
         for k in ('history', 'land', 'food', 'culture', 'language', 'today', 'facts'): assert k in c, (i, k)

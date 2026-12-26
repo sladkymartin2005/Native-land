@@ -23,9 +23,9 @@ mitákuye oyásʼiŋ = všichni jsme příbuzní = all are related
 pilámaya = děkuji = thank you
 thípi = obydlí (odtud týpí) = dwelling (the source of “tipi”)
 [lidé]
-Red Cloud (Maȟpíya Lúta, Rudý oblak) | 1822–1909 | přiměl USA opustit pevnosti na Bozemanově stezce | forced the US to abandon its forts on the Bozeman Trail
-Sitting Bull (Tȟatȟáŋka Íyotake, Sedící býk) | asi 1831–1890 | vůdce a duchovní Hunkpapů | Hunkpapa leader and holy man
-Crazy Horse (Tȟašúŋke Witkó, Splašený kůň) | asi 1840–1877 | oglalský válečník, podle všeho nikdy nefotografovaný | Oglala warrior, apparently never photographed
+Red Cloud (Maȟpíya Lúta, Rudý oblak) || Red Cloud (Maȟpíya Lúta) | 1822–1909 | přiměl USA opustit pevnosti na Bozemanově stezce | forced the US to abandon its forts on the Bozeman Trail
+Sitting Bull (Tȟatȟáŋka Íyotake, Sedící býk) || Sitting Bull (Tȟatȟáŋka Íyotake) | asi 1831–1890 | vůdce a duchovní Hunkpapů | Hunkpapa leader and holy man
+Crazy Horse (Tȟašúŋke Witkó, Splašený kůň) || Crazy Horse (Tȟašúŋke Witkó) | asi 1840–1877 | oglalský válečník, podle všeho nikdy nefotografovaný | Oglala warrior, apparently never photographed
 Zitkala-Ša | 1876–1938 | spisovatelka a bojovnice za občanská práva | writer and campaigner for citizenship rights
 [dnes]
 Žijí v rezervacích Severní a Jižní Dakoty, Minnesoty, Nebrasky a Montany a v Manitobě a Saskatchewanu. Odškodnění za Black Hills přiznané roku 1980 odmítají převzít, protože chtějí zpět půdu. Peníze s úroky už přesáhly miliardu dolarů.
@@ -57,7 +57,7 @@ Cheyenne is an Algonquian language. Only a few hundred people in Montana and Okl
 [slova]
 néá'eše = děkuji = thank you
 [lidé]
-Black Kettle (Mo'ohtavetoo'o, Černý kotlík) | asi 1803–1868 | mírový náčelník, který přežil Sand Creek a padl na Washitě | peace chief who survived Sand Creek and died on the Washita
+Black Kettle (Mo'ohtavetoo'o, Černý kotlík) || Black Kettle (Mo'ohtavetoo'o) | asi 1803–1868 | mírový náčelník, který přežil Sand Creek a padl na Washitě | peace chief who survived Sand Creek and died on the Washita
 Dull Knife (Vóóhéhéve, Morning Star) | asi 1810–1883 | vedl část lidí na útěku z Oklahomy | led part of the people in the flight from Oklahoma
 Little Wolf (Ó'kôhómôxháahketa) | asi 1820–1904 | dovedl druhou skupinu až do Montany | brought the other group home to Montana
 Suzan Shown Harjo | nar. 1945 | spisovatelka a obhájkyně práv, nositelka Medaile svobody | writer, rights advocate and Medal of Freedom recipient
@@ -159,8 +159,8 @@ Kiowa is related to the languages of the Rio Grande Pueblos, a link scholars hav
 [slova]
 àhô = děkuji = thank you
 [lidé]
-Dohäsan | asi 1785–1866 | hlavní náčelník po více než třicet let | principal chief for more than thirty years
-Satanta (Sétʼtàiñ:dè, Bílý medvěd) | asi 1820–1878 | válečný náčelník a řečník | war chief and orator
+Dohäsan | asi 1790–1866 | hlavní náčelník po více než třicet let | principal chief for more than thirty years
+Satanta (Sétʼtàiñ:dè, Bílý medvěd) || Satanta (Sétʼtàiñ:dè, White Bear) | asi 1815–1878 | válečný náčelník a řečník | war chief and orator
 Silver Horn | 1860–1940 | malíř, autor více než tisíce kreseb | artist who made more than a thousand drawings
 N. Scott Momaday | 1934–2024 | spisovatel, první indiánský držitel Pulitzerovy ceny za beletrii | novelist, first Native American winner of the Pulitzer Prize for Fiction
 [dnes]
@@ -294,7 +294,7 @@ Osage is a Siouan language close to Omaha and Kansa. The last first-language spe
 [slova]
 haⁿ = ahoj = hello
 [lidé]
-Pawhuska (Bílé vlasy) | asi 1763–1832 | hlavní náčelník, podle něhož se jmenuje hlavní město národa | principal chief after whom the nation’s capital is named
+Pawhuska (Bílé vlasy) || Pawhuska (White Hair) | asi 1763 – asi 1809 | hlavní náčelník, podle něhož se jmenuje hlavní město národa | principal chief after whom the nation’s capital is named
 Mollie Kyle (Burkhart) | 1886–1937 | žena, která přežila vraždy celé své rodiny | woman who survived the murders of her family
 Maria Tallchief | 1925–2013 | první velká americká primabalerína | America’s first major prima ballerina
 Charles Curtis | 1860–1936 | viceprezident USA, potomek Kansů, Osedžů a Potavatomiů | US vice president of Kaw, Osage and Potawatomi descent
@@ -359,7 +359,7 @@ Nakoda is a Siouan language close to Lakota. Assiniboine has only a few dozen el
 [slova]
 pinámaya = děkuji = thank you
 [lidé]
-Wi-jún-jon (Světlo) | asi 1796–1835 | navštívil roku 1832 Washington; jeho vyprávění mu doma nevěřili | visited Washington in 1832; people at home did not believe his stories
+Wi-jún-jon (Světlo) || Wi-jún-jon (The Light) | asi 1796–1835 | navštívil roku 1832 Washington; jeho vyprávění mu doma nevěřili | visited Washington in 1832; people at home did not believe his stories
 Cuwiknak eyaku (The Man Who Took the Coat) | 19. století | náčelník z Cypress Hills, který roku 1877 přistoupil ke smlouvě č. 4 | leader from the Cypress Hills who joined Treaty 4 in 1877
 [dnes]
 Žijí v rezervacích Fort Peck a Fort Belknap v Montaně, v Saskatchewanu a Albertě. Ve Fort Pecku a Fort Belknapu se pasou bizoni z Yellowstonu.

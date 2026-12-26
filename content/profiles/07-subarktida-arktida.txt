@@ -20,7 +20,7 @@ Cree is a chain of dialects from Alberta to Labrador and, with nearly 100,000 sp
 tānisi = ahoj, jak se máš = hello, how are you
 kinanāskomitin = děkuji ti = thank you
 [lidé]
-Big Bear (Mistahi-maskwa, Velký medvěd) | asi 1825–1888 | náčelník, který žádal lepší smlouvu | chief who demanded a better treaty
+Big Bear (Mistahi-maskwa, Velký medvěd) || Big Bear (Mistahi-maskwa) | asi 1825–1888 | náčelník, který žádal lepší smlouvu | chief who demanded a better treaty
 Poundmaker (Pîhtokahanapiwiyin) | asi 1842–1886 | náčelník a zastánce míru | chief and advocate of peace
 Tomson Highway | nar. 1951 | dramatik a klavírista | playwright and pianist
 [dnes]
@@ -120,7 +120,7 @@ Dinjii Zhuh K’yàa is an Athabaskan language with about 400 fluent speakers in
 mahsì’ choo = děkuji = thank you
 vadzaih = karibu = caribou
 [lidé]
-Sarah James | nar. 1944 | mluvčí za ochranu arktického útočiště | spokesperson for protecting the Arctic Refuge
+Sarah James | nar. 1946 | mluvčí za ochranu arktického útočiště | spokesperson for protecting the Arctic Refuge
 Velma Wallis | nar. 1960 | spisovatelka, autorka knihy Dvě staré ženy | novelist, author of “Two Old Women”
 Edith Josie | 1921–2010 | psala z Old Crow sloupek Here Are the News | wrote the column “Here Are the News” from Old Crow
 [dnes]

@@ -107,9 +107,16 @@ export function neighbors(n) {
   const a = mainT(n);
   return D.nations.filter((x) => x !== n && (x.era === 'ancient') === (n.era === 'ancient')).map((x) => ({ x, d: Math.min(dist(a.center, mainT(x).center) - Math.sqrt(mainT(x).area / Math.PI) - Math.sqrt(a.area / Math.PI), 1e9) })).sort((p, q) => p.d - q.d).slice(0, 5).map((p) => p.x);
 }
+const PLACES = [['metmuseum.org', 'Metropolitní muzeum v New Yorku', 'The Metropolitan Museum of Art'], ['clevelandart.org', 'Clevelandské muzeum umění', 'The Cleveland Museum of Art'], ['artic.edu', 'Institut umění v Chicagu', 'Art Institute of Chicago'], ['artsmia.org', 'Institut umění v Minneapolis', 'Minneapolis Institute of Art'], ['loc.gov', 'Knihovna Kongresu', 'Library of Congress'], ['nps.gov', 'Správa národních parků USA', 'US National Park Service'], ['', 'Wikimedia Commons', 'Wikimedia Commons']];
+/* kdo snímek nebo dílo vytvořil, kde je uložené a pod jakou licencí */
+export function credit(p) {
+  const m = PLACES.find((x) => p.s.includes(x[0])), a = Array.isArray(p.a) ? L(p.a) : p.a, l = p.l === 'CC0' ? 'CC0' : p.l === 'Public Domain' ? t('pubdom') : p.l;
+  return { who: a[0].toUpperCase() + a.slice(1), place: L([m[1], m[2]]), lic: l };
+}
+const pic = (id, i, extra) => { const p = D.gallery[id][i], c = credit(p); return `<figure style="--r:${(p.w / p.h).toFixed(2)}"><button type="button" data-photo="${id}:${i}"><img src="data/gallery/${esc(p.f)}?v=${V}" alt="${esc(L(p.t))}" width="${p.w}" height="${p.h}" loading="lazy"></button><figcaption>${extra ? `<b>${esc(extra)}</b>` : ''}${esc(L(p.t))}<small>${esc(c.who)}, ${esc(c.place)}, ${esc(c.lic)}</small></figcaption></figure>`; };
 export function gallery(id) {
   const g = D.gallery[id] || []; if (!g.length) return '';
-  return `<div class="hs gal">${g.map((p, i) => `<figure><button type="button" data-photo="${id}:${i}"><img src="data/gallery/${esc(p.f)}?v=${V}" alt="${esc(L(p.t))}" width="${p.w}" height="${p.h}" loading="lazy"></button><figcaption>${esc(L(p.t))}<small>${esc(p.a)}, ${esc(p.l)}</small></figcaption></figure>`).join('')}</div>`;
+  return `<div class="hs gal">${g.map((p, i) => pic(id, i)).join('')}</div>`;
 }
 addView('nation', (id) => {
   const n = nation(id); if (!n) return { title: '', html: `<p class="empty">${esc(t('nothing'))}</p>` };
@@ -159,15 +166,15 @@ addView('nation', (id) => {
 /* ---------- oblast a jazyková rodina ---------- */
 const only = (k, v) => btn('btn line', `data-only="${k}" data-v="${v}"`, 'mountain', t('showOnly'));
 addView('region', (r) => {
-  const ns = D.nations.filter((n) => n.region === r).sort(byName), x = (D.topics.regions || {})[r] || {};
+  const ns = D.nations.filter((n) => n.region === r).sort(byName), works = ns.filter((n) => (D.gallery[n.id] || []).length), x = (D.topics.regions || {})[r] || {};
   return { title: L(D.regions[r].name), tab: 'explore', hero: true, pig: PIGMENT[r], html: `<header class="hero" data-mini>${scene(r, null, r + 'x')}<div class="hero-t"><h2>${esc(L(D.regions[r].name))}</h2><p>${esc(t('nN', ns.length))}</p></div></header>
     <div class="body">${x.text ? L(x.text).map((p, i) => `<p${i ? '' : ' class="lead"'}>${esc(p)}</p>`).join('') : ''}
-    <p class="pigm"><i></i><span><b>${esc(L(PIGNAME[r]))}</b>${x.pigment ? esc(L(x.pigment)) : esc(t('pigment'))}</span></p>${only('region', r)}
+    <p class="pigm"><i></i><span><b>${esc(L(PIGNAME[r]))}</b>${x.pigment ? esc(L(x.pigment)) : esc(t('pigment'))}</span></p>${only('region', r)}${works.length ? `<section class="sec bleed"><h3>${esc(t('worksH'))}</h3><div class="hs gal">${works.map((n) => pic(n.id, 0, nName(n))).join('')}</div></section>` : ''}
     <section class="sec"><h3>${esc(t('nationsIn'))}</h3>${list(ns)}</section></div>` };
 });
 addView('family', (f) => {
   const F = D.families[f], ns = D.nations.filter((n) => n.family === f).sort(byName), x = (D.topics.families || {})[f] || {};
-  return { title: L(F.name), tab: 'explore', html: `<div class="body top"><h2 class="big"><i class="dot" style="background:${esc(F.color)}"></i>${esc(L(F.name))}</h2>${x.text ? paras(L(x.text)) : ''}${only('family', f)}<section class="sec"><h3>${esc(t('nationsFam'))}</h3>${list(ns)}</section></div>` };
+  return { title: L(F.name), tab: 'explore', html: `<div class="body top"><p class="kick">${esc(t('fFamily'))}</p><h2 class="big"><i class="dot" style="background:${esc(F.color)}"></i>${esc(L(F.name))}</h2>${x.text ? paras(L(x.text)) : ''}${only('family', f)}<section class="sec"><h3>${esc(t('nationsFam'))}</h3>${list(ns)}</section></div>` };
 });
 
 /* ---------- Kdo tu žil? ---------- */
@@ -236,5 +243,5 @@ addView('about', () => {
   const ph = Object.entries(D.gallery).flatMap(([id, g]) => g.map((p) => ({ id, p })));
   return { title: t('aboutH'), html: `<div class="body top prose"><h2 class="big">${esc(t('aboutH'))}</h2>${t('about')}
     <h3>${esc(t('sourcesH'))}</h3><ul>${D.sources[S.lang].map((s) => `<li>${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>` : esc(s.name)}${s.note ? '. ' + esc(s.note[0].toUpperCase() + s.note.slice(1)) : ''}</li>`).join('')}</ul>
-    ${ph.length ? `<h3>${esc(t('photosH'))}</h3><ul class="small">${ph.map(({ id, p }) => `<li>${esc(nName(nation(id)))}: <a href="${esc(p.s)}" target="_blank" rel="noopener">${esc(L(p.t))}</a>. ${esc(p.a)}, ${esc(p.l)}</li>`).join('')}</ul>` : ''}</div>` };
+    ${ph.length ? `<h3>${esc(t('photosH'))}</h3><ul class="small">${ph.map(({ id, p }) => `<li>${esc(nName(nation(id)))}: <a href="${esc(p.s)}" target="_blank" rel="noopener">${esc(L(p.t))}</a>. ${esc(credit(p).who)}, ${esc(credit(p).place)}, ${esc(credit(p).lic)}</li>`).join('')}</ul>` : ''}</div>` };
 });
