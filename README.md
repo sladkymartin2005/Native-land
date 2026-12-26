@@ -11,7 +11,7 @@ Interaktivní mapa domovin původních národů USA, Kanady a Mexika. Česky a a
 
 - Mapa jako zeměkoule s reliéfem hor i mořského dna, 72 národů a kultur v barvách jedenácti krajin.
 - Tři pohledy: **Domoviny** (před vysídlením), **Dnes** (kde národy žijí teď, včetně rezervací) a **V čase** (osa od roku 1000).
-- Profil každého národa: historie, krajina a obydlí, obživa, kultura, jazyk, osobnosti, dnešek, území v čase, zdroje.
+- Profil každého národa: historie, krajina a obydlí, obživa, kultura, jazyk, osobnosti, dnešek, galerie, vlajka, území v čase, zdroje.
 - Hledání národů, měst i osobností a filtry podle oblasti, obživy, obydlí, jazyka a období.
 - „Kdo tu žil?“ pro libovolné místo nebo město.
 - Příběhy krok za krokem na mapě a události od roku 1050.

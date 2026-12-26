@@ -161,7 +161,7 @@ export async function setLayer(k, v) {
   GROUP[k].forEach((id) => map.setLayoutProperty(id, 'visibility', layersOn[k] ? 'visible' : 'none'));
   if (k === 'names') refresh();
 }
-function set3d(v) { map.setTerrain(v ? { source: 'dem', exaggeration: 1.6 } : null); map.easeTo({ pitch: v ? 52 : 0, bearing: 0, duration: calm() ? 0 : 900 }); }
+function set3d(v) { if (v && !map.getSource('dem3d')) map.addSource('dem3d', map.getStyle().sources.dem); map.setTerrain(v ? { source: 'dem3d', exaggeration: 1.6 } : null); map.easeTo({ pitch: v ? 52 : 0, bearing: 0, duration: calm() ? 0 : 900 }); }
 
 /* ---------- pohyb kamery ---------- */
 export function homeView() {

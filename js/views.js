@@ -8,6 +8,9 @@ import * as map from 'nl/map';
 const go = (name, arg) => `data-go="${name}"${arg != null ? ` data-arg="${esc(arg)}"` : ''}`;
 const btn = (cls, attrs, ic, label) => `<button type="button" class="${cls}" ${attrs}>${ic ? icon(ic) : ''}${label ? `<span>${esc(label)}</span>` : ''}</button>`;
 const pigStyle = (r) => { const p = PIGMENT[r]; return `--pig:${p.c};--pig-deep:${p.deep};--pig-soft:${p.soft}`; };
+const cap1 = (s) => s[0].toUpperCase() + s.slice(1);
+/* autor a licence vlajky */
+export const flagBy = (f) => [f.author && cap1(Array.isArray(f.author) ? L(f.author) : f.author), f.license && (/^public domain$/i.test(f.license) ? t('pubdom') : f.license)].filter(Boolean).map(esc).join(', ');
 const flagImg = (n) => (n.flag ? `<img src="data/${esc(n.flag.original_file || n.flag.file)}?v=${V}" alt="" loading="lazy">` : '');
 const nationScene = (n) => scene(n.region, n.art, n.id);
 const ext = (url, label) => `<a class="ext" href="${esc(url)}" target="_blank" rel="noopener">${esc(label)}${icon('link')}</a>`;
@@ -157,7 +160,7 @@ addView('nation', (id) => {
       ${st.length ? sec('st', t('inStories'), st.map(storyRow).join('')) : ''}
       ${sec('near', t('near'), `<div class="hs ncards">${near.map((x) => card(x)).join('')}</div>`, 'bleed')}
       ${kin.length ? sec('kin', t('kin'), `<div class="chips cut" data-cut="8">${kin.sort(byName).map((x) => `<button type="button" class="chip" ${go('nation', x.id)}>${esc(nName(x))}</button>`).join('')}</div>`) : ''}
-      ${sec('flag', t('flagOf'), n.flag ? `<button type="button" class="flag" data-flag="${id}">${flagImg(n)}</button><p class="note">${esc(L(n.flag.caption))}. ${esc(n.flag.author || '')}${n.flag.license ? `, ${esc(n.flag.license)}` : ''}, <a href="${esc(n.flag.source || 'https://commons.wikimedia.org')}" target="_blank" rel="noopener">Wikimedia Commons</a></p>` : `<p class="note">${esc(L(n.flagNote) || t('noFlag'))}</p>`)}
+      ${sec('flag', t('flagOf'), n.flag ? `<button type="button" class="flag" data-flag="${id}">${flagImg(n)}</button><p class="note">${esc(L(n.flag.caption))}. ${flagBy(n.flag)}, <a href="${esc(n.flag.source || 'https://commons.wikimedia.org')}" target="_blank" rel="noopener">Wikimedia Commons</a></p>` : `<p class="note">${esc(L(n.flagNote) || t('noFlag'))}</p>`)}
       ${sec('src', t('secSources'), `<p class="exts">${n.wiki.cs ? ext('https://cs.wikipedia.org/wiki/' + encodeURIComponent(n.wiki.cs.replace(/ /g, '_')), t('wikiCs')) : ''}${n.wiki.en ? ext('https://en.wikipedia.org/wiki/' + encodeURIComponent(n.wiki.en.replace(/ /g, '_')), t('wikiEn')) : ''}</p><p>${btn('lnk', go('about'), 'info', t('aboutBtn'))}</p>`)}
       </div>`,
     after: cut,

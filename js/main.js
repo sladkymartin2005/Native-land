@@ -4,7 +4,7 @@ import { icon, scene, PIGMENT } from 'nl/art';
 import { FLAGS, ECO, ECOLOR } from 'nl/strings';
 import * as map from 'nl/map';
 import { initPanel, open, close, back, rerender, current, setDetent, detent, layout, stack, addView } from 'nl/panel';
-import { credit, dayNation, nextDay, randomNation, frameFilter, swRow } from 'nl/views';
+import { credit, flagBy, dayNation, nextDay, randomNation, frameFilter, swRow } from 'nl/views';
 import { setMode, renderTime, setYear } from 'nl/time';
 import { gotoStep, endStory } from 'nl/story';
 import { startQuiz, answer, clickMap, nextQ, endQuiz, quizOn } from 'nl/quiz';
@@ -109,7 +109,7 @@ on('year', () => map.layerOn('events') && map.drawEvents());
 /* ---------- velký obrázek ---------- */
 function photo(ref) {
   const [a, b] = ref.split(':'), z = $('zoom'); let src, cap, more = null;
-  if (a === 'flag') { const n = nation(b); src = `data/${n.flag.file}`; cap = `<b>${esc(L(n.flag.caption))}</b>${esc(n.flag.author || '')}${n.flag.license ? ', ' + esc(n.flag.license) : ''}, <a href="${esc(n.flag.source || '')}" target="_blank" rel="noopener">Wikimedia Commons</a>`; }
+  if (a === 'flag') { const n = nation(b); src = `data/${n.flag.file}`; cap = `<b>${esc(L(n.flag.caption))}</b>${flagBy(n.flag)}, <a href="${esc(n.flag.source || '')}" target="_blank" rel="noopener">Wikimedia Commons</a>`; }
   else { const p = D.gallery[a][+b]; src = 'data/gallery/' + p.f; const c = credit(p), m = D.gallery[a].length; more = m > 1 ? [(+b + m - 1) % m, (+b + 1) % m] : null; cap = `<b>${esc(L(p.t))}</b>${esc(c.who)}, ${c.licA}, <a href="${esc(p.s)}" target="_blank" rel="noopener">${esc(c.place)}</a>`; }
   z.innerHTML = `<button type="button" class="zx" aria-label="${esc(t('close'))}">${icon('close')}</button><figure><img src="${esc(src)}?v=${V}" alt="" class="${a === 'flag' ? 'flg' : ''}"><figcaption>${cap}</figcaption></figure>${more ? `<button type="button" class="zn zp" data-zn="${more[0]}" aria-label="${esc(t('prevPic'))}">${icon('back')}</button><button type="button" class="zn" data-zn="${more[1]}" aria-label="${esc(t('nextPic'))}">${icon('back')}</button>` : ''}`;
   if (!z.open) z.showModal();
