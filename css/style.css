@@ -782,3 +782,6 @@ body.ready.phone #panel.drag { transition: none; }
 .pk .scene { flex: none; width: 100px; height: 66px; } .phone .pk .scene { width: 28%; }
 .real { margin: 22px 0 0; } .real .ph { height: auto; aspect-ratio: 3 / 2; border-radius: 16px; } .real figcaption { margin-top: 8px; font-size: 14px; line-height: 1.4; color: var(--ink2); }
 @media (max-height: 500px) and (orientation: landscape) { .day-main .scene { height: 140px; } }
+/* úvod příběhu: tlačítko Spustit je v pruhu s názvem, takže je vidět v každé poloze panelu */
+.hero-t.go { display: flex; align-items: center; gap: 14px; } .hero-t.go > div { flex: 1; min-width: 0; } .hero-t.go .btn { flex: none; }
+.phone .v-story .hero h2 { font-size: 31px; } .phone[data-det="half"] .v-story .hero { --hh: 112px; }

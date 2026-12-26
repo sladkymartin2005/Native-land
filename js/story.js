@@ -23,8 +23,8 @@ addView('story', (id) => {
   const r = s.region || nation(s.nations[0]).region, pig = PIGMENT[r];
   if (at < 0) return {
     title: L(s.title), tab: 'stories', hero: true, pig,
-    html: `<header class="hero" data-mini>${storyPic(s, r)}<div class="hero-t"><h2>${esc(L(s.title))}</h2><p>${esc(L(s.years))}</p></div></header>
-      <div class="body" data-mini><p class="lead">${esc(L(s.intro))}</p><p>${`<button type="button" class="btn" data-st="0">${icon('play')}<span>${esc(t('start'))}</span></button>`}</p></div>
+    html: `<header class="hero" data-mini>${storyPic(s, r)}<div class="hero-t go"><div><h2>${esc(L(s.title))}</h2><p>${esc(L(s.years))}</p></div><button type="button" class="btn" data-st="0">${icon('play')}<span>${esc(t('start'))}</span></button></div></header>
+      <div class="body" data-mini><p class="lead">${esc(L(s.intro))}</p></div>
       <div class="body">${(s.nations || []).length ? `<h4>${esc(t('who'))}</h4><div class="chips">${s.nations.map((n) => `<button type="button" class="chip" data-go="nation" data-arg="${n}">${esc(nName(nation(n)))}</button>`).join('')}</div>` : ''}<p class="note">${s.route ? esc(t('routeNote')) + ' ' : ''}${esc(t('source'))}: ${(s.src || []).map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join(', ')}</p></div>`,
     after: () => { if (s.route) map.setRoute(null, path, []); map.fit([box(s)], { maxZoom: 5 }); },
   };
