@@ -1,0 +1,206 @@
+/* Právní a informační stránky: soukromí, úložiště, podmínky, licence, respekt.
+   Texty musí odpovídat tomu, co aplikace opravdu dělá. Když přibude ukládaný údaj nebo cizí server, uprav KEYS a texty a změň VALID. */
+import { L, t, esc, glue } from 'nl/core';
+import { icon, eagleMark } from 'nl/art';
+import { addView } from 'nl/panel';
+
+/* Kontakt na provozovatele. Dokud je prázdný, stránky říkají, že se doplní. Vyplnit jen se souhlasem majitele. */
+const CONTACT = { name: '', email: '' };
+const VALID = ['Platné od 26. prosince 2026', 'Effective December 26, 2026'];
+
+/* všechno, co aplikace ukládá v prohlížeči: klíč, [co], [k čemu] */
+const KEYS = [
+  [['lang'], ['Jazyk', 'Language'], ['Aby se aplikace příště otevřela ve stejném jazyce.', 'So the app opens in the same language next time.']],
+  [['intro', 'sound'], ['Úvod s orlem a jeho zvuk', 'Eagle intro and its sound'], ['Pamatuje si, jestli je máš zapnuté.', 'Remembers whether you have them on.']],
+  [['layers', 'colorBy', 'ownNames'], ['Vzhled mapy', 'Map appearance'], ['Zapnuté vrstvy, barvení území a vlastní jména národů.', 'Layers you turned on, how lands are colored, and nations’ own names.']],
+  [['seen', 'read', 'fauna', 'spots'], ['Deník', 'Journal'], ['Které národy, příběhy, zvířata a místa už máš za sebou.', 'Which nations, stories, animals and places you have visited.']],
+  [['favs'], ['Oblíbené', 'Favorites'], ['Národy, které si označíš srdcem.', 'Nations you mark with a heart.']],
+  [['badges'], ['Odznaky', 'Badges'], ['Které odznaky máš a od kterého dne.', 'Which badges you have and since which day.']],
+  [['best', 'daily'], ['Kvíz a otázka dne', 'Quiz and daily question'], ['Nejlepší výsledek, dnešní odpověď a počet dnů v řadě.', 'Best score, today’s answer and your run of days.']],
+];
+/* údaje, které mohly zůstat po starších verzích aplikace */
+const OLD = ['lang', 'music', 'speed', 'track', 'layersOpen', 'sideOpen', 'tourSeen'];
+const mine = () => { try { return Object.keys(localStorage).filter((k) => k.startsWith('nl2:') || OLD.includes(k)); } catch (e) { return []; } };
+export function wipe() {
+  try { mine().forEach((k) => localStorage.removeItem(k)); } catch (e) { /* úložiště není dostupné */ }
+  try { sessionStorage.removeItem('nl-update'); } catch (e) { /* nic */ }
+  return mine().length === 0;
+}
+
+const a = (u, s) => `<a href="${u}" target="_blank" rel="noopener">${s}</a>`;
+const to = (id) => (id === 'about' ? 'data-go="about"' : `data-go="legal" data-arg="${id}"`);
+const go = (id, s) => `<button type="button" class="inl" ${to(id)}>${s}</button>`;
+const contact = () => (CONTACT.email
+  ? `<p>${CONTACT.name ? `${esc(CONTACT.name)}, ` : ''}<a href="mailto:${esc(CONTACT.email)}">${esc(CONTACT.email)}</a></p>`
+  : `<p class="care">${esc(L(['Kontakt na provozovatele tu zatím není, teprve se doplní.', 'The operator’s contact is not here yet. It will be added.']))}</p>`);
+const LINKS = {
+  gh: 'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement', pages: 'https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages',
+  aws: 'https://aws.amazon.com/privacy/', tiles: 'https://registry.opendata.aws/terrain-tiles/', dpf: 'https://www.dataprivacyframework.gov', uoou: 'https://uoou.gov.cz',
+};
+
+const DOC = {
+  privacy: { name: ['Ochrana osobních údajů', 'Privacy policy'], short: ['Kdo a co o tobě vidí', 'Who sees what about you'], html: [() => `
+    <p class="lead">Aplikace nemá účty, reklamy, formuláře ani měření návštěvnosti. Deník, oblíbené a nastavení zůstávají v tvém zařízení a provozovatel je nevidí.</p>
+    <h3>Provozovatel</h3>${contact()}
+    <h3>Jaké údaje se zpracovávají</h3>
+    <ul><li><strong>Adresa IP a technické údaje o požadavku</strong>, například čas, stažený soubor a typ prohlížeče. Prohlížeč je posílá při načtení každého webu. Vidí je servery, ze kterých se aplikace stahuje. Provozovatel k jejich záznamům nemá přístup.</li>
+    <li><strong>Deník, oblíbené, výsledky a nastavení.</strong> Jsou uložené jen v tvém prohlížeči a nikam se neposílají. Přehled je na stránce ${go('storage', 'Cookies a úložiště')}.</li></ul>
+    <p>Aplikace nezjišťuje tvou polohu. Když klepneš do mapy, aby ukázala, kdo na tom místě žil, výpočet proběhne v tvém zařízení. Žádné rozhodnutí se o tobě nedělá automaticky a nikdo ti nesestavuje profil.</p>
+    <h3>Proč a na jakém základě</h3>
+    <p>Bez adresy IP by server neměl kam aplikaci poslat. Právním základem je oprávněný zájem na tom, aby aplikace šla otevřít a byla v bezpečí (článek 6 odst. 1 písm. f) GDPR). Údaje nikomu poskytovat nemusíš, bez spojení se serverem se ale aplikace nenačte.</p>
+    <h3>Kdo údaje dostává</h3>
+    <ul><li><strong>GitHub</strong> (GitHub, Inc., USA, a GitHub B.V., Nizozemsko). Na jeho službě GitHub Pages aplikace běží. GitHub ${a(LINKS.pages, 'uvádí')}, že adresu IP návštěvníků zaznamenává a uchovává kvůli bezpečnosti. Dokud je aplikace otevřená, ptá se ho každých 15 sekund, jestli nevyšla nová verze.</li>
+    <li><strong>Amazon Web Services</strong> (USA). Ze serveru s3.amazonaws.com se stahují výšky hor a hloubky moří pro reliéf mapy. Jde o ${a(LINKS.tiles, 'veřejnou sadu Terrain Tiles')}, kterou spravuje projekt Mapzen. Server vidí adresu IP a podle stažených dílků i to, kterou část mapy si prohlížíš. Když v nastavení mapy vypneš „Reliéf hor a mořského dna“ a nemáš zapnutou 3D krajinu, nic se z něj nestahuje.</li></ul>
+    <p>Obrázky, písma, mapová knihovna, zvuk a ostatní data jsou přímo v aplikaci. Z jiných serverů se nic nenačítá. Odkazy na Wikipedii, muzea nebo stránky národů se otevřou, až když na ně klepneš, a platí na nich pravidla těch webů. Aplikace jim neposílá, odkud přicházíš.</p>
+    <h3>Předávání mimo Evropskou unii</h3>
+    <p>GitHub i Amazon Web Services zpracovávají údaje také v USA. Obě firmy uvádějí, že jsou zapojené do ${a(LINKS.dpf, 'rámce ochrany údajů mezi EU a USA')} (Data Privacy Framework). Podrobnosti jsou v ${a(LINKS.gh, 'zásadách GitHubu')} a ${a(LINKS.aws, 'zásadách AWS')}.</p>
+    <h3>Jak dlouho</h3>
+    <p>Údaje v zařízení tam zůstanou, dokud je nesmažeš. Jak dlouho uchovávají své záznamy GitHub a AWS, určují jejich vlastní pravidla. Přesnou dobu neuvádějí.</p>
+    <h3>Tvoje práva</h3>
+    <p>Máš právo na přístup k údajům, na jejich opravu, výmaz a omezení zpracování a právo vznést námitku proti zpracování. Provozovatel sám žádné údaje o tobě nemá. Co je v zařízení, smažeš na stránce ${go('storage', 'Cookies a úložiště')}. Se záznamy serverů se můžeš obrátit i přímo na GitHub a AWS.</p>
+    <p>Když máš za to, že se s tvými údaji zachází špatně, můžeš podat stížnost u ${a(LINKS.uoou, 'Úřadu pro ochranu osobních údajů')}, Pplk. Sochora 27, 170 00 Praha 7.</p>
+    <h3>Změny</h3><p>Když se změní, co aplikace s údaji dělá, změní se i tato stránka a datum nahoře.</p>`, () => `
+    <p class="lead">The app has no accounts, ads, forms or visitor statistics. Your journal, favorites and settings stay on your device and the operator cannot see them.</p>
+    <h3>Operator</h3>${contact()}
+    <h3>What data is processed</h3>
+    <ul><li><strong>IP address and technical details of the request</strong>, such as the time, the file downloaded and the type of browser. A browser sends these whenever it loads any website. The servers the app is downloaded from can see them. The operator has no access to their logs.</li>
+    <li><strong>Journal, favorites, results and settings.</strong> They are stored only in your browser and are not sent anywhere. See ${go('storage', 'Cookies and storage')} for the list.</li></ul>
+    <p>The app does not ask for your location. When you tap the map to see who lived there, the answer is worked out on your device. No automated decisions are made about you and no one builds a profile of you.</p>
+    <h3>Why, and on what legal basis</h3>
+    <p>Without an IP address a server would not know where to send the app. The legal basis is the legitimate interest in making the app available and keeping it secure (Article 6(1)(f) GDPR). You are not obliged to provide any data, but the app cannot load without contacting the server.</p>
+    <h3>Who receives the data</h3>
+    <ul><li><strong>GitHub</strong> (GitHub, Inc., USA, and GitHub B.V., Netherlands). The app runs on its GitHub Pages service. GitHub ${a(LINKS.pages, 'states')} that it logs and stores visitors’ IP addresses for security purposes. While the app is open, it asks GitHub every 15 seconds whether there is a new version.</li>
+    <li><strong>Amazon Web Services</strong> (USA). Mountain heights and sea depths for the map relief are downloaded from s3.amazonaws.com. This is the ${a(LINKS.tiles, 'public Terrain Tiles dataset')} managed by the Mapzen project. The server sees your IP address and, from the tiles requested, which part of the map you are viewing. If you turn off “Relief of mountains and seafloor” in the map settings and 3D terrain is not on, nothing is downloaded from it.</li></ul>
+    <p>Images, fonts, the map library, sound and all other data are part of the app. Nothing is loaded from any other server. Links to Wikipedia, museums or the nations’ own websites open only when you tap them, and those sites’ rules apply there. The app does not tell them where you came from.</p>
+    <h3>Transfers outside the European Union</h3>
+    <p>GitHub and Amazon Web Services also process data in the USA. Both companies state that they take part in the ${a(LINKS.dpf, 'EU–U.S. Data Privacy Framework')}. Details are in the ${a(LINKS.gh, 'GitHub Privacy Statement')} and the ${a(LINKS.aws, 'AWS Privacy Notice')}.</p>
+    <h3>How long</h3>
+    <p>Data on your device stays there until you delete it. How long GitHub and AWS keep their logs is set by their own rules. They do not give an exact period.</p>
+    <h3>Your rights</h3>
+    <p>You have the right to access your data, to have it corrected or erased, to restrict its processing, and to object to it. The operator holds no data about you. What is on your device you can delete under ${go('storage', 'Cookies and storage')}. For server logs you can also contact GitHub and AWS directly.</p>
+    <p>If you believe your data is being handled wrongly, you can file a complaint with the Czech ${a(LINKS.uoou, 'Office for Personal Data Protection')}, Pplk. Sochora 27, 170 00 Prague 7, Czech Republic, or with the authority in your own country.</p>
+    <h3>Changes</h3><p>If what the app does with data changes, this page and the date at the top will change too.</p>`] },
+
+  storage: { name: ['Cookies a úložiště', 'Cookies and storage'], short: ['Co je uložené v prohlížeči a jak to smazat', 'What your browser stores and how to delete it'], html: [() => `
+    <p class="lead">Aplikace nepoužívá žádné cookies. Do prohlížeče si ukládá jen údaje z tohoto seznamu, aby fungoval deník a tvoje nastavení.</p>
+    <p>Nic z toho neslouží ke sledování a nikam se to neposílá. Proto se aplikace na souhlas neptá. Dokud nic neotevřeš ani nenastavíš, neukládá se nic.</p>
+    <h3>Co se ukládá</h3>${table()}
+    <p>Při automatické aktualizaci si aplikace na okamžik zapíše značku <code>nl-update</code>, aby se po obnovení nepřehrál znovu úvod. Hned ji zase smaže.</p>
+    <h3>Smazat uložená data</h3>${eraser()}
+    <p>Aplikace přidaná na plochu iPhonu nebo do Docku může mít vlastní úložiště, oddělené od Safari. Data je pak potřeba smazat na obou místech.</p>
+    <p>Prohlížeč si navíc sám nechává stažené soubory, aby se aplikace příště otevřela rychleji. Ty smažeš v nastavení prohlížeče. Některé prohlížeče naopak uložená data smažou samy, když web dlouho neotevřeš.</p>`, () => `
+    <p class="lead">The app uses no cookies. It stores only the items in this list in your browser, so that the journal and your settings work.</p>
+    <p>None of it is used for tracking and none of it is sent anywhere, which is why the app does not ask for consent. Until you open or set something, nothing is stored.</p>
+    <h3>What is stored</h3>${table()}
+    <p>During an automatic update the app briefly writes a marker called <code>nl-update</code> so that the intro does not play again after reloading. It deletes the marker right away.</p>
+    <h3>Delete stored data</h3>${eraser()}
+    <p>An app added to the iPhone Home Screen or the Mac Dock may have its own storage, separate from Safari. In that case delete the data in both places.</p>
+    <p>Your browser also keeps downloaded files so the app opens faster next time. You can clear those in the browser’s settings. Some browsers delete stored data on their own if you do not open a site for a long time.</p>`] },
+
+  terms: { name: ['Podmínky používání', 'Terms of use'], short: ['K čemu aplikace slouží a k čemu ne', 'What the app is for, and what it is not'], html: [() => `
+    <p class="lead">Native Land je nekomerční vzdělávací projekt. Je zdarma, bez reklam a bez registrace. Používáním aplikace souhlasíš s těmito podmínkami.</p>
+    <h3>Hranice jsou přibližné</h3>
+    <p>Historická území na mapě jsou zjednodušená a u mnoha z nich se prameny liší. Nejsou právním ani politickým vymezením a nehodí se k dokazování nároků na půdu, příslušnosti k národu ani k jiným úředním účelům. Totéž platí pro dnešní rezervace a státní hranice, které jsou na mapě také zjednodušené.</p>
+    <h3>Aplikace nemluví za žádný národ</h3>
+    <p>Není spojená s žádným z uvedených národů, muzeí ani úřadů a nikdo z nich ji neschvaloval. Nesouvisí ani s organizací Native Land Digital (native-land.ca). Co říká národ sám o sobě, najdeš na jeho vlastních stránkách. U většiny národů na ně vede odkaz z profilu.</p>
+    <h3>Přesnost obsahu</h3>
+    <p>Údaje vycházejí z uvedených zdrojů a odhady jsou označené. Přesto v nich může být chyba nebo mohou zastarat. Když na některém údaji záleží, ověř si ho u zdroje nebo přímo u národa.</p>
+    <h3>Místa v krajině</h3>
+    <p>Mapa neslouží k navigaci. Některá místa jsou posvátná, na soukromé půdě nebo uzavřená. Před cestou si zjisti, jestli a za jakých pravidel se tam smí, a respektuj přání místních lidí.</p>
+    <h3>Odpovědnost</h3>
+    <p>Aplikace se poskytuje tak, jak je. Provozovatel nezaručuje, že bude vždy dostupná a bez chyb, a v rozsahu, který dovoluje zákon, neodpovídá za škodu vzniklou spoléháním na její obsah nebo tím, že nefunguje. Neodpovídá ani za obsah cizích webů, na které vedou odkazy. Práva, která ti dává zákon a která nejde smluvně omezit, tím nejsou dotčena.</p>
+    <h3>Použití obsahu</h3>
+    <p>Mapové podklady, fotografie, zvuk a písma mají různé licence. Než něco převezmeš, podívej se na stránku ${go('licences', 'Autorská práva a licence')}.</p>
+    <h3>Změny a rozhodné právo</h3>
+    <p>Podmínky se můžou změnit. Platí vždy znění na této stránce s datem nahoře. Řídí se právem České republiky. Pokud jsi spotřebitel z jiné země, zůstává ti i ochrana, kterou ti dává tamní zákon.</p>
+    <h3>Provozovatel</h3>${contact()}`, () => `
+    <p class="lead">Native Land is a non-commercial educational project. It is free, with no ads and no registration. By using the app you agree to these terms.</p>
+    <h3>Boundaries are approximate</h3>
+    <p>The historical lands on the map are simplified, and for many of them sources disagree. They are not a legal or political delimitation and are not suitable as evidence for land claims, tribal membership or any other official purpose. The same goes for present-day reservations and national borders, which are simplified on the map too.</p>
+    <h3>The app does not speak for any nation</h3>
+    <p>It is not affiliated with any of the nations, museums or agencies it mentions, and none of them has endorsed it. Nor is it connected with Native Land Digital (native-land.ca). For a nation’s own words, visit its own website. Most profiles link to it.</p>
+    <h3>Accuracy</h3>
+    <p>The information comes from the listed sources and estimates are marked. It may still contain mistakes or go out of date. When a fact matters, check it with the source or with the nation itself.</p>
+    <h3>Places on the land</h3>
+    <p>The map is not for navigation. Some places are sacred, on private land or closed. Before you travel, find out whether and under what rules you may visit, and respect the wishes of the people who live there.</p>
+    <h3>Liability</h3>
+    <p>The app is provided as is. The operator does not guarantee that it will always be available or free of errors and, to the extent the law allows, is not liable for damage caused by relying on its content or by the app not working. Nor is the operator responsible for the content of other websites the app links to. Your statutory rights that cannot be limited by agreement are not affected.</p>
+    <h3>Using the content</h3>
+    <p>Map data, photographs, sound and fonts come under different licenses. Before you reuse anything, see ${go('licences', 'Copyright and licenses')}.</p>
+    <h3>Changes and governing law</h3>
+    <p>These terms may change. The version on this page, with the date at the top, always applies. They are governed by the law of the Czech Republic. If you are a consumer in another country, you also keep the protection your own law gives you.</p>
+    <h3>Operator</h3>${contact()}`] },
+
+  licences: { name: ['Autorská práva a licence', 'Copyright and licenses'], short: ['Čí jsou mapy, fotografie, zvuk a písma', 'Who made the maps, photographs, sound and fonts'], html: [() => `
+    <p class="lead">Aplikace používá jen díla, která jsou volná nebo mají licenci dovolující další použití. U každé fotografie je v aplikaci napsaný autor a licence.</p>${credits()}
+    <h3>Upravená díla</h3><p>Fotografie orla a lodi i nahrávka káně jsou upravené. Upravené verze mají stejnou licenci jako jejich předlohy, takže je smíš dál používat za stejných podmínek.</p>
+    <h3>Vlajky a pečeti národů</h3><p>V aplikaci nejsou, protože u většiny není jasné, kdo k nim má práva. V profilu je na vlajku jen odkaz.</p>
+    <h3>Co vzniklo pro tuto aplikaci</h3><p>Texty, kresby obydlí, ikony rozhraní, zjednodušené tvary území a program aplikace. Licence k jejich dalšímu použití zatím udělená není.</p>
+    <h3>Patří něco z toho tobě?</h3><p>Když najdeš dílo, které tu být nemá, nebo chybu v uvedení autora, napiš. Po ověření se opraví nebo odstraní.</p>${contact()}
+    <p>${go('about', 'Úplný seznam zdrojů a všech fotografií')}</p>`, () => `
+    <p class="lead">The app uses only works that are in the public domain or under a license that allows reuse. The author and license are shown with every photograph in the app.</p>${credits()}
+    <h3>Modified works</h3><p>The photographs of the eagle and the ship and the hawk recording have been modified. The modified versions carry the same license as the originals, so you may reuse them under the same terms.</p>
+    <h3>Flags and seals of the nations</h3><p>They are not in the app because for most of them it is unclear who holds the rights. A profile only links to the flag.</p>
+    <h3>Made for this app</h3><p>The texts, drawings of dwellings, interface icons, simplified land shapes and the program itself. No license for reusing them has been granted yet.</p>
+    <h3>Is something here yours?</h3><p>If you find a work that should not be here, or a mistake in a credit, please write. Once checked, it will be corrected or removed.</p>${contact()}
+    <p>${go('about', 'Full list of sources and all photographs')}</p>`] },
+
+  respect: { name: ['Prohlášení o respektu', 'Statement of respect'], short: ['Proč aplikace vznikla a jak nahlásit chybu', 'Why the app exists and how to report a mistake'], html: [() => `
+    <p class="lead">Tahle aplikace vznikla z úcty k původním národům Severní Ameriky, k jejich dějinám, jazykům a zemi.</p>
+    <h3>Národy žijí dnes</h3><p>Nejsou jen kapitolou v dějepisu. Mají své vlády, školy, jazyky a umělce. Proto má každý profil část o dnešku a u většiny národů i odkaz na jejich vlastní stránky nebo kulturní centrum.</p>
+    <h3>Křivdy mají jméno</h3><p>Vysídlení, násilí a porušené smlouvy tu nepopisujeme zjemněle. Stejný prostor mají i odpor, návraty a to, co národy dokázaly.</p>
+    <h3>Jména</h3><p>Česká jména národů jsou zavedená, ale některá vznikla jako cizí přezdívky. U každého národa je proto i jeho vlastní jméno a v nastavení mapy jde zapnout pro celou mapu.</p>
+    <h3>Co záměrně neukazujeme</h3><p>Obřadní předměty, masky, kačiny, pískové malby a lidské ostatky. Také vlajky a pečeti, protože patří národům. Posvátná místa na mapě jsou jen ta, která jsou veřejně známá.</p>
+    <h3>Chyba nebo nevhodný obsah</h3><p>Uveď prosím, u kterého národa, místa nebo příběhu to je, co je špatně, a pokud můžeš, i zdroj. Nejvíc platí slovo lidí, kterých se obsah týká. Oprávněné výhrady vedou k opravě nebo odstranění.</p>${contact()}`, () => `
+    <p class="lead">This app was made out of respect for the Indigenous nations of North America, their history, languages and land.</p>
+    <h3>The nations are here today</h3><p>They are not just a chapter in a history book. They have governments, schools, languages and artists. That is why every profile has a section on the present and, for most nations, a link to their own website or cultural center.</p>
+    <h3>Injustice has a name</h3><p>Removal, violence and broken treaties are not softened here. Resistance, returns and what the nations achieved have the same space.</p>
+    <h3>Names</h3><p>The common names of nations are established, but some began as nicknames given by outsiders. Every nation’s own name is shown too, and you can turn own names on for the whole map in the map settings.</p>
+    <h3>What we choose not to show</h3><p>Ceremonial objects, masks, katsina figures, sand paintings and human remains. Flags and seals are left out as well, because they belong to the nations. The sacred places on the map are only those that are publicly known.</p>
+    <h3>A mistake or unsuitable content</h3><p>Please say which nation, place or story it concerns, what is wrong and, if you can, a source. The word of the people the content is about counts most. Justified objections lead to a correction or removal.</p>${contact()}`] },
+};
+export const DOCS = Object.keys(DOC);
+
+const table = () => `<dl class="keys">${KEYS.map(([k, n, why]) => `<div><dt>${esc(L(n))}</dt><dd>${esc(L(why))}<code>${k.map((x) => 'nl2:' + x).join(', ')}</code></dd></div>`).join('')}</dl>`;
+const eraser = () => { const n = mine().length; return `<div class="eraser"><p>${esc(n ? t('wipeN', n) : t('wipeNone'))}</p><button type="button" class="btn danger" data-act="wipe"${n ? '' : ' disabled'}><span>${esc(t('wipeBtn'))}</span></button></div>`; };
+
+const CC = { by4: ['CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'], sa4: ['CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/'], sa3: ['CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/'], cc0: ['CC0', 'https://creativecommons.org/publicdomain/zero/1.0/'], bsd: ['BSD-3-Clause', 'https://github.com/maplibre/maplibre-gl-js/blob/main/LICENSE.txt'], ofl: ['SIL OFL 1.1', 'https://openfontlicense.org'], ogl: ['Open Government Licence – Canada', 'https://open.canada.ca/en/open-government-licence-canada'] };
+const PD = ['volné dílo', 'public domain'];
+/* [co], autor, licence, zdroj, [poznámka] */
+const CREDITS = [
+  [['Mapa', 'Map'], [
+    [['Pevnina, jezera, řeky, hranice', 'Land, lakes, rivers, borders'], 'Natural Earth', PD, 'https://www.naturalearthdata.com'],
+    [['Lesy, prérie, pouště a tundra', 'Forests, prairies, deserts and tundra'], 'Ecoregions 2017, RESOLVE', 'by4', 'https://ecoregions.appspot.com', ['zjednodušeno a překresleno', 'simplified and redrawn']],
+    [['Města a obce', 'Cities and towns'], 'GeoNames', 'by4', 'https://www.geonames.org', ['výběr', 'selection']],
+    [['Výšky a hloubky pro reliéf a vrstevnice', 'Elevation for the relief and contour lines'], 'Tilezen Joerd, Mapzen Terrain Tiles', ['volná data, autoři v odkazu', 'open data, credits in the link'], 'https://github.com/tilezen/joerd/blob/master/docs/attribution.md'],
+    [['Rezervace v USA', 'Reservations in the USA'], 'U.S. Census Bureau', PD, 'https://www.census.gov/geographies/mapping-files.html', ['zjednodušeno', 'simplified']],
+    [['Rezervy a území z dohod v Kanadě', 'Reserves and treaty lands in Canada'], 'Natural Resources Canada', 'ogl', 'https://open.canada.ca/data/en/dataset/522b07b9-78e2-4819-b736-ad9208eb1067', ['obsahuje informace licencované pod Open Government Licence – Canada', 'contains information licensed under the Open Government Licence – Canada']],
+    [['Mapová knihovna', 'Map library'], 'MapLibre GL JS', 'bsd', 'https://maplibre.org'],
+  ]],
+  [['Obrázky', 'Images'], [
+    [['Fotka hor v úvodu', 'Mountains in the intro'], 'NPS / S. Tevebaugh', PD, 'https://npgallery.nps.gov/AssetDetail/daffbcbe-b7ad-4467-bfc3-946e23e06597', ['obloha prodloužená', 'sky extended']],
+    [['Letící orel', 'Flying eagle'], 'Casey Helton', 'sa4', 'https://commons.wikimedia.org/wiki/File:Bald_eagle_-_Cannon_Beach,_Oregon,_5-2026_3.jpg', ['upraveno na pohled shora', 'reworked into a view from above']],
+    [['Znak orla a ikona aplikace', 'Eagle mark and app icon'], 'Andy Wilson, PhyloPic', 'cc0', 'https://www.phylopic.org', ['silueta přebarvená a doplněná', 'silhouette recolored and extended']],
+    [['Siluety zvířat', 'Animal silhouettes'], 'PhyloPic', ['volná díla a CC0, autor u každého zvířete', 'public domain and CC0, author shown with each animal'], 'https://www.phylopic.org'],
+    [['Plachetnice v příběhu o Kolumbovi', 'Ship in the Columbus story'], 'Xrzt', 'sa4', 'https://commons.wikimedia.org/wiki/File:Santa_Maria_replica_ship.jpg', ['upraveno', 'modified']],
+    [['Krajiny', 'Landscapes'], 'National Park Service, Wikimedia Commons', ['volná díla a licence Creative Commons, autor u každé fotky', 'public domain and Creative Commons, author shown with each photo'], 'https://npgallery.nps.gov'],
+    [['Díla v galeriích národů', 'Works in the nations’ galleries'], ['Metropolitan Museum of Art, Cleveland Museum of Art, Art Institute of Chicago, Minneapolis Institute of Art, Wikimedia Commons', 'Metropolitan Museum of Art, Cleveland Museum of Art, Art Institute of Chicago, Minneapolis Institute of Art, Wikimedia Commons'], ['volná díla, CC0, CC BY a CC BY-SA, autor u každého snímku', 'public domain, CC0, CC BY and CC BY-SA, author shown with each image'], null, ['zmenšeno', 'reduced in size']],
+  ]],
+  [['Zvuk a písma', 'Sound and fonts'], [
+    [['Hlas káně rudoocasého v úvodu', 'Red-tailed hawk’s call in the intro'], 'Jonathon Jongsma, xeno-canto XC71575', 'sa3', 'https://xeno-canto.org/71575', ['upraveno', 'modified']],
+    [['Písmo nadpisů Grenze', 'Heading typeface Grenze'], 'Omnibus-Type', 'ofl', 'https://github.com/Omnibus-Type/Grenze'],
+    [['Písmo textu BC Sans', 'Text typeface BC Sans'], 'Province of British Columbia', 'ofl', 'https://www2.gov.bc.ca/gov/content/governments/services-for-government/policies-procedures/bc-visual-identity/bc-sans'],
+  ]],
+];
+const lic = (l) => (typeof l === 'string' ? a(CC[l][1], esc(CC[l][0])) : esc(L(l)));
+const credits = () => CREDITS.map(([h, rows]) => `<h3>${esc(L(h))}</h3><ul class="cr">${rows.map(([n, who, l, url, note]) => `<li><b>${esc(L(n))}</b>${url ? a(url, esc(Array.isArray(who) ? L(who) : who)) : esc(Array.isArray(who) ? L(who) : who)}<span>${lic(l)}${note ? `, ${esc(L(note))}` : ''}</span></li>`).join('')}</ul>`).join('');
+
+/* nenápadný řádek dole a seznam v nastavení */
+export const legalLine = () => `<footer class="lf">${eagleMark()}<p>${[['privacy', 'lfPrivacy'], ['terms', 'lfTerms'], ['about', 'lfSources']].map(([id, k]) => `<button type="button" ${to(id)}>${esc(t(k))}</button>`).join('<i>·</i>')}</p></footer>`;
+export const legalList = (skip) => `<div class="ll">${DOCS.filter((k) => k !== skip).map((k) => `<button type="button" data-go="legal" data-arg="${k}"><span><b>${esc(L(DOC[k].name))}</b><small>${esc(L(DOC[k].short))}</small></span>${icon('next')}</button>`).join('')}</div>`;
+
+addView('legal', (id) => {
+  const d = DOC[id] || DOC.privacy;
+  return { title: L(d.name), hero: true, html: `<header class="xh lh"><h2 class="big">${esc(L(d.name))}</h2><p>${esc(L(VALID))}</p></header>
+    <article class="body prose lt">${glue(L(d.html)())}</article><div class="body"><section class="sec"><h3>${esc(t('moreDocs'))}</h3>${legalList(DOC[id] ? id : 'privacy')}</section></div>${legalLine()}` };
+});

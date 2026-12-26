@@ -39,9 +39,10 @@ export function badges() {
 export const medal = (b) => `<span class="medal${b.got ? ' got' : ''}${b.land ? ' land-m' : ''}" style="--m:${b.color};--rim:${b.rim}">${b.art}</span>`;
 export const badgeCell = (b) => `<li>${medal(b)}<b>${esc(L(b.name))}</b><small>${b.got ? esc(b.how ? L(b.how) : t('allOfLand')) : `${esc(b.how ? L(b.how) : t('allOfLand'))}<br>${b.n} / ${b.of}`}</small></li>`;
 
-/* nově získané odznaky; při úplně první kontrole se jen zapíše, co už deník splňuje */
-export function fresh() {
-  const got = badges().filter((b) => b.got), had = store.get('badges', null), news = had ? got.filter((b) => !(b.id in had)) : [];
-  if (!had || news.length) store.set('badges', { ...(had || {}), ...Object.fromEntries(got.filter((b) => !had || !(b.id in had)).map((b) => [b.id, today()])) });
+/* nově získané odznaky; při startu (start = true) se jen zapíše, co už deník splňuje. Bez odznaků se nic neukládá. */
+export function fresh(start) {
+  const had = store.get('badges', {}), news = badges().filter((b) => b.got && !(b.id in had));
+  if (news.length) store.set('badges', { ...had, ...Object.fromEntries(news.map((b) => [b.id, today()])) });
+  if (start) return [];
   return news;
 }

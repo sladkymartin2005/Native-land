@@ -1,6 +1,6 @@
 # Native Land – pravidla projektu
 
-Interaktivní mapa domovin původních národů USA, Kanady a Mexika: 72 národů a kultur, příběhy, události, kvíz.
+Interaktivní mapa domovin původních národů USA, Kanady a Mexika: 72 národů a kultur, tisíce měst, 173 míst, zvířata, příběhy s orlem, události, kvíz, odznaky.
 Čeština a angličtina.
 
 - Běží jako statický web na **GitHub Pages**: https://sladkymartin2005.github.io/Native-land/
@@ -27,11 +27,19 @@ Interaktivní mapa domovin původních národů USA, Kanady a Mexika: 72 národ�
 - `js/map.js` – MapLibre: zeměkoule, reliéf, území, popisky, vrstvy, pohyb kamery, trasy.
 - `js/panel.js` – panel (telefon na výšku: polohy mini / polovina / celý a tažení prstem; jinak sloupec vlevo).
 - `js/views.js` – obrazovky v panelu. `js/time.js` – časová osa. `js/story.js` – přehrávač příběhů. `js/quiz.js` – kvíz.
-- `js/art.js` – barevné obrázky obydlí, ikony a značka `MARK` (SVG v kódu) a barvy oblastí `PIGMENT`.
-- `js/intro.js` – úvod, orel, hlas dravce. `js/main.js` – start, klepnutí, adresy `#cherokee`, `#story/slzy`, `#region/plains`, `#compare/navajo/hopi`, aktualizace.
+- `js/art.js` – barevné obrázky obydlí, ikony, znak orla `eagleMark()` (SVG v kódu, barvy `--eb` a `--ew`) a barvy oblastí `PIGMENT`.
+- `js/ink.js` – kreslené značky mapy: hory, lesy, tráva, větrná růžice, siluety zvířat (`beast`) a značky míst (`placeIcon`).
+- `js/eagle.js` – orel shora: mávání (`pose`), průvodce příběhem (`guide`), let k náhodnému objevu (`flight`).
+- `js/badges.js` – 25 odznaků, série otázky dne, počítadla deníku. Nový odznak = řádek v `LIST`. Obrázky jen zvířata, krajiny a orel.
+- `js/legal.js` – právní stránky (soukromí, úložiště, podmínky, licence, respekt), řádek dole a mazání uložených dat.
+- `js/intro.js` – úvod, orel, hlas dravce. `js/main.js` – start, klepnutí, adresy `#cherokee`, `#story/slzy`, `#region/plains`, `#compare/navajo/hopi`, `#legal/privacy`, aktualizace.
 - `css/style.css` – vzhled; telefon na výšku = `body.phone`, telefon na šířku = `@media (max-height: 500px)`.
 - `data/tribes.json` (česky, ručně formátovaný – zachovej formátování), `data/tribes.en.json`, `data/territories.geojson`,
   `data/facets.json` (obživa, obydlí, hlavní domovina), `data/base/` (podklad z Natural Earth, `scripts/build_base.py`), rezervace.
+- `content/places.txt` (místa na mapě) a `content/fauna.txt` (zvířata) mají vlastní skripty `scripts/build_places.py` a `scripts/build_fauna.py`.
+- `data/towns/` – města a obce z GeoNames po čtvercích 4°; `base.json` se načte první, čtverce až po přiblížení (`needTowns`, `loadTowns` v `js/map.js`).
+- `data/base/biomes.webp`, `marks.json`, `glow.geojson`, `sea.geojson` – malovaný podklad mapy (`scripts/build_land.py`, `build_glow.py`).
+- `media/icon.svg` – zdroj ikony; `icon-512.png`, `apple-touch-icon.png` a `favicon.png` jsou z něj vykreslené. `media/contours.webp` – vrstevnice Denali do tmavých záhlaví.
 - `content/*.txt` – texty profilů, příběhů, událostí a oblastí v obou jazycích. **Po úpravě spusť `python3 scripts/build_content.py`**,
   vyrobí `data/profiles.*.json`, `stories.json`, `events.json`, `topics.json` (texty 11 krajin a 13 jazykových rodin jsou v `content/topics.txt`).
   Osobnost, jejíž jméno se v angličtině liší, má zápis `česky || anglicky | roky | česky | anglicky`.
@@ -44,8 +52,10 @@ Interaktivní mapa domovin původních národů USA, Kanady a Mexika: 72 národ�
 
 ## Dohodnutá pravidla (neměnit bez výslovného přání majitele)
 
-- **Hlavní je mapa a objevování národů.** Časová osa je jen doplněk v režimu „V čase“, ve výchozím stavu není vidět a **nikdy se sama nespouští**.
-- **Vzhled:** tmavý smrk, šedozelená mlha, jediný akcent kukuřičná žlutá; barvu má jen národ a krajina (podle skutečných barviv).
+- **Hlavní je mapa a objevování národů.** Časová osa je jen doplněk, který si člověk zapne tlačítkem „V čase“. Ve výchozím stavu není vidět, nedominuje obrazovce a **nikdy se sama nespouští**.
+- **Mapa průzkumníka:** malovaná krajina s reliéfem, kreslené hory a lesy, větrná růžice s orlem. Města a místa přibývají při přibližování; při kvízu a časové ose se schovají.
+- **Orel je symbol aplikace:** znak v liště, ikona, růžice na mapě, průvodce příběhy, let k náhodnému objevu, řádek dole. Nikdy ne orlí pera jako odměna ani ozdoba.
+- **Vzhled:** tmavý smrk s vrstevnicemi v záhlaví, šedozelená mlha, akcent kukuřičná žlutá; ohnivá `--ember` jen pro Náhodný objev a ikonu; jinak má barvu jen národ, krajina a odznak.
   Nadpisy Grenze, text BC Sans. Žádné přechodové tapety, emoji ani cizí ikony.
 - **Úvod:** fotka hor (Glacier Bay, volné dílo NPS) s nápisem za vrcholky, Vstoupit, přelet orla (na výšku zdola nahoru), který odkrývá mapu. Klepnutím se dá přeskočit,
   v Nastavení vypnout. Orel letí i při „Omezit pohyb“.
@@ -58,6 +68,17 @@ Interaktivní mapa domovin původních národů USA, Kanady a Mexika: 72 národ�
 - **Obrázky, zvuky, písma:** jen volná licence, vždy autor, licence a zdroj v aplikaci i v `README.md`.
   Wikimedia omezuje stahování: používej náhledy (`iiurlwidth` → `thumburl`) a respektuj Retry-After.
 - Všechny texty v obou jazycích. Tlačítka nejméně 44 bodů.
+
+## Soukromí a právní stránky (povinné)
+
+- **Při každé nové funkci, která něco ukládá nebo volá cizí server, uprav `js/legal.js`**: seznam `KEYS`, texty Soukromí a Úložiště
+  v obou jazycích a datum `VALID`. Totéž při změně zdrojů a licencí (`CREDITS`). Texty jen podle toho, co aplikace opravdu dělá.
+- Současný stav: žádné cookies, analytika, účty ani formuláře. Ukládá se jen `localStorage` s předponou `nl2:` a na okamžik `nl-update` v `sessionStorage`.
+  Cizí servery: GitHub Pages (hosting) a `s3.amazonaws.com` (výšky pro reliéf). Dokud člověk nic neotevře, neukládá se nic.
+- **Lišta se souhlasem není potřeba**, dokud se ukládá jen to, co je nutné pro funkci. **Kdyby se přidala analytika, reklama, vložené video
+  nebo jiné měření, musí být předem souhlas** a nic se nesmí načíst, dokud ho člověk nedá.
+- Všechny ukládané klíče musí mít předponu `nl2:`, aby je smazalo tlačítko „Smazat moje uložená data“ (nikdy `localStorage.clear()`, adresu sdílí i jiné projekty).
+- **Kontakt na provozovatele** (`CONTACT` v `js/legal.js`) je zatím prázdný a stránky říkají, že se doplní. Jméno ani e-mail majitele nevkládej, dokud výslovně neřekne, co má být veřejné.
 
 ## Testování
 

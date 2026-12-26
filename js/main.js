@@ -10,6 +10,7 @@ import { setMode, renderTime, setYear } from 'nl/time';
 import { gotoStep, endStory } from 'nl/story';
 import { startQuiz, answer, answerDay, clickMap, nextQ, endQuiz, quizOn } from 'nl/quiz';
 import { fresh, medal } from 'nl/badges';
+import { DOCS, wipe } from 'nl/legal';
 import { showIntro, skipIntro } from 'nl/intro';
 
 /* ---------- pevné prvky ---------- */
@@ -69,6 +70,7 @@ function route(name, arg, fromMap) {
   if (name === 'event') { const e = D.events[+arg]; if (!map.layerOn('events')) map.setLayer('events', true); open('event', arg, { replace: true, det: isPhone() ? 'mini' : 'full' }); map.fly(e.p, isPhone() ? 3.7 : 4.2); map.pin(e.p); return; }
   if (name === 'region') { open('region', arg); const T = D.terr.filter((x) => x.n.region === arg && x.n.main.includes(x.i) && x.n.era !== 'ancient'); map.fit(T.map((x) => x.box), { maxZoom: 5 }); return; }
   if (name === 'compare') { open('compare', arg); return; }
+  if (name === 'legal' || name === 'about') { open(name, arg, { det: 'full' }); return; }
   open(name, arg);
 }
 const ACT = {
@@ -78,6 +80,8 @@ const ACT = {
   showmap() { frameFilter(); if (isPhone()) setDetent('closed'); }, clear() { for (const k of ['region', 'family', 'eco', 'house', 'era']) S.filter[k] = null; rerender(); emit('changed'); map.goHome(); },
   nextq: nextQ, intro() { close(); showIntro(() => layout()); },
   reset() { if (confirm(t('resetQ'))) { for (const k of ['seen', 'favs', 'read', 'fauna', 'spots']) store.set(k, []); store.set('best', null); store.set('daily', null); store.set('badges', {}); rerender(); } },
+  /* smaže všechno, co aplikace v tomto prohlížeči uložila, a otevře ji znovu jako poprvé */
+  wipe() { if (!confirm(t('wipeQ'))) return; const ok = wipe(); toast(t(ok ? 'wiped' : 'wipeFail'), 4000); if (ok) setTimeout(() => { wipe(); location.replace(location.pathname); }, 1500); },
 };
 /* náhodný objev: orel odletí k národu, který ještě nemáš v deníku, a teprve tam se otevře jeho karta */
 let flying = false;
@@ -153,9 +157,9 @@ async function setLang(l) { if (S.lang === l) return; S.lang = l; store.set('lan
 /* ---------- adresa: #cherokee, #story/trail, #region/plains, #compare/a/b ---------- */
 let own = '';
 on('route', (c) => { if (c && ['nation', 'animal', 'spot'].includes(c.name)) emit('progress'); });
-on('route', (c) => { const h = c && c.name === 'nation' ? c.arg : c && ['story', 'region', 'family', 'compare'].includes(c.name) ? c.name + '/' + c.arg : ''; own = '#' + h; history.replaceState(null, '', h ? own : location.pathname + location.search); });
+on('route', (c) => { const h = c && c.name === 'nation' ? c.arg : c && ['story', 'region', 'family', 'compare', 'legal'].includes(c.name) ? c.name + '/' + c.arg : ''; own = '#' + h; history.replaceState(null, '', h ? own : location.pathname + location.search); });
 on('closed', () => { own = '#'; history.replaceState(null, '', location.pathname + location.search); });
-function fromHash(from = location.hash) { const h = decodeURIComponent(from.slice(1)); if (!h) return false; const i = h.indexOf('/'), name = i < 0 ? 'nation' : h.slice(0, i), arg = i < 0 ? h : h.slice(i + 1); if (name === 'nation' ? nation(arg) : name === 'story' ? D.stories.some((s) => s.id === arg) : name === 'compare' ? arg.split('/').every((x) => nation(x)) : (D[name === 'region' ? 'regions' : 'families'] || {})[arg]) { route(name, arg); return true; } return false; }
+function fromHash(from = location.hash) { const h = decodeURIComponent(from.slice(1)); if (!h) return false; const i = h.indexOf('/'), name = i < 0 ? 'nation' : h.slice(0, i), arg = i < 0 ? h : h.slice(i + 1); if (name === 'nation' ? nation(arg) : name === 'story' ? D.stories.some((s) => s.id === arg) : name === 'compare' ? arg.split('/').every((x) => nation(x)) : name === 'legal' ? DOCS.includes(arg) : (D[name === 'region' ? 'regions' : 'families'] || {})[arg]) { route(name, arg); return true; } return false; }
 addEventListener('hashchange', () => { if (location.hash !== own) fromHash(); });
 
 /* ---------- aktualizace: version.json hlídá i aplikace na ploše a sama se přenačte ---------- */
@@ -182,7 +186,7 @@ document.addEventListener('visibilitychange', checkUpdate); addEventListener('pa
   layout(false); document.body.classList.add('ready');
   const extra = loadExtra();
   await map.initMap(); map.goHome(true);
-  extra.then(() => { emit('progress'); map.redraw(); map.drawFauna(); const c = current(); if (c && ['explore', 'journal', 'nation'].includes(c.name)) rerender(); });
+  extra.then(() => { fresh(true); map.redraw(); map.drawFauna(); const c = current(); if (c && ['explore', 'journal', 'nation'].includes(c.name)) rerender(); });
   if (deep) fromHash(start);
   if (resumed) toast(t('updated'), 3000);
 })();

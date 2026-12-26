@@ -32,7 +32,7 @@ export const on = (ev, fn) => { (subs[ev] ||= []).push(fn); };
 export const emit = (ev, ...a) => (subs[ev] || []).forEach((fn) => fn(...a));
 
 /* ---------- texty ---------- */
-const glue = (s) => (S.lang === 'cs' && typeof s === 'string' ? s.replace(/([ („>])([ksvzaiou]) /gi, '$1$2\u00a0') : s);            // jednopísmenné předložky nezůstanou na konci řádku
+export const glue = (s) => (S.lang === 'cs' && typeof s === 'string' ? s.replace(/([ („>])([ksvzaiou]) /gi, '$1$2\u00a0') : s);            // jednopísmenné předložky nezůstanou na konci řádku
 export const t = (k, ...a) => { const s = STR[k]; if (!s) return k; const v = s[S.lang === 'en' ? 1 : 0]; return glue(typeof v === 'function' ? v(...a) : v); };
 export const L = (o) => (o == null ? '' : typeof o === 'string' ? o : Array.isArray(o) ? o[S.lang === 'en' ? 1 : 0] : o[S.lang] ?? o.cs);
 export const num = (n) => new Intl.NumberFormat(S.lang === 'en' ? 'en-US' : 'cs-CZ').format(n);

@@ -6,6 +6,7 @@ import { addView, open, setDetent, detent, rerender, current } from 'nl/panel';
 import * as map from 'nl/map';
 import { placeIcon, beast } from 'nl/ink';
 import { badges, badgeCell, count, streak, today } from 'nl/badges';
+import { legalLine, legalList } from 'nl/legal';
 
 const go = (name, arg) => `data-go="${name}"${arg != null ? ` data-arg="${esc(arg)}"` : ''}`;
 const btn = (cls, attrs, ic, label) => `<button type="button" class="${cls}" ${attrs}>${ic ? icon(ic) : ''}${label ? `<span>${esc(label)}</span>` : ''}</button>`;
@@ -55,7 +56,7 @@ addView('explore', () => {
       <section class="blk pad"><h3>${esc(t('housesH'))}</h3><div class="houses">${houses.map((h) => `<button type="button" data-filter="house" data-v="${h}">${houseIcon(h)}<b>${esc(L(HOUSES[h]))}</b><small>${esc(t('nN', count('house', h)))}</small></button>`).join('')}</div></section>
       <section class="blk pad"><h3>${esc(t('ecoH'))}</h3><div class="ecos">${ECO.map((e) => `<button type="button" data-filter="eco" data-v="${e}" style="--k:${ECOLOR[e]}">${icon(e)}<b>${esc(t('eco_' + e))}</b><small>${count('eco', e)}</small></button>`).join('')}</div></section>
       <section class="blk pad"><h3>${esc(t('langsH'))}</h3><div class="fams">${fams.map((f) => `<button type="button" ${go('family', f)}><span style="width:${Math.max(6, (count('family', f) / max) * 100)}%;background:${esc(D.families[f].color)}"></span><b>${esc(L(D.families[f].name))}</b><small>${count('family', f)}</small></button>`).join('')}</div></section>
-      <div class="pad foot">${btn('lnk', go('about'), 'info', t('aboutBtn'))}${btn('lnk', go('settings'), 'settings', t('settingsH'))}</div>`,
+      <div class="pad foot">${btn('lnk', go('about'), 'info', t('aboutBtn'))}${btn('lnk', go('settings'), 'settings', t('settingsH'))}</div>${legalLine()}`,
     after: cut,
   };
 });
@@ -277,7 +278,7 @@ addView('journal', () => {
     <section class="sec"><h3>${esc(t('animalsH'))}</h3><p class="note">${esc(t('animalsP'))} ${esc(t('trackN', found().filter((q) => D.fauna.some((y) => y.id === q)).length, D.fauna.length))}.</p>${zoo()}</section>
     <section class="sec"><h3>${esc(t('favH'))}</h3>${f.length ? list(f.map(nation).filter(Boolean)) : `<p class="note">${esc(t('favNone'))}</p>`}</section>
     ${next.length ? `<section class="sec bleed"><h3>${esc(t('nextH'))}</h3><div class="hs ncards">${next.map((n) => card(n)).join('')}</div></section>` : ''}
-    ${k || f.length ? `<p>${btn('lnk', 'data-act="reset"', 'close', t('resetJ'))}</p>` : ''}</div>` };
+    ${k || f.length ? `<p>${btn('lnk', 'data-act="reset"', 'close', t('resetJ'))}</p>` : ''}</div>${legalLine()}` };
 });
 
 /* ---------- nastavení, nápověda, zdroje ---------- */
@@ -286,7 +287,7 @@ addView('settings', () => ({ title: t('settingsH'), html: `<div class="body top"
   <section class="sec"><h3>${esc(t('langH'))}</h3><div class="seg wide">${['cs', 'en'].map((l) => `<button type="button" data-lang="${l}" aria-pressed="${S.lang === l}">${FLAGS[l]}${l === 'cs' ? 'Čeština' : 'English'}</button>`).join('')}</div></section>
   <section class="sec">${sw('intro', t('introH'), store.get('intro', true), t('introP'))}${sw('sound', t('soundH'), store.get('sound', true), t('soundP'))}${btn('btn line', 'data-act="intro"', 'play', t('introPlay'))}</section>
   <section class="sec"><h3>${esc(t('helpH'))}</h3>${t('help').map(([i, a, b]) => `<div class="hl">${icon(i)}<p><b>${esc(a)}</b>${esc(b)}</p></div>`).join('')}</section>
-  <p>${btn('lnk', go('about'), 'info', t('aboutBtn'))}</p></div>` }));
+  <section class="sec"><h3>${esc(t('legalH'))}</h3>${legalList()}${btn('lnk', go('about'), 'info', t('aboutBtn'))}</section></div>${legalLine()}` }));
 export const swRow = sw;
 addView('about', () => {
   const li = (name, p) => `<li>${esc(name)}: <a href="${esc(p.s)}" target="_blank" rel="noopener">${esc(L(p.t))}</a>. ${esc(credit(p).who)}, ${esc(credit(p).place)}, ${credit(p).licA}</li>`;
@@ -294,5 +295,5 @@ addView('about', () => {
   const ph = [li(t('introPic'), D.land.extra.intro), ...lands, li(L(D.regions.northeast.name), D.land.extra.northeast2), ...Object.entries(D.gallery).flatMap(([id, g]) => g.map((p) => li(nName(nation(id)), p)))];
   return { title: t('aboutH'), html: `<div class="body top prose"><h2 class="big">${esc(t('aboutH'))}</h2>${t('about')}
     <h3>${esc(t('sourcesH'))}</h3><ul>${D.sources[S.lang].map((s) => `<li>${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>` : esc(s.name)}${s.note ? '. ' + esc(s.note[0].toUpperCase() + s.note.slice(1)) : ''}</li>`).join('')}</ul>
-    <h3>${esc(t('photosH'))}</h3><p>${esc(t('photosP'))}</p><ul class="small">${ph.join('')}</ul></div>` };
+    <h3>${esc(t('photosH'))}</h3><p>${esc(t('photosP'))}</p><ul class="small">${ph.join('')}</ul></div>${legalLine()}` };
 });
