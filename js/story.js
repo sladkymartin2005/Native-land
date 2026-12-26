@@ -1,6 +1,6 @@
 /* Přehrávač příběhů: krok za krokem po mapě s trasou, která se postupně kreslí. */
-import { S, D, L, t, esc, nation, nName, store, calm, isPhone, emit } from 'nl/core';
-import { icon, scene, PIGMENT } from 'nl/art';
+import { S, D, L, t, esc, nation, nName, store, calm, isPhone, emit, storyPic } from 'nl/core';
+import { icon, PIGMENT } from 'nl/art';
 import { addView, open, setDetent } from 'nl/panel';
 import * as map from 'nl/map';
 import { setMode } from 'nl/time';
@@ -21,7 +21,7 @@ addView('story', (id) => {
   const r = s.region || nation(s.nations[0]).region, pig = PIGMENT[r];
   if (at < 0) return {
     title: L(s.title), tab: 'stories', hero: true, pig,
-    html: `<header class="hero" data-mini>${scene(r, s.house || null, 's' + s.id)}<div class="hero-t"><h2>${esc(L(s.title))}</h2><p>${esc(L(s.years))}</p></div></header>
+    html: `<header class="hero" data-mini>${storyPic(s, r, true)}<div class="hero-t"><h2>${esc(L(s.title))}</h2><p>${esc(L(s.years))}</p></div></header>
       <div class="body" data-mini><p class="lead">${esc(L(s.intro))}</p><p>${`<button type="button" class="btn" data-st="0">${icon('play')}<span>${esc(t('start'))}</span></button>`}</p></div>
       <div class="body">${(s.nations || []).length ? `<h4>${esc(t('who'))}</h4><div class="chips">${s.nations.map((n) => `<button type="button" class="chip" data-go="nation" data-arg="${n}">${esc(nName(nation(n)))}</button>`).join('')}</div>` : ''}<p class="note">${s.route ? esc(t('routeNote')) + ' ' : ''}${esc(t('source'))}: ${(s.src || []).map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join(', ')}</p></div>`,
     after: () => { if (s.route) map.setRoute(null, path, []); map.fit([box(s)], { maxZoom: 5 }); },

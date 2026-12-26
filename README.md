@@ -11,11 +11,11 @@ Interaktivní mapa domovin původních národů USA, Kanady a Mexika. Česky a a
 
 - Mapa jako zeměkoule s reliéfem hor i mořského dna, 72 národů a kultur v barvách jedenácti krajin.
 - Tři pohledy: **Domoviny** (před vysídlením), **Dnes** (kde národy žijí teď, včetně rezervací) a **V čase** (osa od roku 1000).
-- Profil každého národa: historie, krajina a obydlí, obživa, kultura, jazyk, osobnosti, dnešek, galerie, vlajka, území v čase, zdroje.
+- Profil každého národa: historie, krajina a obydlí, obživa, kultura, jazyk, osobnosti, dnešek, galerie, území v čase, zdroje.
 - Hledání národů, měst i osobností a filtry podle oblasti, obživy, obydlí, jazyka a období.
 - „Kdo tu žil?“ pro libovolné místo nebo město.
 - Příběhy krok za krokem na mapě a události od roku 1050.
-- Kvíz, porovnání dvou národů, oblíbené, náhodný národ a deník objevů.
+- Kvíz, porovnání dvou národů, oblíbené, náhodný národ a deník otevřených národů.
 
 ## Spuštění na počítači
 
@@ -44,17 +44,22 @@ Po každé změně zvyš číslo ve `version.json`. Otevřené aplikace se pak s
 
 ## Zdroje, autoři a licence
 
-Úplný seznam je v aplikaci: Nastavení → O datech a zdrojích. Autoři vlajek jsou v `data/flags/CREDITS.json`.
+Úplný seznam je v aplikaci: Nastavení → O datech a zdrojích.
 
 - **Reliéf:** [Tilezen Joerd / Mapzen Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) přes AWS Open Data.
 - **Obrysy, jezera, řeky, hranice:** [Natural Earth](https://www.naturalearthdata.com) (volné dílo), připravuje `scripts/build_base.py`.
-- **Rezervace:** U.S. Census Bureau (volné dílo), Natural Resources Canada (Open Government Licence – Canada).
+- **Rezervace:** U.S. Census Bureau (volné dílo), Natural Resources Canada (Contains information licensed under the Open Government Licence – Canada).
 - **Mapová knihovna:** [MapLibre GL JS](https://maplibre.org) (BSD-3).
 - **Písma:** Grenze (Omnibus-Type) a BC Sans (Province of British Columbia), obě SIL OFL 1.1.
 - **Díla v galeriích národů:** [The Metropolitan Museum of Art](https://www.metmuseum.org), [The Cleveland Museum of Art](https://www.clevelandart.org), [Art Institute of Chicago](https://www.artic.edu) (CC0) a [Minneapolis Institute of Art](https://collections.artsmia.org) (volná díla) a [Wikimedia Commons](https://commons.wikimedia.org) (volná díla, CC0, CC BY a CC BY-SA). Snímky jsou zmenšené. Autor, licence a odkaz u každého snímku jsou v `data/gallery.json` a v aplikaci.
-- **Kresby krajin, obydlí a ikony:** vytvořené pro tuto aplikaci (`js/art.js`).
+- **Fotka v úvodu:** Johns Hopkins Inlet, národní park Glacier Bay, NPS / S. Tevebaugh, [NPGallery](https://npgallery.nps.gov/AssetDetail/daffbcbe-b7ad-4467-bfc3-946e23e06597), volné dílo; nahoře prodloužená obloha, hory vyříznuté do vlastní vrstvy.
+- **Fotky krajin v hlavičkách:** [National Park Service, NPGallery](https://npgallery.nps.gov) (volná díla) a Wikimedia Commons. Autor, licence a odkaz u každé jsou v `data/land.json` a v aplikaci.
+- **Obrázky obydlí a ikony:** vytvořené pro tuto aplikaci (`js/art.js`).
 - **Orel:** Casey Helton, [Bald eagle, Cannon Beach](https://commons.wikimedia.org/wiki/File:Bald_eagle_-_Cannon_Beach,_Oregon,_5-2026_3.jpg), CC BY-SA 4.0, upraveno na pohled shora (`scripts/eagle_topview.py`).
-- **Hudba:** Ron Perry, indiánská flétna: [Prayer Song](https://archive.org/details/RonPerry-PrayerSonglekom), [Awakening](https://archive.org/details/RonPerry-awakening), [Variation](https://archive.org/details/RonPerryvariation), CC BY-NC-SA 3.0 (jen nekomerční použití), upraveno.
 - **Hlas v úvodu:** káně rudoocasá, Jonathon Jongsma, [xeno-canto XC71575](https://xeno-canto.org/71575), CC BY-SA 3.0, upraveno.
 - **Loď:** Xrzt, [Santa Maria replica ship](https://commons.wikimedia.org/wiki/File:Santa_Maria_replica_ship.jpg), CC BY-SA 4.0, upraveno.
-- **Ikona aplikace:** Sedící býk, fotografie D. F. Barry (1883), volné dílo; prérie dokreslená.
+- **Ikona aplikace:** obrys Severní Ameriky z dat Natural Earth (volné dílo).
+
+Upravené verze orla, lodi a hlasu káně mají stejnou licenci jako jejich předlohy.
+
+Aplikace není spojená s organizací Native Land Digital (native-land.ca) ani s uvedenými národy, muzei a úřady.

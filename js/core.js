@@ -38,7 +38,7 @@ export const num = (n) => new Intl.NumberFormat(S.lang === 'en' ? 'en-US' : 'cs-
 export const norm = (s) => String(s || '').toLocaleLowerCase('cs').normalize('NFD').replace(/[\u0300-\u036f\u0331ʼ'’]/g, '');
 
 /* ---------- data ---------- */
-export const D = { nations: [], byId: new Map(), regions: {}, families: {}, sources: [], flags: {}, terr: [], cities: [], names: [], profiles: {}, gallery: {}, stories: [], events: [], topics: {} };
+export const D = { nations: [], byId: new Map(), regions: {}, families: {}, sources: [], land: { regions: {}, extra: {}, hero: {}, stories: {} }, terr: [], cities: [], names: [], profiles: {}, gallery: {}, stories: [], events: [], topics: {} };
 export async function loadProfiles() {
   const l = S.lang;
   if (!D.profiles[l]) D.profiles[l] = await getJson(`data/profiles.${l}.json`).catch(() => ({}));
@@ -47,14 +47,14 @@ export async function loadProfiles() {
 const nb = (s) => (s ? s.replace(/(^|[\s(„])([ksvzouaiKSVZOUAI]) (?=\S)/g, '$1$2\u00a0').replace(/(\d) (?=\d{3}(?!\d)|tisíc|mili|km|%|př\. n)/g, '$1\u00a0') : s);
 export async function loadData() {
   const opt = (u, d) => getJson(u).catch(() => d);
-  const [base, en, fac, flags, shapes, cities, names, gallery, stories, events, topics] = await Promise.all([
+  const [base, en, fac, land, shapes, cities, names, gallery, stories, events, topics] = await Promise.all([
     getJson('data/tribes.json'), opt('data/tribes.en.json', { nations: {}, families: {}, regions: {}, sources: [] }), getJson('data/facets.json'),
-    opt('data/flags/CREDITS.json', {}), getJson('data/territories.geojson'), opt('data/base/cities.json', []), opt('data/base/names.json', []),
+    getJson('data/land.json'), getJson('data/territories.geojson'), opt('data/base/cities.json', []), opt('data/base/names.json', []),
     opt('data/gallery.json', {}), opt('data/stories.json', []), opt('data/events.json', []), opt('data/topics.json', { regions: {}, families: {}, houses: {} }),
     loadProfiles(),
   ]);
   for (const g of Object.values(gallery)) for (const p of g) p.t[0] = nb(p.t[0]);
-  D.flags = flags; D.cities = cities; D.names = names; D.gallery = gallery; D.stories = stories; D.events = events; D.topics = topics;
+  D.land = land; D.cities = cities; D.names = names; D.gallery = gallery; D.stories = stories; D.events = events; D.topics = topics;
   D.sources = { cs: base.sources || [], en: en.sources && en.sources.length ? en.sources : base.sources || [] };
   for (const [id, r] of Object.entries(base.regions)) D.regions[id] = { id, name: [r.name, en.regions[id] || r.name] };
   for (const [id, f] of Object.entries(base.families)) D.families[id] = { id, name: [f.name, en.families[id] || f.name], color: f.color };
@@ -65,7 +65,7 @@ export async function loadData() {
     const m = {
       id: n.id, name: [n.name, n.en], endonym: [n.endonym, e.endonym ?? n.endonym], aka: n.aka || [], region: n.region, family: n.family, ...f, art: f.art || f.house,
       lang: [n.lang, e.lang ?? n.lang], countries: [n.countries, e.countries ?? n.countries], lifeway: [n.lifeway, e.lifeway ?? n.lifeway], text: [nb(n.text), e.text ?? n.text],
-      wiki: { cs: n.wikiCs, en: n.wikiEn }, flag: n.flag && n.flag.commons && flags[n.id] && flags[n.id].file ? { ...flags[n.id], caption: [n.flag.caption, e.flag ?? n.flag.caption] } : null,
+      wiki: { cs: n.wikiCs, en: n.wikiEn }, flag: n.flag && n.flag.commons ? { caption: [n.flag.caption, e.flag ?? n.flag.caption], url: 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(n.flag.commons.replace(/ /g, '_')) } : null,
       flagNote: [n.flag && n.flag.note, e.flag],
       pop: (n.population || []).map((p, i) => ({ ...p, note: [p.note, (e.pop || [])[i] ?? p.note] })),
       events: (n.events || []).map((v, i) => ({ year: v.year, text: [nb(v.text), (e.events || [])[i] ?? v.text] })),
@@ -145,3 +145,13 @@ export const seen = () => store.get('seen', []);
 export const favs = () => store.get('favs', []);
 export const markSeen = (id) => { const s = seen(); if (!s.includes(id)) { s.push(id); store.set('seen', s); emit('journal'); } };
 export const toggleFav = (id) => { const f = favs(), i = f.indexOf(id); if (i < 0) f.push(id); else f.splice(i, 1); store.set('favs', f); emit('journal'); return i < 0; };
+
+/* ---------- obrázky ----------
+   Krajiny oblastí a hlavičky popisuje data/land.json. Hvězdička za jménem souboru = snímek má papírový okraj, proto se přiblíží. */
+const img = (f, cls = '', now) => `<img class="ph${cls}" src="${f.startsWith('media/') ? '' : 'data/'}${esc(f)}?v=${V}" alt="" decoding="async"${now ? '' : ' loading="lazy"'}>`;
+const small = (p) => p.sm || p.f.replace('.webp', '-s.webp');
+const named = (x, now) => (x[0] === '@' ? img(now ? D.land.extra[x.slice(1)].f : small(D.land.extra[x.slice(1)]), '', now) : img(`gallery/${x.replace('*', '')}.webp`, x.endsWith('*') ? ' zoom' : '', now));
+export const landPic = (r, big) => { const p = D.land.regions[r]; return img(big ? p.f : small(p), '', big); };
+export const heroPic = (n) => (D.land.hero[n.id] ? named(D.land.hero[n.id], true) : landPic(n.region, true));
+export const thumbPic = (n) => { const p = (D.gallery[n.id] || [])[0]; return p ? img('gallery/' + p.f, p.h > p.w ? ' tall' : '') : landPic(n.region); };
+export const storyPic = (s, r, big) => (s.ship ? img(s.ship, ' ship', big) : D.land.stories[s.id] ? named(D.land.stories[s.id], big) : landPic(r, big));

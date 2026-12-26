@@ -1,6 +1,6 @@
 /* Kvíz: osm otázek z dat aplikace. */
-import { S, D, L, t, esc, nation, nName, profile, people, store, num, distTo, isPhone, V, emit } from 'nl/core';
-import { icon, scene, PIGMENT } from 'nl/art';
+import { S, D, L, t, esc, nation, nName, profile, people, store, num, distTo, isPhone, emit } from 'nl/core';
+import { icon, houseIcon } from 'nl/art';
 import { addView, open, setDetent, rerender } from 'nl/panel';
 import * as map from 'nl/map';
 import { setMode } from 'nl/time';
@@ -17,16 +17,15 @@ const MAKE = {
   who() { const n = pickN(known().filter((x) => mainT(x).area > 1.5e4), 1)[0]; return { k: 'who', n, o: opts(n, [...pickN(known().filter((x) => x !== n && x.region === n.region), 2), ...pickN(known().filter((x) => x.region !== n.region), 3)]) }; },
   person() { const l = people(); if (!l.length) return null; const { n, p } = pickN(l, 1)[0]; return { k: 'person', n, p, o: opts(n, pickN(known().filter((x) => x !== n && x.region !== 'arctic' && !((profile(x.id) || {}).people || []).some((q) => q[0] === p[0])), 3)) }; },
   home() { const n = pickN(known(), 1)[0]; return { k: 'home', n, o: opts(n, pickN(known().filter((x) => x.house !== n.house && x.art !== n.art && x.region !== n.region), 3)) }; },
-  flag() { const l = D.nations.filter((x) => x.flag), n = pickN(l, 1)[0]; return n && { k: 'flag', n, o: opts(n, pickN(l.filter((x) => x !== n), 3)) }; },
   fam() { const n = pickN(known().filter((x) => !['other', 'pacific', 'pueblo'].includes(x.family)), 1)[0]; return { k: 'fam', n, fam: shuffle([n.family, ...pickN(Object.keys(D.families).filter((f) => f !== n.family && f !== 'other' && f !== 'pacific'), 3)]) }; },
   own() { const n = pickN(known().filter((x) => x.own && !x.name.some((y) => y.toLowerCase().includes(x.own.toLowerCase().slice(0, 4)))), 1)[0]; return { k: 'own', n, o: opts(n, pickN(known().filter((x) => x !== n), 3)) }; },
 };
-const KINDS = { mix: ['where', 'person', 'home', 'who', 'flag', 'fam', 'where', 'own'], map: ['where', 'who', 'where', 'where', 'who', 'where', 'who', 'where'], people: Array(8).fill('person'), house: Array(8).fill('home'), flag: Array(8).fill('flag') };
-const META = [['mix', 'dice', 'qMix', 'qMixP'], ['map', 'target', 'qMap', 'qMapP'], ['people', 'person', 'qPeople', 'qPeopleP'], ['house', 'home', 'qHouse', 'qHouseP'], ['flag', 'book', 'qFlag', 'qFlagP']];
+const KINDS = { mix: ['where', 'person', 'home', 'who', 'person', 'fam', 'where', 'own'], map: ['where', 'who', 'where', 'where', 'who', 'where', 'who', 'where'], people: Array(8).fill('person'), house: Array(8).fill('home') };
+const META = [['mix', 'dice', 'qMix', 'qMixP'], ['map', 'target', 'qMap', 'qMapP'], ['people', 'person', 'qPeople', 'qPeopleP'], ['house', 'home', 'qHouse', 'qHouseP']];
 export function endQuiz() { if (!G) return; G = null; document.body.classList.remove('quiz'); map.setQuiz(false); map.pin(null); }
 export const quizOn = () => !!G;
 addView('quiz', () => ({ title: t('quizH'), tab: 'quiz', html: `<div class="body top"><h2 class="big">${esc(t('quizH'))}</h2><p class="note">${esc(t('quizP'))}</p>
-  <div class="qk">${META.map(([k, i, a, b], j) => `<button type="button" data-quiz="${k}" class="${j ? '' : 'main'}">${j ? '' : scene('plains', 'tipi', 'kviz')}${icon(i)}<span><b>${esc(t(a))}</b><small>${esc(t(b))}</small></span></button>`).join('')}</div>${store.get('best', null) != null ? `<p class="note">${esc(t('best', store.get('best')))}</p>` : ''}</div>` }));
+  <div class="qk">${META.map(([k, i, a, b], j) => `<button type="button" data-quiz="${k}" class="${j ? '' : 'main'}">${icon(i)}<span><b>${esc(t(a))}</b><small>${esc(t(b))}</small></span></button>`).join('')}</div>${store.get('best', null) != null ? `<p class="note">${esc(t('best', store.get('best')))}</p>` : ''}</div>` }));
 export function startQuiz(kind) {
   const used = new Set(), qs = [];
   for (const k of KINDS[kind]) { let q = null; for (let i = 0; i < 40; i++) { q = MAKE[k](); if (q && !used.has(q.n.id + (q.p ? q.p[0] : ''))) break; } if (!q) q = MAKE.home(); if (q) { used.add(q.n.id + (q.p ? q.p[0] : '')); qs.push(q); } }
@@ -54,12 +53,12 @@ function finish(ok, v, d) {
 }
 export function nextQ() { if (!G) return; if (G.i + 1 >= G.qs.length) { const b = store.get('best', null); if (G.kind === 'mix' && (b == null || G.right > b)) store.set('best', G.right); const r = G; endQuiz(); LAST = r; map.goHome(); open('score', null, { root: true }); return; } G.i++; ask(); }
 let LAST = null;
-const TXT = { where: (q) => t('qWhere', nName(q.n)), who: () => t('qWho'), person: (q) => t('qPerson', q.p[0], q.p[2]), home: () => t('qHome'), flag: () => t('qFlagQ'), fam: (q) => t('qFam', nName(q.n)), own: (q) => t('qOwn', q.n.own) };
+const TXT = { where: (q) => t('qWhere', nName(q.n)), who: () => t('qWho'), person: (q) => t('qPerson', q.p[0], q.p[2]), home: () => t('qHome'), fam: (q) => t('qFam', nName(q.n)), own: (q) => t('qOwn', q.n.own) };
 addView('play', () => {
   if (!G) return { title: t('quizH'), tab: 'quiz', html: '' };
   const q = G.qs[G.i], a = G.ans, fact = ((profile(q.n.id) || {}).facts || [])[0] || L(q.n.text).split(/(?<=\.)\s/)[0];
   const choices = q.fam ? q.fam.map((f) => [f, L(D.families[f].name), f === q.n.family]) : (q.o || []).map((n) => [n.id, nName(n), n === q.n]);
-  const pic = q.k === 'home' ? `<div class="qpic">${scene(q.n.region, q.n.art, q.n.id)}</div>` : q.k === 'flag' ? `<div class="qpic fl"><img src="data/${esc(q.n.flag.original_file || q.n.flag.file)}?v=${V}" alt=""></div>` : '';
+  const pic = q.k === 'home' ? `<div class="qpic">${houseIcon(q.n.house)}</div>` : '';
   return { title: t('quizH'), tab: 'quiz', html: `<div class="body top qz" data-mini><div class="qtop"><span>${esc(t('question', G.i + 1, G.qs.length))}</span><span class="qd">${G.qs.map((_, i) => `<i class="${i < G.i ? 'was' : i === G.i ? 'on' : ''}"></i>`).join('')}</span></div>
     ${a && isPhone() ? '' : pic}<h2>${esc(TXT[q.k](q))}</h2>${q.k === 'person' && !a ? `<p class="note">${esc(q.p[1])}</p>` : ''}
     ${choices.length ? `<div class="qo">${choices.map(([id, l, r]) => `<button type="button" data-ans="${esc(id)}"${a ? ' disabled' : ''} class="${a ? (r ? 'ok' : a.v === id ? 'no' : 'dim') : ''}">${a && r ? icon('check') : a && a.v === id ? icon('close') : ''}${esc(l)}</button>`).join('')}</div>` : ''}

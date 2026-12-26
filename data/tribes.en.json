@@ -11,8 +11,9 @@
 },
 "sources": [
     {"name": "Wikipedia (English and Czech)", "url": "https://en.wikipedia.org/wiki/Classification_of_Indigenous_peoples_of_the_Americas", "note": "descriptions, present-day population figures from infoboxes, key events"},
-    {"name": "Wikidata", "url": "https://www.wikidata.org", "note": "Czech names, links to flags"},
-    {"name": "Wikimedia Commons", "url": "https://commons.wikimedia.org", "note": "gallery photographs and flag images; the author and license are given with each picture, for flags in data/flags/CREDITS.json"},
+    {"name": "Wikidata", "url": "https://www.wikidata.org", "note": "Czech names"},
+    {"name": "Wikimedia Commons", "url": "https://commons.wikimedia.org", "note": "gallery photographs; the author and license are given with each picture"},
+    {"name": "National Park Service, NPGallery", "url": "https://npgallery.nps.gov", "note": "landscape photographs in the headers and the intro photograph (public domain, photographers are in the photo list)"},
     {"name": "The Metropolitan Museum of Art – Open Access", "url": "https://www.metmuseum.org/about-the-met/policies-and-documents/open-access", "note": "works in the nation galleries (CC0)"},
     {"name": "The Cleveland Museum of Art – Open Access", "url": "https://www.clevelandart.org/open-access", "note": "works in the nation galleries (CC0)"},
     {"name": "Art Institute of Chicago – Open Access", "url": "https://www.artic.edu/open-access/open-access-images", "note": "works in the nation galleries (CC0)"},
@@ -23,11 +24,10 @@
     {"name": "MapLibre GL JS", "url": "https://maplibre.org", "note": "the library that draws the map (BSD-3 license)"},
     {"name": "Grenze – Omnibus-Type; BC Sans – Province of British Columbia", "url": "https://www2.gov.bc.ca/gov/content/governments/services-for-government/policies-procedures/bc-visual-identity/bc-sans", "note": "the app’s typefaces (SIL OFL 1.1); BC Sans was made in part to write Indigenous languages correctly"},
     {"name": "U.S. Census Bureau – TIGER/Line, American Indian/Alaska Native/Native Hawaiian Areas 2023", "url": "https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html", "note": "present-day reservations in the U.S. (public domain)"},
-    {"name": "Natural Resources Canada – Aboriginal Lands of Canada Legislative Boundaries", "url": "https://open.canada.ca/data/en/dataset/522b07b9-78e2-4819-b736-ad9208eb1067", "note": "reserves and land-claim areas in Canada (Open Government Licence – Canada)"},
-    {"name": "Casey Helton – Bald eagle, Cannon Beach, Oregon (Wikimedia Commons)", "url": "https://commons.wikimedia.org/wiki/File:Bald_eagle_-_Cannon_Beach,_Oregon,_5-2026_3.jpg", "note": "eagle photograph in the intro animation (CC BY-SA 4.0, edited into a top view)"},
-    {"name": "Xrzt – Santa Maria replica ship (Wikimedia Commons)", "url": "https://commons.wikimedia.org/wiki/File:Santa_Maria_replica_ship.jpg", "note": "the Santa María in the Columbus voyage animation; CC BY-SA 4.0 – modified: cut out from the background, modern flag removed"},
-    {"name": "Ron Perry – Native American flute (Internet Archive)", "url": "https://archive.org/details/RonPerry-PrayerSonglekom", "note": "background music – Native American flute (CC BY-NC-SA 3.0; Prayer Song, Awakening, Variation; edited: echo, mixed with night sounds)"},
-    {"name": "xeno-canto XC71575 – Jonathon Jongsma", "url": "https://xeno-canto.org/71575", "note": "red-tailed hawk call used in the intro animation (CC BY-SA 3.0, trimmed and edited)"},
+    {"name": "Natural Resources Canada – Aboriginal Lands of Canada Legislative Boundaries", "url": "https://open.canada.ca/data/en/dataset/522b07b9-78e2-4819-b736-ad9208eb1067", "note": "reserves and land-claim areas in Canada, simplified shapes. Contains information licensed under the Open Government Licence – Canada"},
+    {"name": "Casey Helton – Bald eagle, Cannon Beach, Oregon (Wikimedia Commons)", "url": "https://commons.wikimedia.org/wiki/File:Bald_eagle_-_Cannon_Beach,_Oregon,_5-2026_3.jpg", "note": "eagle photograph in the intro animation (CC BY-SA 4.0, edited into a top view; the edited version is under the same license)"},
+    {"name": "Xrzt – Santa Maria replica ship (Wikimedia Commons)", "url": "https://commons.wikimedia.org/wiki/File:Santa_Maria_replica_ship.jpg", "note": "the Santa María in the Columbus voyage animation; CC BY-SA 4.0, modified: cut out from the background, modern flag removed; the modified version is under the same license"},
+    {"name": "xeno-canto XC71575 – Jonathon Jongsma", "url": "https://xeno-canto.org/71575", "note": "red-tailed hawk call used in the intro animation (CC BY-SA 3.0, trimmed and edited; the edited version is under the same license)"},
     {"name": "Native Land Digital", "url": "https://native-land.ca", "note": "another map of traditional territories, good for comparison (its data is not used in this app)"}
   ],
 "nations": {

@@ -1,19 +1,19 @@
 /* Start aplikace, ovládací prvky nad mapou a automatická aktualizace. */
-import { S, D, L, $, t, esc, on, emit, store, loadData, loadProfiles, nation, nName, toggleFav, favs, seen, isPhone, anyFilter, V, search } from 'nl/core';
-import { icon, scene, PIGMENT } from 'nl/art';
+import { S, D, L, $, t, esc, on, emit, store, loadData, loadProfiles, nation, nName, toggleFav, favs, seen, isPhone, anyFilter, V, search, thumbPic } from 'nl/core';
+import { icon, MARK, PIGMENT } from 'nl/art';
 import { FLAGS, ECO, ECOLOR } from 'nl/strings';
 import * as map from 'nl/map';
 import { initPanel, open, close, back, rerender, current, setDetent, detent, layout, stack, addView } from 'nl/panel';
-import { credit, flagBy, dayNation, nextDay, randomNation, frameFilter, swRow } from 'nl/views';
+import { credit, dayNation, nextDay, randomNation, frameFilter, swRow } from 'nl/views';
 import { setMode, renderTime, setYear } from 'nl/time';
 import { gotoStep, endStory } from 'nl/story';
 import { startQuiz, answer, clickMap, nextQ, endQuiz, quizOn } from 'nl/quiz';
-import { showIntro, skipIntro, setMusic, musicStart } from 'nl/intro';
+import { showIntro, skipIntro } from 'nl/intro';
 
 /* ---------- pevné prvky ---------- */
 function chrome() {
   document.documentElement.lang = S.lang; document.title = t('docTitle');
-  $('tabs').innerHTML = `<span class="mark" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="27" cy="12" r="6" fill="#f2b632"/><path d="M2 32 13 13l7 11 4-6 14 14Z" fill="#f1f4ef"/><path d="M13 13l3.600 5.600L13 21l-3.200-2.300Z" fill="#7fb0b0"/></svg></span>` + [['explore', 'tabExplore'], ['nations', 'tabNations'], ['stories', 'tabStories'], ['quiz', 'tabQuiz'], ['journal', 'tabJournal']].map(([k, l]) => `<button type="button" data-tab="${k}" aria-current="false">${icon(k)}<span>${esc(t(l))}</span></button>`).join('') + `<button type="button" class="tset" data-go="settings">${icon('settings')}<span>${esc(t('menu'))}</span></button>`;
+  $('tabs').innerHTML = `<span class="mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="${MARK}" fill="#f2b632"/></svg></span>` + [['explore', 'tabExplore'], ['nations', 'tabNations'], ['stories', 'tabStories'], ['quiz', 'tabQuiz'], ['journal', 'tabJournal']].map(([k, l]) => `<button type="button" data-tab="${k}" aria-current="false">${icon(k)}<span>${esc(t(l))}</span></button>`).join('') + `<button type="button" class="tset" data-go="settings">${icon('settings')}<span>${esc(t('menu'))}</span></button>`;
   $('searchbtn').innerHTML = `${icon('search')}<span>${esc(t('searchPh'))}</span>`;
   $('modes').innerHTML = [['home', 'modeHome', 'modeHomeTip'], ['today', 'modeToday', 'modeTodayTip'], ['time', 'modeTime', 'modeTime']].map(([k, l, tip]) => `<button type="button" data-mode="${k}" aria-pressed="${S.mode === k}" title="${esc(t(tip))}">${esc(t(l))}</button>`).join('');
   $('tools').innerHTML = [['mapset', 'layers', 'mapH'], ['random', 'dice', 'random'], ['whole', 'home', 'whole'], ['in', 'plus', 'zoomIn'], ['out', 'minus', 'zoomOut']].map(([a, i, l]) => `<button type="button" data-tool="${a}" title="${esc(t(l))}" aria-label="${esc(t(l))}">${icon(i)}</button>`).join('');
@@ -25,7 +25,7 @@ function chrome() {
 }
 function peek() {
   const n = dayNation(), p = PIGMENT[n.region];
-  $('peek').innerHTML = `<button type="button" class="pk" data-go="nation" data-arg="${n.id}" style="--pig:${p.c};--pig-deep:${p.deep}">${scene(n.region, n.art, n.id)}<span><small>${esc(t('today'))}</small><b>${esc(nName(n))}</b></span></button><button type="button" class="pr" data-act="random" aria-label="${esc(t('random'))}">${icon('dice')}</button>`;
+  $('peek').innerHTML = `<button type="button" class="pk" data-go="nation" data-arg="${n.id}" style="--pig:${p.c};--pig-deep:${p.deep}">${thumbPic(n)}<span><small>${esc(t('today'))}</small><b>${esc(nName(n))}</b></span></button><button type="button" class="pr" data-act="random" aria-label="${esc(t('random'))}">${icon('dice')}</button>`;
 }
 let toastT = 0;
 export function toast(m, ms = 4200) { const el = $('toast'); el.textContent = m; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, ms); }
@@ -81,7 +81,7 @@ document.addEventListener('click', (e) => {
   if (d.step) { const n = nation(S.sel); return terr((S.terr ?? n.main[n.main.length - 1]) + +d.step); }
   if (d.terr != null) return terr(+d.terr);
   if (d.jump) { const el = document.getElementById(d.jump), v = $('view'); if (el) { if (isPhone()) setDetent('full'); v.scrollTo({ top: el.getBoundingClientRect().top - v.getBoundingClientRect().top + v.scrollTop - 62, behavior: 'smooth' }); } return; }
-  if (d.photo) return photo(d.photo); if (d.flag) return photo('flag:' + d.flag);
+  if (d.photo) return photo(d.photo);
   if (d.lang) return setLang(d.lang);
   if (d.color) { S.colorBy = d.color; store.set('colorBy', d.color); map.redraw(); return rerender(); }
   if (d.st != null) return gotoStep(d.st);
@@ -89,7 +89,7 @@ document.addEventListener('click', (e) => {
 });
 document.addEventListener('change', (e) => {
   const k = e.target.dataset && e.target.dataset.sw; if (!k) return; const v = e.target.checked;
-  if (k === 'music') setMusic(v); else if (k === 'intro') store.set('intro', v);
+  if (k === 'intro' || k === 'sound') store.set(k, v);
   else if (k === 'l:own') { S.ownNames = v; store.set('ownNames', v); map.redraw(); } else if (k === 'l:ancient') { S.ancient = v; emit('changed'); }
   else map.setLayer(k.slice(2), v);
 });
@@ -108,10 +108,9 @@ on('year', () => map.layerOn('events') && map.drawEvents());
 
 /* ---------- velký obrázek ---------- */
 function photo(ref) {
-  const [a, b] = ref.split(':'), z = $('zoom'); let src, cap, more = null;
-  if (a === 'flag') { const n = nation(b); src = `data/${n.flag.file}`; cap = `<b>${esc(L(n.flag.caption))}</b>${flagBy(n.flag)}, <a href="${esc(n.flag.source || '')}" target="_blank" rel="noopener">Wikimedia Commons</a>`; }
-  else { const p = D.gallery[a][+b]; src = 'data/gallery/' + p.f; const c = credit(p), m = D.gallery[a].length; more = m > 1 ? [(+b + m - 1) % m, (+b + 1) % m] : null; cap = `<b>${esc(L(p.t))}</b>${esc(c.who)}, ${c.licA}, <a href="${esc(p.s)}" target="_blank" rel="noopener">${esc(c.place)}</a>`; }
-  z.innerHTML = `<button type="button" class="zx" aria-label="${esc(t('close'))}">${icon('close')}</button><figure><img src="${esc(src)}?v=${V}" alt="" class="${a === 'flag' ? 'flg' : ''}"><figcaption>${cap}</figcaption></figure>${more ? `<button type="button" class="zn zp" data-zn="${more[0]}" aria-label="${esc(t('prevPic'))}">${icon('back')}</button><button type="button" class="zn" data-zn="${more[1]}" aria-label="${esc(t('nextPic'))}">${icon('back')}</button>` : ''}`;
+  const [a, b] = ref.split(':'), z = $('zoom'), p = D.gallery[a][+b], src = 'data/gallery/' + p.f, c = credit(p), m = D.gallery[a].length, more = m > 1 ? [(+b + m - 1) % m, (+b + 1) % m] : null;
+  const cap = `<b>${esc(L(p.t))}</b>${esc(c.who)}, ${c.licA}, <a href="${esc(p.s)}" target="_blank" rel="noopener">${esc(c.place)}</a>`;
+  z.innerHTML = `<button type="button" class="zx" aria-label="${esc(t('close'))}">${icon('close')}</button><figure><img src="${esc(src)}?v=${V}" alt=""><figcaption>${cap}</figcaption></figure>${more ? `<button type="button" class="zn zp" data-zn="${more[0]}" aria-label="${esc(t('prevPic'))}">${icon('back')}</button><button type="button" class="zn" data-zn="${more[1]}" aria-label="${esc(t('nextPic'))}">${icon('back')}</button>` : ''}`;
   if (!z.open) z.showModal();
   z.onclick = (e) => { const n = e.target.closest('[data-zn]'); if (n) return photo(a + ':' + n.dataset.zn); if (!e.target.closest('a,img')) z.close(); };
   z.onkeydown = (e) => { if (more && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) photo(a + ':' + more[e.key === 'ArrowLeft' ? 0 : 1]); };

@@ -1,30 +1,19 @@
-/* Úvod: nápis za horami, přelet orla, který za sebou odkryje mapu, a hudba. */
+/* Úvod: nápis za horami a přelet orla, který za sebou odkryje mapu. */
 import { $, t, store } from 'nl/core';
 
 const cry = new Audio('media/eagle.mp3'); cry.preload = 'auto'; cry.volume = 0.9;
-const music = new Audio('media/music.mp3'); music.loop = true; music.preload = 'none'; music.volume = 0;
-const VOL = 0.45;
-let started = false;
-function fade(to, ms) { const from = music.volume, t0 = performance.now(); const s = (now) => { const k = Math.min(1, (now - t0) / ms); music.volume = Math.max(0, Math.min(1, from + (to - from) * k)); if (k < 1) requestAnimationFrame(s); }; requestAnimationFrame(s); }
-export function musicStart() { started = true; if (store.get('music', true) && !document.hidden) { music.play().catch(() => {}); fade(VOL, 4000); } }
-export function setMusic(v) { store.set('music', v); if (v) { started = true; music.play().catch(() => {}); fade(VOL, 1200); } else { fade(0, 500); setTimeout(() => { if (!store.get('music', true)) music.pause(); }, 560); } }
-// hudba hraje, jen když je aplikace vidět
-document.addEventListener('visibilitychange', () => { if (document.hidden) { music.pause(); cry.pause(); } else if (started && store.get('music', true)) { music.volume = 0; music.play().catch(() => {}); fade(VOL, 1500); } });
-addEventListener('pagehide', () => { music.pause(); cry.pause(); });
+const hush = () => cry.pause();
+document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); });
+addEventListener('pagehide', hush);
 
-/* Fotka 2400×1600 je oříznutá jako object-fit: cover. Spočítáme, kde leží vrcholky,
-   a nápis posadíme tak, aby mu hory zakrývaly spodní část písmen. */
+/* Fotka 2400×1830 je oříznutá jako object-fit: cover, zarovnaná k hornímu okraji. Hlavní štít je v y = 463.
+   Účaří nápisu leží těsně pod ním, takže hory zakrývají jen spodek písmen. */
 function placeTitle() {
-  const W = innerWidth, H = innerHeight, s = Math.max(W / 2400, H / 1600), dispH = 1600 * s, top = (H - dispH) / 2, el = $('intro-title');
-  const narrow = W / H < 0.9, lines = narrow ? 2 : 1;
+  const W = innerWidth, H = innerHeight, s = Math.max(W / 2400, H / 1830), narrow = W / H < 0.9, el = $('intro-title');
   el.classList.toggle('lines2', narrow);
-  let size = narrow ? Math.min(W / 3.35, dispH * 0.165) : Math.min(dispH * 0.185, W / 5.4);
-  const bottom = top + dispH * (narrow ? 0.205 : 0.245), minTop = Math.max(12, H * 0.02), k = 0.84 * (lines - 1) + 0.74;
-  if (bottom - size * k < minTop) size = Math.max(narrow ? W / 5.4 : W / 9, (bottom - minTop) / k);
-  let ty = Math.max(minTop, bottom - size * k);
-  const front = !narrow && H < 500; el.classList.toggle('front', front);
-  if (front) { size = Math.min(W / 7.5, H * 0.26); ty = H * 0.08; }
-  el.style.setProperty('--fs', size.toFixed(1) + 'px'); el.style.setProperty('--ty', ty.toFixed(1) + 'px');
+  const base = 535 * s, minTop = Math.max(12, H * 0.02), k = narrow ? 1.58 : 0.74;
+  const size = Math.min(narrow ? W / 3.35 : W / 5.4, narrow ? 1e4 : 345 * s, (base - minTop) / k);
+  el.style.setProperty('--fs', size.toFixed(1) + 'px'); el.style.setProperty('--ty', (base - size * k).toFixed(1) + 'px');
 }
 addEventListener('resize', placeTitle);
 
@@ -39,11 +28,10 @@ let closing = false;
 function finish() {
   if (closing) return; closing = true; flying = false; setTimeout(() => { closing = false; }, 600);
   $('eagle').hidden = true; const el = $('intro'); el.onclick = null; $('intro-skip').hidden = true; el.classList.add('fade'); setTimeout(() => { el.hidden = true; el.className = ''; }, 450);
-  document.body.classList.remove('at-intro'); musicStart(); if (done) { const f = done; done = null; f(); }
+  document.body.classList.remove('at-intro'); if (done) { const f = done; done = null; f(); }
 }
 function go() {
   const el = $('intro'); if (el.classList.contains('go')) return; el.classList.add('go');
-  if (store.get('music', true)) { music.volume = 0; music.play().catch(() => {}); }               // Safari pustí zvuk jen při klepnutí
   const imgs = [...$('eagle').querySelectorAll('img')], ok = () => imgs.every((i) => i.complete && i.naturalWidth);
   setTimeout(() => { el.onclick = () => finish(); $('intro-skip').hidden = false; }, 350);
   if (ok()) fly(imgs[2].naturalWidth / imgs[2].naturalHeight);
@@ -64,7 +52,7 @@ function fly(ratio) {
   el.style.filter = `drop-shadow(${(sx * Math.cos(h0) + sy * Math.sin(h0)).toFixed(0)}px ${(-sx * Math.sin(h0) + sy * Math.cos(h0)).toFixed(0)}px ${(22 * eh / 720).toFixed(0)}px rgba(6, 20, 22, .34))`;
   const inner = el.querySelector('.eagle-inner'), wU = el.querySelector('.e-up'), wD = el.querySelector('.e-down');
   wU.style.transformOrigin = '62% 53%'; wD.style.transformOrigin = '62% 47%'; el.hidden = false; flying = true;
-  setTimeout(() => { if (flying) { cry.currentTime = 0; cry.play().catch(() => {}); } }, DUR * 0.15);
+  setTimeout(() => { if (flying && store.get('sound', true)) { cry.currentTime = 0; cry.play().catch(() => {}); } }, DUR * 0.15);
   const intro = $('intro'); intro.classList.add(up ? 'wipe-up' : 'wipe');
   let bank = 0, prev = head(0), t0 = null;
   const frame = (now) => {

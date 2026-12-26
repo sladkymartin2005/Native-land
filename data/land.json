@@ -1,0 +1,172 @@
+{
+ "regions": {
+  "northeast": {
+   "f": "land/northeast.webp",
+   "t": [
+    "Jezero Jordan Pond na podzim 2026, národní park Acadia v Maine",
+    "Jordan Pond in autumn 2026, Acadia National Park, Maine"
+   ],
+   "a": "NPS / Lucia Lubanovich",
+   "l": "Public Domain",
+   "s": "https://npgallery.nps.gov/AssetDetail/fa87c432-6f38-462e-aa77-de2d86fa92a7"
+  },
+  "southeast": {
+   "f": "land/southeast.webp",
+   "t": [
+    "Tisovce v zaplaveném lese, národní park Congaree v Jižní Karolíně",
+    "Bald cypresses in Congaree National Park, South Carolina"
+   ],
+   "a": "NPS",
+   "l": "Public Domain",
+   "s": "https://npgallery.nps.gov/AssetDetail/39258f0e-1dd8-b71c-070e-52f99bd58fe4"
+  },
+  "plains": {
+   "f": "land/plains.webp",
+   "t": [
+    "Pasoucí se bizon na prérii, národní park Wind Cave v Jižní Dakotě",
+    "Bison grazing on the prairie, Wind Cave National Park, South Dakota"
+   ],
+   "a": "NPS",
+   "l": "Public Domain",
+   "s": "https://npgallery.nps.gov/AssetDetail/b8844858-25f1-458d-a7db-805cdf28211b"
+  },
+  "southwest": {
+   "f": "land/southwest.webp",
+   "t": [
+    "Grand Canyon od vyhlídky Yaki Point, 2013",
+    "Grand Canyon from Yaki Point, 2013"
+   ],
+   "a": "NPS",
+   "l": "Public Domain",
+   "s": "https://npgallery.nps.gov/AssetDetail/9599a819-155d-451f-6721-35a887af4ccc"
+  },
+  "plateau": {
+   "f": "land/plateau.webp",
+   "t": [
+    "Údolí Big Hole v Montaně, místo tábora Nez Perce",
+    "Big Hole valley, Montana, site of the Nez Perce camp"
+   ],
+   "a": "NPS",
+   "l": "Public Domain",
+   "s": "https://npgallery.nps.gov/AssetDetail/39bd2df3-a676-461f-190f-e6d0d40f170e"
+  },
+  "california": {
+   "f": "land/california.webp",
+   "t": [
+    "Dubový háj v národním parku Pinnacles v Kalifornii",
+    "Oak woodland in Pinnacles National Park, California"
+   ],
+   "a": "NPS / Kurt Moses",
+   "l": "Public Domain",
+   "s": "https://npgallery.nps.gov/AssetDetail/2e97e3cb-1dd8-b71b-0be1-3249aa691d4e"
+  },
+  "nwcoast": {
+   "f": "land/nwcoast.webp",
+   "t": [
+    "Deštný les v národním parku Olympic ve státě Washington",
+    "Rain forest in Olympic National Park, Washington"
+   ],
+   "a": "NPS",
+   "l": "Public Domain",
+   "s": "https://npgallery.nps.gov/AssetDetail/f8c0e7a6-dac9-7bdc-8a97-c6f21f000de3"
+  },
+  "subarctic": {
+   "f": "land/subarctic.webp",
+   "t": [
+    "Podzimní krajina s losem, národní park Denali na Aljašce, 2009",
+    "Autumn landscape with a moose, Denali National Park, Alaska, 2009"
+   ],
+   "a": "NPS / Robbie Hannawacker",
+   "l": "Public Domain",
+   "s": "https://npgallery.nps.gov/AssetDetail/e412f275-17bf-4a18-b649-42dda3673b4b"
+  },
+  "arctic": {
+   "f": "land/arctic.webp",
+   "t": [
+    "Karibu se chystají přeplavat řeku Noatak na Aljašce",
+    "Caribou about to swim the Noatak River, Alaska"
+   ],
+   "a": "NPS",
+   "l": "Public Domain",
+   "s": "https://npgallery.nps.gov/AssetDetail/931ccbbe-1dd8-b71c-0751-37486662b384"
+  },
+  "mesoamerica": {
+   "t": [
+    "Monte Albán, 2013",
+    "Monte Albán, 2013"
+   ],
+   "a": "DavidConFran",
+   "l": "CC BY-SA 3.0",
+   "s": "https://commons.wikimedia.org/wiki/File:Panoramica_Monte_Alban.JPG",
+   "f": "gallery/zapotec-wm13.webp",
+   "sm": "land/zapotec-wm13-s.webp"
+  },
+  "aridamerica": {
+   "t": [
+    "Měděný kaňon, 2006",
+    "Copper Canyon, 2006"
+   ],
+   "a": "Jens Uhlenbrock",
+   "l": "Public Domain",
+   "s": "https://commons.wikimedia.org/wiki/File:Barranca_del_cobre_2.jpg",
+   "f": "gallery/raramuri-wm7.webp",
+   "sm": "land/raramuri-wm7-s.webp"
+  }
+ },
+ "extra": {
+  "northeast2": {
+   "f": "land/northeast2.webp",
+   "t": [
+    "Podzimní les u jezera Jordan Pond, národní park Acadia v Maine",
+    "Autumn forest by Jordan Pond, Acadia National Park, Maine"
+   ],
+   "a": "NPS / Lucia Lubanovich",
+   "l": "Public Domain",
+   "s": "https://npgallery.nps.gov/AssetDetail/a6275f41-22ec-4b5d-9ec8-4305a3af2e2c"
+  },
+  "intro": {
+   "f": "",
+   "t": [
+    "Johns Hopkins Inlet v národním parku Glacier Bay na Aljašce, 2023, domovina Huna Tlingitů",
+    "Johns Hopkins Inlet, Glacier Bay National Park, Alaska, 2023, homeland of the Huna Tlingit"
+   ],
+   "a": "NPS / S. Tevebaugh",
+   "l": "Public Domain",
+   "s": "https://npgallery.nps.gov/AssetDetail/daffbcbe-b7ad-4467-bfc3-946e23e06597"
+  }
+ },
+ "hero": {
+  "mississippian": "mississippian-wm1",
+  "sioux": "sioux-clevelandart-1*",
+  "cheyenne": "cheyenne-clevelandart-1*",
+  "apache": "apache-clevelandart-1*",
+  "zuni": "zuni-artic-2*",
+  "pueblo": "pueblo-wm8",
+  "anasazi": "anasazi-wm1",
+  "seri": "seri-wm5",
+  "chinook": "chinook-wm9",
+  "yupik": "yupik-wm11",
+  "dorset": "dorset-wm0",
+  "aztec": "aztec-wm13",
+  "maya": "maya-wm0",
+  "totonac": "totonac-wm11",
+  "toltec": "toltec-wm0",
+  "powhatan": "powhatan-wm9",
+  "cherokee": "cherokee-wm9",
+  "choctaw": "choctaw-wm3",
+  "timucua": "timucua-wm2",
+  "chumash": "chumash-wm2",
+  "kwakwakawakw": "kwakwakawakw-wm4",
+  "purepecha": "purepecha-wm9",
+  "arapaho": "arapaho-metmuseum-1",
+  "mandan": "mandan-wm17"
+ },
+ "stories": {
+  "slzy": "cherokee-wm9",
+  "sajeni": "cheyenne-clevelandart-1*",
+  "kun": "arapaho-metmuseum-1",
+  "povstani": "pueblo-wm8",
+  "tenochtitlan": "aztec-wm13",
+  "lenape": "@northeast2"
+ }
+}
