@@ -4,7 +4,20 @@ import { icon } from 'nl/art';
 import { setPad } from 'nl/map';
 
 const P = () => $('panel'), B = () => $('view');
-let det = 'closed', y = 0;
+let det = 'closed', y = 0, sections = [], highlighted = null;
+function highlightSection() {
+  if (!sections.length) return;
+  const edge = B().getBoundingClientRect().top + 136;
+  const active = sections.filter(([section]) => section.getBoundingClientRect().top <= edge).at(-1)?.[1];
+  if (active === highlighted) return;
+  highlighted?.removeAttribute('aria-current');
+  highlighted = active;
+  if (active) {
+    active.setAttribute('aria-current', 'location');
+    const bar = active.parentElement;
+    bar.scrollTo({ left: active.offsetLeft - (bar.clientWidth - active.offsetWidth) / 2, behavior: calm() ? 'instant' : 'smooth' });
+  }
+}
 export const stack = [];
 const views = {};
 export const addView = (name, fn) => { views[name] = fn; };
@@ -25,7 +38,8 @@ export function layout(move = true) {
     root.style.setProperty('--sheet', visible(det) + 'px');
   } else { p.style.height = ''; p.style.transform = ''; root.style.setProperty('--sheet', '0px'); }
   const tb = $('timebar'), th = tb.hidden ? 0 : tb.offsetHeight + 10;
-  if (phone) setPad({ top: 108, bottom: tabsH() + (det === 'closed' ? ($('peek').hidden ? 14 : $('peek').offsetHeight + 22) : Math.min(visible(det), innerHeight * 0.55)) + th, left: 0, right: det === 'closed' ? 0 : 44 }, move);
+  if (document.body.classList.contains('map-only')) setPad({ left: 0, right: 0, top: 0, bottom: 0 }, move);
+  else if (phone) setPad({ top: 108, bottom: tabsH() + (det === 'closed' ? ($('peek').hidden ? 14 : $('peek').offsetHeight + 22) : Math.min(visible(det), innerHeight * 0.55)) + th, left: 0, right: det === 'closed' ? 0 : 44 }, move);
   else { const r = p.getBoundingClientRect(), rail = $('tabs').offsetWidth; setPad({ top: innerHeight < 500 ? 56 : 76, bottom: 16 + th, left: det === 'closed' ? rail : rail + p.offsetWidth, right: 10 }, move); }
 }
 export function setDetent(d, move = true) {
@@ -56,6 +70,9 @@ function paint(c) {
   if (v.pig) { p.style.setProperty('--pig', v.pig.c); p.style.setProperty('--pig-deep', v.pig.deep); p.style.setProperty('--pig-soft', v.pig.soft); }
   $('p-title').textContent = v.title || ''; $('p-back').hidden = stack.length < 2; $('p-close').hidden = false;
   B().innerHTML = v.html; v.after && v.after(B());
+  sections = [...B().querySelectorAll('.snav [data-jump]')].map(b => [$(b.dataset.jump), b]).filter(([s]) => s);
+  highlighted = null;
+  if (sections.length) requestAnimationFrame(highlightSection);
   p.setAttribute('aria-label', v.title || '');
   mark(v.tab); solid();
   return v;
@@ -71,7 +88,7 @@ const solid = () => P().classList.toggle('solid', B().scrollTop > 90);
 /* ---------- tažení prstem ---------- */
 export function initPanel() {
   const p = P(), v = B();
-  v.addEventListener('scroll', solid, { passive: true });
+  v.addEventListener('scroll', () => { solid(); highlightSection(); }, { passive: true });
   $('p-back').innerHTML = icon('back'); $('p-close').innerHTML = icon('close');
   $('p-back').addEventListener('click', back); $('p-close').addEventListener('click', close);
   let g = null;
