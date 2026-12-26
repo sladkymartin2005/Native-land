@@ -27,7 +27,7 @@ Interaktivní mapa domovin původních národů USA, Kanady a Mexika: 72 národ�
 - `js/map.js` – MapLibre: zeměkoule, reliéf, území, popisky, vrstvy, pohyb kamery, trasy.
 - `js/panel.js` – panel (telefon na výšku: polohy mini / polovina / celý a tažení prstem; jinak sloupec vlevo).
 - `js/views.js` – obrazovky v panelu. `js/time.js` – časová osa. `js/story.js` – přehrávač příběhů. `js/quiz.js` – kvíz.
-- `js/art.js` – obrázky obydlí (jednobarevné), ikony a značka `MARK` (SVG v kódu) a barvy oblastí `PIGMENT`.
+- `js/art.js` – barevné obrázky obydlí, ikony a značka `MARK` (SVG v kódu) a barvy oblastí `PIGMENT`.
 - `js/intro.js` – úvod, orel, hlas dravce. `js/main.js` – start, klepnutí, adresy `#cherokee`, `#story/slzy`, `#region/plains`, `#compare/navajo/hopi`, aktualizace.
 - `css/style.css` – vzhled; telefon na výšku = `body.phone`, telefon na šířku = `@media (max-height: 500px)`.
 - `data/tribes.json` (česky, ručně formátovaný – zachovej formátování), `data/tribes.en.json`, `data/territories.geojson`,
@@ -53,6 +53,7 @@ Interaktivní mapa domovin původních národů USA, Kanady a Mexika: 72 národ�
 - **Věcná správnost:** jen ověřené údaje a přesné názvy míst; odhady označit; zdroje v „O datech a zdrojích“.
 - **Úcta:** nekreslit ani nezveřejňovat obřadní předměty, masky, kačiny, pískové malby a lidské ostatky.
 - **Právní opatrnost:** žádné vlajky ani pečeti národů (jen odkaz), žádné fotky dnešních soukromých osob, žádná novodobá umělecká díla bez doložené licence.
+- **Barevné domečky (obydlí) u národů zůstávají**: v seznamu, v hlavičce profilu, na kartách, v porovnání i kvízu. Majitel je má rád.
 - **Krajiny jen skutečné fotografie**, žádné kreslené ani generované scény. Texty bez reklamních frází, vykřičníků a uvítacích nadpisů.
 - **Obrázky, zvuky, písma:** jen volná licence, vždy autor, licence a zdroj v aplikaci i v `README.md`.
   Wikimedia omezuje stahování: používej náhledy (`iiurlwidth` → `thumburl`) a respektuj Retry-After.

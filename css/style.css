@@ -131,7 +131,7 @@ h4 { font-size: 20px; margin: 18px 0 8px; }
 /* fotografie ve výřezu: tall = na výšku, zoom = snímek s papírovým okrajem, ship = vyříznutá loď */
 .ph { display: block; width: 100%; height: 100%; object-fit: cover; } .ph.tall { object-position: 50% 18%; } .ph.zoom { transform: scale(1.16); clip-path: inset(6.9% round 10px); } .hero .ph.zoom { clip-path: none; } .ph.ship { object-fit: contain; padding: 6px; }
 .day-pic { overflow: hidden; }
-.day-t { padding: 14px 18px 0; }
+.day-t { display: flex; align-items: center; gap: 14px; padding: 14px 18px 0; }
 .day-t p { font-size: 14px; opacity: .86; }
 .day-t h3 { font-size: 32px; }
 .day-t .own { font-size: 15px; }
@@ -144,8 +144,7 @@ h4 { font-size: 20px; margin: 18px 0 8px; }
 .land small { bottom: 8px; font-size: 13px; opacity: .88; }
 .houses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
 .houses button { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 10px 6px; border-radius: 12px; text-align: center; }
-.house-ico { color: var(--pig-deep); }
-.houses svg { width: 76px; height: 44px; display: block; margin: 0 0 6px; color: var(--s700); }
+.houses svg { width: 76px; height: 44px; display: block; margin: 0 0 6px; }
 .houses b { display: block; font-size: 14px; line-height: 1.25; }
 .houses small, .ecos small, .fams small { font-size: 13px; color: var(--ink2); }
 .ecos { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0 14px; }
@@ -187,6 +186,9 @@ h4 { font-size: 20px; margin: 18px 0 8px; }
 .tile { flex: none; width: 48px; height: 48px; border-radius: 12px; background: var(--pig-soft); color: var(--pig-deep); display: grid; place-items: center; overflow: hidden; }
 .tile svg:not(.i) { width: 62px; height: 40px; margin: 0 -10px; }
 .tile.plain { background: var(--fog2); }
+/* domeček národa u hlavičky, národa dne a na kartách */
+.hero-t.of { display: flex; align-items: center; gap: 14px; } .hero-t.of .tile, .day-t .tile { width: 60px; height: 60px; border-radius: 14px; } .hero-t.of .tile svg:not(.i), .day-t .tile svg:not(.i) { width: 62px; height: 40px; margin: 0; }
+.npic { display: block; position: relative; } .npic .tile { position: absolute; left: 6px; bottom: 6px; width: 44px; height: 44px; border-radius: 10px; } .npic .tile svg:not(.i) { width: 52px; height: 32px; }
 .nm { flex: 1; min-width: 0; }
 .nm b { display: block; font-size: 16px; line-height: 1.25; }
 .nm small { display: block; font-size: 14px; line-height: 1.35; color: var(--ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -295,7 +297,7 @@ h4 { font-size: 20px; margin: 18px 0 8px; }
 .qtop { display: flex; align-items: center; gap: 14px; height: 30px; margin-right: 52px; font-size: 14px; color: var(--ink2); }
 .qd { display: flex; gap: 5px; } .qd i { width: 8px; height: 8px; border-radius: 50%; background: var(--fog3); } .qd .was { background: var(--s600); } .qd .on { background: var(--maize2); }
 .qz h2 { font-size: 26px; margin: 6px 0 12px; }
-.qpic { height: 170px; border-radius: 14px; margin: 8px 0 12px; padding: 20px; background: var(--fog2); } .qpic svg { display: block; width: 100%; height: 100%; color: var(--s800); }
+.qpic { height: 170px; border-radius: 14px; margin: 8px 0 12px; padding: 20px; background: var(--fog2); } .qpic svg { display: block; width: 100%; height: 100%; }
 .qo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .qo button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 52px; padding: 6px 10px; border-radius: 12px; background: var(--fog2); font-weight: 700; text-align: center; line-height: 1.2; }
 .qo .ok { background: var(--ok); color: #fff; } .qo .no { background: var(--red); color: #fff; } .qo .dim { opacity: .5; } .qo .i { width: 20px; height: 20px; }
 .qa { margin-top: 12px; } .qa .two { justify-content: flex-end; margin-top: 12px; } .qa.ok b { color: var(--ok); } .qa.no b { color: var(--red); }

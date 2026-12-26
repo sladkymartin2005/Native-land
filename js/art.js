@@ -18,7 +18,7 @@ export const PIGMENT = {
 /* ---------- obydlí (počátek souřadnic = střed na zemi, šířka asi 90) ---------- */
 const FIRE = '#f8c23c';
 export const HOUSE = {
-  snowhouse: () => `<path d="M-34 0C-34-30-14-40 4-40S40-28 40 0Z" fill="#a3b4b2"/><path d="M10-39C30-34 40-22 40 0H22C22-16 20-28 10-39Z" fill="#7d9295"/><path d="M-31-12H38M-24-25H33M-16-12V0M4-12V0M24-12V0M-8-25V-12M14-25V-12M4-40V-25" stroke="#f3f6ef" stroke-width="1.400" fill="none"/><path d="M-50 0C-50-14-42-18-34-18S-22-12-22 0Z" fill="#7d9295"/><path d="M-45 0C-45-9-41-12-36-12S-28-9-28 0Z" fill="${FIRE}"/>`,
+  snowhouse: () => `<path d="M-34 0C-34-30-14-40 4-40S40-28 40 0Z" fill="#f3f6ef"/><path d="M10-39C30-34 40-22 40 0H22C22-16 20-28 10-39Z" fill="#b9d0d3"/><path d="M-31-12H38M-24-25H33M-16-12V0M4-12V0M24-12V0M-8-25V-12M14-25V-12M4-40V-25" stroke="#8fb3ba" stroke-width="1.400" fill="none"/><path d="M-50 0C-50-14-42-18-34-18S-22-12-22 0Z" fill="#dce7e2"/><path d="M-45 0C-45-9-41-12-36-12S-28-9-28 0Z" fill="${FIRE}"/>`,
   sodhouse: () => `<path d="M-52 0C-44-20-24-30 2-30S46-18 54 0Z" fill="#6f7d3e"/><path d="M14-29C36-25 47-14 54 0H34C32-12 26-22 14-29Z" fill="#4f5a2b"/><path d="M-40-8q3-7 6 0M-26-16q3-7 6 0M-8-21q3-7 6 0M22-14q3-7 6 0M-14-9q3-7 6 0" stroke="#93a157" stroke-width="1.600" fill="none"/><path d="M-9 0V-16H9V0Z" fill="#3a2a1b"/><path d="M-6 0V-13H6V0Z" fill="${FIRE}"/><path d="M-12-16H12V-19H-12Z" fill="#a98a5c"/><path d="M-3-30H7V-34H-3Z" fill="#3a2a1b"/>`,
   tipi: () => `<path d="M-5-66L6-50M7-68L-4-50M0-70V-50" stroke="#4a3018" stroke-width="2"/><path d="M0-58L-30 0H30Z" fill="#efe3c6"/><path d="M0-58L30 0H8Z" fill="#c9b183"/><path d="M-22-15.500L-30 0H30L22-15.500Z" fill="#a8452d" opacity=".9"/><path d="M-17.500-24H17.500L16-27H-16Z" fill="#2e5f80"/><path d="M-6 0L0-24L6 0Z" fill="${FIRE}"/><path d="M0-58L-9-50L-4-44Z M0-58L10-51L4-44Z" fill="#8f7547"/>`,
   wigwam: () => `<path d="M-36 0C-36-32-18-42 0-42S36-32 36 0Z" fill="#c69a5f"/><path d="M8-41C26-37 36-26 36 0H20C20-18 18-32 8-41Z" fill="#8f6737"/><path d="M-35-8C-10-14 14-14 35-8M-31-20C-10-26 12-26 31-20M-22-32C-8-36 8-36 22-32M-18-40C-26-24-26-12-24 0M0-42V0M18-38C26-24 26-12 24 0" stroke="#6e4c25" stroke-width="1.500" fill="none"/><path d="M-9 0C-9-16-4-20 0-20S9-16 9 0Z" fill="${FIRE}"/><path d="M-4-43H5V-46H-4Z" fill="#4a3018"/>`,
@@ -45,11 +45,7 @@ export const HOUSE = {
   ramada: () => `<path d="M-40 0C-38-18-22-26 0-26S38-18 40 0Z" fill="#a8864d"/><path d="M10-25C30-21 38-13 40 0H20C20-11 18-19 10-25Z" fill="#7a5d2f"/><path d="M-34-6l6-10M-22-10l6-10M-8-12l5-11M8-12l5-11M22-8l5-11M-14 0l5-9M14 0l5-9" stroke="#d1b073" stroke-width="1.700"/><path d="M-8 0C-8-11-4-14 0-14S8-11 8 0Z" fill="${FIRE}"/>`,
 };
 
-/* kresby mají v kódu původní barvy; na obrazovce se podle světlosti převedou na čtyři odstíny jedné barvy (color prvku) */
-const TONES = ['currentColor', 'color-mix(in srgb, currentColor 72%, #f1f4ef)', 'color-mix(in srgb, currentColor 46%, #f1f4ef)', 'color-mix(in srgb, currentColor 12%, #f1f4ef)'];
-const tone = (h) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), l = (0.3 * r + 0.59 * g + 0.11 * b) / 255; return TONES[l < 0.33 ? 0 : l < 0.5 ? 1 : l < 0.7 ? 2 : 3]; };
-const drawn = {};
-export const houseIcon = (h) => (drawn[h] ||= `<svg class="house-ico" viewBox="-80 -86 160 92" aria-hidden="true">${(HOUSE[h] || HOUSE.tipi)().replace(/#[0-9a-f]{6}\b/gi, tone)}</svg>`);
+export const houseIcon = (house) => `<svg class="house-ico" viewBox="-80 -86 160 92" aria-hidden="true">${(HOUSE[house] || HOUSE.tipi)()}</svg>`;
 
 /* ---------- ikony (24 px, tah 1,8) ---------- */
 const I = {

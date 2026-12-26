@@ -12,14 +12,15 @@ const cap1 = (s) => s[0].toUpperCase() + s.slice(1);
 const ext = (url, label) => `<a class="ext" href="${esc(url)}" target="_blank" rel="noopener">${esc(label)}${icon('link')}</a>`;
 
 /* ---------- společné kousky ---------- */
+const tile = (n) => `<span class="tile">${houseIcon(n.house)}</span>`;
 export function row(n, o = {}) {
   const [a, b] = period(n), yrs = a != null || b != null ? periodText(n) : '';                  // roky jen u národů, které přibyly nebo zmizely
-  return `<button type="button" class="row" ${go('nation', n.id)} style="${pigStyle(n.region)}"><span class="tile">${houseIcon(n.house)}</span>
+  return `<button type="button" class="row" ${go('nation', n.id)} style="${pigStyle(n.region)}">${tile(n)}
     <span class="nm"><b>${esc(nName(n))}</b><small>${esc(o.sub || (S.lang === 'en' ? n.own : n.own === n.name[1] ? n.own : `${n.own}`))}</small></span>
     ${favs().includes(n.id) ? icon('heart', 'fav on') : ''}${yrs && !o.sub ? `<span class="yrs">${esc(yrs)}</span>` : ''}</button>`;
 }
 const list = (ns) => `<div class="rows">${ns.map((n) => row(n)).join('')}</div>`;
-export const card = (n, cls = '') => `<button type="button" class="ncard ${cls}" ${go('nation', n.id)} style="${pigStyle(n.region)}">${thumbPic(n)}<b>${esc(nName(n))}</b><small>${esc(L(D.regions[n.region].name))}</small></button>`;
+export const card = (n, cls = '') => `<button type="button" class="ncard ${cls}" ${go('nation', n.id)} style="${pigStyle(n.region)}"><span class="npic">${thumbPic(n)}${tile(n)}</span><b>${esc(nName(n))}</b><small>${esc(L(D.regions[n.region].name))}</small></button>`;
 
 /* ---------- národ dne ---------- */
 const living = () => D.nations.filter((n) => n.era === 'living');
@@ -37,7 +38,7 @@ addView('explore', () => {
     title: t('tabExplore'), tab: 'explore',
     html: `<div class="pad"><h2 class="big">${esc(t('exploreH'))}</h2>
       <article class="day" style="${pigStyle(n.region)}"><button type="button" class="day-pic" ${go('nation', n.id)} aria-label="${esc(nName(n))}">${heroPic(n)}</button>
-        <div class="day-t"><p>${esc(t('today'))}</p><h3>${esc(nName(n))}</h3><p class="own">${esc(n.own)}</p></div>
+        <div class="day-t">${tile(n)}<div><p>${esc(t('today'))}</p><h3>${esc(nName(n))}</h3><p class="own">${esc(n.own)}</p></div></div>
         <div class="day-b">${btn('btn', go('nation', n.id), null, t('open'))}${btn('btn quiet', 'data-act="shuffle"', 'dice', t('shuffle'))}</div></article></div>
       <section class="blk"><div class="pad"><h3>${esc(t('landsH'))}</h3><p class="note">${esc(t('landsP'))}</p></div>
         <div class="hs lands">${Object.keys(D.regions).map((r) => `<button type="button" class="land" ${go('region', r)} style="${pigStyle(r)}">${landPic(r)}<b>${esc(L(D.regions[r].name))}</b><small>${esc(t('nN', count('region', r)))}</small></button>`).join('')}</div></section>
@@ -126,7 +127,7 @@ addView('nation', (id) => {
   const nav = [['history', 'secHistory', p.history], ['land', 'secLand', p.land], ['food', 'secFood', p.food], ['culture', 'secCulture', p.culture], ['lang', 'secLang', p.language], ['people', 'secPeople', p.people && p.people.length], ['today', 'secToday', p.today], ['gallery', 'secGallery', G], ['terr', 'secTerr', 1], ['events', 'secEvents', n.events.length]].filter((x) => x[2]);
   return {
     title: nName(n), tab: 'nations', hero: true, pig,
-    html: `<header class="hero" data-mini>${heroPic(n)}<div class="hero-t"><h2>${esc(nName(n))}</h2><p>${esc(n.own)}</p></div></header>
+    html: `<header class="hero" data-mini>${heroPic(n)}<div class="hero-t of">${tile(n)}<div><h2>${esc(nName(n)).replace(' /', '\u00a0/')}</h2><p>${esc(n.own)}</p></div></div></header>
       <div data-mini class="under">${stepper(n)}${ov.length ? `<div class="hs over"><span>${esc(t('overlap'))}:</span>${ov.map((x) => `<button type="button" class="chip" ${go('nation', x)}>${esc(nName(nation(x)))}</button>`).join('')}</div>` : ''}</div>
       <div class="acts">${btn(`act${favs().includes(id) ? ' on' : ''}`, `data-act="fav" data-arg="${id}" aria-pressed="${favs().includes(id)}"`, 'heart', t(favs().includes(id) ? 'faved' : 'fav'))}${btn('act', go('pick', id), 'compare', t('compare'))}${btn('act', 'data-act="share"', 'share', t('share'))}</div>
       <nav class="hs snav" aria-label="${esc(t('sect'))}">${nav.map(([k, l]) => `<button type="button" data-jump="s-${k}">${esc(t(l))}</button>`).join('')}</nav>
