@@ -1,0 +1,144 @@
+/* Jádro: jazyk, uložená nastavení, data národů, hledání a výpočty nad územím. */
+import { STR } from 'nl/strings';
+
+export const V = window.APP_V || '28';
+export const YEAR_MIN = 1000, YEAR_MAX = 2025;
+export const $ = (id) => document.getElementById(id);
+export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+export const isPhone = () => matchMedia('(max-width: 820px) and (orientation: portrait)').matches;
+export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const getJson = async (url) => { const r = await fetch(url + '?v=' + V); if (!r.ok) throw new Error(url + ' ' + r.status); return r.json(); };
+
+/* ---------- ukládání v zařízení (v soukromém režimu nemusí jít) ---------- */
+export const store = {
+  get(k, d = null) { try { const v = localStorage.getItem('nl2:' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('nl2:' + k, JSON.stringify(v)); } catch (e) { /* nic */ } },
+};
+// jazyk zvolený ve staré verzi aplikace platí dál
+let old = null; try { old = localStorage.getItem('lang'); } catch (e) { /* nic */ }
+
+/* ---------- stav ---------- */
+export const S = {
+  lang: store.get('lang', old === 'en' ? 'en' : 'cs'),
+  mode: 'home',                                   // home = domoviny, today = dnes, time = v čase
+  year: 1600,
+  colorBy: store.get('colorBy', 'region'),        // region | family | eco
+  ownNames: store.get('ownNames', false),
+  filter: { q: '', region: null, family: null, eco: null, house: null, era: null },
+  sel: null, terr: null, place: null, compare: null, overlap: null, story: null, ancient: false,
+};
+const subs = {};
+export const on = (ev, fn) => { (subs[ev] ||= []).push(fn); };
+export const emit = (ev, ...a) => (subs[ev] || []).forEach((fn) => fn(...a));
+
+/* ---------- texty ---------- */
+export const t = (k, ...a) => { const s = STR[k]; if (!s) return k; const v = s[S.lang === 'en' ? 1 : 0]; return typeof v === 'function' ? v(...a) : v; };
+export const L = (o) => (o == null ? '' : typeof o === 'string' ? o : Array.isArray(o) ? o[S.lang === 'en' ? 1 : 0] : o[S.lang] ?? o.cs);
+export const num = (n) => new Intl.NumberFormat(S.lang === 'en' ? 'en-US' : 'cs-CZ').format(n);
+export const norm = (s) => String(s || '').toLocaleLowerCase('cs').normalize('NFD').replace(/[\u0300-\u036f\u0331ʼ'’]/g, '');
+
+/* ---------- data ---------- */
+export const D = { nations: [], byId: new Map(), regions: {}, families: {}, sources: [], flags: {}, terr: [], cities: [], names: [], profiles: {}, gallery: {}, stories: [], events: [], topics: {} };
+export async function loadProfiles() {
+  const l = S.lang;
+  if (!D.profiles[l]) D.profiles[l] = await getJson(`data/profiles.${l}.json`).catch(() => ({}));
+}
+export async function loadData() {
+  const opt = (u, d) => getJson(u).catch(() => d);
+  const [base, en, fac, flags, shapes, cities, names, gallery, stories, events, topics] = await Promise.all([
+    getJson('data/tribes.json'), opt('data/tribes.en.json', { nations: {}, families: {}, regions: {}, sources: [] }), getJson('data/facets.json'),
+    opt('data/flags/CREDITS.json', {}), getJson('data/territories.geojson'), opt('data/base/cities.json', []), opt('data/base/names.json', []),
+    opt('data/gallery.json', {}), opt('data/stories.json', []), opt('data/events.json', []), opt('data/topics.json', { regions: {}, families: {}, houses: {} }),
+    loadProfiles(),
+  ]);
+  D.flags = flags; D.cities = cities; D.names = names; D.gallery = gallery; D.stories = stories; D.events = events; D.topics = topics;
+  D.sources = { cs: base.sources || [], en: en.sources && en.sources.length ? en.sources : base.sources || [] };
+  for (const [id, r] of Object.entries(base.regions)) D.regions[id] = { id, name: [r.name, en.regions[id] || r.name] };
+  for (const [id, f] of Object.entries(base.families)) D.families[id] = { id, name: [f.name, en.families[id] || f.name], color: f.color };
+  const sh = {};
+  shapes.features.forEach((f) => { sh[f.properties.id + ':' + f.properties.i] = f; });
+  base.nations.forEach((n) => {
+    const e = en.nations[n.id] || {}, f = fac[n.id] || { eco: [], house: 'tipi', main: [0], era: 'living' };
+    const m = {
+      id: n.id, name: [n.name, n.en], endonym: [n.endonym, e.endonym ?? n.endonym], aka: n.aka || [], region: n.region, family: n.family, ...f, art: f.art || f.house,
+      lang: [n.lang, e.lang ?? n.lang], countries: [n.countries, e.countries ?? n.countries], lifeway: [n.lifeway, e.lifeway ?? n.lifeway], text: [n.text, e.text ?? n.text],
+      wiki: { cs: n.wikiCs, en: n.wikiEn }, flag: n.flag && n.flag.commons && flags[n.id] && flags[n.id].file ? { ...flags[n.id], caption: [n.flag.caption, e.flag ?? n.flag.caption] } : null,
+      flagNote: [n.flag && n.flag.note, e.flag],
+      pop: (n.population || []).map((p, i) => ({ ...p, note: [p.note, (e.pop || [])[i] ?? p.note] })),
+      events: (n.events || []).map((v, i) => ({ year: v.year, text: [v.text, (e.events || [])[i] ?? v.text] })),
+      terr: [],
+    };
+    m.own = String(n.endonym || n.en || n.name).split(/[(„(/,;]/)[0].trim() || n.en;
+    n.territories.forEach((x, i) => {
+      const s = sh[n.id + ':' + i];
+      const g = s && s.properties.src === JSON.stringify(x.poly) ? s.geometry : { type: 'Polygon', coordinates: [smooth(x.poly, 3).map(([y, a]) => [a, y])] };
+      const T = { n: m, i, k: n.id + ':' + i, from: x.from, to: x.to, kind: x.kind, label: [x.label, (e.terr || [])[i] || x.label], geometry: g };
+      T.rings = g.type === 'MultiPolygon' ? g.coordinates : [g.coordinates];
+      T.box = bounds(T.rings); T.area = area(T.rings);
+      T.center = center(T.rings) || (s ? [s.properties.label[1], s.properties.label[0]] : T.rings[0][0][0]);
+      m.terr.push(T); D.terr.push(T);
+    });
+    D.nations.push(m); D.byId.set(m.id, m);
+  });
+}
+export const nation = (id) => D.byId.get(id);
+export const profile = (id) => (D.profiles[S.lang] || {})[id] || (D.profiles.cs || {})[id] || null;
+export const nName = (n) => L(n.name);
+
+/* ---------- geometrie ([délka, šířka]) ---------- */
+function smooth(p, k) { for (; k--;) { const o = []; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; o.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]); } p = o; } return p; }
+export function bounds(rings) { let a = 999, b = 999, c = -999, d = -999; for (const r of rings) for (const [x, y] of r[0]) { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); } return [a, b, c, d]; }
+const ringArea = (r) => { let A = 0; for (let i = 0, j = r.length - 1; i < r.length; j = i++) A += (r[j][0] - r[i][0]) * (Math.sin(r[i][1] * Math.PI / 180) + Math.sin(r[j][1] * Math.PI / 180)); return Math.abs(A) * 0.5 * (Math.PI / 180) * 6371 * 6371; };
+const area = (rings) => rings.reduce((s, r) => s + ringArea(r[0]) - r.slice(1).reduce((q, h) => q + ringArea(h), 0), 0);      // km²
+const inRing = (p, r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > p[1]) !== (yj > p[1]) && p[0] < ((xj - xi) * (p[1] - yi)) / (yj - yi) + xi) c = !c; } return c; };
+export const inside = (p, T) => p[0] >= T.box[0] && p[0] <= T.box[2] && p[1] >= T.box[1] && p[1] <= T.box[3] && T.rings.some((r) => inRing(p, r[0]) && !r.slice(1).some((h) => inRing(p, h)));
+function center(rings) {
+  let best = null, bA = 0;
+  for (const r of rings) { const A = ringArea(r[0]); if (A > bA) { bA = A; best = r; } }
+  if (!best) return null;
+  let a = 0, cx = 0, cy = 0; const q = best[0];
+  for (let i = 0; i < q.length; i++) { const [x1, y1] = q[i], [x2, y2] = q[(i + 1) % q.length], f = x1 * y2 - x2 * y1; a += f; cx += (x1 + x2) * f; cy += (y1 + y2) * f; }
+  const c = [cx / (3 * a), cy / (3 * a)];
+  return isFinite(c[0]) && inRing(c, best[0]) && !best.slice(1).some((h) => inRing(c, h)) ? c : null;
+}
+export function dist(a, b) { const r = Math.PI / 180, s = Math.sin((b[1] - a[1]) * r / 2) ** 2 + Math.cos(a[1] * r) * Math.cos(b[1] * r) * Math.sin((b[0] - a[0]) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(s)); }
+export function distTo(p, T) { if (inside(p, T)) return 0; let m = 1e9; for (const r of T.rings) for (let i = 0; i < r[0].length; i += Math.max(1, Math.floor(r[0].length / 80))) m = Math.min(m, dist(p, r[0][i])); return m; }
+
+/* ---------- co je na mapě ---------- */
+export const activeIn = (T, y) => (T.from ?? -1e9) <= y && y < (T.to ?? 1e9);
+export function matches(n) {
+  const f = S.filter;
+  if (f.region && n.region !== f.region) return false;
+  if (f.family && n.family !== f.family) return false;
+  if (f.eco && !n.eco.includes(f.eco)) return false;
+  if (f.house && n.house !== f.house) return false;
+  if (f.era && n.era !== f.era) return false;
+  return true;
+}
+export const anyFilter = () => ['region', 'family', 'eco', 'house', 'era'].some((k) => S.filter[k]);
+export function onMap(T) {
+  if (S.sel === T.n.id) return S.mode !== 'time' || activeIn(T, S.year) || S.terr === T.i;
+  if (S.compare && S.compare.includes(T.n.id)) return T.n.main.includes(T.i);
+  if (!matches(T.n)) return false;
+  if (S.mode === 'time') return activeIn(T, S.year);
+  if (S.mode === 'today') return T.to == null;
+  return T.n.main.includes(T.i) && (T.n.era !== 'ancient' || S.ancient || S.filter.era === 'ancient');
+}
+const coll = { cs: new Intl.Collator('cs'), en: new Intl.Collator('en') };
+export const byName = (a, b) => coll[S.lang].compare(nName(a), nName(b));
+export function search(q) {
+  const k = norm(q.trim()); if (!k) return D.nations.filter(matches).sort(byName);
+  const score = (n) => { let s = 0; for (const [i, x] of [n.name[S.lang === 'en' ? 1 : 0], n.name[S.lang === 'en' ? 0 : 1], ...n.endonym, ...n.aka].entries()) { const v = norm(x), p = v.indexOf(k); if (p === 0) s = Math.max(s, 10 - i * 0.5); else if (p > 0) s = Math.max(s, (/[\s/(-]/.test(v[p - 1]) ? 7 : 3) - i * 0.3); } return s; };
+  return D.nations.filter(matches).map((n) => [n, score(n)]).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1] || byName(a[0], b[0])).map((x) => x[0]);
+}
+export const people = () => D.nations.flatMap((n) => ((profile(n.id) || {}).people || []).map((p) => ({ n, p })));
+export const span = (T) => `${T.from == null ? t('before') : T.from} – ${T.to == null ? t('now') : T.to}`;
+export function period(n) { const f = n.terr.some((x) => x.from == null) ? null : Math.min(...n.terr.map((x) => x.from)), o = n.terr.some((x) => x.to == null) ? null : Math.max(...n.terr.map((x) => x.to)); return [f, o]; }
+export const periodText = (n) => { const [a, b] = period(n); return `${a == null ? t('before') : a} – ${b == null ? t('now') : b}`; };
+export const popNow = (n) => [...n.pop].reverse().find((p) => p.year >= 1990 && p.value > 0);
+
+/* ---------- deník ---------- */
+export const seen = () => store.get('seen', []);
+export const favs = () => store.get('favs', []);
+export const markSeen = (id) => { const s = seen(); if (!s.includes(id)) { s.push(id); store.set('seen', s); emit('journal'); } };
+export const toggleFav = (id) => { const f = favs(), i = f.indexOf(id); if (i < 0) f.push(id); else f.splice(i, 1); store.set('favs', f); emit('journal'); return i < 0; };

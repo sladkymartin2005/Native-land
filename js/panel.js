@@ -1,0 +1,111 @@
+/* Panel: na telefonu na výšku výsuvný list se třemi polohami, jinak pevný sloupec vlevo. */
+import { $, S, on, emit, isPhone, calm, esc, t } from 'nl/core';
+import { icon } from 'nl/art';
+import { setPad } from 'nl/map';
+
+const P = () => $('panel'), B = () => $('view');
+let det = 'closed', y = 0;
+export const stack = [];
+const views = {};
+export const addView = (name, fn) => { views[name] = fn; };
+export const detent = () => det;
+
+/* ---------- rozměry ---------- */
+const tabsH = () => (isPhone() ? $('tabs').offsetHeight : 0);
+const fullH = () => innerHeight - tabsH() - Math.max(10, parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0) - 2;
+function miniH() { const v = B(); let h = 0; for (const el of v.querySelectorAll(':scope > [data-mini]')) h += el.offsetHeight; return Math.min(Math.max(150, h), innerHeight * 0.6); }
+const visible = (d) => (d === 'closed' ? 0 : d === 'mini' ? miniH() : d === 'half' ? Math.round(innerHeight * 0.52) : fullH());
+export function layout(move = true) {
+  const phone = isPhone(), p = P(), root = document.documentElement;
+  document.body.classList.toggle('phone', phone); document.body.dataset.det = det;
+  if (phone) {
+    const H = fullH(); p.style.height = H + 'px';
+    y = det === 'closed' ? H + 40 : H - visible(det);
+    p.style.transform = `translateY(${y}px)`;
+    root.style.setProperty('--sheet', visible(det) + 'px');
+  } else { p.style.height = ''; p.style.transform = ''; root.style.setProperty('--sheet', '0px'); }
+  const tb = $('timebar'), th = tb.hidden ? 0 : tb.offsetHeight + 10;
+  if (phone) setPad({ top: 108, bottom: tabsH() + (det === 'closed' ? ($('peek').hidden ? 14 : $('peek').offsetHeight + 22) : Math.min(visible(det), innerHeight * 0.55)) + th, left: 0, right: det === 'closed' ? 0 : 44 }, move);
+  else { const r = p.getBoundingClientRect(), rail = $('tabs').offsetWidth; setPad({ top: innerHeight < 500 ? 56 : 76, bottom: 16 + th, left: det === 'closed' ? rail : rail + p.offsetWidth, right: 10 }, move); }
+}
+export function setDetent(d, move = true) {
+  const was = det; det = isPhone() || d === 'closed' ? d : 'full';
+  if (det !== 'full') B().scrollTop = 0;
+  P().inert = det === 'closed';
+  layout(move);
+  if (was !== det) emit('detent', det);
+}
+
+/* ---------- navigace mezi obrazovkami ---------- */
+export function open(name, arg, o = {}) {
+  const top = stack[stack.length - 1];
+  if (o.root) stack.length = 0;
+  else if (top && top.name === name && (o.replace || JSON.stringify(top.arg) === JSON.stringify(arg))) stack.pop();
+  else if (top) top.scroll = B().scrollTop;
+  stack.push({ name, arg });
+  if (stack.length > 30) stack.shift();
+  show(o.det || (isPhone() ? 'half' : 'full'), 0);
+}
+export function back() { if (stack.length < 2) return close(); stack.pop(); show(det === 'closed' ? 'half' : det, stack[stack.length - 1].scroll || 0); }
+export function close() { stack.length = 0; S.sel = null; S.terr = null; S.compare = null; S.place = null; setDetent('closed'); mark(null); emit('closed'); emit('changed'); }
+export const current = () => stack[stack.length - 1] || null;
+export function rerender() { const c = current(); if (c) { const s = B().scrollTop; paint(c); B().scrollTop = s; } }
+function paint(c) {
+  const v = views[c.name](c.arg) || {};
+  const p = P(); p.className = 'v-' + c.name + (v.hero ? ' has-hero' : ''); p.style.cssText = p.style.cssText.replace(/--pig[^;]*;?/g, '');
+  if (v.pig) { p.style.setProperty('--pig', v.pig.c); p.style.setProperty('--pig-deep', v.pig.deep); p.style.setProperty('--pig-soft', v.pig.soft); }
+  $('p-title').textContent = v.title || ''; $('p-back').hidden = stack.length < 2; $('p-close').hidden = false;
+  B().innerHTML = v.html; v.after && v.after(B());
+  p.setAttribute('aria-label', v.title || '');
+  mark(v.tab); solid();
+  return v;
+}
+function show(d, scroll) {
+  const c = current(); S.compare = null; paint(c);
+  if (!calm()) { B().classList.remove('in'); void B().offsetWidth; B().classList.add('in'); }
+  setDetent(d); if (det === 'full') B().scrollTop = scroll; emit('changed'); emit('route', c);
+}
+const mark = (tab) => document.querySelectorAll('#tabs [data-tab]').forEach((b) => b.setAttribute('aria-current', b.dataset.tab === tab ? 'page' : 'false'));
+const solid = () => P().classList.toggle('solid', B().scrollTop > 90);
+
+/* ---------- tažení prstem ---------- */
+export function initPanel() {
+  const p = P(), v = B();
+  v.addEventListener('scroll', solid, { passive: true });
+  $('p-back').innerHTML = icon('back'); $('p-close').innerHTML = icon('close');
+  $('p-back').addEventListener('click', back); $('p-close').addEventListener('click', close);
+  let g = null;
+  const start = (cy, cx, target) => { if (!isPhone() || det === 'closed') return; g = { y0: cy, x0: cx, base: y, on: false, last: cy, tm: performance.now(), vy: 0, inScroll: v.contains(target) }; };
+  const move = (cy, cx, e) => {
+    if (!g) return;
+    const dy = cy - g.y0, dx = cx - g.x0;
+    if (!g.on) {
+      if (Math.abs(dx) > 9 && Math.abs(dx) > Math.abs(dy)) { g = null; return; }
+      if (Math.abs(dy) < 7) return;
+      if (det === 'full' && g.inScroll && (v.scrollTop > 0 || dy < 0)) { g = null; return; }
+      g.on = true; g.y0 = cy; p.classList.add('drag');
+    }
+    if (e.cancelable) e.preventDefault();
+    const now = performance.now(), dt = Math.max(1, now - g.tm); g.vy = g.vy * 0.6 + ((cy - g.last) / dt) * 0.4; g.last = cy; g.tm = now;
+    let ny = g.base + (cy - g.y0); if (ny < 0) ny = ny * 0.25;
+    y = ny; p.style.transform = `translateY(${ny}px)`;
+  };
+  const end = () => {
+    if (!g) return; const was = g; g = null; if (!was.on) return;
+    p.classList.remove('drag');
+    const H = fullH(), aim = y + was.vy * 190;                             // kam by list dojel setrvačností
+    const opts = ['full', 'half', ...(v.querySelector(':scope > [data-mini]') ? ['mini'] : []), 'closed'];
+    let best = opts[0], bd = 1e9; for (const o of opts) { const d = Math.abs((o === 'closed' ? H : H - visible(o)) - aim); if (d < bd) { bd = d; best = o; } }
+    if (best === 'closed') close(); else setDetent(best);
+    const eat = (e) => { e.stopPropagation(); e.preventDefault(); };                 // konec tažení není klepnutí
+    addEventListener('click', eat, { capture: true, once: true }); setTimeout(() => removeEventListener('click', eat, { capture: true }), 60);
+  };
+  p.addEventListener('touchstart', (e) => { if (e.touches.length === 1) start(e.touches[0].clientY, e.touches[0].clientX, e.target); }, { passive: true });
+  p.addEventListener('touchmove', (e) => move(e.touches[0].clientY, e.touches[0].clientX, e), { passive: false });
+  p.addEventListener('touchend', end); p.addEventListener('touchcancel', end);
+  $('grab').addEventListener('click', () => setDetent(det === 'full' ? 'half' : 'full'));
+  v.addEventListener('wheel', () => { if (isPhone() && det !== 'full') setDetent('full'); }, { passive: true });
+  v.addEventListener('focusin', (e) => { if (isPhone() && det !== 'full' && e.target.matches('input,select')) setDetent('full'); });
+  let rt = 0; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (det !== 'closed') det = isPhone() ? (det === 'full' ? 'full' : det) : 'full'; layout(); }, 60); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.querySelector('dialog[open]') && det !== 'closed') (stack.length > 1 ? back : close)(); });
+}

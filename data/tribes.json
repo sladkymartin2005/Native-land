@@ -22,21 +22,22 @@
   "aridamerica": {"name": "Severní a západní Mexiko"}, "mesoamerica": {"name": "Mezoamerika"}
 },
 "sources": [
-  {"name": "Wikipedia (anglická a česká)", "url": "https://en.wikipedia.org/wiki/Classification_of_Indigenous_peoples_of_the_Americas", "note": "popisy, současné počty obyvatel z infoboxů, klíčové události"},
-  {"name": "Wikidata", "url": "https://www.wikidata.org", "note": "české názvy, vazby na vlajky"},
-  {"name": "Wikimedia Commons", "url": "https://commons.wikimedia.org", "note": "obrázky vlajek; autoři a licence jsou v souboru data/flags/CREDITS.json"},
-  {"name": "James Mooney: The Aboriginal Population of America North of Mexico (1928)", "url": "https://repository.si.edu/handle/10088/23978", "note": "většina historických odhadů populace (označeno jako odhad)"},
-  {"name": "U.S. Census Bureau – TIGER/Line, American Indian/Alaska Native/Native Hawaiian Areas 2023", "url": "https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html", "note": "vrstva dnešních rezervací v USA (volné dílo)"},
-  {"name": "Natural Resources Canada – Aboriginal Lands of Canada Legislative Boundaries", "url": "https://open.canada.ca/data/en/dataset/522b07b9-78e2-4819-b736-ad9208eb1067", "note": "vrstva rezerv a území z dohod v Kanadě (Open Government Licence – Canada)"},
-  {"name": "Casey Helton – Bald eagle, Cannon Beach, Oregon (Wikimedia Commons)", "url": "https://commons.wikimedia.org/wiki/File:Bald_eagle_-_Cannon_Beach,_Oregon,_5-2026_3.jpg", "note": "fotografie orla v úvodní animaci (CC BY-SA 4.0, upraveno na pohled shora)"},
-  {"name": "Xrzt – Santa Maria replica ship (Wikimedia Commons)", "url": "https://commons.wikimedia.org/wiki/File:Santa_Maria_replica_ship.jpg", "note": "loď Santa María v animaci Kolumbovy plavby; CC BY-SA 4.0 – upraveno: vyříznuto z pozadí, odstraněna novodobá vlajka"},
-  {"name": "Lopo Pizarro – Caravela Vera Cruz (Wikimedia Commons)", "url": "https://commons.wikimedia.org/wiki/File:Caravela_Vera_Cruz.jpg", "note": "loď Niña v animaci Kolumbovy plavby (karavela, replika Vera Cruz); CC BY-SA 4.0 – upraveno: vyříznuto z pozadí"},
-  {"name": "Ron Perry – Native American flute (Internet Archive)", "url": "https://archive.org/details/RonPerry-PrayerSonglekom", "note": "hudba v pozadí – indiánská flétna (CC BY-NC-SA 3.0; skladby Prayer Song, Awakening, Variation; upraveno: ozvěna, smíchání s nočními zvuky)"},
-  {"name": "xeno-canto XC71575 – Jonathon Jongsma", "url": "https://xeno-canto.org/71575", "note": "hlas káně rudoocasé v úvodní animaci (CC BY-SA 3.0, zkráceno a upraveno)"},
-  {"name": "Native Land Digital", "url": "https://native-land.ca", "note": "volitelná vrstva tradičních území – vyžaduje vlastní API klíč, viz README"},
-  {"name": "Natural Earth", "url": "https://www.naturalearthdata.com", "note": "pobřeží a jezera pro ořez území (volné dílo)"},
-  {"name": "Esri World Physical Map", "url": "https://www.arcgis.com/home/item.html?id=c4ec722a1cd34cf0a23904aadf8923a0", "note": "reliéfní podkladová mapa (Esri, US National Park Service)"}
-],
+    {"name": "Wikipedia (anglická a česká)", "url": "https://en.wikipedia.org/wiki/Classification_of_Indigenous_peoples_of_the_Americas", "note": "popisy, současné počty obyvatel z infoboxů, klíčové události"},
+    {"name": "Wikidata", "url": "https://www.wikidata.org", "note": "české názvy, vazby na vlajky"},
+    {"name": "Wikimedia Commons", "url": "https://commons.wikimedia.org", "note": "obrázky vlajek; autoři a licence jsou v souboru data/flags/CREDITS.json"},
+    {"name": "James Mooney: The Aboriginal Population of America North of Mexico (1928)", "url": "https://repository.si.edu/handle/10088/23978", "note": "většina historických odhadů populace (označeno jako odhad)"},
+    {"name": "U.S. Census Bureau – TIGER/Line, American Indian/Alaska Native/Native Hawaiian Areas 2023", "url": "https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html", "note": "vrstva dnešních rezervací v USA (volné dílo)"},
+    {"name": "Natural Resources Canada – Aboriginal Lands of Canada Legislative Boundaries", "url": "https://open.canada.ca/data/en/dataset/522b07b9-78e2-4819-b736-ad9208eb1067", "note": "vrstva rezerv a území z dohod v Kanadě (Open Government Licence – Canada)"},
+    {"name": "Casey Helton – Bald eagle, Cannon Beach, Oregon (Wikimedia Commons)", "url": "https://commons.wikimedia.org/wiki/File:Bald_eagle_-_Cannon_Beach,_Oregon,_5-2026_3.jpg", "note": "fotografie orla v úvodní animaci (CC BY-SA 4.0, upraveno na pohled shora)"},
+    {"name": "Xrzt – Santa Maria replica ship (Wikimedia Commons)", "url": "https://commons.wikimedia.org/wiki/File:Santa_Maria_replica_ship.jpg", "note": "loď Santa María v animaci Kolumbovy plavby; CC BY-SA 4.0 – upraveno: vyříznuto z pozadí, odstraněna novodobá vlajka"},
+    {"name": "Ron Perry – Native American flute (Internet Archive)", "url": "https://archive.org/details/RonPerry-PrayerSonglekom", "note": "hudba v pozadí – indiánská flétna (CC BY-NC-SA 3.0; skladby Prayer Song, Awakening, Variation; upraveno: ozvěna, smíchání s nočními zvuky)"},
+    {"name": "xeno-canto XC71575 – Jonathon Jongsma", "url": "https://xeno-canto.org/71575", "note": "hlas káně rudoocasé v úvodní animaci (CC BY-SA 3.0, zkráceno a upraveno)"},
+    {"name": "Native Land Digital", "url": "https://native-land.ca", "note": "další mapa tradičních území, vhodná k porovnání (v aplikaci její data nejsou)"},
+    {"name": "Natural Earth", "url": "https://www.naturalearthdata.com", "note": "obrysy pevniny, jezera, řeky a hranice (volné dílo)"},
+    {"name": "Tilezen Joerd / Mapzen Terrain Tiles", "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md", "note": "výšky a hloubky pro reliéf mapy; výškopis mimo jiné z USGS 3DEP a SRTM, NRCan CDEM, INEGI a GMTED2010, mořské dno NOAA ETOPO1; přes AWS Open Data"},
+    {"name": "MapLibre GL JS", "url": "https://maplibre.org", "note": "knihovna, která kreslí mapu (licence BSD-3)"},
+    {"name": "Grenze – Omnibus-Type; BC Sans – Province of British Columbia", "url": "https://www2.gov.bc.ca/gov/content/governments/services-for-government/policies-procedures/bc-visual-identity/bc-sans", "note": "písma aplikace (licence SIL OFL 1.1); BC Sans vzniklo i pro správný zápis jazyků původních národů"}
+  ],
 "nations": [
 
 {"id": "iroquois", "name": "Irokézové", "en": "Iroquois / Haudenosaunee", "endonym": "Haudenosaunee („lid dlouhého domu“)", "aka": ["Mohawkové", "Senekové", "Šest národů", "Liga Irokézů"], "region": "northeast", "family": "iroquoian", "lang": "irokézská rodina", "countries": "USA (New York), Kanada (Ontario, Québec)", "lifeway": "zemědělci (kukuřice, fazole, dýně), dlouhé domy",

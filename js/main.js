@@ -1,0 +1,153 @@
+/* Start aplikace, ovládací prvky nad mapou a automatická aktualizace. */
+import { S, D, L, $, t, esc, on, emit, store, loadData, loadProfiles, nation, nName, toggleFav, favs, seen, isPhone, anyFilter, V, search } from 'nl/core';
+import { icon, scene, PIGMENT } from 'nl/art';
+import { FLAGS, ECO, ECOLOR } from 'nl/strings';
+import * as map from 'nl/map';
+import { initPanel, open, close, back, rerender, current, setDetent, detent, layout, stack, addView } from 'nl/panel';
+import { dayNation, nextDay, randomNation, frameFilter, swRow } from 'nl/views';
+import { setMode, renderTime, setYear } from 'nl/time';
+import { gotoStep, endStory } from 'nl/story';
+import { startQuiz, answer, clickMap, nextQ, endQuiz, quizOn } from 'nl/quiz';
+import { showIntro, skipIntro, setMusic, musicStart } from 'nl/intro';
+
+/* ---------- pevné prvky ---------- */
+function chrome() {
+  document.documentElement.lang = S.lang; document.title = t('docTitle');
+  $('tabs').innerHTML = `<span class="mark" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="27" cy="12" r="6" fill="#f2b632"/><path d="M2 32 13 13l7 11 4-6 14 14Z" fill="#f1f4ef"/><path d="M13 13l3.600 5.600L13 21l-3.200-2.300Z" fill="#7fb0b0"/></svg></span>` + [['explore', 'tabExplore'], ['nations', 'tabNations'], ['stories', 'tabStories'], ['quiz', 'tabQuiz'], ['journal', 'tabJournal']].map(([k, l]) => `<button type="button" data-tab="${k}" aria-current="false">${icon(k)}<span>${esc(t(l))}</span></button>`).join('') + `<button type="button" class="tset" data-go="settings">${icon('settings')}<span>${esc(t('menu'))}</span></button>`;
+  $('searchbtn').innerHTML = `${icon('search')}<span>${esc(t('searchPh'))}</span>`;
+  $('modes').innerHTML = [['home', 'modeHome', 'modeHomeTip'], ['today', 'modeToday', 'modeTodayTip'], ['time', 'modeTime', 'modeTime']].map(([k, l, tip]) => `<button type="button" data-mode="${k}" aria-pressed="${S.mode === k}" title="${esc(t(tip))}">${esc(t(l))}</button>`).join('');
+  $('tools').innerHTML = [['mapset', 'layers', 'mapH'], ['random', 'dice', 'random'], ['whole', 'home', 'whole'], ['in', 'plus', 'zoomIn'], ['out', 'minus', 'zoomOut']].map(([a, i, l]) => `<button type="button" data-tool="${a}" title="${esc(t(l))}" aria-label="${esc(t(l))}">${icon(i)}</button>`).join('');
+  $('setbtn').innerHTML = icon('settings'); $('setbtn').setAttribute('aria-label', t('settingsH'));
+  $('attr').textContent = t('attr'); $('p-back').setAttribute('aria-label', t('back')); $('p-close').setAttribute('aria-label', t('close')); $('p-close').title = t('close'); $('p-back').title = t('back');
+  $('intro-sub').textContent = t('tagline'); $('intro-go').textContent = t('enter'); $('intro-skip').textContent = t('skip');
+  $('intro-lang').innerHTML = ['cs', 'en'].map((l) => `<button type="button" data-lang="${l}" aria-pressed="${S.lang === l}" aria-label="${l === 'cs' ? 'Čeština' : 'English'}">${FLAGS[l]}</button>`).join('');
+  peek(); if (S.mode === 'time') renderTime();
+}
+function peek() {
+  const n = dayNation(), p = PIGMENT[n.region];
+  $('peek').innerHTML = `<button type="button" class="pk" data-go="nation" data-arg="${n.id}" style="--pig:${p.c};--pig-deep:${p.deep}">${scene(n.region, n.art, n.id)}<span><small>${esc(t('today'))}</small><b>${esc(nName(n))}</b></span></button><button type="button" class="pr" data-act="random" aria-label="${esc(t('random'))}">${icon('dice')}</button>`;
+}
+let toastT = 0;
+export function toast(m, ms = 4200) { const el = $('toast'); el.textContent = m; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, ms); }
+on('toast', toast);
+
+/* ---------- nastavení mapy (v panelu, aby byla mapa vidět) ---------- */
+addView('mapset', () => ({ title: t('mapH'), html: `<div class="body top"><h2 class="big">${esc(t('mapH'))}</h2>
+  <section class="sec"><h3>${esc(t('colorH'))}</h3><div class="seg wide">${[['region', 'cRegion'], ['family', 'cFamily'], ['eco', 'cEco']].map(([k, l]) => `<button type="button" data-color="${k}" aria-pressed="${S.colorBy === k}">${esc(t(l))}</button>`).join('')}</div>
+  <div class="lg">${S.colorBy === 'region' ? Object.values(D.regions).map((r) => `<span><i style="background:${PIGMENT[r.id].c}"></i>${esc(L(r.name))}</span>`).join('') : S.colorBy === 'family' ? Object.values(D.families).map((f) => `<span><i style="background:${esc(f.color)}"></i>${esc(L(f.name))}</span>`).join('') : ECO.map((e) => `<span><i style="background:${ECOLOR[e]}"></i>${esc(t('eco_' + e))}</span>`).join('')}</div></section>
+  <section class="sec"><h3>${esc(t('showH'))}</h3>${[['names', 'lNames'], ['own', 'lOwn'], ['events', 'lEvents'], ['ancient', 'lAncient'], ['cities', 'lCities'], ['borders', 'lBorders'], ['resus', 'lResUs'], ['resca', 'lResCa'], ['geo', 'lGeo'], ['relief', 'lRelief'], ['d3', 'l3d']].map(([k, l]) => swRow('l:' + k, t(l), k === 'own' ? S.ownNames : k === 'ancient' ? S.ancient : map.layerOn(k))).join('')}</section></div>` }));
+
+/* ---------- klepnutí ---------- */
+function openNation(id, o = {}) {
+  const n = nation(id); if (!n) return; S.terr = null; S.overlap = o.overlap || null;
+  open('nation', id, { det: o.det || (isPhone() ? 'half' : 'full'), root: o.root }); map.showNation(n);
+}
+function route(name, arg) {
+  if (quizOn() && name !== 'play') endQuiz();
+  if (name !== 'story') endStory();
+  if (name !== 'place') map.pin(null);
+  if (name !== 'nation') { S.sel = null; S.terr = null; S.overlap = null; }
+  const wasCmp = S.compare; S.compare = null; if (wasCmp) map.redraw();
+  if (name === 'nation') return openNation(arg);
+  if (name === 'place') { const p = Array.isArray(arg) ? arg : D.cities[+arg].p; open('place', arg); map.pin(p); map.fly(p, Math.max(4, Math.min(5.4, map.map ? map.map.getZoom() : 4))); return; }
+  if (name === 'event') { const e = D.events[+arg]; if (!map.layerOn('events')) map.setLayer('events', true); open('event', arg, { replace: true, det: isPhone() ? 'mini' : 'full' }); map.fly(e.p, isPhone() ? 3.7 : 4.2); map.pin(e.p); return; }
+  if (name === 'region') { open('region', arg); const T = D.terr.filter((x) => x.n.region === arg && x.n.main.includes(x.i) && x.n.era !== 'ancient'); map.fit(T.map((x) => x.box), { maxZoom: 5 }); return; }
+  if (name === 'compare') { open('compare', arg); return; }
+  open(name, arg);
+}
+const ACT = {
+  shuffle() { nextDay(); rerender(); peek(); }, random() { openNation(randomNation().id, { det: isPhone() ? 'mini' : 'full' }); },
+  fav(id) { const onN = toggleFav(id); rerender(); return onN; },
+  async share() { const url = location.href.split('?')[0], n = nation(S.sel); try { if (navigator.share && matchMedia('(hover: none)').matches) await navigator.share({ title: n ? nName(n) : 'Native Land', url }); else { await navigator.clipboard.writeText(url); toast(t('copied')); } } catch (e) { /* zrušeno */ } },
+  showmap() { frameFilter(); if (isPhone()) setDetent('closed'); }, clear() { for (const k of ['region', 'family', 'eco', 'house', 'era']) S.filter[k] = null; rerender(); emit('changed'); map.goHome(); },
+  nextq: nextQ, intro() { close(); showIntro(() => layout()); },
+  reset() { if (confirm(t('resetQ'))) { store.set('seen', []); store.set('favs', []); store.set('read', []); store.set('best', null); rerender(); } },
+};
+function setFilter(k, v) { for (const x of ['region', 'family', 'eco', 'house', 'era']) S.filter[x] = null; S.filter.q = ''; S.filter[k] = v; }
+function terr(i) {
+  const n = nation(S.sel); if (!n) return; const k = n.terr.length; S.terr = ((i % k) + k) % k;
+  if (S.mode === 'time') { const T = n.terr[S.terr]; if (!((T.from ?? 0) <= S.year && S.year < (T.to ?? 3000))) setYear(Math.round((Math.max(1000, T.from ?? 1000) + Math.min(2025, T.to ?? 2025)) / 2)); }
+  rerender(); if (isPhone()) setDetent('mini'); map.showNation(n, S.terr); emit('changed');
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button,a'); if (!b || b.disabled) return; const d = b.dataset;
+  if (d.go) return route(d.go, d.arg);
+  if (d.act) return ACT[d.act](d.arg);
+  if (d.tab) { const c = current(); if (c && c.name === d.tab && isPhone()) return close(); if (d.tab === 'nations') S.filter.q = ''; endQuiz(); endStory(); map.pin(null); S.sel = null; S.overlap = null; if (S.compare) { S.compare = null; map.redraw(); } return open(d.tab, null, { root: true }); }
+  if (d.mode) { if (quizOn()) { endQuiz(); close(); } setMode(d.mode); if (d.mode === 'time' && isPhone()) close(); if (d.mode === 'today') { map.setLayer('resus', true); map.setLayer('resca', true); } else if (d.mode === 'home') { map.setLayer('resus', false); map.setLayer('resca', false); } if (S.sel) map.showNation(nation(S.sel)); return; }
+  if (d.tool) { if (d.tool === 'mapset') return current() && current().name === 'mapset' ? back() : route('mapset'); if (d.tool === 'random') { route('explore'); stack.length = 0; return ACT.random(); } if (d.tool === 'whole') return map.goHome(); return map.zoomBy(d.tool === 'in' ? 0.8 : -0.8); }
+  if (d.filter) { setFilter(d.filter, d.v); route('nations'); frameFilter(); return; }
+  if (d.only) { setFilter(d.only, d.v); frameFilter(); emit('changed'); if (isPhone()) setDetent('mini'); toast(t('nN', D.nations.filter((n) => n[d.only] === d.v).length)); return; }
+  if (d.step) { const n = nation(S.sel); return terr((S.terr ?? n.main[n.main.length - 1]) + +d.step); }
+  if (d.terr != null) return terr(+d.terr);
+  if (d.jump) { const el = document.getElementById(d.jump), v = $('view'); if (el) { if (isPhone()) setDetent('full'); v.scrollTo({ top: el.getBoundingClientRect().top - v.getBoundingClientRect().top + v.scrollTop - 62, behavior: 'smooth' }); } return; }
+  if (d.photo) return photo(d.photo); if (d.flag) return photo('flag:' + d.flag);
+  if (d.lang) return setLang(d.lang);
+  if (d.color) { S.colorBy = d.color; store.set('colorBy', d.color); map.redraw(); return rerender(); }
+  if (d.st != null) return gotoStep(d.st);
+  if (d.quiz) return startQuiz(d.quiz); if (d.ans) return answer(d.ans);
+});
+document.addEventListener('change', (e) => {
+  const k = e.target.dataset && e.target.dataset.sw; if (!k) return; const v = e.target.checked;
+  if (k === 'music') setMusic(v); else if (k === 'intro') store.set('intro', v);
+  else if (k === 'l:own') { S.ownNames = v; store.set('ownNames', v); map.redraw(); } else if (k === 'l:ancient') { S.ancient = v; emit('changed'); }
+  else map.setLayer(k.slice(2), v);
+});
+$('searchbtn').addEventListener('click', () => { S.filter.q = ''; open('nations', true, { root: true, det: 'full' }); });
+$('setbtn').addEventListener('click', () => route('settings'));
+$('attr').addEventListener('click', () => route('about'));
+
+/* ---------- mapa → panel ---------- */
+on('pick', (T, hits) => { const same = S.sel === T.n.id; S.compare = null; openNation(T.n.id, { det: isPhone() ? 'mini' : 'full', root: !current() || !['nations', 'region', 'family'].includes(current().name), overlap: [...new Set(hits.map((h) => h.n.id))] }); if (S.mode !== 'home' || same) { S.terr = T.i; rerender(); emit('changed'); } });
+on('place', (p) => { if (S.sel && detent() !== 'closed') return close(); route('place', p.map((x) => +x.toFixed(3))); });
+on('event', (i) => route('event', i)); on('eventfocus', (e) => { map.fly(e.p, 4.4, { duration: 1100 }); map.pin(e.p); });
+on('quizclick', clickMap);
+on('reservation', (p, layer) => toast(`${layer === 'resus-f' ? p.name : p.n || p.name}. ${t(layer === 'resus-f' ? 'resUs' : p.t === 'c' ? 'claimCa' : 'resCa')}`, 5200));
+on('closed', () => { endQuiz(); endStory(); map.pin(null); map.redraw(); });
+on('year', () => map.layerOn('events') && map.drawEvents());
+
+/* ---------- velký obrázek ---------- */
+function photo(ref) {
+  const [a, b] = ref.split(':'), z = $('zoom'); let src, cap;
+  if (a === 'flag') { const n = nation(b); src = `data/${n.flag.file}`; cap = `<b>${esc(L(n.flag.caption))}</b>${esc(n.flag.author || '')}${n.flag.license ? ', ' + esc(n.flag.license) : ''}, <a href="${esc(n.flag.source || '')}" target="_blank" rel="noopener">Wikimedia Commons</a>`; }
+  else { const p = D.gallery[a][+b]; src = 'data/gallery/' + p.f; cap = `<b>${esc(L(p.t))}</b>${esc(p.a)}, ${esc(p.l)}, <a href="${esc(p.s)}" target="_blank" rel="noopener">Wikimedia Commons</a>`; }
+  z.innerHTML = `<button type="button" class="zx" aria-label="${esc(t('close'))}">${icon('close')}</button><figure><img src="${esc(src)}?v=${V}" alt="" class="${a === 'flag' ? 'flg' : ''}"><figcaption>${cap}</figcaption></figure>`;
+  z.showModal(); z.onclick = (e) => { if (!e.target.closest('a,img')) z.close(); };
+}
+
+/* ---------- jazyk ---------- */
+async function setLang(l) { if (S.lang === l) return; S.lang = l; store.set('lang', l); await loadProfiles(); chrome(); map.redraw(); if (current()) rerender(); layout(); }
+
+/* ---------- adresa: #cherokee, #story/trail, #region/plains, #compare/a/b ---------- */
+let own = '';
+on('route', (c) => { const h = c && c.name === 'nation' ? c.arg : c && ['story', 'region', 'family', 'compare'].includes(c.name) ? c.name + '/' + c.arg : ''; own = '#' + h; history.replaceState(null, '', h ? own : location.pathname + location.search); });
+on('closed', () => { own = '#'; history.replaceState(null, '', location.pathname + location.search); });
+function fromHash() { const h = decodeURIComponent(location.hash.slice(1)); if (!h) return false; const i = h.indexOf('/'), name = i < 0 ? 'nation' : h.slice(0, i), arg = i < 0 ? h : h.slice(i + 1); if (name === 'nation' ? nation(arg) : name === 'story' ? D.stories.some((s) => s.id === arg) : name === 'compare' ? arg.split('/').every((x) => nation(x)) : (D[name === 'region' ? 'regions' : 'families'] || {})[arg]) { route(name, arg); return true; } return false; }
+addEventListener('hashchange', () => { if (location.hash !== own) fromHash(); });
+
+/* ---------- aktualizace: version.json hlídá i aplikace na ploše a sama se přenačte ---------- */
+let ss = null; try { ss = sessionStorage; } catch (e) { /* nic */ }
+let updating = false;
+function checkUpdate() {
+  if (updating || !window.APP_V || document.hidden) return;
+  fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((d) => {
+    if (!d || !d.v || String(d.v) === String(window.APP_V) || updating) return; updating = true;
+    const busy = document.body.classList.contains('at-intro'); if (!busy) { ss && ss.setItem('nl-update', '1'); toast(t('updating'), 3000); }
+    setTimeout(() => location.reload(), busy ? 0 : 1600);
+  }).catch(() => {});
+}
+document.addEventListener('visibilitychange', checkUpdate); addEventListener('pageshow', checkUpdate); setInterval(checkUpdate, 15000);
+
+/* ---------- start ---------- */
+(async () => {
+  const resumed = ss && ss.getItem('nl-update'); if (resumed) ss.removeItem('nl-update');
+  const deep = location.hash.length > 1, withIntro = !resumed && !deep && store.get('intro', true);
+  if (withIntro) showIntro(() => layout()); else skipIntro();
+  try { await loadData(); } catch (e) { $('intro-sub').textContent = t('loadFail'); toast(t('loadFail'), 60000); throw e; }
+  chrome(); initPanel(); setMode('home');
+  if (!isPhone()) open('explore', null, { root: true }); else setDetent('closed', false);
+  layout(false); document.body.classList.add('ready');
+  await map.initMap(); map.goHome(true);
+  if (deep) fromHash();
+  if (resumed) toast(t('updated'), 3000);
+})();
