@@ -81,7 +81,7 @@ export const STR = {
 <p><strong>Names.</strong> We use established English names. Some began as outsiders’ nicknames, and the nations themselves prefer their own. You can switch the map to nations’ own names in the map settings.</p>
 <p><strong>The landscape and dwelling drawings</strong> are simplified illustrations made for this app. They show a typical dwelling, not a particular house. Most nations had several kinds, depending on the season. We deliberately do not draw ceremonial objects or masks.</p>
 <p><strong>Story routes</strong> are simplified; places and dates follow the listed sources.</p>`],
-  creditsH: ['Obrázky, zvuky a písma', 'Images, sounds and typefaces'], photosH: ['Fotografie v galeriích', 'Gallery photographs'], sourcesH: ['Zdroje údajů', 'Data sources'],
+  creditsH: ['Obrázky, zvuky a písma', 'Images, sounds and typefaces'], photosH: ['Fotografie v galeriích', 'Gallery photographs'], photosP: ['Snímky jsou zmenšené, jinak beze změny.', 'The pictures are resized, otherwise unchanged.'], sourcesH: ['Zdroje údajů', 'Data sources'],
 };
 export const HOUSES = {
   snowhouse: ['Sněhový dům (iglú)', 'Snow house (iglu)'], sodhouse: ['Drnový dům', 'Sod house'], tipi: ['Týpí', 'Tipi'], wigwam: ['Vigvam', 'Wigwam'], longhouse: ['Dlouhý dům', 'Longhouse'], plankhouse: ['Prkenný dům', 'Plank house'], totemhouse: ['Klanový dům s kůly', 'Clan house with carved poles'],

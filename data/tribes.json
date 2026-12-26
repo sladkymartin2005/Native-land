@@ -24,7 +24,7 @@
 "sources": [
     {"name": "Wikipedia (anglická a česká)", "url": "https://en.wikipedia.org/wiki/Classification_of_Indigenous_peoples_of_the_Americas", "note": "popisy, současné počty obyvatel z infoboxů, klíčové události"},
     {"name": "Wikidata", "url": "https://www.wikidata.org", "note": "české názvy, vazby na vlajky"},
-    {"name": "Wikimedia Commons", "url": "https://commons.wikimedia.org", "note": "obrázky vlajek; autoři a licence jsou v souboru data/flags/CREDITS.json"},
+    {"name": "Wikimedia Commons", "url": "https://commons.wikimedia.org", "note": "fotografie v galeriích a obrázky vlajek; autor a licence jsou u každého snímku, u vlajek v souboru data/flags/CREDITS.json"},
     {"name": "The Metropolitan Museum of Art – Open Access", "url": "https://www.metmuseum.org/about-the-met/policies-and-documents/open-access", "note": "díla v galeriích národů (CC0)"},
     {"name": "The Cleveland Museum of Art – Open Access", "url": "https://www.clevelandart.org/open-access", "note": "díla v galeriích národů (CC0)"},
     {"name": "Art Institute of Chicago – Open Access", "url": "https://www.artic.edu/open-access/open-access-images", "note": "díla v galeriích národů (CC0)"},

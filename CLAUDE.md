@@ -33,8 +33,12 @@ Interaktivní mapa domovin původních národů USA, Kanady a Mexika: 72 národ�
 - `data/tribes.json` (česky, ručně formátovaný – zachovej formátování), `data/tribes.en.json`, `data/territories.geojson`,
   `data/facets.json` (obživa, obydlí, hlavní domovina), `data/base/` (podklad z Natural Earth, `scripts/build_base.py`), rezervace.
 - `content/*.txt` – texty profilů, příběhů, událostí a oblastí v obou jazycích. **Po úpravě spusť `python3 scripts/build_content.py`**,
-  vyrobí `data/profiles.*.json`, `stories.json`, `events.json`, `topics.json`.
-- `data/gallery.json` + `data/gallery/` – fotografie s autorem, licencí a zdrojem. `data/flags/` + `CREDITS.json` – vlajky.
+  vyrobí `data/profiles.*.json`, `stories.json`, `events.json`, `topics.json` (texty 11 krajin a 13 jazykových rodin jsou v `content/topics.txt`).
+  Osobnost, jejíž jméno se v angličtině liší, má zápis `česky || anglicky | roky | česky | anglicky`.
+- `data/gallery.json` + `data/gallery/*.webp` – fotografie národů: `{id: [{f soubor, t [česky, anglicky], a autor nebo [česky, anglicky],
+  l licence („CC0“, „Public Domain“, „CC BY-SA 4.0“…), s adresa zdroje, w, h}]}`, nejvýš 4 na národ, delší strana 900 px.
+  Místo uložení a odkaz na licenci si aplikace odvodí sama (`credit()` v `js/views.js`).
+- `data/flags/` + `CREDITS.json` – vlajky. `data/reservations-*.geojson` – dnešní rezervace (USA a Kanada, zjednodušené tvary).
 
 ## Dohodnutá pravidla (neměnit bez výslovného přání majitele)
 

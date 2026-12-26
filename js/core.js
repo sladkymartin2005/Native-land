@@ -53,6 +53,7 @@ export async function loadData() {
     opt('data/gallery.json', {}), opt('data/stories.json', []), opt('data/events.json', []), opt('data/topics.json', { regions: {}, families: {}, houses: {} }),
     loadProfiles(),
   ]);
+  for (const g of Object.values(gallery)) for (const p of g) p.t[0] = nb(p.t[0]);
   D.flags = flags; D.cities = cities; D.names = names; D.gallery = gallery; D.stories = stories; D.events = events; D.topics = topics;
   D.sources = { cs: base.sources || [], en: en.sources && en.sources.length ? en.sources : base.sources || [] };
   for (const [id, r] of Object.entries(base.regions)) D.regions[id] = { id, name: [r.name, en.regions[id] || r.name] };

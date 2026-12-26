@@ -67,7 +67,7 @@ There are nine recognized Apache tribes in Arizona, New Mexico and Oklahoma. The
 Vinnetou, nejslavnější Apač evropské literatury, je vymyšlený. Karel May u Apačů nikdy nebyl.
 Winnetou, the best-known Apache in European literature, is fictional. His author, Karl May, never visited the Apache.
 [odkazy]
-White Mountain Apache Tribe = https://www.wmat.us/
+White Mountain Apache Tribe = http://www.wmat.us/
 
 == hopi
 [historie]
@@ -267,7 +267,7 @@ They are one of the largest Indigenous nations of northern Mexico. Drought, logg
 Sandály huaraches se dnes vyrábějí ze starých pneumatik a kožených řemínků. Inspirovaly i výrobce minimalistických běžeckých bot.
 Huarache sandals are now made from old tires and leather straps. They inspired makers of minimalist running shoes.
 [odkazy]
-Atlas de los Pueblos Indígenas (INPI): Tarahumaras = https://atlas.inpi.gob.mx/tarahumaras-etnografia/
+Atlas de los Pueblos Indígenas (INPI): Tarahumaras = http://atlas.inpi.gob.mx/tarahumaras-ubicacion/
 
 == seri
 [historie]

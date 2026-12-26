@@ -111,7 +111,8 @@ const PLACES = [['metmuseum.org', 'Metropolitní muzeum v New Yorku', 'The Metro
 /* kdo snímek nebo dílo vytvořil, kde je uložené a pod jakou licencí */
 export function credit(p) {
   const m = PLACES.find((x) => p.s.includes(x[0])), a = Array.isArray(p.a) ? L(p.a) : p.a, l = p.l === 'CC0' ? 'CC0' : p.l === 'Public Domain' ? t('pubdom') : p.l;
-  return { who: a[0].toUpperCase() + a.slice(1), place: L([m[1], m[2]]), lic: l };
+  const cc = p.l.match(/^CC (BY(?:-SA)?) ([\d.]+)$/), url = cc ? `https://creativecommons.org/licenses/${cc[1].toLowerCase()}/${cc[2]}/` : p.l === 'CC0' ? 'https://creativecommons.org/publicdomain/zero/1.0/' : '';
+  return { who: a[0].toUpperCase() + a.slice(1), place: L([m[1], m[2]]), lic: l, licA: url ? `<a href="${url}" target="_blank" rel="noopener">${esc(l)}</a>` : esc(l) };
 }
 const pic = (id, i, extra) => { const p = D.gallery[id][i], c = credit(p); return `<figure style="--r:${(p.w / p.h).toFixed(2)}"><button type="button" data-photo="${id}:${i}"><img src="data/gallery/${esc(p.f)}?v=${V}" alt="${esc(L(p.t))}" width="${p.w}" height="${p.h}" loading="lazy"></button><figcaption>${extra ? `<b>${esc(extra)}</b>` : ''}${esc(L(p.t))}<small>${esc(c.who)}, ${esc(c.place)}, ${esc(c.lic)}</small></figcaption></figure>`; };
 export function gallery(id) {
@@ -243,5 +244,5 @@ addView('about', () => {
   const ph = Object.entries(D.gallery).flatMap(([id, g]) => g.map((p) => ({ id, p })));
   return { title: t('aboutH'), html: `<div class="body top prose"><h2 class="big">${esc(t('aboutH'))}</h2>${t('about')}
     <h3>${esc(t('sourcesH'))}</h3><ul>${D.sources[S.lang].map((s) => `<li>${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>` : esc(s.name)}${s.note ? '. ' + esc(s.note[0].toUpperCase() + s.note.slice(1)) : ''}</li>`).join('')}</ul>
-    ${ph.length ? `<h3>${esc(t('photosH'))}</h3><ul class="small">${ph.map(({ id, p }) => `<li>${esc(nName(nation(id)))}: <a href="${esc(p.s)}" target="_blank" rel="noopener">${esc(L(p.t))}</a>. ${esc(credit(p).who)}, ${esc(credit(p).place)}, ${esc(credit(p).lic)}</li>`).join('')}</ul>` : ''}</div>` };
+    ${ph.length ? `<h3>${esc(t('photosH'))}</h3><p>${esc(t('photosP'))}</p><ul class="small">${ph.map(({ id, p }) => `<li>${esc(nName(nation(id)))}: <a href="${esc(p.s)}" target="_blank" rel="noopener">${esc(L(p.t))}</a>. ${esc(credit(p).who)}, ${esc(credit(p).place)}, ${credit(p).licA}</li>`).join('')}</ul>` : ''}</div>` };
 });
