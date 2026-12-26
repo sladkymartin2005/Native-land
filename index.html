@@ -17,7 +17,7 @@
   <meta name="apple-mobile-web-app-title" content="Native Land">
   <!-- Verze: číslo z version.json (bez mezipaměti) se přidá za adresy stylů a skriptů, aby se změny projevily hned po nahrání. -->
   <script>
-    window.APP_V = '43';
+    window.APP_V = '44';
     try { var vx = new XMLHttpRequest(); vx.open('GET', 'version.json?t=' + Date.now(), false); vx.send(); if (vx.status === 200) window.APP_V = String(JSON.parse(vx.responseText).v || window.APP_V); } catch (e) { /* bez připojení – výchozí verze */ }
     (function (v) {
       var im = { imports: { 'nl/maplibre': './vendor/maplibre/maplibre-gl.js?v=' + v } };
@@ -59,10 +59,10 @@
 
   <!-- Úvod: nápis je mezi oblohou a horami, takže vrcholky zakrývají jeho spodní část. Prohlížeče pustí zvuk až po klepnutí. -->
   <div id="intro">
-    <picture><source media="(max-aspect-ratio: 1/1)" srcset="media/intro-tall.webp"><img class="intro-bg" src="media/intro-wide.webp" alt=""></picture>
+    <picture><source media="(max-aspect-ratio: 1/1)" srcset="media/smith-tall.webp"><img class="intro-bg" src="media/smith-wide.webp" alt=""></picture>
     <div id="intro-emblem" aria-hidden="true"></div>
     <h1 id="intro-title"><span>Native</span> <span>Land</span></h1>
-    <picture><source media="(max-aspect-ratio: 1/1)" srcset="media/intro-tall-front.webp"><img class="intro-fg" src="media/intro-wide-front.webp" alt=""></picture>
+    <picture><source media="(max-aspect-ratio: 1/1)" srcset="media/smith-tall-front.webp"><img class="intro-fg" src="media/smith-wide-front.webp" alt=""></picture>
     <div class="intro-cta">
       <p id="intro-sub"></p>
       <button id="intro-go" type="button" disabled></button>

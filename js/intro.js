@@ -1,4 +1,4 @@
-/* The Watchman nad řekou Virgin při západu slunce. Nápis leží za vrcholy, orel letí před nimi a odkrývá mapu. */
+/* Skály Smith Rock v Oregonu ve večerním světle. Nápis leží za vrcholem, orel letí před ním a odkrývá mapu. */
 import { $, t, store, calm } from 'nl/core';
 import { icon, eagleMark } from 'nl/art';
 import { eagle } from 'nl/eagle';
@@ -13,14 +13,14 @@ let done, active, fadeTimer, frameId, guard;
 /* Fotka má dva výřezy, na šířku a na výšku: [šířka, výška, štít x, štít y] (vypisuje scripts/build_intro.py).
    Je oříznutá jako object-fit: cover, zarovnaná nahoru, na výšku se štítem uprostřed. Účaří nápisu leží těsně pod štítem,
    takže hory zakrývají jen spodek písmen; na šířku končí nápis před stromem. Stejná podmínka jako u <picture> v index.html. */
-const PIC = { wide: [2400, 1648, 1095, 201], tall: [1130, 1507, 683, 419] }, portrait = matchMedia('(max-aspect-ratio: 1/1)');
+const PIC = { wide: [2400, 1598, 1328, 482], tall: [1400, 1718, 700, 602] }, portrait = matchMedia('(max-aspect-ratio: 1/1)');
 function placeTitle() {
   const tall = portrait.matches, [w, h, x, y] = PIC[tall ? 'tall' : 'wide'], W = innerWidth, H = innerHeight, s = Math.max(W / w, H / h), el = $('intro-title');
   el.classList.toggle('lines2', tall);
-  const free = W - w * s, px = free > -1 ? 50 : Math.min(100, Math.max(0, (W / 2 - x * s) / free * 100)), cx = x * s + free * px / 100;
+  const free = W - w * s, px = free > -1 ? 50 : Math.min(100, Math.max(0, (W / 2 - x * s) / free * 100));
   $('intro').style.setProperty('--px', px + '%');
-  const base = (y + (tall ? 44 : 46)) * s, k = tall ? 1.58 : .74, size = Math.min(tall ? W / 3.35 : 266 * s, (base - 15) / k), top = base - size * k;
-  el.style.setProperty('--fs', size + 'px'); el.style.setProperty('--ty', top + 'px'); el.style.setProperty('--tx', (tall ? 0 : cx - W / 2) + 'px');
+  const base = (y + (tall ? 40 : 30)) * s, k = tall ? 1.58 : .74, size = Math.min(tall ? W / 3.35 : Math.min(330 * s, W / 6), (base - 15) / k), top = base - size * k;
+  el.style.setProperty('--fs', size + 'px'); el.style.setProperty('--ty', top + 'px');
   $('intro-emblem').style.height = top + 'px';
   $('intro-emblem').hidden = top < 65;
 }

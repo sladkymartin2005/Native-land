@@ -382,7 +382,7 @@ body[data-mode="time"] #attr, body[data-mode="time"] .maplibregl-ctrl-bottom-rig
   user-select: none; pointer-events: none;
 }
 #intro-title {
-  position: absolute; left: var(--tx, 0px); right: calc(var(--tx, 0px) * -1); top: var(--ty,12vh); margin: 0; text-align: center;
+  position: absolute; left: 0; right: 0; top: var(--ty,12vh); margin: 0; text-align: center;
   font: 700 var(--fs,12vw)/.84 var(--disp); letter-spacing: -.033em; white-space: nowrap; color: var(--s900);
   animation: title 1.15s var(--ease) backwards; transition: opacity .65s;
 }
@@ -394,7 +394,7 @@ body[data-mode="time"] #attr, body[data-mode="time"] .maplibregl-ctrl-bottom-rig
 }
 #intro-emblem .eagle-mark { width: clamp(72px, 7vw, 128px); --eb: currentColor; --ew: #f2f4ec; }
 #intro-emblem::before, #intro-emblem::after { content: ""; height: 1px; background: currentColor; width: clamp(50px, 6vw, 104px); margin-bottom: clamp(16px,1.5vw,26px); opacity: .48; }
-.intro-cta { position: absolute; inset: auto 0 0; display: grid; justify-items: center; gap: 24px; padding: 21vh 20px calc(max(12vh, 82px) + var(--sab)); background: linear-gradient(transparent, rgba(6,23,28,.66) 46%, rgba(6,23,28,.8) 75%, rgba(6,23,28,.93)); text-align: center; transition: opacity .35s, transform .35s; }
+.intro-cta { position: absolute; inset: auto 0 0; display: grid; justify-items: center; gap: 24px; padding: 21vh 20px calc(max(12vh, 82px) + var(--sab)); background: linear-gradient(transparent, rgba(6,23,28,.34) 42%, rgba(6,23,28,.4) 72%, rgba(6,23,28,.7)); text-align: center; transition: opacity .35s, transform .35s; }
 #intro-sub { color: #fffdf6; font-size: clamp(16px, 1.42vw, 22px); line-height: 1.42; max-width: 32em; text-wrap: balance; text-shadow: 0 1px 5px #0b1c1f; }
 #intro-go {
   min-height: 60px; display: flex; align-items: center; gap: 28px; padding: 0 25px 0 30px; border-radius: 100px;
