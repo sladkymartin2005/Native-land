@@ -2,7 +2,7 @@
 
 Fotka: Keith Yahl, Watchman and Virgin River, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Watchman_and_Virgin_River.jpg
 Stahuje se ručně v šířce 3840 bodů. Použití: python3 scripts/build_intro.py foto.jpg      Potřebuje Pillow, numpy a scipy.
-Vyrobí media/intro-wide*.webp a media/intro-tall*.webp. Vypsané velikosti a štít patří do PIC v js/intro.js."""
+Vyrobí media/intro-wide*.webp, intro-tall*.webp a intro-head*.webp (záhlaví Objevuj). Vypsané velikosti a štít patří do PIC v js/intro.js."""
 import os
 import sys
 
@@ -47,3 +47,4 @@ def save(kind, back, off, x0, x1, w):
     r(back, 'RGB').save(f'{R}/media/intro-{kind}.webp', quality=72, method=6); r(o, 'RGBA').save(f'{R}/media/intro-{kind}-front.webp', quality=74, method=6, alpha_quality=85)
     k = w / (x1 - x0); print(f'{kind}: [{w}, {h}, {round((px - x0) * k)}, {round((py + off) * k)}]', [os.path.getsize(f'{R}/media/intro-{kind}{z}.webp') // 1000 for z in ('', '-front')], 'kB')
 save('wide', a, 0, 0, W, W); save('tall', np.concatenate([ext, join]), E, X0, X1, TALL)
+save('head', np.concatenate([ext, join])[E - 70:E + 638], 70, 500, 1690, 900)                 # záhlaví obrazovky Objevuj: štít přesně uprostřed

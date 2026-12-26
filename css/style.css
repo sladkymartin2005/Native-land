@@ -686,3 +686,91 @@ body.ready.phone #panel.drag { transition: none; }
   .day-t small { font-size: 14px; line-height: 1.4; }
   .day-t > .i { display: none; }
 }
+
+/* ---------- Obrazový atlas (verze 41): hora z úvodu, krajiny, tvary domovin, trasy ---------- */
+/* Objevuj: záhlaví navazuje na úvod, název stojí za štítem */
+.xh.discover { padding: 0 20px 20px; }
+.vista { position: relative; height: clamp(196px, 57cqw, 246px); margin: 0 -20px; overflow: hidden; container-type: normal; }
+#view { container-type: inline-size; }
+.vista .vp { position: absolute; left: 0; top: 0; width: 100%; height: auto; max-width: none; }
+.vista::after { content: ""; position: absolute; inset: 52% 0 0; background: linear-gradient(to top, var(--s900) 4%, #10282b00); }
+.vista .eyebrow { position: absolute; z-index: 0; left: 0; right: 0; top: 7cqw; color: #1d3a3c; text-align: center; }
+.vista .big { position: absolute; left: 0; right: 0; top: 11.6cqw; margin: 0; padding: 0; text-align: center; font-size: 14.6cqw; line-height: .92; letter-spacing: -.02em; color: var(--s900); }
+.vista .vf { z-index: 1; } .vista::after { z-index: 2; }
+.discover .flights { position: relative; z-index: 3; margin-top: -34px; }
+.has-hero:not(.solid).v-explore #p-bar button { background: rgba(11, 28, 31, .72); }
+
+/* seznam národů: pruh s fotkou krajiny a tvar domoviny u každého národa */
+.gh.band { height: 66px; margin: 18px 0 6px; padding: 0 20px; background: var(--pig-deep); color: #fff; isolation: isolate; overflow: hidden; }
+.gh.band:first-child { margin-top: 14px; }
+.gh.band .ph { position: absolute; inset: 0; z-index: -2; object-position: 50% 58%; }
+.gh.band::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, var(--pig-deep) 12%, color-mix(in srgb, var(--pig-deep) 74%, transparent) 52%, color-mix(in srgb, var(--pig-deep) 22%, transparent)); }
+.gh.band button { flex: 1; min-height: 66px; font: 650 25px/1.02 var(--disp); text-shadow: 0 1px 8px color-mix(in srgb, var(--pig-deep) 70%, transparent); }
+.gh.band i { flex: none; color: #fff; padding: 4px 11px; border-radius: 20px; background: color-mix(in srgb, var(--pig-deep) 82%, transparent); }
+.row { min-height: 68px; }
+.row .tile:not(.plain) { width: 60px; height: 54px; } .row .tile svg:not(.i) { width: 66px; height: 44px; margin: 0 -8px; }
+.nm b { font-size: 17px; }
+.hl-s { flex: none; width: 50px; height: 42px; overflow: visible; } .hl-s path { fill: color-mix(in srgb, var(--pig) 78%, #fff); stroke: var(--pig-deep); stroke-width: 1; stroke-linejoin: round; }
+@media (hover: hover) { .row:hover .hl-s path { fill: var(--pig); } }
+
+/* obrazové karty příběhů se skutečnou trasou */
+.tales { gap: 12px; } .tales.col { display: grid; gap: 12px; margin-top: 16px; }
+.tale { position: relative; display: flex; align-items: flex-end; width: 100%; min-height: 172px; padding: 16px; border-radius: 18px; overflow: hidden; isolation: isolate; background: var(--pig-deep); color: #fff; transition: transform .16s var(--ease); }
+.tale.big1 { min-height: 236px; } .hs .tale { width: min(272px, 74vw); min-height: 292px; }
+.tale:active { transform: scale(.985); }
+.tale .ph { position: absolute; inset: 0; z-index: -2; transition: transform .7s var(--ease); } .tale .ph.zoom { clip-path: none; transform: scale(1.18); }
+.tale::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, #061a1df2 4%, #061a1dc4 34%, #061a1d2e 72%, #061a1d52); }
+.tale.sea { background: #1b4a55; } .tale .ph.ship { padding: 14px 14px 72px; }
+.tale b { display: block; font: 650 26px/1.02 var(--disp); text-wrap: balance; } .tale.big1 b { font-size: 31px; }
+.tale small { display: block; margin-top: 5px; font-size: 14.5px; line-height: 1.32; color: #eef2ea; } .tale .k { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; font-size: 13px; color: #cfdad2; }
+.tale .k i { display: inline-flex; align-items: center; gap: 4px; font-style: normal; color: var(--maize); } .tale .k .i { width: 16px; height: 16px; }
+.rt { position: absolute; right: 12px; top: 12px; width: 112px; height: 71px; overflow: visible; filter: drop-shadow(0 1px 3px #061a1dcc); }
+.tale.big1 .rt, .hs .tale .rt { width: 138px; height: 87px; }
+.rt path { fill: none; stroke: var(--maize); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; } .rt circle { fill: #fffbe8; } .rt .end { fill: var(--maize); stroke: #fffbe8; stroke-width: 1.8; }
+#view.in .rt path { animation: draw 1.5s .25s var(--ease) backwards; } @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@media (hover: hover) { .tale:hover .ph:not(.zoom) { transform: scale(1.04); } }
+
+/* profil: obydlí a rozloha ve skutečném měřítku */
+.hero { height: 282px; } .hero h2 { font-size: 46px; text-shadow: 0 1px 14px color-mix(in srgb, var(--pig-deep) 60%, transparent); } .hero-t { bottom: 16px; }
+.hero-t.of .tile { width: 72px; height: 68px; border-radius: 16px; } .hero-t.of .tile svg:not(.i) { width: 74px; height: 48px; }
+.plate { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 22px 0 0; }
+.plate figure { margin: 0; display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; min-height: 214px; border-radius: 18px; overflow: hidden; background: var(--pig-soft); }
+.plate figcaption { padding: 11px 14px 13px; } .plate small { display: block; font-size: 13px; line-height: 1.3; }
+.p-home .house-ico { display: block; width: 106%; margin: auto -3% 0; color: var(--pig-deep); }
+.p-home figcaption { background: color-mix(in srgb, var(--pig-deep) 90%, #fff 0%); color: #fff; } .p-home small { opacity: .86; }
+.p-home button { min-height: 44px; margin: -4px 0 -8px; font: 650 20px/1.08 var(--disp); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.plate .p-size { background: var(--fog2); } .pair { display: block; width: calc(100% - 24px); margin: auto 12px 2px; overflow: visible; }
+.pair .a { fill: var(--pig); } .pair .b { fill: none; stroke: var(--ink2); stroke-width: 2.4; stroke-linejoin: round; stroke-dasharray: 5 4; }
+.p-size small { color: var(--ink2); } .p-size b { display: block; font: 650 min(23px, 5cqw)/1.15 var(--disp); white-space: nowrap; } .p-size span { display: block; margin-top: 3px; font-size: 13px; line-height: 1.32; color: var(--ink2); }
+.ct td > .tl { width: 100%; height: auto; max-height: 100px; margin-bottom: 4px; } .tl path { stroke-width: 1; } .tl.c0 path { fill: #0f918b; } .tl.c1 path { fill: #b3213d; }
+
+/* kvíz: každá hra má svůj obrázek z dat aplikace */
+.qh .big { font-size: 40px; } .qbest { color: var(--maize) !important; font-weight: 700; }
+.v-quiz .qk { grid-template-columns: 1fr 1fr; gap: 12px; margin: 18px 0 8px; }
+.v-quiz .qk button { flex-direction: column; align-items: stretch; justify-content: flex-end; gap: 0; min-height: 232px; padding: 0; border-radius: 18px; background: var(--fog2); color: var(--ink); transition: transform .16s var(--ease); }
+.v-quiz .qk button:active { transform: scale(.985); }
+.v-quiz .qk .q-mix, .v-quiz .qk .q-house { grid-column: 1 / -1; }
+.v-quiz .qt { padding: 12px 52px 14px 16px; } .v-quiz .qt b { font-size: 23px; } .v-quiz .qk > button > .i { position: absolute; right: 12px; bottom: 14px; width: 34px; height: 34px; padding: 8px; border-radius: 50%; background: var(--maize); color: #2a1d02; fill: currentColor; stroke: none; }
+.qart { flex: 1; min-height: 0; display: block; position: relative; overflow: hidden; }
+.v-quiz .qk .q-mix { min-height: 184px; background: var(--s800) url(../media/contours.webp) 60% 40% / 620px auto; background-blend-mode: soft-light; color: #fff; } .q-mix .eagle-mark { position: absolute; width: 74%; max-width: 330px; left: 50%; top: 58%; transform: translate(-50%, -50%) rotate(-5deg); } .v-quiz .qk .q-mix small { color: #c3d3cb; }
+.v-quiz .qk .q-map { background: #1b4a55; color: #fff; } .v-quiz .qk .q-map small { color: #cfe0db; } .q-map .disc { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.v-quiz .qk .q-people { background: #2a1f17; color: #fff; } .v-quiz .qk .q-people small { color: #dcd2c4; } .q-people .qart { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; } .q-people img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
+.v-quiz .qk .q-house { min-height: 158px; } .q-house .qart { display: flex; align-items: flex-end; justify-content: space-between; padding: 14px 12px 0; background: var(--fog3); } .q-house .house-ico { flex: 1; min-width: 0; width: 26%; margin: 0 -3.4%; }
+
+/* mapa objevů */
+.dmap { margin: 0; padding: 0 0 14px; background: var(--s900); color: #c3d3cb; } .dmap figcaption { padding: 4px 20px 0; font-size: 14px; line-height: 1.4; }
+.disc { display: block; width: 100%; height: auto; } .disc .land { fill: #2b5253; stroke: #6f9a94; stroke-width: .7; stroke-linejoin: round; }
+.disc path:not(.land) { fill: #ffffff10; stroke: #cfe0d85c; stroke-width: .6; stroke-linejoin: round; cursor: pointer; } .disc .on { fill: var(--c) !important; stroke: color-mix(in srgb, var(--c) 45%, #fffbe8) !important; stroke-width: 1 !important; fill-opacity: .95; }
+.q-map .disc .land { fill: #cbbf93; stroke: none; } .q-map .disc .on { stroke: #10282b !important; stroke-width: .7 !important; fill-opacity: .8; }
+#view.in .dmap .on { animation: lit .7s .3s backwards; } @keyframes lit { from { fill-opacity: 0; } }
+.jh { padding-bottom: 14px; }
+
+.row .nm small { white-space: normal; }
+.phone .hero { height: 214px; } .phone[data-det="half"] .hero { height: 176px; } .phone .hero h2 { font-size: 40px; } .phone[data-det="mini"] .hero { height: 128px; } .phone[data-det="mini"] .hero h2 { font-size: 34px; } .phone[data-det="mini"] .hero-t.of .tile { width: 58px; height: 56px; } .phone[data-det="mini"] .hero-t.of .tile svg:not(.i) { width: 60px; height: 40px; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .hero { height: 150px; } .hero h2 { font-size: 32px; } .hero-t.of .tile { width: 56px; height: 52px; } .hero-t.of .tile svg:not(.i) { width: 58px; height: 38px; }
+  .vista { height: 150px; } .vista .big { font-size: 13cqw; } .p-size b { font-size: min(20px, 4.8cqw); } .tale, .tale.big1 { min-height: 168px; } .hs .tale { min-height: 214px; } .gh.band, .gh.band button { height: 54px; min-height: 54px; } .gh.band button { font-size: 21px; }
+  .plate figure { min-height: 176px; } .v-quiz .qk button { min-height: 176px; } .v-quiz .qt b { font-size: 20px; } .v-quiz .qk .q-mix { min-height: 150px; }
+}
+
+.v-explore .blk .pad > h3 { margin-bottom: 12px; }

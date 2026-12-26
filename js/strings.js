@@ -4,6 +4,7 @@ export const STR = {
   docTitle: ['Native Land – mapa původních národů', 'Native Land – map of Indigenous nations'],
   tagline: ['Domoviny původních národů USA, Kanady a Mexika', 'Homelands of the Indigenous nations of the USA, Canada and Mexico'],
   enter: ['Vstoupit do mapy', 'Enter the map'], skip: ['Přeskočit', 'Skip'],
+  vsLand: [(x) => `${x}× Česko`, (x) => `${x}× the island of Ireland`], sameLand: ['Zhruba jako Česko', 'About the size of the island of Ireland'], partLand: [(x) => `${x} % rozlohy Česka`, (x) => `${x}% of the island of Ireland`], dmapP: ['Domoviny národů, které už máš v deníku, svítí barvou své krajiny. Klepnutím otevřeš profil.', 'Homelands of the nations in your journal glow in the color of their landscape. Tap one to open its profile.'],
   introPlace: ['Zion, Utah', 'Zion, Utah'],
   continent: ['Severní Amerika', 'North America'],
   flyWhere: ['Vybrat krajinu', 'Choose a landscape'], flightTitle: ['Kam poletíme?', 'Where shall we fly?'],

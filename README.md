@@ -59,7 +59,8 @@ GitHub Pages a `s3.amazonaws.com` (výšky pro reliéf). Texty jsou v `js/legal.
 
 Úplný seznam je v aplikaci: Nastavení → O datech a zdrojích, přehled licencí v Nastavení → Autorská práva a licence.
 
-- **Reliéf:** [Tilezen Joerd / Mapzen Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) přes AWS Open Data.
+- **Reliéf:** [Tilezen Joerd / Mapzen Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) přes AWS Open Data. Ze stejných dat jsou hloubky moří (`scripts/build_ocean.py`) a stínování pohoří na malované mapě.
+- **Obrys Severní Ameriky, Česka a ostrova Irsko** v malých mapkách: Natural Earth (volné dílo), připravuje `scripts/build_outline.py`.
 - **Obrysy, jezera, řeky, hranice:** [Natural Earth](https://www.naturalearthdata.com) (volné dílo), připravuje `scripts/build_base.py`.
 - **Krajinné typy malovaného podkladu:** [Ecoregions 2017, RESOLVE](https://ecoregions.appspot.com), CC BY 4.0, zjednodušeno a překresleno (`scripts/build_land.py`).
 - **Města a obce:** [GeoNames](https://www.geonames.org), CC BY 4.0, výběr (`scripts/build_places.py`).

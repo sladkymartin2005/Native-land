@@ -1,6 +1,7 @@
 /* Kvíz: osm otázek z dat aplikace. */
-import { S, D, L, t, esc, nation, nName, profile, people, store, num, distTo, isPhone, emit } from 'nl/core';
-import { icon, houseIcon } from 'nl/art';
+import { S, D, L, t, esc, nation, nName, profile, people, store, num, distTo, isPhone, emit, V } from 'nl/core';
+import { icon, houseIcon, eagleMark } from 'nl/art';
+import { discovery } from 'nl/shapes';
 import { addView, open, setDetent, rerender } from 'nl/panel';
 import * as map from 'nl/map';
 import { setMode } from 'nl/time';
@@ -26,8 +27,15 @@ const KINDS = { mix: ['where', 'person', 'home', 'who', 'person', 'fam', 'where'
 const META = [['mix', 'dice', 'qMix', 'qMixP'], ['map', 'target', 'qMap', 'qMapP'], ['people', 'person', 'qPeople', 'qPeopleP'], ['house', 'home', 'qHouse', 'qHouseP']];
 export function endQuiz() { if (!G) return; G = null; document.body.classList.remove('quiz'); map.setQuiz(false); map.pin(null); }
 export const quizOn = () => !!G;
-addView('quiz', () => ({ title: t('quizH'), tab: 'quiz', html: `<div class="body top"><h2 class="big">${esc(t('quizH'))}</h2><p class="note">${esc(t('quizP'))}</p>
-  <div class="qk">${META.map(([k, i, a, b], j) => `<button type="button" data-quiz="${k}" class="${j ? '' : 'main'}">${icon(i)}<span><b>${esc(t(a))}</b><small>${esc(t(b))}</small></span></button>`).join('')}</div>${store.get('best', null) != null ? `<p class="note">${esc(t('best', store.get('best')))}</p>` : ''}</div>` }));
+/* obrázky na kartách her: barevné domoviny, podobizny z galerie, obydlí */
+const FACES = ['cherokee-wm5', 'shawnee-wm4', 'pawnee-wm10'], HOMES = ['plankhouse', 'tipi', 'pueblo', 'earthlodge', 'snowhouse'];
+const ART = {
+  mix: () => eagleMark(), map: () => discovery(D.nations.map((n) => n.id), { quiet: true }),
+  people: () => FACES.map((f) => `<img src="data/gallery/${f}.webp?v=${V}" alt="" loading="lazy">`).join(''),
+  house: () => HOMES.map(houseIcon).join(''),
+};
+addView('quiz', () => { const best = store.get('best', null); return { title: t('quizH'), tab: 'quiz', hero: true, html: `<header class="xh qh"><h2 class="big">${esc(t('quizH'))}</h2><p>${esc(t('quizP'))}</p>${best != null ? `<p class="qbest">${esc(t('best', best))}</p>` : ''}</header>
+  <div class="body"><div class="qk">${META.map(([k, , a, b]) => `<button type="button" data-quiz="${k}" class="q-${k}"><span class="qart">${ART[k]()}</span><span class="qt"><b>${esc(t(a))}</b><small>${esc(t(b))}</small></span>${icon('play')}</button>`).join('')}</div></div>` }; });
 export function startQuiz(kind) {
   const used = new Set(), qs = [];
   for (const k of KINDS[kind]) { let q = null; for (let i = 0; i < 40; i++) { q = MAKE[k](); if (q && !used.has(q.n.id + (q.p ? q.p[0] : ''))) break; } if (!q) q = MAKE.home(); if (q) { used.add(q.n.id + (q.p ? q.p[0] : '')); qs.push(q); } }

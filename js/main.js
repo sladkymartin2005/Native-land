@@ -12,6 +12,7 @@ import { startQuiz, answer, answerDay, clickMap, nextQ, endQuiz, quizOn } from '
 import { fresh, medal } from 'nl/badges';
 import { DOCS, wipe } from 'nl/legal';
 import { showIntro, skipIntro, soundButton } from 'nl/intro';
+import { loadShapes } from 'nl/shapes';
 
 // Starší index může po automatické aktualizaci načíst nové moduly z mezipaměti Pages.
 if (!$('atlas')) {
@@ -128,7 +129,7 @@ function terr(i) {
   rerender(); if (isPhone()) setDetent('mini'); map.showNation(n, S.terr); emit('changed');
 }
 document.addEventListener('click', (e) => {
-  const b = e.target.closest('button,a'); if (!b || b.disabled) return; const d = b.dataset;
+  const b = e.target.closest('button,a,.disc [data-go]'); if (!b || b.disabled) return; const d = b.dataset;
   if (d.go === 'destinations') return open('destinations', null, { det: 'full' });
   if (d.go) return route(d.go, d.arg);
   if (d.act) return ACT[d.act](d.arg);
@@ -235,9 +236,9 @@ document.addEventListener('visibilitychange', checkUpdate); addEventListener('pa
   chrome(); initPanel(); setMode('home');
   if (!isPhone()) open('explore', null, { root: true }); else setDetent('closed', false);
   layout(false); document.body.classList.add('ready');
-  const extra = loadExtra();
+  const extra = Promise.all([loadExtra(), loadShapes()]);
   await map.initMap(); map.goHome(true);
-  extra.then(() => { fresh(true); map.redraw(); map.drawFauna(); const c = current(); if (c && ['explore', 'journal', 'nation'].includes(c.name)) rerender(); });
+  extra.then(() => { fresh(true); map.redraw(); map.drawFauna(); const c = current(); if (c && ['explore', 'journal', 'nation', 'quiz'].includes(c.name)) rerender(); });
   if (deep) fromHash(start);
   if (resumed) toast(t('updated'), 3000);
 })();

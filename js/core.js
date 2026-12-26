@@ -161,4 +161,5 @@ const named = (x, now) => (x[0] === '@' ? img(now ? D.land.extra[x.slice(1)].f :
 export const landPic = (r, big) => { const p = D.land.regions[r]; return img(big ? p.f : small(p), '', big); };
 export const heroPic = (n) => (D.land.hero[n.id] ? named(D.land.hero[n.id], true) : landPic(n.region, true));
 export const thumbPic = (n) => { const p = (D.gallery[n.id] || [])[0]; return p ? img('gallery/' + p.f, p.h > p.w ? ' tall' : '') : landPic(n.region); };
+export const headPic = (x = '') => `<img class="vp${x ? ' vf' : ''}" src="media/intro-head${x}.webp?v=${V}" alt="" width="900" height="535">`;                  // hora z úvodu v záhlaví Objevuj
 export const storyPic = (s, r, big) => (s.ship ? img(s.ship, ' ship', big) : D.land.stories[s.id] ? named(D.land.stories[s.id], big) : landPic(r, big));
