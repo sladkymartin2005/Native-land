@@ -506,14 +506,14 @@ body[data-mode="time"] #attr, body[data-mode="time"] .maplibregl-ctrl-bottom-rig
 .jh .meter { background: #fff2; }
 .jh .meter i { background: var(--maize); }
 
-.day { position: relative; margin-top: 20px; border-radius: 18px; overflow: hidden; background: var(--pig-deep); color: #fff; }
+.day { container-type: inline-size; position: relative; margin-top: 20px; border-radius: 18px; overflow: hidden; background: var(--pig-deep); color: #fff; }
 .day-main { position: relative; display: flex; align-items: flex-end; min-height: 228px; padding: 74px 16px 18px; width: 100%; isolation: isolate; }
 .day-main .ph, .day-main::after { position: absolute; inset: 0; z-index: -1; }
 .day-main::after { content: ""; background: linear-gradient(transparent 25%, #03131752 52%, #031317f5); }
 .day-main .eyebrow { position: absolute; top: 16px; left: 16px; color: #fffcf2; background: #081e21da; border-radius: 30px; padding: 8px 13px; }
 .day-main .eyebrow::before { content: ""; display: inline-block; vertical-align: 1px; width: 6px; height: 6px; background: var(--maize); border-radius: 50%; margin-right: 8px; }
 .day-t { display: flex; gap: 13px; align-items: center; width: 100%; min-width: 0; }
-.day-t b { display: block; font: 650 33px/1 var(--disp); overflow-wrap: anywhere; }
+.day-t b { display: block; font: 650 33px/1.04 var(--disp); text-wrap: balance; overflow-wrap: anywhere; }
 .day-t small { display: block; color: #f1f3eb; font-size: 15px; }
 .day-t .i { color: var(--maize); }
 .day [data-act="shuffle"] { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #071d21b8; color: #fff; }
@@ -674,4 +674,15 @@ body.ready.phone #panel.drag { transition: none; }
   .phone[data-det="mini"] .hero-t p { font-size: 14px; }
   .act { flex-direction: column; gap: 3px; font-size: 13px; min-height: 62px; }
   .destinations .ph { width: 80px; }
+}
+
+/* O šířce nápisu rozhoduje karta, která může být úzká i na tabletu. */
+@container (max-width: 366px) {
+  .day-main { padding-inline: 14px; }
+  .day-t { gap: 10px; }
+  .day-t .tile { width: 48px; height: 48px; border-radius: 12px; }
+  .day-t .tile svg:not(.i) { width: 48px; height: 34px; }
+  .day-t b { font-size: clamp(24px, 8.7cqi, 30px); }
+  .day-t small { font-size: 14px; line-height: 1.4; }
+  .day-t > .i { display: none; }
 }

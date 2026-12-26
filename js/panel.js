@@ -40,7 +40,12 @@ export function layout(move = true) {
   const tb = $('timebar'), th = tb.hidden ? 0 : tb.offsetHeight + 10;
   if (document.body.classList.contains('map-only')) setPad({ left: 0, right: 0, top: 0, bottom: 0 }, move);
   else if (phone) setPad({ top: 108, bottom: tabsH() + (det === 'closed' ? ($('peek').hidden ? 14 : $('peek').offsetHeight + 22) : Math.min(visible(det), innerHeight * 0.55)) + th, left: 0, right: det === 'closed' ? 0 : 44 }, move);
-  else { const r = p.getBoundingClientRect(), rail = $('tabs').offsetWidth; setPad({ top: innerHeight < 500 ? 56 : 76, bottom: 16 + th, left: det === 'closed' ? rail : rail + p.offsetWidth, right: 10 }, move); }
+  else {
+    const rail = $('tabs').offsetWidth, left = det === 'closed' ? rail : rail + p.offsetWidth;
+    // Při přeletu ještě není vidět panel. Zachováme přiblížení a vycentrujeme glóbus pod orlem.
+    const inset = document.body.classList.contains('at-intro') ? (left + 10) / 2 : 0;
+    setPad({ top: innerHeight < 500 ? 56 : 76, bottom: 16 + th, left: inset || left, right: inset || 10 }, move);
+  }
 }
 export function setDetent(d, move = true) {
   const was = det; det = isPhone() || d === 'closed' ? d : 'full';

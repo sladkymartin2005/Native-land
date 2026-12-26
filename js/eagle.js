@@ -103,6 +103,10 @@ function body(ctx, img, { shoulder, tip, bank, time }) {
   ctx.quadraticCurveTo(0, 345, 128, 257); ctx.lineTo(47,-20); ctx.closePath(); ctx.clip();
   photo(ctx, img, 758, 374, 284, 315, -142, -9, 284, 315);
   ctx.globalCompositeOperation = 'source-atop';
+  const base = ctx.createLinearGradient(0, 40, 0, 156);
+  base.addColorStop(0, 'rgba(32,21,15,.92)');
+  base.addColorStop(1, 'rgba(64,39,22,0)');
+  ctx.fillStyle = base; ctx.fillRect(-142, -9, 284, 165);
   for (let i = -5; i <= 5; i++) {
     ctx.beginPath(); ctx.moveTo(i * 6, 55); ctx.lineTo(i * 21, 308);
     ctx.strokeStyle = 'rgba(68,53,39,.2)'; ctx.lineWidth = 2; ctx.stroke();
@@ -124,7 +128,9 @@ function body(ctx, img, { shoulder, tip, bank, time }) {
   // Hlava sleduje směr letu a pohyb trupu vyrovnává v krku.
   ctx.save();
   ctx.translate(0, -113 + 4 * shoulder.lift);
-  ctx.rotate(-.11 + bank * .36 + .042 * sin(2.6 * time));
+  // Během plachtění krátce stočí pohled do strany, potom se podívá zpět po směru letu.
+  const glance = smooth(1.73, 1.98, time) - smooth(2.64, 3.06, time);
+  ctx.rotate(-.17 + bank * .36 + .042 * sin(2.6 * time) + .17 * glance);
   ctx.scale(.82, .81);
   ctx.beginPath(); ctx.moveTo(-89, 2); ctx.lineTo(-13, -193);
   ctx.lineTo(82, -193); ctx.lineTo(46, -94); ctx.lineTo(42, -60); ctx.lineTo(72, 14);

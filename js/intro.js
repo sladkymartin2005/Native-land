@@ -41,6 +41,8 @@ export function showIntro(after) {
   done = after;
   const el = $('intro'); el.hidden = false; el.className = ''; el.inert = false;
   $('atlas').inert = true;
+  $('intro-options').inert = false;
+  $('intro-go').inert = false;
   $('intro-emblem').innerHTML = eagleMark();
   placeTitle(); document.fonts.ready.then(placeTitle);
   document.body.classList.add('at-intro');
@@ -69,6 +71,7 @@ async function go(event) {
   el.classList.add('go'); el.onclick = finish;
   $('intro-skip').hidden = false; $('intro-skip').onclick = finish;
   $('intro-skip').focus({ preventScroll: true });
+  $('intro-go').inert = true; $('intro-options').inert = true;
   guard = setTimeout(finish, 7400);
   const imgs = [...$('eagle-textures').querySelectorAll('img')];
   if (store.get('sound', true)) { cry.currentTime = 0; cry.play().catch(() => {}); }
