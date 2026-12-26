@@ -13,7 +13,7 @@ let done, active, fadeTimer, frameId, guard;
 /* Fotka má dva výřezy, na šířku a na výšku: [šířka, výška, štít x, štít y] (vypisuje scripts/build_intro.py).
    Je oříznutá jako object-fit: cover, zarovnaná nahoru, na výšku se štítem uprostřed. Účaří nápisu leží těsně pod štítem,
    takže hory zakrývají jen spodek písmen; na šířku končí nápis před stromem. Stejná podmínka jako u <picture> v index.html. */
-const PIC = { wide: [2400, 1598, 1328, 482], tall: [1400, 1718, 700, 602] }, portrait = matchMedia('(max-aspect-ratio: 1/1)');
+const PIC = { wide: [2400, 1600, 1328, 483], tall: [1400, 1720, 700, 603] }, portrait = matchMedia('(max-aspect-ratio: 1/1)');
 function placeTitle() {
   const tall = portrait.matches, [w, h, x, y] = PIC[tall ? 'tall' : 'wide'], W = innerWidth, H = innerHeight, s = Math.max(W / w, H / h), el = $('intro-title');
   el.classList.toggle('lines2', tall);
