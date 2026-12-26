@@ -4,8 +4,10 @@ import { icon, houseIcon } from 'nl/art';
 import { addView, open, setDetent, rerender } from 'nl/panel';
 import * as map from 'nl/map';
 import { setMode } from 'nl/time';
+import { today, streak } from 'nl/badges';
 
-const shuffle = (a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+let rnd = Math.random;
+const shuffle = (a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const pickN = (a, n) => shuffle(a).slice(0, n);
 let G = null;
 const known = () => D.nations.filter((n) => n.era !== 'ancient');
@@ -51,7 +53,7 @@ function finish(ok, v, d) {
   map.setQuiz(true, q.n.main.map((i) => q.n.terr[i].k)); if (q.k !== 'who') map.fit(q.n.main.map((i) => q.n.terr[i].box), { maxZoom: 4 });
   rerender(); setDetent(isPhone() ? 'mini' : 'full');
 }
-export function nextQ() { if (!G) return; if (G.i + 1 >= G.qs.length) { const b = store.get('best', null); if (G.kind === 'mix' && (b == null || G.right > b)) store.set('best', G.right); const r = G; endQuiz(); LAST = r; map.goHome(); open('score', null, { root: true }); return; } G.i++; ask(); }
+export function nextQ() { if (!G) return; if (G.i + 1 >= G.qs.length) { const b = store.get('best', null); if (G.kind === 'mix' && (b == null || G.right > b)) store.set('best', G.right); const r = G; endQuiz(); LAST = r; map.goHome(); open('score', null, { root: true }); emit('progress'); return; } G.i++; ask(); }
 let LAST = null;
 const TXT = { where: (q) => t('qWhere', nName(q.n)), who: () => t('qWho'), person: (q) => t('qPerson', q.p[0], q.p[2]), home: () => t('qHome'), fam: (q) => t('qFam', nName(q.n)), own: (q) => t('qOwn', q.n.own) };
 addView('play', () => {
@@ -69,4 +71,24 @@ addView('score', () => {
   const n = LAST.qs.length, r = LAST.right;
   return { title: t('qDone'), tab: 'quiz', html: `<div class="body top score"><h2 class="big">${esc(r === n ? t('qPerfect') : t('qDone'))}</h2><p class="sc"><b>${r}</b><span>/ ${n}</span></p><p>${esc(t('score', r, n))}</p><div class="two l"><button type="button" class="btn" data-quiz="${LAST.kind}">${icon('dice')}<span>${esc(t('again'))}</span></button><button type="button" class="btn quiet" data-go="quiz"><span>${esc(t('quizH'))}</span></button></div>
     ${LAST.miss.length ? `<section class="sec"><h3>${esc(t('missed'))}</h3><div class="chips">${[...new Set(LAST.miss)].map((x) => `<button type="button" class="chip" data-go="nation" data-arg="${x.id}">${esc(nName(x))}</button>`).join('')}</div></section>` : ''}</div>` };
+});
+
+/* ---------- otázka dne: pro každý den jedna, na všech zařízeních stejná ---------- */
+function dayQ(d) {
+  let s = (d * 48271) % 2147483647 || 1; rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; for (let i = 0; i < 5; i++) rnd();
+  const lang = S.lang; let q = null; try { for (let i = 0; i < 9 && !q; i++) q = MAKE[['person', 'home', 'own', 'fam'][(d + i) % 4]](); } finally { rnd = Math.random; S.lang = lang; }
+  return q;
+}
+export function answerDay(v) {
+  const d = today(), old = store.get('daily', null), q = dayQ(d); if (!q || (old && old.d === d)) return;
+  const ok = q.k === 'fam' ? v === q.n.family : v === q.n.id, run = old && old.d === d - 1 ? old.run + 1 : 1;
+  store.set('daily', { d, v, ok, run, best: Math.max(run, (old && old.best) || 0) }); rerender(); emit('progress'); const a = document.querySelector('#view .qa'); if (a) a.scrollIntoView({ block: 'nearest' });
+}
+addView('daily', () => {
+  const d = today(), st = store.get('daily', null), a = st && st.d === d ? st : null, q = dayQ(d), run = streak();
+  if (!q) return { title: t('dayQ'), tab: 'explore', html: '' };
+  const choices = q.fam ? q.fam.map((f) => [f, L(D.families[f].name), f === q.n.family]) : q.o.map((n) => [n.id, nName(n), n === q.n]), fact = ((profile(q.n.id) || {}).facts || [])[0] || L(q.n.text).split(/(?<=\.)\s/)[0];
+  return { title: t('dayQ'), tab: 'explore', html: `<div class="body top qz"><p class="note">${esc(t('dayQ'))}${run > 1 ? `, ${esc(t('runN', run))}` : ''}</p>${q.k === 'home' ? `<div class="qpic">${houseIcon(q.n.house)}</div>` : ''}<h2>${esc(TXT[q.k](q))}</h2>${q.k === 'person' && !a ? `<p class="note">${esc(q.p[1])}</p>` : ''}
+    <div class="qo">${choices.map(([id, l, r]) => `<button type="button" data-day="${esc(id)}"${a ? ' disabled' : ''} class="${a ? (r ? 'ok' : a.v === id ? 'no' : 'dim') : ''}">${a && r ? icon('check') : a && a.v === id ? icon('close') : ''}${esc(l)}</button>`).join('')}</div>
+    ${a ? `<div class="qa ${a.ok ? 'ok' : 'no'}" role="status"><p><b>${esc(t(a.ok ? 'right' : 'wrong'))}.</b> ${a.ok ? '' : esc(t('itWas', q.k === 'fam' ? L(D.families[q.n.family].name) : nName(q.n)))} ${q.k === 'person' ? esc(q.p[2]) : esc(fact)}</p><div class="two l"><button type="button" class="btn" data-go="nation" data-arg="${q.n.id}"><span>${esc(nName(q.n))}</span></button><button type="button" class="btn quiet" data-go="quiz"><span>${esc(t('quizH'))}</span></button></div></div><p class="note next">${esc(t('dayNext'))}</p>` : ''}</div>` };
 });

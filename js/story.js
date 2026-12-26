@@ -4,8 +4,9 @@ import { icon, PIGMENT } from 'nl/art';
 import { addView, open, setDetent } from 'nl/panel';
 import * as map from 'nl/map';
 import { setMode } from 'nl/time';
+import { guide } from 'nl/eagle';
 
-let cur = null, at = 0, path = [], cum = [], raf = 0, head = null, shown = 0;
+let cur = null, at = 0, path = [], raf = 0, head = null, shown = 0, bird = null, last = null;
 // hladká křivka zadanými body (Catmull-Rom)
 function curve(p, n = 14) {
   if (p.length < 3) return p.length === 2 ? map.arc(p[0], p[1], 0.05, 30) : p;
@@ -14,7 +15,7 @@ function curve(p, n = 14) {
   o.push(p[p.length - 1]); return o;
 }
 const idx = (i) => { const s = cur.steps[i]; return cur.route ? Math.min(path.length - 1, (s.r ?? i) * 14) : 0; };
-export function endStory() { if (!cur) return; cancelAnimationFrame(raf); cur = null; S.story = null; emit('changed'); if (head) { head.remove(); head = null; } map.clearRoute(); map.pin(null); }
+export function endStory() { if (!cur) return; cancelAnimationFrame(raf); cur = null; S.story = null; emit('changed'); if (head) { head.remove(); head = null; } bird = null; last = null; map.clearRoute(); map.pin(null); }
 addView('story', (id) => {
   const s = D.stories.find((x) => x.id === id); if (!s) return { title: '', html: '' };
   if (!cur || cur.id !== id) { endStory(); cur = s; at = -1; S.story = s.nations || []; path = s.route ? curve(s.route) : []; shown = 0; if (S.mode !== 'home') setMode('home'); }
@@ -38,7 +39,7 @@ addView('story', (id) => {
 function box(s) { const p = (s.route || []).concat(s.steps.map((x) => x.p)); return [Math.min(...p.map((q) => q[0])), Math.min(...p.map((q) => q[1])), Math.max(...p.map((q) => q[0])), Math.max(...p.map((q) => q[1]))]; }
 export function gotoStep(v) {
   if (!cur) return;
-  if (v === 'end') { const r = store.get('read', []); if (!r.includes(cur.id)) { r.push(cur.id); store.set('read', r); } endStory(); open('stories'); map.goHome(); return; }
+  if (v === 'end') { const r = store.get('read', []); if (!r.includes(cur.id)) { r.push(cur.id); store.set('read', r); } endStory(); open('stories'); map.goHome(); emit('progress'); return; }
   at = Math.max(-1, Math.min(cur.steps.length - 1, +v));
   open('story', cur.id, { replace: true, det: isPhone() ? (at < 0 ? 'half' : 'mini') : 'full' });
   if (at < 0) return;
@@ -46,16 +47,28 @@ export function gotoStep(v) {
   draw(idx(at));
   emit('storystep', cur, at);
 }
+/* směr letu na obrazovce ve stupních */
+function way([a, b]) { const p = map.map.project(a), q = map.map.project(b), dx = q.x - p.x, dy = q.y - p.y; if (Math.hypot(dx, dy) > 0.4) last = Math.atan2(dy, dx) * 180 / Math.PI; return last ?? -90; }
+/* příběh bez trasy: orel přeletí obloukem od minulé zastávky k další */
+function hop(to) {
+  if (!bird) return; const g = head.getLngLat(), from = [g.lng, g.lat], arc = map.arc(from, to, 0.12, 40), t0 = performance.now(), D2 = calm() ? 1 : 1900, me = cur;
+  const step = (now) => { if (cur !== me || !head) return; const k = Math.min(1, (now - t0) / D2), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2, v = e * (arc.length - 1), i = Math.min(arc.length - 2, Math.floor(v)), f = v - i, a = arc[i], b = arc[i + 1], h = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; head.setLngLat(h); bird.turn(way([a, b]), k, now); if (k < 1) raf = requestAnimationFrame(step); };
+  raf = requestAnimationFrame(step);
+}
 function stops() { return cur.steps.map((x, i) => ({ p: x.p, n: i === at ? L(x.l || x.t) : '', on: i === at })).filter((_, i) => i <= at); }
 function draw(to) {
-  cancelAnimationFrame(raf); if (!cur.route) { map.setRoute(null, null, stops()); return; }
+  cancelAnimationFrame(raf);
+  if (!head && map.map) {                                                                    // průvodce: orel, jen Kolumbovu plavbu vede loď
+    if (cur.ship) { const el = document.createElement('div'); el.className = 'ship'; el.innerHTML = `<img src="${cur.ship}" alt="">`; head = map.marker(el, path[0], { anchor: 'bottom' }); }
+    else { bird = guide(isPhone() ? 74 : 88); head = map.marker(bird.el, cur.route ? path[0] : cur.steps[at].p, { offset: [0, -30] }); }
+  }
+  if (!cur.route) { map.setRoute(null, null, stops()); hop(cur.steps[at].p); return; }
   const from = shown, t0 = performance.now(), D2 = calm() ? 1 : 2000, me = cur; map.setRoute(path.slice(0, Math.max(2, Math.round(from))), path.slice(Math.max(0, Math.round(from) - 1)), stops());
-  if (cur.ship && !head && map.map) { const el = document.createElement('div'); el.className = 'ship'; el.innerHTML = `<img src="${cur.ship}" alt="">`; head = map.marker(el, path[0], { anchor: 'bottom' }); }
   const step = (now) => {
     if (cur !== me) return;
     const k = Math.min(1, (now - t0) / D2), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2, v = from + (to - from) * e, i = Math.floor(v), f = v - i, a = path[i], b = path[Math.min(path.length - 1, i + 1)], h = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
     map.setRoute([...path.slice(0, i + 1), h], [h, ...path.slice(i + 1)]);
-    if (head) head.setLngLat(h);
+    if (head) head.setLngLat(h); if (bird) bird.turn(way(k < 1 && b !== a ? [h, b] : [path[Math.max(0, i - 1)], h]), k, now);
     shown = v; if (k < 1) raf = requestAnimationFrame(step);
   };
   raf = requestAnimationFrame(step);

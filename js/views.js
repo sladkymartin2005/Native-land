@@ -1,10 +1,11 @@
 /* Obrazovky v panelu: objevování, národy, profil, oblast, jazyková rodina, místo, porovnání, deník, nastavení. */
 import { S, D, L, t, esc, num, nation, profile, nName, search, matches, anyFilter, byName, people, norm, span, period, periodText, popNow, inside, distTo, dist, favs, seen, toggleFav, markSeen, store, V, YEAR_MAX, landPic, heroPic, thumbPic, storyPic, isPhone, emit } from 'nl/core';
 import { HOUSES, PIGNAME, ECO, ECOLOR, FLAGS } from 'nl/strings';
-import { houseIcon, icon, PIGMENT } from 'nl/art';
+import { houseIcon, icon, eagleMark, PIGMENT } from 'nl/art';
 import { addView, open, setDetent, detent, rerender, current } from 'nl/panel';
 import * as map from 'nl/map';
 import { placeIcon, beast } from 'nl/ink';
+import { badges, badgeCell, count, streak, today } from 'nl/badges';
 
 const go = (name, arg) => `data-go="${name}"${arg != null ? ` data-arg="${esc(arg)}"` : ''}`;
 const btn = (cls, attrs, ic, label) => `<button type="button" class="${cls}" ${attrs}>${ic ? icon(ic) : ''}${label ? `<span>${esc(label)}</span>` : ''}</button>`;
@@ -30,22 +31,27 @@ export function dayNation() { const l = living(), d = Math.floor((Date.now() - n
 export const nextDay = () => { dayShift++; };
 export function randomNation() { const s = seen(), l = living().filter((n) => n.id !== S.sel), fresh = l.filter((n) => !s.includes(n.id)), a = fresh.length ? fresh : l; return a[Math.floor(Math.random() * a.length)]; }
 
+/* tři výpravy: nejdřív ty, které ještě nejsou dokončené, každý den jiné pořadí */
+const dayStories = () => { const r = store.get('read', []), l = D.stories, k = today() % l.length, a = [...l.slice(k), ...l.slice(0, k)]; return [...a.filter((s) => !r.includes(s.id)), ...a.filter((s) => r.includes(s.id))].slice(0, 3); };
+
 /* ---------- objevuj ---------- */
 addView('explore', () => {
   const n = dayNation(), count = (k, v) => D.nations.filter((x) => (k === 'eco' ? x.eco.includes(v) : x[k] === v)).length;
   const fams = Object.keys(D.families).filter((f) => count('family', f)).sort((a, b) => count('family', b) - count('family', a)), max = count('family', fams[0]);
   const houses = [...new Set(D.nations.map((x) => x.house))].sort((a, b) => count('house', b) - count('house', a));
   return {
-    title: t('tabExplore'), tab: 'explore',
-    html: `<div class="pad"><h2 class="big">${esc(t('exploreH'))}</h2>
-      <article class="day" style="${pigStyle(n.region)}"><button type="button" class="day-pic" ${go('nation', n.id)} aria-label="${esc(nName(n))}">${heroPic(n)}</button>
+    title: t('tabExplore'), tab: 'explore', hero: true,
+    html: `<header class="xh"><h2 class="big">${esc(t('exploreH'))}</h2>
+      <button type="button" class="xfly" data-act="random">${eagleMark()}<span><b>${esc(t('random'))}</b><small>${esc(t('randomP'))}</small></span></button>
+      <button type="button" class="xask" ${go('daily')}>${icon('quiz')}<span><b>${esc(t('dayQ'))}</b><small>${esc((store.get('daily', null) || {}).d === today() ? t('dayDone') : t('dayAsk'))}${streak() > 1 ? `, ${esc(t('runN', streak()))}` : ''}</small></span></button></header>
+      <div class="pad"><article class="day" style="${pigStyle(n.region)}"><button type="button" class="day-pic" ${go('nation', n.id)} aria-label="${esc(nName(n))}">${heroPic(n)}</button>
         <div class="day-t">${tile(n)}<div><p>${esc(t('today'))}</p><h3>${esc(nName(n))}</h3><p class="own">${esc(n.own)}</p></div></div>
         <div class="day-b">${btn('btn', go('nation', n.id), null, t('open'))}${btn('btn quiet', 'data-act="shuffle"', 'dice', t('shuffle'))}</div></article></div>
+      ${D.stories.length ? `<section class="blk pad"><h3>${esc(t('storyH'))}</h3>${dayStories().map(storyRow).join('')}${btn('btn line', go('stories'), null, t('allStories'))}</section>` : ''}
       <section class="blk"><div class="pad"><h3>${esc(t('landsH'))}</h3><p class="note">${esc(t('landsP'))}</p></div>
         <div class="hs lands">${Object.keys(D.regions).map((r) => `<button type="button" class="land" ${go('region', r)} style="${pigStyle(r)}">${landPic(r)}<b>${esc(L(D.regions[r].name))}</b><small>${esc(t('nN', count('region', r)))}</small></button>`).join('')}</div></section>
       ${D.places.length ? `<section class="blk pad"><h3>${esc(t('placesH'))}</h3><p class="note">${esc(t('placesP'))}</p><div class="pkinds">${PLK.map((k) => `<button type="button" ${go('places', k)}>${placeIcon(k)}<b>${esc(t('ps_' + k))}</b><small>${D.places.filter((x) => x.k === k).length}</small></button>`).join('')}</div></section>` : ''}
       <section class="blk pad"><h3>${esc(t('whoH'))}</h3><p class="note">${esc(t('whoP'))}</p><div class="chips cut" data-cut="12">${D.cities.map((c, i) => `<button type="button" class="chip" ${go('place', i)}>${esc(L(c))}</button>`).join('')}</div></section>
-      ${D.stories.length ? `<section class="blk pad"><h3>${esc(t('storyH'))}</h3>${D.stories.slice(0, 3).map(storyRow).join('')}${btn('btn line', go('stories'), null, t('allStories'))}</section>` : ''}
       <section class="blk pad"><h3>${esc(t('housesH'))}</h3><div class="houses">${houses.map((h) => `<button type="button" data-filter="house" data-v="${h}">${houseIcon(h)}<b>${esc(L(HOUSES[h]))}</b><small>${esc(t('nN', count('house', h)))}</small></button>`).join('')}</div></section>
       <section class="blk pad"><h3>${esc(t('ecoH'))}</h3><div class="ecos">${ECO.map((e) => `<button type="button" data-filter="eco" data-v="${e}" style="--k:${ECOLOR[e]}">${icon(e)}<b>${esc(t('eco_' + e))}</b><small>${count('eco', e)}</small></button>`).join('')}</div></section>
       <section class="blk pad"><h3>${esc(t('langsH'))}</h3><div class="fams">${fams.map((f) => `<button type="button" ${go('family', f)}><span style="width:${Math.max(6, (count('family', f) / max) * 100)}%;background:${esc(D.families[f].color)}"></span><b>${esc(L(D.families[f].name))}</b><small>${count('family', f)}</small></button>`).join('')}</div></section>
@@ -262,8 +268,10 @@ addView('event', (i) => {
 /* ---------- deník ---------- */
 addView('journal', () => {
   const s = seen(), f = favs(), total = D.nations.length, k = s.filter((x) => nation(x)).length, next = living().filter((n) => !s.includes(n.id)).slice(0, 6), best = store.get('best', null);
-  return { title: t('journalH'), tab: 'journal', html: `<div class="body top"><h2 class="big">${esc(t('journalH'))}</h2><p class="note">${esc(t('journalP'))}</p>
-    <div class="prog"><b>${esc(t('seenN', k, total))}</b><span class="bar"><i style="width:${(k / total) * 100}%"></i></span></div>
+  const B = badges(), got = B.filter((b) => b.got), nums = [[count.nations(), total, 'cNations'], [count.stories(), D.stories.length, 'cStories'], [count.animals(), D.fauna.length || 27, 'cAnimals'], [count.places(), D.places.length || 173, 'cPlaces']];
+  return { title: t('journalH'), tab: 'journal', hero: true, html: `<header class="xh jh"><h2 class="big">${esc(t('journalH'))}</h2><p>${esc(t('journalP'))}</p><dl>${nums.map(([a, b, l]) => `<div><dt>${esc(t(l))}</dt><dd>${a}<small> / ${b}</small></dd></div>`).join('')}</dl></header>
+    <div class="body"><section class="sec"><h3>${esc(t('badgesH'))}</h3><p class="note">${esc(t('badgesP', got.length, B.length))}</p><ul class="medals">${[...got, ...B.filter((b) => !b.got).sort((x, y) => y.n / y.of - x.n / x.of)].map(badgeCell).join('')}</ul></section>
+    <section class="sec"><h3>${esc(t('landsJ'))}</h3></section>
     <div class="jr">${Object.keys(D.regions).map((r) => { const l = D.nations.filter((n) => n.region === r), a = l.filter((n) => s.includes(n.id)).length; return `<button type="button" ${go('region', r)} class="${a ? '' : 'none'}" style="${pigStyle(r)};--f:${(a / l.length) * 100}%"><span class="jp">${landPic(r)}</span><b>${esc(L(D.regions[r].name))}</b><small>${a} / ${l.length}</small></button>`; }).join('')}</div>
     ${best != null ? `<p class="note">${esc(t('best', best))}</p>` : ''}
     <section class="sec"><h3>${esc(t('animalsH'))}</h3><p class="note">${esc(t('animalsP'))} ${esc(t('trackN', found().filter((q) => D.fauna.some((y) => y.id === q)).length, D.fauna.length))}.</p>${zoo()}</section>

@@ -1,22 +1,24 @@
 /* Start aplikace, ovládací prvky nad mapou a automatická aktualizace. */
-import { S, D, L, $, t, esc, on, emit, store, loadData, loadExtra, loadProfiles, nation, nName, toggleFav, favs, seen, isPhone, anyFilter, V, search, thumbPic } from 'nl/core';
-import { icon, MARK, PIGMENT } from 'nl/art';
+import { S, D, L, $, t, esc, calm, on, emit, store, loadData, loadExtra, loadProfiles, nation, nName, toggleFav, favs, seen, isPhone, anyFilter, V, search, thumbPic } from 'nl/core';
+import { icon, eagleMark, PIGMENT } from 'nl/art';
+import { flight } from 'nl/eagle';
 import { FLAGS, ECO, ECOLOR } from 'nl/strings';
 import * as map from 'nl/map';
 import { initPanel, open, close, back, rerender, current, setDetent, detent, layout, stack, addView } from 'nl/panel';
 import { credit, dayNation, nextDay, randomNation, frameFilter, swRow } from 'nl/views';
 import { setMode, renderTime, setYear } from 'nl/time';
 import { gotoStep, endStory } from 'nl/story';
-import { startQuiz, answer, clickMap, nextQ, endQuiz, quizOn } from 'nl/quiz';
+import { startQuiz, answer, answerDay, clickMap, nextQ, endQuiz, quizOn } from 'nl/quiz';
+import { fresh, medal } from 'nl/badges';
 import { showIntro, skipIntro } from 'nl/intro';
 
 /* ---------- pevné prvky ---------- */
 function chrome() {
   document.documentElement.lang = S.lang; document.title = t('docTitle');
-  $('tabs').innerHTML = `<span class="mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="${MARK}" fill="#f2b632"/></svg></span>` + [['explore', 'tabExplore'], ['nations', 'tabNations'], ['stories', 'tabStories'], ['quiz', 'tabQuiz'], ['journal', 'tabJournal']].map(([k, l]) => `<button type="button" data-tab="${k}" aria-current="false">${icon(k)}<span>${esc(t(l))}</span></button>`).join('') + `<button type="button" class="tset" data-go="settings">${icon('settings')}<span>${esc(t('menu'))}</span></button>`;
+  $('tabs').innerHTML = `<span class="mark">${eagleMark()}</span>` + [['explore', 'tabExplore'], ['nations', 'tabNations'], ['stories', 'tabStories'], ['quiz', 'tabQuiz'], ['journal', 'tabJournal']].map(([k, l]) => `<button type="button" data-tab="${k}" aria-current="false">${icon(k)}<span>${esc(t(l))}</span></button>`).join('') + `<button type="button" class="tset" data-go="settings">${icon('settings')}<span>${esc(t('menu'))}</span></button>`;
   $('searchbtn').innerHTML = `${icon('search')}<span>${esc(t('searchPh'))}</span>`;
   $('modes').innerHTML = [['home', 'modeHome', 'modeHomeTip'], ['today', 'modeToday', 'modeTodayTip'], ['time', 'modeTime', 'modeTime']].map(([k, l, tip]) => `<button type="button" data-mode="${k}" aria-pressed="${S.mode === k}" title="${esc(t(tip))}">${esc(t(l))}</button>`).join('');
-  $('tools').innerHTML = [['mapset', 'layers', 'mapH'], ['random', 'dice', 'random'], ['whole', 'home', 'whole'], ['in', 'plus', 'zoomIn'], ['out', 'minus', 'zoomOut']].map(([a, i, l]) => `<button type="button" data-tool="${a}" title="${esc(t(l))}" aria-label="${esc(t(l))}">${icon(i)}</button>`).join('');
+  $('tools').innerHTML = [['mapset', 'layers', 'mapH'], ['random', 'eagle', 'random'], ['whole', 'home', 'whole'], ['in', 'plus', 'zoomIn'], ['out', 'minus', 'zoomOut']].map(([a, i, l]) => `<button type="button" data-tool="${a}" title="${esc(t(l))}" aria-label="${esc(t(l))}">${i === 'eagle' ? eagleMark() : icon(i)}</button>`).join('');
   $('setbtn').innerHTML = icon('settings'); $('setbtn').setAttribute('aria-label', t('settingsH'));
   $('attr').textContent = t('attr'); $('p-back').setAttribute('aria-label', t('back')); $('p-close').setAttribute('aria-label', t('close')); $('p-close').title = t('close'); $('p-back').title = t('back');
   $('intro-sub').textContent = t('tagline'); $('intro-go').textContent = t('enter'); $('intro-skip').textContent = t('skip');
@@ -25,11 +27,20 @@ function chrome() {
 }
 function peek() {
   const n = dayNation(), p = PIGMENT[n.region];
-  $('peek').innerHTML = `<button type="button" class="pk" data-go="nation" data-arg="${n.id}" style="--pig:${p.c};--pig-deep:${p.deep}">${thumbPic(n)}<span><small>${esc(t('today'))}</small><b>${esc(nName(n))}</b></span></button><button type="button" class="pr" data-act="random" aria-label="${esc(t('random'))}">${icon('dice')}</button>`;
+  $('peek').innerHTML = `<button type="button" class="pk" data-go="nation" data-arg="${n.id}" style="--pig:${p.c};--pig-deep:${p.deep}">${thumbPic(n)}<span><small>${esc(t('today'))}</small><b>${esc(nName(n))}</b></span></button><button type="button" class="pr" data-act="random" aria-label="${esc(t('random'))}">${eagleMark()}</button>`;
 }
 let toastT = 0;
 export function toast(m, ms = 4200) { const el = $('toast'); el.textContent = m; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, ms); }
 on('toast', toast);
+/* nový odznak: krátké oznámení nad vším, klepnutí otevře deník */
+let queue = [];
+function progress() { const n = fresh(); if (!n.length) return; const idle = !queue.length; queue.push(...n); if (idle) nextBadge(); }
+function nextBadge() {
+  const b = queue[0], el = $('badge'); if (!b) return;
+  el.innerHTML = `<button type="button" data-tab="journal">${medal(b)}<span><small>${esc(t('newBadge'))}</small><b>${esc(L(b.name))}</b></span></button>`; el.hidden = false;
+  setTimeout(() => { el.hidden = true; queue.shift(); setTimeout(nextBadge, 350); }, 4600);
+}
+on('progress', () => setTimeout(progress, 700));
 
 /* ---------- nastavení mapy (v panelu, aby byla mapa vidět) ---------- */
 addView('mapset', () => ({ title: t('mapH'), html: `<div class="body top"><h2 class="big">${esc(t('mapH'))}</h2>
@@ -61,13 +72,24 @@ function route(name, arg, fromMap) {
   open(name, arg);
 }
 const ACT = {
-  shuffle() { nextDay(); rerender(); peek(); }, random() { openNation(randomNation().id, { det: isPhone() ? 'mini' : 'full' }); },
+  shuffle() { nextDay(); rerender(); peek(); }, random: discover,
   fav(id) { const onN = toggleFav(id); rerender(); return onN; },
   async share() { const url = location.href.split('?')[0], n = nation(S.sel); try { if (navigator.share && matchMedia('(hover: none)').matches) await navigator.share({ title: n ? nName(n) : 'Native Land', url }); else { await navigator.clipboard.writeText(url); toast(t('copied')); } } catch (e) { /* zrušeno */ } },
   showmap() { frameFilter(); if (isPhone()) setDetent('closed'); }, clear() { for (const k of ['region', 'family', 'eco', 'house', 'era']) S.filter[k] = null; rerender(); emit('changed'); map.goHome(); },
   nextq: nextQ, intro() { close(); showIntro(() => layout()); },
-  reset() { if (confirm(t('resetQ'))) { store.set('seen', []); store.set('favs', []); store.set('read', []); store.set('best', null); rerender(); } },
+  reset() { if (confirm(t('resetQ'))) { for (const k of ['seen', 'favs', 'read', 'fauna', 'spots']) store.set(k, []); store.set('best', null); store.set('daily', null); store.set('badges', {}); rerender(); } },
 };
+/* náhodný objev: orel odletí k národu, který ještě nemáš v deníku, a teprve tam se otevře jeho karta */
+let flying = false;
+async function discover() {
+  if (flying) return; const n = randomNation(), T = n.terr[n.main[n.main.length - 1]], g = map.map;
+  if (!g || calm()) return openNation(n.id, { det: isPhone() ? 'mini' : 'full' });
+  flying = true; if (detent() !== 'closed') close(); if (S.mode !== 'home') setMode('home');
+  const p = g.project(T.center), c = g.getCanvas().getBoundingClientRect(), left = isPhone() ? 0 : $('tabs').offsetWidth, mid = [left + (c.width - left) / 2, c.height / 2];
+  document.body.classList.add('flying'); map.fly(T.center, 4, { duration: 2500 });
+  await flight(mid, [p.x, p.y], [left, 0, c.width, c.height - (isPhone() ? 60 : 0)]); document.body.classList.remove('flying'); flying = false;
+  openNation(n.id, { det: isPhone() ? 'mini' : 'full' });
+}
 function setFilter(k, v) { for (const x of ['region', 'family', 'eco', 'house', 'era']) S.filter[x] = null; S.filter.q = ''; S.filter[k] = v; }
 function terr(i) {
   const n = nation(S.sel); if (!n) return; const k = n.terr.length; S.terr = ((i % k) + k) % k;
@@ -80,7 +102,7 @@ document.addEventListener('click', (e) => {
   if (d.act) return ACT[d.act](d.arg);
   if (d.tab) { const c = current(); if (c && c.name === d.tab && isPhone()) return close(); if (d.tab === 'nations') S.filter.q = ''; endQuiz(); endStory(); map.pin(null); S.sel = null; S.overlap = null; if (S.compare) { S.compare = null; map.redraw(); } return open(d.tab, null, { root: true }); }
   if (d.mode) { if (quizOn()) { endQuiz(); close(); } setMode(d.mode); if (d.mode === 'time' && isPhone()) close(); if (d.mode === 'today') { map.setLayer('resus', true); map.setLayer('resca', true); } else if (d.mode === 'home') { map.setLayer('resus', false); map.setLayer('resca', false); } if (S.sel) map.showNation(nation(S.sel)); return; }
-  if (d.tool) { if (d.tool === 'mapset') return current() && current().name === 'mapset' ? back() : route('mapset'); if (d.tool === 'random') { route('explore'); stack.length = 0; return ACT.random(); } if (d.tool === 'whole') return map.goHome(); return map.zoomBy(d.tool === 'in' ? 0.8 : -0.8); }
+  if (d.tool) { if (d.tool === 'mapset') return current() && current().name === 'mapset' ? back() : route('mapset'); if (d.tool === 'random') return ACT.random(); if (d.tool === 'whole') return map.goHome(); return map.zoomBy(d.tool === 'in' ? 0.8 : -0.8); }
   if (d.filter) { setFilter(d.filter, d.v); route('nations'); frameFilter(); return; }
   if (d.only) { setFilter(d.only, d.v); frameFilter(); emit('changed'); if (isPhone()) setDetent('mini'); toast(t('nN', D.nations.filter((n) => n[d.only] === d.v).length)); return; }
   if (d.step) { const n = nation(S.sel); return terr((S.terr ?? n.main[n.main.length - 1]) + +d.step); }
@@ -90,7 +112,7 @@ document.addEventListener('click', (e) => {
   if (d.lang) return setLang(d.lang);
   if (d.color) { S.colorBy = d.color; store.set('colorBy', d.color); map.redraw(); return rerender(); }
   if (d.st != null) return gotoStep(d.st);
-  if (d.quiz) return startQuiz(d.quiz); if (d.ans) return answer(d.ans);
+  if (d.quiz) return startQuiz(d.quiz); if (d.ans) return answer(d.ans); if (d.day) return answerDay(d.day);
 });
 document.addEventListener('change', (e) => {
   const k = e.target.dataset && e.target.dataset.sw; if (!k) return; const v = e.target.checked;
@@ -130,6 +152,7 @@ async function setLang(l) { if (S.lang === l) return; S.lang = l; store.set('lan
 
 /* ---------- adresa: #cherokee, #story/trail, #region/plains, #compare/a/b ---------- */
 let own = '';
+on('route', (c) => { if (c && ['nation', 'animal', 'spot'].includes(c.name)) emit('progress'); });
 on('route', (c) => { const h = c && c.name === 'nation' ? c.arg : c && ['story', 'region', 'family', 'compare'].includes(c.name) ? c.name + '/' + c.arg : ''; own = '#' + h; history.replaceState(null, '', h ? own : location.pathname + location.search); });
 on('closed', () => { own = '#'; history.replaceState(null, '', location.pathname + location.search); });
 function fromHash(from = location.hash) { const h = decodeURIComponent(from.slice(1)); if (!h) return false; const i = h.indexOf('/'), name = i < 0 ? 'nation' : h.slice(0, i), arg = i < 0 ? h : h.slice(i + 1); if (name === 'nation' ? nation(arg) : name === 'story' ? D.stories.some((s) => s.id === arg) : name === 'compare' ? arg.split('/').every((x) => nation(x)) : (D[name === 'region' ? 'regions' : 'families'] || {})[arg]) { route(name, arg); return true; } return false; }
@@ -159,7 +182,7 @@ document.addEventListener('visibilitychange', checkUpdate); addEventListener('pa
   layout(false); document.body.classList.add('ready');
   const extra = loadExtra();
   await map.initMap(); map.goHome(true);
-  extra.then(() => { map.redraw(); map.drawFauna(); const c = current(); if (c && ['explore', 'journal', 'nation'].includes(c.name)) rerender(); });
+  extra.then(() => { emit('progress'); map.redraw(); map.drawFauna(); const c = current(); if (c && ['explore', 'journal', 'nation'].includes(c.name)) rerender(); });
   if (deep) fromHash(start);
   if (resumed) toast(t('updated'), 3000);
 })();

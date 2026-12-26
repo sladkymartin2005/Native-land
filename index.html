@@ -6,6 +6,7 @@
   <title>Native Land – mapa původních národů</title>
   <meta name="description" content="Interaktivní mapa domovin původních národů USA, Kanady a Mexika: historie, jazyky, obydlí, osobnosti, příběhy a kvíz.">
   <meta name="theme-color" content="#10282b">
+  <link rel="icon" type="image/svg+xml" href="media/icon.svg">
   <link rel="icon" type="image/png" href="media/favicon.png">
   <link rel="apple-touch-icon" href="media/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
@@ -19,7 +20,7 @@
     try { var vx = new XMLHttpRequest(); vx.open('GET', 'version.json?t=' + Date.now(), false); vx.send(); if (vx.status === 200) window.APP_V = String(JSON.parse(vx.responseText).v || window.APP_V); } catch (e) { /* bez připojení – výchozí verze */ }
     (function (v) {
       var im = { imports: { 'nl/maplibre': './vendor/maplibre/maplibre-gl.js?v=' + v } };
-      ['strings', 'core', 'art', 'ink', 'map', 'panel', 'views', 'time', 'story', 'quiz', 'intro'].forEach(function (m) { im.imports['nl/' + m] = './js/' + m + '.js?v=' + v; });
+      ['strings', 'core', 'art', 'ink', 'map', 'panel', 'views', 'time', 'story', 'quiz', 'eagle', 'badges', 'intro'].forEach(function (m) { im.imports['nl/' + m] = './js/' + m + '.js?v=' + v; });
       document.write(['vendor/fonts/fonts.css', 'vendor/maplibre/maplibre-gl.css', 'css/style.css'].map(function (h) { return '<link rel="stylesheet" href="' + h + '?v=' + v + '">'; }).join('') +
         '<script type="importmap">' + JSON.stringify(im) + '<\/script><script type="module" src="js/main.js?v=' + v + '"><\/script>');
     })(window.APP_V);
@@ -49,6 +50,7 @@
 
   <nav id="tabs"></nav>
   <div id="toast" role="status" aria-live="polite" hidden></div>
+  <div id="badge" role="status" aria-live="polite" hidden></div>
   <dialog id="zoom"></dialog>
 
   <!-- Úvod: nápis je mezi oblohou a horami, takže vrcholky zakrývají jeho spodní část. Prohlížeče pustí zvuk až po klepnutí. -->

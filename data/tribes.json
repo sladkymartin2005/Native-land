@@ -41,7 +41,7 @@
     {"name": "Ecoregions 2017, RESOLVE", "url": "https://ecoregions.appspot.com", "note": "rozložení lesů, prérií, pouští a tundry pro malovaný podklad mapy (CC BY 4.0, zjednodušeno a překresleno)"},
     {"name": "GeoNames", "url": "https://www.geonames.org", "note": "jména, polohy a velikost dnešních měst a obcí (CC BY 4.0, výběr a zaokrouhlení)"},
     {"name": "PhyloPic", "url": "https://www.phylopic.org", "note": "siluety zvířat na mapě a znak orla, autor Andy Wilson (volná díla a CC0; autor je u každého zvířete)"},
-    {"name": "Tilezen Joerd / Mapzen Terrain Tiles", "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md", "note": "výšky a hloubky pro reliéf mapy; výškopis mimo jiné z USGS 3DEP a SRTM, NRCan CDEM, INEGI a GMTED2010, mořské dno NOAA ETOPO1; přes AWS Open Data"},
+    {"name": "Tilezen Joerd / Mapzen Terrain Tiles", "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md", "note": "výšky a hloubky pro reliéf mapy a vrstevnice Denali v záhlaví; výškopis mimo jiné z USGS 3DEP a SRTM, NRCan CDEM, INEGI a GMTED2010, mořské dno NOAA ETOPO1; přes AWS Open Data"},
     {"name": "MapLibre GL JS", "url": "https://maplibre.org", "note": "knihovna, která kreslí mapu (licence BSD-3)"},
     {"name": "Grenze – Omnibus-Type; BC Sans – Province of British Columbia", "url": "https://www2.gov.bc.ca/gov/content/governments/services-for-government/policies-procedures/bc-visual-identity/bc-sans", "note": "písma aplikace (licence SIL OFL 1.1); BC Sans vzniklo i pro správný zápis jazyků původních národů"}
   ],

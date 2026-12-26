@@ -1,5 +1,6 @@
 /* Úvod: nápis za horami a přelet orla, který za sebou odkryje mapu. */
 import { $, t, store } from 'nl/core';
+import { pose } from 'nl/eagle';
 
 const cry = new Audio('media/eagle.mp3'); cry.preload = 'auto'; cry.volume = 0.9;
 const hush = () => cry.pause();
@@ -50,8 +51,7 @@ function fly(ratio) {
   const head = (d) => { const [a, b] = path(Math.max(0, d - 0.004)), [c, e] = path(Math.min(1, d + 0.004)); return Math.atan2(e - b, c - a) * 180 / Math.PI; };
   const h0 = head(0.5) * Math.PI / 180, sx = 70 * eh / 720, sy = 90 * eh / 720;
   el.style.filter = `drop-shadow(${(sx * Math.cos(h0) + sy * Math.sin(h0)).toFixed(0)}px ${(-sx * Math.sin(h0) + sy * Math.cos(h0)).toFixed(0)}px ${(22 * eh / 720).toFixed(0)}px rgba(6, 20, 22, .34))`;
-  const inner = el.querySelector('.eagle-inner'), wU = el.querySelector('.e-up'), wD = el.querySelector('.e-down');
-  wU.style.transformOrigin = '62% 53%'; wD.style.transformOrigin = '62% 47%'; el.hidden = false; flying = true;
+  el.hidden = false; flying = true;
   setTimeout(() => { if (flying && store.get('sound', true)) { cry.currentTime = 0; cry.play().catch(() => {}); } }, DUR * 0.15);
   const intro = $('intro'); intro.classList.add(up ? 'wipe-up' : 'wipe');
   let bank = 0, prev = head(0), t0 = null;
@@ -61,8 +61,7 @@ function fly(ratio) {
     bank += (Math.max(-1, Math.min(1, turn * 0.9)) - bank) * 0.08;
     const { w } = flapAt(x), glide = 0.03 * Math.sin(x * DUR / 900), s = 0.9 + 0.1 * Math.sin(d * Math.PI);
     el.style.transform = `translate(${(px - ew / 2).toFixed(1)}px, ${(py - eh / 2).toFixed(1)}px) rotate(${hd.toFixed(2)}deg) scale(${s.toFixed(3)})`;
-    const wing = (side) => { const l = w + glide, sp = (1 - 0.34 * Math.abs(l) - (l > 0 ? 0.08 * l : 0)) * (1 + 0.1 * bank * side); return `rotate(${((l > 0 ? -9 * l : 5 * -l) * side).toFixed(2)}deg) scale(${(1 + 0.06 * l).toFixed(3)}, ${sp.toFixed(3)})`; };
-    wU.style.transform = wing(1); wD.style.transform = wing(-1); inner.style.transform = `scale(${(1 - 0.025 * w).toFixed(3)})`;
+    pose(el, w, glide, bank);
     intro.style.setProperty('--edge', (up ? H - (py + ew * 0.15) : px - ew * 0.15).toFixed(0) + 'px');
     if (x < 1) requestAnimationFrame(frame); else end();
   };

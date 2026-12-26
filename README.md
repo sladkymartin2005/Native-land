@@ -16,7 +16,8 @@ Interaktivní mapa domovin původních národů USA, Kanady a Mexika. Česky a a
 - Profil každého národa: historie, krajina a obydlí, obživa, kultura, jazyk, osobnosti, dnešek, galerie, území v čase, zdroje.
 - Hledání národů, měst i osobností a filtry podle oblasti, obživy, obydlí, jazyka a období.
 - „Kdo tu žil?“ pro libovolné místo nebo město.
-- Příběhy krok za krokem na mapě a události od roku 1050.
+- 15 příběhů krok za krokem na mapě, kterými provází orel, a události od roku 1050.
+- Let orla k náhodnému národu, otázka dne, kvíz a 25 odznaků v deníku.
 - Kvíz, porovnání dvou národů, oblíbené, náhodný národ a deník otevřených národů.
 
 ## Spuštění na počítači
@@ -65,7 +66,8 @@ Po každé změně zvyš číslo ve `version.json`. Otevřené aplikace se pak s
 - **Orel:** Casey Helton, [Bald eagle, Cannon Beach](https://commons.wikimedia.org/wiki/File:Bald_eagle_-_Cannon_Beach,_Oregon,_5-2026_3.jpg), CC BY-SA 4.0, upraveno na pohled shora (`scripts/eagle_topview.py`).
 - **Hlas v úvodu:** káně rudoocasá, Jonathon Jongsma, [xeno-canto XC71575](https://xeno-canto.org/71575), CC BY-SA 3.0, upraveno.
 - **Loď:** Xrzt, [Santa Maria replica ship](https://commons.wikimedia.org/wiki/File:Santa_Maria_replica_ship.jpg), CC BY-SA 4.0, upraveno.
-- **Ikona aplikace:** obrys Severní Ameriky z dat Natural Earth (volné dílo).
+- **Ikona a znak orla:** vlastní kresba (`media/icon.svg`, tvar v `js/art.js`).
+- **Vrstevnice v záhlaví (`media/contours.webp`):** hora Denali, vlastní vykreslení z výškových dat Tilezen Joerd (USGS 3DEP).
 
 Upravené verze orla, lodi a hlasu káně mají stejnou licenci jako jejich předlohy.
 
