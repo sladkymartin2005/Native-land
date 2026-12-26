@@ -24,7 +24,7 @@ function style() {
     sources: {
       dem: { type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, maxzoom: 10 },
       land: { type: 'geojson', data: 'data/base/land.geojson?v=' + V }, ocean: { type: 'geojson', data: 'data/base/ocean.geojson?v=' + V }, lakes: { type: 'geojson', data: 'data/base/lakes.geojson?v=' + V }, rivers: { type: 'geojson', data: 'data/base/rivers.geojson?v=' + V },
-      paint: { type: 'image', url: 'data/base/biomes.webp?v=' + V, coordinates: [[-180, 84], [-10, 84], [-10, -6], [-180, -6]] }, sea: { type: 'geojson', data: 'data/base/sea.geojson?v=' + V },
+      paint: { type: 'image', url: 'data/base/biomes.webp?v=' + V, coordinates: [[-180, 84], [-10, 84], [-10, -6], [-180, -6]] }, sea: { type: 'geojson', data: 'data/base/sea.geojson?v=' + V }, deep: { type: 'image', url: 'data/base/ocean.webp?v=' + V, coordinates: [[-180, 84], [-10, 84], [-10, -6], [-180, -6]] },
       marks: { type: 'geojson', data: FC(), buffer: 32 }, fauna: { type: 'geojson', data: FC(), promoteId: 'i' }, rose: { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: ROSE } } },
       borders: { type: 'geojson', data: FC() }, resus: { type: 'geojson', data: FC() }, resca: { type: 'geojson', data: FC() },
       terr: { type: 'geojson', data: FC(), promoteId: 'k' }, pts: { type: 'geojson', data: FC(), promoteId: 'k' }, names: { type: 'geojson', data: FC() }, cities: { type: 'geojson', data: FC(), buffer: 64 }, places: { type: 'geojson', data: FC() }, glow: { type: 'geojson', data: FC(), promoteId: 'k' },
@@ -34,9 +34,10 @@ function style() {
       { id: 'bg', type: 'background', paint: { 'background-color': '#17414b' } },
       { id: 'land', type: 'fill', source: 'land', paint: { 'fill-color': '#b9bfa0', 'fill-antialias': true } },
       { id: 'paint', type: 'raster', source: 'paint', paint: { 'raster-fade-duration': 500, 'raster-resampling': 'linear' } },       // malovaná krajina: lesy, prérie, pouště, tundra, led
-      { id: 'hills', type: 'hillshade', source: 'dem', paint: { 'hillshade-exaggeration': zi(1, 0.28, 4, 0.42, 7, 0.5), 'hillshade-shadow-color': '#3b4637', 'hillshade-highlight-color': '#fff8e2', 'hillshade-accent-color': '#6a6b4f', 'hillshade-illumination-direction': 315 } },
-      { id: 'ocean', type: 'fill', source: 'ocean', paint: { 'fill-color': '#174b57', 'fill-antialias': false } },                    // ostré pobřeží
-      { id: 'relief', type: 'color-relief', source: 'dem', paint: { 'color-relief-opacity': 0.72, 'color-relief-color': ['interpolate', ['linear'], ['elevation'],
+      { id: 'hills', type: 'hillshade', source: 'dem', minzoom: 3.6, paint: { 'hillshade-exaggeration': zi(3.6, 0, 5, 0.34, 7, 0.5), 'hillshade-shadow-color': '#3b4637', 'hillshade-highlight-color': '#fff8e2', 'hillshade-accent-color': '#6a6b4f', 'hillshade-illumination-direction': 315 } },
+      { id: 'ocean', type: 'fill', source: 'ocean', paint: { 'fill-color': ['match', ['get', 'k'], 1, '#4a9294', '#17414b'], 'fill-antialias': false } },                    // ostré pobřeží, mělká voda
+      { id: 'deep', type: 'raster', source: 'deep', paint: { 'raster-fade-duration': 400, 'raster-resampling': 'linear' } },            // mořské dno podle skutečných hloubek (scripts/build_ocean.py)
+      { id: 'relief', type: 'color-relief', source: 'dem', minzoom: 5, paint: { 'color-relief-opacity': zi(5, 0, 7, 0.72), 'color-relief-color': ['interpolate', ['linear'], ['elevation'],
         -6500, '#0c2730', -4500, '#11333d', -2500, '#17414d', -600, '#205865', -150, '#2c6d78', -40, '#3b8690', -8, '#4b98a0', -1, 'rgba(75,152,160,0)', 0, 'rgba(75,152,160,0)', 9000, 'rgba(75,152,160,0)'] } },
       { id: 'sea', type: 'line', source: 'sea', paint: { 'line-color': '#b9d6cf', 'line-width': 0.7, 'line-opacity': zi(1, 0.16, 4, 0.13, 6, 0) } },              // poledníky, rovnoběžky a paprsky růžice
       ...[[3, 0.5], [6.5, 0.32], [10.5, 0.18]].map(([o, a], i) => ({ id: 'shore' + i, type: 'line', source: 'land', layout: { 'line-join': 'round' }, paint: { 'line-color': '#a9d3cd', 'line-width': 0.8, 'line-offset': zi(2, -o * 0.45, 5, -o), 'line-opacity': zi(2, a * 0.5, 4, a, 8, a * 0.8) } })),       // rytecké linky podél břehů

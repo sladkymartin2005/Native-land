@@ -54,6 +54,12 @@ rgb = np.stack([0.65 * ndi.gaussian_filter(rgb[..., i], 4.5) + 0.35 * ndi.gaussi
 up = np.clip((h - 900) / 2400, 0, 1)[..., None]; rgb = rgb * (1 - 0.24 * up) + np.array([224, 205, 170]) * 0.24 * up        # výš v horách světlejší a teplejší
 snow = np.clip((ndi.gaussian_filter(h, 2.5) - (4300 - np.clip(lat, 20, 70)[:, None] * 42)) / 700, 0, 1)[..., None]; rgb = rgb * (1 - 0.55 * snow) + np.array([245, 246, 241]) * 0.55 * snow
 rgb *= (1 + 0.022 * noise(26) + 0.016 * noise(7))[..., None]
+# plastický reliéf: světlo od severozápadu, velké tvary pohoří a drobnější hřebeny (stejně jako mořské dno v build_ocean.py)
+def shade(sig, k):
+    q = ndi.gaussian_filter(np.maximum(h, 0), sig); gy, gx = np.gradient(q); m = 111320 * np.cos(np.radians(lat))[:, None] / K; sx, sy = gx / m * k, gy / m * k
+    return (0.55 * sx + 0.55 * sy + 0.63) / np.sqrt(sx * sx + sy * sy + 1) / 0.63 - 1
+sh = np.clip(shade(0.9, 17) * 0.62 + shade(3.2, 24) * 0.5, -0.6, 0.6)[..., None]
+rgb = np.where(sh > 0, rgb + (np.array([255, 249, 226]) - rgb) * sh * 0.72, rgb * (1 + sh * np.array([0.78, 0.7, 0.6])))
 fade = np.minimum(1, np.minimum((W - 1 - xx) / (18 * K), (lat[:, None] - S0) / 11)); fade = np.clip(np.minimum(fade, yy / 40), 0, 1); fade = fade * fade * (3 - 2 * fade)
 out = np.dstack([np.clip(rgb, 0, 255), fade * 255]).astype('u1')
 Image.fromarray(out, 'RGBA').save(f'{R}/data/base/biomes.webp', quality=74, alpha_quality=60, method=6)
