@@ -43,6 +43,8 @@ export async function loadProfiles() {
   const l = S.lang;
   if (!D.profiles[l]) D.profiles[l] = await getJson(`data/profiles.${l}.json`).catch(() => ({}));
 }
+/* pevné mezery v češtině: jednopísmenné předložky a čísla s jednotkou se na konci řádku neoddělí */
+const nb = (s) => (s ? s.replace(/(^|[\s(„])([ksvzouaiKSVZOUAI]) (?=\S)/g, '$1$2\u00a0').replace(/(\d) (?=\d{3}(?!\d)|tisíc|mili|km|%|př\. n)/g, '$1\u00a0') : s);
 export async function loadData() {
   const opt = (u, d) => getJson(u).catch(() => d);
   const [base, en, fac, flags, shapes, cities, names, gallery, stories, events, topics] = await Promise.all([
@@ -61,11 +63,11 @@ export async function loadData() {
     const e = en.nations[n.id] || {}, f = fac[n.id] || { eco: [], house: 'tipi', main: [0], era: 'living' };
     const m = {
       id: n.id, name: [n.name, n.en], endonym: [n.endonym, e.endonym ?? n.endonym], aka: n.aka || [], region: n.region, family: n.family, ...f, art: f.art || f.house,
-      lang: [n.lang, e.lang ?? n.lang], countries: [n.countries, e.countries ?? n.countries], lifeway: [n.lifeway, e.lifeway ?? n.lifeway], text: [n.text, e.text ?? n.text],
+      lang: [n.lang, e.lang ?? n.lang], countries: [n.countries, e.countries ?? n.countries], lifeway: [n.lifeway, e.lifeway ?? n.lifeway], text: [nb(n.text), e.text ?? n.text],
       wiki: { cs: n.wikiCs, en: n.wikiEn }, flag: n.flag && n.flag.commons && flags[n.id] && flags[n.id].file ? { ...flags[n.id], caption: [n.flag.caption, e.flag ?? n.flag.caption] } : null,
       flagNote: [n.flag && n.flag.note, e.flag],
       pop: (n.population || []).map((p, i) => ({ ...p, note: [p.note, (e.pop || [])[i] ?? p.note] })),
-      events: (n.events || []).map((v, i) => ({ year: v.year, text: [v.text, (e.events || [])[i] ?? v.text] })),
+      events: (n.events || []).map((v, i) => ({ year: v.year, text: [nb(v.text), (e.events || [])[i] ?? v.text] })),
       terr: [],
     };
     m.own = String(n.endonym || n.en || n.name).split(/[(„(/,;]/)[0].trim() || n.en;

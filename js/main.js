@@ -122,7 +122,7 @@ async function setLang(l) { if (S.lang === l) return; S.lang = l; store.set('lan
 let own = '';
 on('route', (c) => { const h = c && c.name === 'nation' ? c.arg : c && ['story', 'region', 'family', 'compare'].includes(c.name) ? c.name + '/' + c.arg : ''; own = '#' + h; history.replaceState(null, '', h ? own : location.pathname + location.search); });
 on('closed', () => { own = '#'; history.replaceState(null, '', location.pathname + location.search); });
-function fromHash() { const h = decodeURIComponent(location.hash.slice(1)); if (!h) return false; const i = h.indexOf('/'), name = i < 0 ? 'nation' : h.slice(0, i), arg = i < 0 ? h : h.slice(i + 1); if (name === 'nation' ? nation(arg) : name === 'story' ? D.stories.some((s) => s.id === arg) : name === 'compare' ? arg.split('/').every((x) => nation(x)) : (D[name === 'region' ? 'regions' : 'families'] || {})[arg]) { route(name, arg); return true; } return false; }
+function fromHash(from = location.hash) { const h = decodeURIComponent(from.slice(1)); if (!h) return false; const i = h.indexOf('/'), name = i < 0 ? 'nation' : h.slice(0, i), arg = i < 0 ? h : h.slice(i + 1); if (name === 'nation' ? nation(arg) : name === 'story' ? D.stories.some((s) => s.id === arg) : name === 'compare' ? arg.split('/').every((x) => nation(x)) : (D[name === 'region' ? 'regions' : 'families'] || {})[arg]) { route(name, arg); return true; } return false; }
 addEventListener('hashchange', () => { if (location.hash !== own) fromHash(); });
 
 /* ---------- aktualizace: version.json hlídá i aplikace na ploše a sama se přenačte ---------- */
@@ -141,13 +141,13 @@ document.addEventListener('visibilitychange', checkUpdate); addEventListener('pa
 /* ---------- start ---------- */
 (async () => {
   const resumed = ss && ss.getItem('nl-update'); if (resumed) ss.removeItem('nl-update');
-  const deep = location.hash.length > 1, withIntro = !resumed && !deep && store.get('intro', true);
+  const start = location.hash, deep = start.length > 1, withIntro = !resumed && !deep && store.get('intro', true);
   if (withIntro) showIntro(() => layout()); else skipIntro();
   try { await loadData(); } catch (e) { $('intro-sub').textContent = t('loadFail'); toast(t('loadFail'), 60000); throw e; }
   chrome(); initPanel(); setMode('home');
   if (!isPhone()) open('explore', null, { root: true }); else setDetent('closed', false);
   layout(false); document.body.classList.add('ready');
   await map.initMap(); map.goHome(true);
-  if (deep) fromHash();
+  if (deep) fromHash(start);
   if (resumed) toast(t('updated'), 3000);
 })();

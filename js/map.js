@@ -98,7 +98,7 @@ function animate() {
 }
 let quizHide = false, only = null;
 // dvě blízká území téhož národa mají na mapě jen jeden popisek (u většího z nich)
-const twin = (T) => S.sel !== T.n.id && T.n.terr.some((x) => x !== T && x.area > T.area && onMap(x) && dist(x.center, T.center) < 1300);
+const twin = (T) => T.n.terr.some((x) => x !== T && x.area > T.area && onMap(x) && dist(x.center, T.center) < (S.sel === T.n.id ? 150 : 1300));
 export const setQuiz = (hide, ids = null) => { quizHide = hide; only = ids; refresh(); };
 export function refresh() {
   if (!map || !map._nlReady) return;

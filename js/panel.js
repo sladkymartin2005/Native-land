@@ -81,7 +81,10 @@ export function initPanel() {
     const dy = cy - g.y0, dx = cx - g.x0;
     if (!g.on) {
       if (Math.abs(dx) > 9 && Math.abs(dx) > Math.abs(dy)) { g = null; return; }
-      if (Math.abs(dy) < 7) return;
+      if (Math.abs(dy) < 7) {                                              // tah dolů z vrcholu patří panelu, prohlížeč ho nesmí začít posouvat
+        if (dy > 0 && dy > Math.abs(dx) && e.cancelable && !(det === 'full' && g.inScroll && v.scrollTop > 0)) e.preventDefault();
+        return;
+      }
       if (det === 'full' && g.inScroll && (v.scrollTop > 0 || dy < 0)) { g = null; return; }
       g.on = true; g.y0 = cy; p.classList.add('drag');
     }
