@@ -158,7 +158,11 @@ function focusMap(active) {
 }
 if ($('focus-map')) $('focus-map').onclick = () => focusMap(!document.body.classList.contains('map-only'));
 function restoreMap() { if (document.body.classList.contains('map-only')) focusMap(false); }
-on('route', restoreMap); on('closed', restoreMap);
+on('route', c => {
+  restoreMap();
+  if (c.name === 'stories') { endStory(); map.pin(null); }
+});
+on('closed', restoreMap);
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && document.body.classList.contains('map-only')) {
     e.stopImmediatePropagation(); focusMap(false); $('focus-map').focus();

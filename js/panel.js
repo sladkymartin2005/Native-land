@@ -60,12 +60,19 @@ export function open(name, arg, o = {}) {
   const top = stack[stack.length - 1];
   if (o.root) stack.length = 0;
   else if (top && top.name === name && (o.replace || JSON.stringify(top.arg) === JSON.stringify(arg))) stack.pop();
-  else if (top) top.scroll = B().scrollTop;
+  else if (top) { top.scroll = B().scrollTop; top.det = det; }
   stack.push({ name, arg });
   if (stack.length > 30) stack.shift();
-  show(o.det || (isPhone() ? 'half' : 'full'), 0);
+  // Ve výběru příběhů, v kvízu a v deníku se musí dát hned listovat.
+  const list = ['stories', 'quiz', 'journal'].includes(name);
+  show(o.det || (isPhone() && !list ? 'half' : 'full'), 0);
 }
-export function back() { if (stack.length < 2) return close(); stack.pop(); show(det === 'closed' ? 'half' : det, stack[stack.length - 1].scroll || 0); }
+export function back() {
+  if (stack.length < 2) return close();
+  stack.pop();
+  const previous = current();
+  show(previous.det && previous.det !== 'closed' ? previous.det : 'half', previous.scroll || 0);
+}
 export function close() { stack.length = 0; S.sel = null; S.terr = null; S.compare = null; S.place = null; setDetent('closed'); mark(null); emit('closed'); emit('changed'); }
 export const current = () => stack[stack.length - 1] || null;
 export function rerender() { const c = current(); if (c) { const s = B().scrollTop; paint(c); B().scrollTop = s; } }

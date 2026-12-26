@@ -774,3 +774,112 @@ body.ready.phone #panel.drag { transition: none; }
 /* úvod příběhu: tlačítko Spustit je v pruhu s názvem, takže je vidět v každé poloze panelu */
 .hero-t.go { display: flex; align-items: center; gap: 14px; } .hero-t.go > div { flex: 1; min-width: 0; } .hero-t.go .btn { flex: none; }
 .phone .v-story .hero h2 { font-size: 31px; } .phone[data-det="half"] .v-story .hero { --hh: 112px; }
+
+/* Vstup do atlasu a čitelnost na světlých skalách. */
+.intro-cta { background: linear-gradient(transparent, #071b2059 36%, #071b209e 68%, #071b20c2); }
+#intro-sub { text-shadow: 0 1px 5px #05171b, 0 2px 16px #071b2080; }
+#intro-go { box-shadow: inset 0 1px #fff5, 0 6px 26px #0414184d; }
+#intro-place { text-shadow: 0 1px 4px #041418; }
+#intro-options > *, #intro-skip { backdrop-filter: blur(9px); -webkit-backdrop-filter: blur(9px); }
+#intro-go:focus-visible, #intro-options button:focus-visible, #intro-skip:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+#intro-options button:active, #focus-map:active, #tools button:active { background: var(--s600); }
+#tabs button[aria-current="page"] { font-weight: 700; }
+#tabs button .i { transition: transform .24s var(--ease); }
+#tabs button[aria-current="page"] .i { transform: translateY(-1px) scale(1.05); }
+.phone #tabs button[aria-current="page"] { background: #ffffff0b; }
+.phone #tabs button { margin: 0 1px; border-radius: 12px; }
+#tabs button:focus-visible { outline-offset: -3px; }
+.phone[data-det="full"] #top { visibility: hidden; }
+.phone[data-det="full"] #panel { box-shadow: 0 -12px 32px #07191b55; }
+.phone[data-det="half"] #panel:has(.discover) #grab::before { background: #0c262c85; }
+.phone #grab::before { transition: width .24s var(--ease); }
+.phone #grab:active::before { width: 44px; left: 18px; }
+.phone .pk b { text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+.xfly b, .day-t b, .hero-t h2, .qt b { text-wrap: balance; }
+.v-explore .day, .tale, .v-quiz .qk button { box-shadow: 0 1px 2px #0f292719, 0 4px 14px #0f29270b; }
+.v-explore .day-t { padding: 14px 17px 16px; }
+.v-explore .day-t b { font-size: clamp(24px, 8.7cqi, 32px); }
+.v-explore .day-t small { opacity: .88; }
+.v-explore .day-main .eyebrow { letter-spacing: .1em; }
+#view .hs:is(.sels,.snav,.tales,.lands,.ncards,.gal) {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 13px, #000 calc(100% - 13px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 13px, #000 calc(100% - 13px), transparent);
+}
+.hs.snav button[aria-current="location"] { color: var(--pig-deep); background: var(--pig-soft); }
+.v-nations .row .nm b { line-height: 1.24; }
+.v-nations .row .nm small { line-height: 1.35; margin-top: 2px; }
+.row .hl-s { transition: transform .22s var(--ease); }
+.destinations .scene { border-radius: 13px; }
+.destinations b, .row .nm b, .jr b { overflow-wrap: anywhere; }
+
+/* Výpravy a události */
+.library-head .big, .jh .big, .qh .big { font-size: clamp(33px, 10.4cqw, 42px); letter-spacing: -.012em; }
+.catalog { display: flex; padding: 3px; margin-top: 16px; background: #081a1de6; border-radius: 15px; box-shadow: inset 0 0 0 1px #ffffff17; }
+.catalog button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px; border-radius: 12px; min-height: 44px; font-size: 15px; font-weight: 700; color: #d3e2dd; transition: background .2s, color .2s; }
+.catalog button[aria-pressed="true"] { background: var(--fog); color: var(--ink); }
+.catalog .i { width: 19px; height: 19px; }
+.catalog span { font-size: 13px; font-weight: 400; font-variant-numeric: tabular-nums; opacity: .82; }
+.v-stories .field { margin: 17px 0 10px; height: 48px; }
+.v-stories .field input { font-size: 16px; }
+.catalog-note { line-height: 1.42; text-wrap: pretty; }
+.catalog-empty { padding-block: 20px; color: var(--ink2); text-align: center; text-wrap: balance; }
+.v-stories .tales { gap: 19px; }
+.tale .tt { grid-template-columns: minmax(0, 1fr) min(24%, 84px); gap: 0 12px; }
+.tale .tt b { font-size: clamp(22px, 6.8cqw, 27px); overflow-wrap: anywhere; }
+.tale .tt .rt { width: 100%; max-height: 58px; grid-row: 1 / span 2; }
+.tale .tt .k { grid-column: 1 / -1; margin-top: 11px; padding-top: 9px; border-top: 1px solid #ffffff30; font-variant-numeric: tabular-nums; color: #f2f5ee; }
+.tale .tt .k i { margin-left: auto; }
+.tale .tt small:not(.k) { color: #ffffffe0; }
+.v-stories .tale .scene { height: clamp(135px, 45cqw, 180px); }
+.v-stories .tale.big1 .scene { height: clamp(156px, 52cqw, 213px); }
+.v-stories .evl { margin-top: 16px; }
+.v-stories .evl button { min-height: 70px; padding-block: 13px; grid-template-columns: 54px 1fr 18px; gap: 8px; align-items: baseline; border-radius: 0; border-top: 1px solid var(--fog3); }
+.v-stories .evl b { color: var(--s600); font: 650 23px/1 var(--disp); font-variant-numeric: tabular-nums; }
+.v-stories .evl span { line-height: 1.35; font-weight: 700; }
+.v-stories .evl small { margin-top: 4px; font-weight: 400; }
+.v-stories .evl .i { align-self: center; width: 17px; color: var(--ink2); }
+.v-event .evk { margin-right: 36px; }
+
+/* Deník a menší obrazovky. */
+.jh dl { gap: 0; }
+.jh dl div { padding: 0 12px; border-left: 1px solid #ffffff24; }
+.jh dl div:first-child { padding-left: 0; border: 0; }
+.jh dl div:last-child { padding-right: 0; }
+.jh dd { font-variant-numeric: tabular-nums; }
+.jh .meter { height: 3px; margin-top: 10px; }
+.dmap { padding-bottom: 20px; }
+.dmap figcaption { text-wrap: pretty; }
+.jr { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 15px 12px; }
+.jr button { display: grid; align-items: baseline; grid-template-columns: 1fr auto; column-gap: 6px; }
+.jr .jp { grid-column: 1 / -1; width: 100%; }
+.jr .jp, .jr .jp .scene { height: clamp(74px, 24cqw, 108px); }
+.jr b { font: 650 20px/1.05 var(--disp); text-wrap: balance; }
+.jr small { white-space: nowrap; font-size: 12px; font-variant-numeric: tabular-nums; }
+.jr .none .scene { filter: saturate(.48); opacity: .85; }
+@container (max-width: 366px) {
+  .xfly { gap: 9px; padding-inline: 12px; }
+  .xfly .eagle-mark { width: 16cqw; }
+  .xfly b { font-size: 21px; }
+  .xfly > .i { width: 20px; }
+  .xfly small { font-size: 12px; }
+  .catalog button { gap: 5px; font-size: 14px; }
+  .catalog .i { width: 17px; }
+  .destinations .scene { width: 80px; height: 70px; }
+  .jh dd { font-size: 26px; }
+  .jh dd small { font-size: 12px; }
+  .jr button { display: block; }
+  .jr small { display: block; margin-top: 4px; }
+  .v-quiz .qt { padding-inline: 12px 40px; }
+  .v-quiz .qt b { font-size: 21px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .v-stories .tale .scene, .v-stories .tale.big1 .scene { height: 132px; }
+  .library-head, .jh, .qh { padding-block: 16px; }
+  .catalog { margin-top: 10px; }
+  .v-explore .xfly { min-height: 68px; }
+}
+@media (hover: hover) {
+  .row:hover .hl-s { transform: scale(1.09); }
+  .tale:hover, .v-quiz .qk button:hover { transform: translateY(-2px); }
+  .catalog button[aria-pressed="false"]:hover { background: var(--s700); }
+}

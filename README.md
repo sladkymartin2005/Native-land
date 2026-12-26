@@ -16,7 +16,7 @@ Interaktivní mapa domovin původních národů USA, Kanady a Mexika. Česky a a
 - Profil každého národa: historie, krajina a obydlí, obživa, kultura, jazyk, osobnosti, dnešek, galerie, území v čase, zdroje.
 - Hledání národů, měst i osobností a filtry podle oblasti, obživy, obydlí, jazyka a období.
 - „Kdo tu žil?“ pro libovolné místo nebo město.
-- 15 příběhů krok za krokem na mapě, kterými provází orel, a události od roku 1050.
+- 15 příběhů krok za krokem na mapě, kterými provází orel, a události od roku 1050. V části **Příběhy** se dá v obou seznamech hledat podle názvu, národa nebo roku i bez diakritiky.
 - Let orla k náhodnému národu nebo do jedné z jedenácti krajin. V části **Objevuj → Vybrat krajinu** vidíš, kolik národů už máš v deníku. Orel dává přednost dosud neotevřeným profilům.
 - Tlačítko se čtyřmi rohy na mapě skryje ovládání. Stejným tlačítkem nebo klávesou Esc ho vrátíš. Klávesou / otevřeš hledání.
 - Otázka dne, kvíz, porovnání dvou národů, oblíbené, náhodný národ a deník otevřených národů.

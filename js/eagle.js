@@ -42,9 +42,40 @@ function photo(ctx, img, x, y, w, h, dx, dy, dw, dh) {
   ctx.restore();
 }
 
+// Rozestupy mezi ručními letkami ve výřezu. Ke konci křídla se peří
+// při záběru rozevírá, proti proudu se naopak přikládá k sobě.
+function primaries(ctx, img, source, width, step, u, side, { tip, time, bank }) {
+  const flex = .55 * tip.fold + .13 * tip.lift - .07 * side * bank;
+  function vane(y, bottom, start, lever, thickness) {
+    const slip = 4 * sin(8 * time + lever * .061 + side) + 2.5 * sin(12 * time + side * lever * .12);
+    const bend = slip + lever * flex;
+    const a = smooth(start, 887, u), b = smooth(start, 887, u + step);
+    const gain = (thickness - 1) * a;
+    ctx.save();
+    const slope = (b - a) * bend / step;
+    ctx.transform(1, side * slope, 0, 1 + gain, 0,
+      a * bend - gain * (y + bottom) / 2 + (side < 0 ? width * slope : 0));
+    // Zubatý okraj druhé letky ve zdrojové fotografii. Okraj ořízneme
+    // spojitou křivkou ještě před projekcí, aby při pohybu neproblikával.
+    if (y === 100 && u + width > 810 && u < 852) {
+      const x = value => side > 0 ? value - u : u + width - value;
+      ctx.beginPath(); ctx.rect(0, 100, width, 244);
+      ctx.moveTo(x(810), 228); ctx.lineTo(x(810), 264);
+      ctx.quadraticCurveTo(x(832), 278, x(852), 236);
+      ctx.lineTo(x(852), 228); ctx.closePath();
+      ctx.clip('evenodd');
+    }
+    photo(ctx, img, source, y, width, bottom - y, 0, y, width, bottom - y);
+    ctx.restore();
+  }
+  vane(100, 344, 764, 54, 1);
+  vane(344, 380, 704, -36, 1.65);
+  if (u < 762) vane(380, 560, 704, -80, 1);
+}
+
 function wing(ctx, img, side, flight, sections) {
   const { shoulder, wrist, tip, bank, time } = flight;
-  const air = .029 * sin(time * 4.1 + side) + .018 * sin(time * 7.7 - side * .7);
+  const air = .036 * sin(time * 4.1 + side) + .018 * sin(time * 7.7 - side * .7);
   const roll = -side * bank;
   const length = 900 / sections, step = 822 / sections;
   let x = 0, y = 0, z = 0, px = 0, py = 0;
@@ -78,40 +109,71 @@ function wing(ctx, img, side, flight, sections) {
     ctx.save();
     ctx.transform(w / step, (ny - py + b - a) / step, 0, chord, px, py + a - 42 - 270 * chord);
     if (side < 0) { ctx.translate(sw, 0); ctx.scale(-1, 1); }
-    photo(ctx, img, side > 0 ? 900 + u : 900 - u - sw, 100, sw, 460, 0, 100, sw, 460);
+    const source = side > 0 ? 900 + u : 900 - u - sw;
+    if (u >= 704 && sections > 20) primaries(ctx, img, source, sw, step, u, side, flight);
+    else photo(ctx, img, source, 100, sw, 460, 0, 100, sw, 460);
     ctx.restore();
     px = nx; py = ny;
   }
   // Rozptýlené světlo na hřbetě, teplejší hrana proti slunci.
   ctx.globalCompositeOperation = 'source-atop';
   const light = ctx.createLinearGradient(0, 0, px, py);
-  const incidence = clamp(.13 - .09 * shoulder.lift + side * bank * .18, .035, .26);
+  const incidence = clamp(.16 - .105 * shoulder.lift + side * bank * .21, .035, .31);
   light.addColorStop(0, 'rgba(107,73,53,.13)');
   light.addColorStop(.52, 'rgba(166,124,81,' + incidence + ')');
+  light.addColorStop(.83, 'rgba(135,116,94,' + incidence * .69 + ')');
   light.addColorStop(1, 'rgba(66,94,117,.10)');
   ctx.fillStyle = light; ctx.fillRect(0, -600, 1250, 1300);
   ctx.restore();
 }
 
-function body(ctx, img, { shoulder, tip, bank, time }) {
-  // Ocas se v zatáčce roztahuje, při návratu křídel pomáhá stabilizovat let.
+// Dvanáct rýdovacích per ze skutečné kresby ocasu. Při zatáčce se vějíř
+// natáčí u kořene a na straně sklopeného křídla se více rozevře.
+function tail(ctx, img, { shoulder, tip, bank, time }, detailed) {
   ctx.save();
-  ctx.translate(0, 66);
-  ctx.rotate(bank * .31 + .025 * sin(time * 3.2) + tip.speed * .025);
-  ctx.scale(.77 + .55 * abs(bank) + .095 * tip.fold, .91 - .05 * shoulder.lift);
-  ctx.beginPath(); ctx.moveTo(-47, -20); ctx.lineTo(-128, 257);
-  ctx.quadraticCurveTo(0, 345, 128, 257); ctx.lineTo(47,-20); ctx.closePath(); ctx.clip();
-  photo(ctx, img, 758, 374, 284, 315, -142, -9, 284, 315);
+  ctx.translate(0, 64);
+  ctx.rotate(bank * .32 + .023 * sin(time * 3.2) + tip.speed * .025);
+  ctx.scale(.79, .84 - .036 * shoulder.lift);
+  const spread = .32 * abs(bank) + .043 * tip.fold - .032 * tip.speed;
+  if (detailed) {
+    for (let i = 5; i >= 0; --i) for (const sign of [-1, 1]) {
+      const k = (i + .5) / 6, root = k * 48, end = k * 128;
+      const wind = .01 * sin(6.6 * time + 1.35 * i + sign);
+      ctx.save();
+      ctx.scale(sign, 1);
+      ctx.translate(root, 12);
+      ctx.rotate(-k * (spread + .072 * bank * sign) + wind * k);
+      ctx.translate(-root, -12);
+      ctx.beginPath();
+      ctx.moveTo(root - 8, 0); ctx.lineTo(root + 8, 0);
+      ctx.quadraticCurveTo(root + 67 * k + 21, 166, end + 17, 274 - 15 * k * k);
+      const wear = 3.2 * sin(i * 2.45 + sign);
+      ctx.quadraticCurveTo(end + 1, 311 - 24 * k * k + wear, end - 16, 281 - 20 * k * k + wear);
+      ctx.closePath(); ctx.clip();
+      ctx.scale(sign, 1);
+      photo(ctx, img, 758, 374, 284, 315, -142, -9, 284, 315);
+      ctx.scale(sign, 1);
+      ctx.beginPath(); ctx.moveTo(root + 4, 52); ctx.lineTo(end + 12, 286 - 15 * k * k);
+      ctx.strokeStyle = 'rgba(78,55,33,.22)'; ctx.lineWidth = 2.2; ctx.stroke();
+      ctx.restore();
+    }
+  } else {
+    ctx.scale(1 + spread, 1);
+    photo(ctx, img, 758, 374, 284, 315, -142, -9, 284, 315);
+  }
+  // Jemný přechod od tmavých krovek ke světlému peří.
+  ctx.beginPath(); ctx.moveTo(-44, 0); ctx.lineTo(-86, 154); ctx.lineTo(86, 154); ctx.lineTo(44, 0); ctx.closePath(); ctx.clip();
   ctx.globalCompositeOperation = 'source-atop';
-  const base = ctx.createLinearGradient(0, 40, 0, 156);
-  base.addColorStop(0, 'rgba(32,21,15,.92)');
+  const base = ctx.createLinearGradient(0, 42, 0, 148);
+  base.addColorStop(0, 'rgba(32,21,15,.94)');
   base.addColorStop(1, 'rgba(64,39,22,0)');
   ctx.fillStyle = base; ctx.fillRect(-142, -9, 284, 165);
-  for (let i = -5; i <= 5; i++) {
-    ctx.beginPath(); ctx.moveTo(i * 6, 55); ctx.lineTo(i * 21, 308);
-    ctx.strokeStyle = 'rgba(68,53,39,.2)'; ctx.lineWidth = 2; ctx.stroke();
-  }
   ctx.restore();
+}
+
+function body(ctx, img, state, detailed) {
+  const { shoulder, bank, time } = state;
+  tail(ctx, img, state, detailed);
 
   // Zaoblený přechod od lopatek k týlu odstraňuje hrany původního výřezu.
   ctx.save();
@@ -120,9 +182,14 @@ function body(ctx, img, { shoulder, tip, bank, time }) {
   ctx.beginPath();
   ctx.moveTo(-69, 164); ctx.quadraticCurveTo(-111, 209, -100, 295);
   ctx.bezierCurveTo(-90, 405, -67, 457, 0, 467);
-  ctx.bezierCurveTo(69, 453, 90, 391, 94, 285);
+  ctx.bezierCurveTo(48, 449, 90, 366, 94, 285);
   ctx.quadraticCurveTo(94, 212, 53, 162); ctx.closePath(); ctx.clip();
   photo(ctx, img, 760, 112, 280, 368, -140, 112, 280, 368);
+  const rump = ctx.createLinearGradient(0, 402, 0, 469);
+  rump.addColorStop(0, 'rgba(24,18,14,0)');
+  rump.addColorStop(.7, 'rgba(24,18,14,.91)');
+  rump.addColorStop(1, 'rgba(24,18,14,.5)');
+  ctx.fillStyle = rump; ctx.fillRect(-94, 402, 188, 67);
   ctx.restore();
 
   // Hlava sleduje směr letu a pohyb trupu vyrovnává v krku.
@@ -163,7 +230,7 @@ export function eagle(root, span, series = PASS) {
     if (textures.every(i => i.complete && i.naturalWidth)) {
       wing(ctx, left, -1, state, count);
       wing(ctx, right, 1, state, count);
-      body(ctx, trunk, state);
+      body(ctx, trunk, state, span >= 140);
     }
     shade.clearRect(0, 0, shadow.width, shadow.height);
     shade.drawImage(canvas, 0, 0, shadow.width, shadow.height);

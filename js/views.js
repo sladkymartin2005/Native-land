@@ -288,13 +288,74 @@ export function storyRow(s) {
   const r = nation((s.nations || [])[0]), rg = s.region || (r ? r.region : 'plains'), read = store.get('read', []).includes(s.id);
   return `<button type="button" class="srow" ${go('story', s.id)} style="${pigStyle(rg)}">${storyPic(s, rg)}<span><b>${esc(L(s.title))}</b><small>${esc(L(s.sub))}</small><small class="k">${esc(L(s.years))}, ${esc(t('stopsN', s.steps.length))}${read ? ` · ${esc(t('readN'))}` : ''}</small></span></button>`;
 }
-/* obrazová karta příběhu: fotka, název a skutečná trasa */
+/* Obrazová karta příběhu s krajinou, názvem a skutečnou trasou. */
 export function storyCard(s, big) {
   const r = nation((s.nations || [])[0]), rg = s.region || (r ? r.region : 'plains'), read = store.get('read', []).includes(s.id);
   return `<button type="button" class="tale${big ? ' big1' : ''}" ${go('story', s.id)} style="${pigStyle(rg)}">${storyPic(s, rg)}<span class="tt"><b>${esc(L(s.title))}</b>${routeMark(s)}<small>${esc(L(s.sub))}</small><small class="k">${esc(L(s.years))}, ${esc(t('stopsN', s.steps.length))}${read ? `<i>${icon('check')}${esc(t('readN'))}</i>` : ''}</small></span></button>`;
 }
-addView('stories', () => ({ title: t('storiesH'), tab: 'stories', html: `<div class="body top"><h2 class="big">${esc(t('storiesH'))}</h2><p class="note">${esc(t('storiesP'))}</p><div class="tales col">${D.stories.map((s, i) => storyCard(s, i % 5 === 0)).join('')}</div>
-  ${D.events.length ? `<section class="sec"><h3>${esc(t('eventsH'))}</h3><p class="note">${esc(t('eventsP'))}</p><div class="evl">${D.events.map((e, i) => `<button type="button" ${go('event', i)}><b>${e.y}</b><span>${esc(L(e.t))}<small><i style="background:${map.EVCOL[e.k]}"></i>${esc(t(EVK[e.k]))}</small></span></button>`).join('')}</div></section>` : ''}</div>` }));
+/* Výpravy a události mají společné hledání. Filtr žije jen na stránce v zásobníku,
+   takže se po návratu z mapy obnoví i poloha v seznamu. */
+function catalog(view) {
+  const page = current(), state = page.catalog ??= { events: false, q: '' };
+  const names = ids => (ids || []).map(nation).filter(Boolean).map(n => [nName(n), n.own].join(' '));
+  const groups = [
+    D.stories.map(s => {
+      const years = L(s.years);
+      const [from, to] = (years.match(/\d{4}/g) || []).map(Number);
+      return {
+        text: norm([L(s.title), L(s.sub), years, ...names(s.nations), ...s.steps.map(step => L(step.l || step.t))].join(' ')),
+        from, to: to ?? (years.includes('–') ? new Date().getFullYear() : from)
+      };
+    }),
+    D.events.map(e => ({ text: norm([e.y, L(e.t), t(EVK[e.k]), ...names(e.n)].join(' ')) }))
+  ];
+  const buttons = [...view.querySelectorAll('.catalog button')];
+  const lists = [view.querySelector('.tales'), view.querySelector('.evl')];
+  const input = view.querySelector('input'), note = view.querySelector('.catalog-note');
+  const empty = view.querySelector('.catalog-empty');
+  input.value = state.q;
+  function refresh(searching) {
+    const words = norm(input.value).trim().split(/\s+/);
+    const totals = groups.map((group, i) => {
+      let count = 0;
+      const rows = lists[i].children;
+      group.forEach(({ text, from, to }, j) => {
+        rows[j].hidden = !words.every(word => text.includes(word) ||
+          (/^\d{4}$/.test(word) && +word >= from && +word <= to));
+        if (!rows[j].hidden) count++;
+      });
+      buttons[i].querySelector('span').textContent = count;
+      return count;
+    });
+    if (searching && !totals[Number(state.events)] && totals.some(n => n > 0)) state.events = !state.events;
+    buttons.forEach((button, i) => {
+      const active = i === +state.events;
+      button.setAttribute('aria-pressed', active);
+      lists[i].hidden = !active || !totals[i];
+    });
+    note.textContent = t(state.events ? 'eventsP' : 'storiesP');
+    empty.hidden = totals[Number(state.events)] > 0;
+  }
+  input.oninput = () => { state.q = input.value; refresh(true); };
+  buttons.forEach((button, i) => { button.onclick = () => { state.events = !!i; refresh(false); }; });
+  refresh(false);
+}
+addView('stories', () => ({
+  title: t('storiesH'), tab: 'stories', hero: true, after: catalog,
+  html: `<header class="xh library-head"><h2 class="big">${esc(t('storiesH'))}</h2>
+      <div class="catalog" role="group" aria-label="${esc(t('storiesH'))}">
+        <button type="button" aria-pressed="true">${icon('stories')}${esc(t('trips'))}<span>${D.stories.length}</span></button>
+        <button type="button" aria-pressed="false">${icon('time')}${esc(t('historical'))}<span>${D.events.length}</span></button>
+      </div>
+    </header>
+    <div class="body">
+      <label class="field">${icon('search')}<input type="search" autocomplete="off" enterkeyhint="search" placeholder="${esc(t('findHistory'))}" aria-label="${esc(t('findHistory'))}"></label>
+      <p class="note catalog-note">${esc(t('storiesP'))}</p>
+      <p class="catalog-empty" role="status" hidden>${esc(t('nothingHere'))}</p>
+      <div class="tales col">${D.stories.map((s, i) => storyCard(s, i % 5 === 0)).join('')}</div>
+      <div class="evl" hidden>${D.events.map((e, i) => `<button type="button" ${go('event', i)}><b>${e.y}</b><span>${esc(L(e.t))}<small><i style="background:${map.EVCOL[e.k]}"></i>${esc(t(EVK[e.k]))}</small></span>${icon('next')}</button>`).join('')}</div>
+    </div>`
+}));
 export const EVK = { epidemic: 'evEpidemic', battle: 'evBattle', treaty: 'evTreaty', removal: 'evRemoval', law: 'evLaw', culture: 'evCulture', contact: 'evContact', rights: 'evRights' };
 addView('event', (i) => {
   const e = D.events[+i], ns = (e.n || []).map(nation).filter(Boolean), pv = D.events[+i - 1], nx = D.events[+i + 1];
