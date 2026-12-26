@@ -59,7 +59,7 @@ function style() {
       { id: 'route-l', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['match', ['get', 'p'], 1, '#f2b632', '#f4f1dc'], 'line-width': zi(2, 2.4, 7, 4.2), 'line-opacity': ['match', ['get', 'p'], 1, 1, 0.45] } },
       { id: 'n-sea', type: 'symbol', source: 'names', filter: ['all', ['in', ['get', 'k'], ['literal', ['sea', 'lake', 'river']]], ['<=', ['get', 'z'], ['zoom']]], layout: { 'text-field': ['get', 'n'], 'text-font': ['BC Sans Italic'], 'text-size': ['match', ['get', 'k'], 'sea', 13, 11], 'text-letter-spacing': ['match', ['get', 'k'], 'sea', 0.16, 0.06], 'text-max-width': 7 }, paint: { 'text-color': ['match', ['get', 'k'], 'river', '#2f5563', '#d3dfe0'], 'text-halo-color': ['match', ['get', 'k'], 'river', 'rgba(232,233,220,.75)', 'rgba(32,58,70,.35)'], 'text-halo-width': 1, 'text-opacity': 0.9 } },
       { id: 'n-land', type: 'symbol', source: 'names', filter: ['all', ['in', ['get', 'k'], ['literal', ['mount', 'plain']]], ['<=', ['get', 'z'], ['zoom']]], layout: { 'text-field': ['get', 'n'], 'text-font': ['BC Sans Italic'], 'text-size': 11, 'text-letter-spacing': 0.14, 'text-max-width': 8 }, paint: { 'text-color': '#56533f', 'text-halo-color': 'rgba(232,231,214,.7)', 'text-halo-width': 1.1, 'text-opacity': 0.85 } },
-      { id: 'rose', type: 'symbol', source: 'rose', maxzoom: 5.5, layout: { 'icon-image': 'rose', 'icon-size': zi(1, 0.42, 3, 0.9, 5, 1.5), 'icon-rotation-alignment': 'map', 'icon-allow-overlap': true, 'icon-ignore-placement': true }, paint: { 'icon-opacity': zi(1, 0.5, 4.4, 0.5, 5.4, 0) } },
+      { id: 'rose', type: 'symbol', source: 'rose', maxzoom: 5.5, layout: { visibility: 'none', 'icon-image': 'rose', 'icon-size': zi(1, 0.42, 3, 0.9, 5, 1.5), 'icon-rotation-alignment': 'map', 'icon-allow-overlap': true, 'icon-ignore-placement': true }, paint: { 'icon-opacity': zi(1, 0.5, 4.4, 0.5, 5.4, 0) } },
       { id: 'fauna', type: 'symbol', source: 'fauna', filter: ['<=', ['get', 'z'], ['zoom']], layout: { 'icon-image': ['get', 'f'], 'icon-size': zi(1.5, 0.5, 4, 0.72, 7, 1), 'icon-padding': 1 }, paint: { 'icon-opacity': 0.72 } },
       { id: 'city', type: 'symbol', source: 'cities', minzoom: 3.6, filter: ['<=', ['get', 'z'], ['zoom']], layout: { 'icon-image': ['step', ['get', 'p'], 'town0', 2e4, 'town1', 3e5, 'town2'], 'text-field': ['get', 'n'], 'text-font': ['BC Sans Map'], 'text-size': ['interpolate', ['linear'], ['zoom'], 4, ['step', ['get', 'p'], 10.5, 2e4, 11, 3e5, 12], 8, ['step', ['get', 'p'], 11.5, 2e4, 13, 3e5, 16]], 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 0.55, 'text-padding': 3, 'icon-padding': 1, 'text-max-width': 9, 'symbol-sort-key': ['-', 0, ['get', 'p']] }, paint: { 'text-color': '#3a372b', 'text-halo-color': 'rgba(243,240,222,.92)', 'text-halo-width': 1.3, 'text-opacity': zi(3.6, 0, 4, 1), 'icon-opacity': zi(3.6, 0, 4, 1) } },
       { id: 'place', type: 'symbol', source: 'places', minzoom: 3.2, filter: ['<=', ['get', 'z'], ['zoom']], layout: { 'icon-image': ['concat', 'p-', ['get', 'k']], 'icon-size': zi(3.4, 0.66, 6, 0.92, 10, 1.15), 'icon-padding': 1, 'text-field': ['step', ['zoom'], '', 5.4, ['get', 'n']], 'text-font': ['BC Sans Map'], 'text-size': zi(5, 11, 9, 13.5), 'text-anchor': 'top', 'text-offset': [0, 0.75], 'text-max-width': 9, 'text-line-height': 1.1, 'text-optional': true, 'text-padding': 2 }, paint: { 'text-color': ['get', 'c'], 'text-halo-color': 'rgba(244,242,230,.9)', 'text-halo-width': 1.3, 'icon-opacity': zi(3.2, 0, 3.6, 1) } },
@@ -164,8 +164,14 @@ export function drawEvents() {
 
 /* ---------- zvířata a směrovka ---------- */
 export function drawFauna() {
-  if (!map || !map._nlReady || !D.fauna.length) return;
-  addRose(map, D.eagle); addFauna(map, D.fauna);
+  if (!map || !map._nlReady) return;
+  // Vrstva potřebuje ikonu už pro první vykreslení. Ta se načítá až s daty zvířat.
+  if (D.eagle && !map.hasImage('rose')) {
+    addRose(map, D.eagle);
+    map.setLayoutProperty('rose', 'visibility', 'visible');
+  }
+  if (!D.fauna.length) return;
+  addFauna(map, D.fauna);
   map.getSource('fauna').setData(FC(D.fauna.flatMap((a, i) => a.p.map((p, j) => ({ type: 'Feature', properties: { i: i * 10 + j, f: 'f-' + a.id, id: a.id, z: j ? 2.6 : 0 }, geometry: { type: 'Point', coordinates: p } })))));
 }
 export function drawPlaces() {
