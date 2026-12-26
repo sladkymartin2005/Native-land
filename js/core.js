@@ -32,19 +32,26 @@ export const on = (ev, fn) => { (subs[ev] ||= []).push(fn); };
 export const emit = (ev, ...a) => (subs[ev] || []).forEach((fn) => fn(...a));
 
 /* ---------- texty ---------- */
-export const t = (k, ...a) => { const s = STR[k]; if (!s) return k; const v = s[S.lang === 'en' ? 1 : 0]; return typeof v === 'function' ? v(...a) : v; };
+const glue = (s) => (S.lang === 'cs' && typeof s === 'string' ? s.replace(/([ („>])([ksvzaiou]) /gi, '$1$2\u00a0') : s);            // jednopísmenné předložky nezůstanou na konci řádku
+export const t = (k, ...a) => { const s = STR[k]; if (!s) return k; const v = s[S.lang === 'en' ? 1 : 0]; return glue(typeof v === 'function' ? v(...a) : v); };
 export const L = (o) => (o == null ? '' : typeof o === 'string' ? o : Array.isArray(o) ? o[S.lang === 'en' ? 1 : 0] : o[S.lang] ?? o.cs);
 export const num = (n) => new Intl.NumberFormat(S.lang === 'en' ? 'en-US' : 'cs-CZ').format(n);
 export const norm = (s) => String(s || '').toLocaleLowerCase('cs').normalize('NFD').replace(/[\u0300-\u036f\u0331ʼ'’]/g, '');
 
 /* ---------- data ---------- */
-export const D = { nations: [], byId: new Map(), regions: {}, families: {}, sources: [], land: { regions: {}, extra: {}, hero: {}, stories: {} }, terr: [], cities: [], names: [], profiles: {}, gallery: {}, stories: [], events: [], topics: {} };
+export const D = { nations: [], byId: new Map(), regions: {}, families: {}, sources: [], land: { regions: {}, extra: {}, hero: {}, stories: {} }, terr: [], cities: [], names: [], profiles: {}, gallery: {}, stories: [], events: [], topics: {}, glow: [], places: [], fauna: [], eagle: null, exo: {} };
 export async function loadProfiles() {
   const l = S.lang;
   if (!D.profiles[l]) D.profiles[l] = await getJson(`data/profiles.${l}.json`).catch(() => ({}));
 }
 /* pevné mezery v češtině: jednopísmenné předložky a čísla s jednotkou se na konci řádku neoddělí */
 const nb = (s) => (s ? s.replace(/(^|[\s(„])([ksvzouaiKSVZOUAI]) (?=\S)/g, '$1$2\u00a0').replace(/(\d) (?=\d{3}(?!\d)|tisíc|mili|km|%|př\. n)/g, '$1\u00a0') : s);
+/* druhá vlna: místa, zvířata a lem území, na které se s prvním zobrazením nečeká */
+export async function loadExtra() {
+  const [pl, fa, gl] = await Promise.all([getJson('data/places.json').catch(() => []), getJson('data/fauna.json').catch(() => ({ list: [] })), getJson('data/base/glow.geojson').catch(() => ({ features: [] }))]);
+  D.places = pl; D.fauna = fa.list; D.eagle = fa.eagle; D.glow = gl.features;
+  for (const c of D.cities) if (c.cs !== c.en) D.exo[c.en] = c.cs;
+}
 export async function loadData() {
   const opt = (u, d) => getJson(u).catch(() => d);
   const [base, en, fac, land, shapes, cities, names, gallery, stories, events, topics] = await Promise.all([

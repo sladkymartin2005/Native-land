@@ -9,7 +9,9 @@ Interaktivní mapa domovin původních národů USA, Kanady a Mexika. Česky a a
 
 ## Co umí
 
-- Mapa jako zeměkoule s reliéfem hor i mořského dna, 72 národů a kultur v barvách jedenácti krajin.
+- Mapa průzkumníka na zeměkouli: malovaná krajina s horami, lesy, prériemi a pouštěmi, 72 národů a kultur v barvách jedenácti krajin.
+- Přes 31 tisíc dnešních měst a obcí, které přibývají s přiblížením, a 173 míst k objevení (historická a posvátná místa, bojiště, parky, muzea).
+- Zvířata krajiny ukrytá na mapě, každé s příběhem.
 - Tři pohledy: **Domoviny** (před vysídlením), **Dnes** (kde národy žijí teď, včetně rezervací) a **V čase** (osa od roku 1000).
 - Profil každého národa: historie, krajina a obydlí, obživa, kultura, jazyk, osobnosti, dnešek, galerie, území v čase, zdroje.
 - Hledání národů, měst i osobností a filtry podle oblasti, obživy, obydlí, jazyka a období.
@@ -34,6 +36,8 @@ Pak otevři http://localhost:8765.
 | `data/tribes.json`, `data/tribes.en.json` | národy, území, počty, události (česky, anglicky) |
 | `data/facets.json` | obživa, obydlí a hlavní domovina každého národa |
 | `content/*.txt` | texty příběhů, událostí a profilů; po úpravě spusť `python3 scripts/build_content.py` |
+| `content/places.txt` | místa k objevení; po úpravě spusť `python3 scripts/build_places.py` |
+| `content/fauna.txt` | zvířata na mapě (`scripts/build_fauna.py`) |
 | `js/strings.js` | texty rozhraní, vždy `[česky, anglicky]` |
 
 U území v `tribes.json` je `poly` seznam bodů `[šířka, délka]`, `from`/`to` jsou roky (`null` = před rokem 1000, resp. dodnes)
@@ -48,6 +52,9 @@ Po každé změně zvyš číslo ve `version.json`. Otevřené aplikace se pak s
 
 - **Reliéf:** [Tilezen Joerd / Mapzen Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) přes AWS Open Data.
 - **Obrysy, jezera, řeky, hranice:** [Natural Earth](https://www.naturalearthdata.com) (volné dílo), připravuje `scripts/build_base.py`.
+- **Krajinné typy malovaného podkladu:** [Ecoregions 2017, RESOLVE](https://ecoregions.appspot.com), CC BY 4.0, zjednodušeno a překresleno (`scripts/build_land.py`).
+- **Města a obce:** [GeoNames](https://www.geonames.org), CC BY 4.0, výběr (`scripts/build_places.py`).
+- **Siluety zvířat a znak orla:** [PhyloPic](https://www.phylopic.org), volná díla a CC0; orel Andy Wilson, ostatní autoři jsou v `content/fauna.txt` a u každého zvířete v aplikaci.
 - **Rezervace:** U.S. Census Bureau (volné dílo), Natural Resources Canada (Contains information licensed under the Open Government Licence – Canada).
 - **Mapová knihovna:** [MapLibre GL JS](https://maplibre.org) (BSD-3).
 - **Písma:** Grenze (Omnibus-Type) a BC Sans (Province of British Columbia), obě SIL OFL 1.1.

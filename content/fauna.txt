@@ -1,0 +1,84 @@
+# Zvířata na mapě. Z tohoto souboru a ze siluet PhyloPic vyrábí scripts/build_fauna.py soubor data/fauna.json.
+# == id | česky | anglicky | šířka na mapě | místa (délka,šířka …) | národy | uuid siluety | autor siluety
+# pak dva řádky: česky, anglicky
+== bison | Bizon | Bison | 46 | -100.6,45.6 -99.6,36.1 -111.6,52.2 | sioux,cheyenne,comanche,blackfoot | d65f6782-5a32-4b77-8448-4081bf1dfa02 |
+Dával národům plání maso, kůže na típí i oděv a nástroje z kostí a rohů. Kolem roku 1800 jich po pláních táhly desítky milionů. Při sčítání v roce 1889 jich zbývalo asi tisíc.
+Gave the Plains nations meat, hides for tipis and clothing, and tools of bone and horn. Around 1800 tens of millions roamed the plains. A count in 1889 found only about a thousand left.
+== caribou | Sob karibu | Caribou | 40 | -108.5,64.8 -68.5,57.2 -147.5,68.9 | dene,innu,inuit,gwichin | e60cd072-d9ce-4d13-a79c-aa3d8086d37a |
+Podle tahů karibu se řídil celý rok Čipevajanů, Innuů, Kučinů i vnitrozemských Inuitů. Z kůží ulovených na sklonku léta se šil nejteplejší zimní oděv.
+Caribou migrations set the yearly round of the Dene, Innu, Gwich’in and inland Inuit. Hides taken in late summer made the warmest winter clothing.
+== moose | Los | Moose | 42 | -86.8,49.9 -67.4,47.2 -152.5,62.6 | cree,ojibwe,mikmaq,abenaki | 74eab34a-498c-4614-aece-f02361874f79 | Xavier Giroux-Bougard
+Největší z jelenů, hlavní kořist severních lesů. Anglické slovo moose pochází z algonkinských jazyků východního pobřeží.
+The largest of the deer and the great game animal of the northern woods. The English word moose comes from the Algonquian languages of the east coast.
+== polarbear | Lední medvěd | Polar bear | 40 | -88.5,73.6 -83.2,55.9 | inuit | 35fbff4d-c0e6-4c53-9f27-f0a6ecbe7720 | Margot Michaud
+Inuité mu říkají nanuq. Lovec si jeho kožešiny velmi cenil a medvěda si vážil jako rovnocenného soupeře.
+The Inuit call it nanuq. Its fur was highly prized, and hunters respected the bear as an equal opponent.
+== grizzly | Medvěd grizzly | Grizzly bear | 40 | -113.6,46.1 -125.6,57.4 | blackfoot,nezperce,tlingit | 5629fae2-1da6-479d-bfeb-08a59a58121a | Margot Michaud
+Dřív žil i na pláních a daleko na jihu v Mexiku. Dnes ho potkáš hlavně na Aljašce, v západní Kanadě a v severních Skalnatých horách.
+It once lived out on the plains and as far south as Mexico. Today its strongholds are Alaska, western Canada and the northern Rockies.
+== elk | Jelen wapiti | Elk | 36 | -106.9,40.6 -121.6,44.7 | shawnee,ute,crow | b960d496-81f5-43a1-9acd-159bfa3d7b79 | Richard Rich
+Druhé jméno wapiti je z šavanského slova pro bílý zadek. Zubům jelena dávali Vraní indiáni přednost před korálky: šaty jimi pošité ukazovaly schopnosti lovce v rodině.
+Its other name, wapiti, comes from a Shawnee word for white rump. The Crow prized elk teeth: a dress covered in them showed the skill of the hunters in the family.
+== wolf | Vlk | Wolf | 40 | -98.8,41.9 -107.2,57.6 -75.8,51.6 | pawnee | 11658f8c-e0c2-4612-85ef-bdc44acdae0b | Margot Michaud
+Ve znakové řeči plání znamenalo gesto pro vlka také národ Póníů. Jejich zvědové si oblékali vlčí kůži, aby se dostali blíž k nepříteli nebo ke stádu.
+In Plains sign language the sign for wolf also meant the Pawnee. Their scouts wore wolf skins to get closer to an enemy or a herd.
+== pronghorn | Vidloroh | Pronghorn | 40 | -105.2,42.6 -115.2,40.3 | shoshone,paiute | 7983e259-a465-4209-9a16-d470e451e5d8 | Margot Michaud
+Nejrychlejší savec Ameriky, uběhne přes 80 kilometrů za hodinu. Pajutové a Šošoni ho lovili společně: stádo naháněli do ohrady z pelyňku.
+The fastest mammal in the Americas, running at more than 80 km/h (50 mph). The Paiute and Shoshone hunted it together, driving herds into corrals built of sagebrush.
+== panther | Puma floridská | Florida panther | 40 | -81.6,28.4 | seminole | ee40e166-219a-48bf-bdfb-3ec97d67661d | Margot Michaud
+Seminolové se dělí na klany, které se dědí po matce, a klan Pantera je z nich největší. Ve volné přírodě na jihu Floridy dnes žije jen kolem dvou set pum.
+Seminole families belong to clans passed down through the mother, and the Panther Clan is the largest. Only around two hundred panthers live wild in southern Florida today.
+== jaguar | Jaguár | Jaguar | 38 | -90.4,16.6 -105.6,21.9 | aztec,maya | c5362c8a-0c93-41f5-9d4d-674dbe231318 | Margot Michaud
+Mayové mu říkají balam. Aztécké vojsko mělo oddíly jaguářích válečníků, do kterých se bojovník dostal jen za zajatce přivedené z bitvy.
+The Maya call it balam. The Aztec army had companies of jaguar warriors, open only to fighters who had brought back captives from battle.
+== beaver | Bobr | Beaver | 36 | -79.8,47.4 -92.4,46.6 | iroquois,huron,ojibwe | be8670c2-a5bd-4b44-88e8-92f8b0c7f4c6 | Margot Michaud
+Evropa v 17. století toužila po kloboucích z bobří srsti. Boj o loviště a obchodní cesty rozpoutal mezi Irokézy, Hurony a jejich sousedy desítky let válek.
+In the 1600s Europe craved hats of beaver felt. The struggle for hunting grounds and trade routes set off decades of war among the Haudenosaunee, the Huron and their neighbors.
+== bighorn | Ovce tlustorohá | Bighorn sheep | 38 | -109.6,43.4 -115.9,36.7 | shoshone | b7344c53-6115-49cf-836d-ae71cc3853a8 | Scott Hartman
+Horští Šošoni ji lovili vysoko ve Skalnatých horách. Z rohů nahřátých u horkých pramenů vyráběli krátké a silné luky.
+The Mountain Shoshone hunted it high in the Rockies. From horns softened in hot springs they made short, powerful bows.
+== orca | Kosatka | Orca | 46 | -135.4,51.6 | haida,tlingit,kwakwakawakw | c8cbec13-a69c-40d8-836b-902a6b1defcf |
+Rody Haidů, Tlingitů a Kvakiutlů ji nosí jako svůj erb, vyřezávaný na sloupech a malovaný na průčelích domů.
+Haida, Tlingit and Kwakwa̱ka̱ʼwakw families carry it as a crest, carved on poles and painted across house fronts.
+== humpback | Keporkak | Humpback whale | 34 | -130.2,45.6 -160.5,53.2 | coastsalish,aleut | 012afb33-55c3-4fc6-9ae3-3a91fda32fd5 |
+Za velrybami vyplouvali Makahové z mysu Flattery v kánoích z jediného cedrového kmene. Právo na lov si nechali výslovně zapsat do smlouvy z roku 1855.
+The Makah of Cape Flattery went after whales in canoes carved from a single cedar log. They had their right to hunt written into their treaty of 1855.
+== salmon | Losos | Salmon | 40 | -120.9,46.6 -127.6,54.4 | chinook,nezperce,coastsalish | 3c098bb8-4158-4777-b567-80e48049409c | xgirouxb
+U vodopádů Celilo na řece Columbii se lososi lovili tisíce let a scházely se tu k obchodu desítky národů. V roce 1957 je zatopila přehrada.
+At Celilo Falls on the Columbia River people fished salmon for thousands of years, and dozens of nations met here to trade. In 1957 a dam drowned the falls.
+== alligator | Aligátor | Alligator | 44 | -90.9,30.1 | seminole,choctaw | eefc0a4d-24b5-4c91-b687-8bd28c414295 | Ferran Sayol
+Seminolové ho lovili z kánoí v noci při světle loučí. Na přelomu 19. a 20. století byl prodej kůží jejich hlavním výdělkem.
+The Seminole hunted it from canoes at night by torchlight. Around 1900, selling hides was their main source of income.
+== condor | Kondor kalifornský | California condor | 46 | -120.4,36.7 -123.9,41.5 | chumash,pomo | 4d8c62f3-f57e-45e7-85e2-8cb9265e62d8 | Andy Wilson
+Rozpětí křídel má téměř tři metry. V roce 1987 už ve volné přírodě nežil žádný. Od roku 2022 ho na severu Kalifornie znovu vypouští národ Juroků.
+Its wings span almost three meters (nearly ten feet). By 1987 none were left in the wild. Since 2022 the Yurok Tribe has been releasing condors in northern California.
+== turkey | Krocan | Turkey | 28 | -80.9,37.6 -107.9,36.2 | pueblo,anasazi | 5bab0109-903c-4026-8c2b-9bec66ab07d9 |
+Na jihozápadě ho předkové Pueblanů ochočili nezávisle na Mexiku, možná už před dvěma tisíci lety. Chovali ho hlavně pro peří, ze kterého tkali teplé přikrývky.
+In the Southwest, ancestors of the Pueblo people domesticated it separately from Mexico, perhaps two thousand years ago. They kept it mainly for its feathers, woven into warm blankets.
+== narwhal | Narval | Narwhal | 48 | -66.5,71.6 | inuit | d2616332-2584-4504-a463-2bf6f9fc6412 |
+Jeho kel je zub dlouhý až tři metry. Syrová kůže s tukem, inuitsky maktaaq, chránila lovce před kurdějemi, protože obsahuje vitamin C.
+Its tusk is a tooth up to three meters (ten feet) long. The raw skin and blubber, called maktaaq, protected hunters from scurvy because it contains vitamin C.
+== walrus | Mrož | Walrus | 42 | -171.8,63.2 -78.6,65.8 | yupik,inuit | d2575005-1fcb-4a86-8c83-e3bda619adf2 | Margot Michaud
+Mroží kůží potahují Jupikové na ostrově Svatého Vavřince velké otevřené čluny, se kterými vyplouvají na moře. Jeden člun potřebuje dvě až tři kůže.
+On St. Lawrence Island the Yupik stretch walrus hide over the large open boats they take out to sea. One boat needs two or three hides.
+== turtle | Kareta obrovská | Green sea turtle | 38 | -76.6,28.6 -94.6,24.4 | iroquois,lenape | 09e1c81c-459f-4b44-b475-546380fa1998 | Edwin Price
+V irokézském a lenapském vyprávění vznikla země na hřbetě želvy. Severní Americe se proto dodnes říká Želví ostrov.
+In Haudenosaunee and Lenape tradition the earth was formed on a turtle’s back. That is why North America is still called Turtle Island.
+== otter | Vydra mořská | Sea otter | 42 | -168.2,51.4 | aleut,tlingit | d1e9b847-ab06-4663-8095-c65c08bfe21e |
+Pro její kožešinu, nejhustší ze všech savců, nutili ruští obchodníci od poloviny 18. století Aleuty k lovu. Muže odváželi na měsíce pryč a brali rukojmí.
+Its fur is the densest of any mammal. From the mid-1700s Russian traders forced the Unangax̂ (Aleut) to hunt it, taking the men away for months and holding hostages.
+== eagle | Orel bělohlavý | Bald eagle | 44 | -136.9,59.9 -89.4,43.6 | tlingit | 80064052-3255-4b19-9125-5a0c79dec5bf | Andy Wilson
+Každý podzim se u řeky Chilkat na Aljašce, poblíž tlingitské vesnice Klukwan, slétnou až tři tisíce orlů za lososy. Od roku 1940 orla v USA chrání zákon.
+Every autumn up to three thousand eagles gather for the salmon on Alaska’s Chilkat River, near the Tlingit village of Klukwan. The bird has been protected by U.S. law since 1940.
+== coyote | Kojot | Coyote | 36 | -113.4,33.4 -102.6,24.6 | navajo,nezperce,aztec | f787cef9-1801-4387-8f6c-4234b5c8d72a | Jeff Haight
+Slovo kojot je z aztéckého coyōtl. V příbězích mnoha národů západu je Kojot chytrák, který svět napravuje i kazí, často v jednom vyprávění.
+The word coyote comes from Nahuatl coyōtl. In the stories of many western nations Coyote is a trickster who mends the world and spoils it, often in the same tale.
+== muskox | Pižmoň | Muskox | 38 | -103.6,69.6 -118.6,73.2 | inuit | 10423604-8361-4cf1-8808-91f6d0c20164 | Laura Barbero-Palacios
+Inuité mu říkají umingmak, vousatý. Stádo se před vlky postaví do kruhu, mláďata schová uprostřed. Podsada zvaná qiviut patří k nejteplejším vláknům na světě.
+The Inuit call it umingmak, the bearded one. Against wolves the herd forms a ring with the calves inside. Its underwool, qiviut, is among the warmest fibers in the world.
+== horse | Kůň | Horse | 42 | -103.4,33.1 -117.6,46.9 | comanche,nezperce,cheyenne | 7aa15a09-470e-4e71-b1fe-5ab15622cbb2 |
+Koně přivezli Španělé. V 17. a 18. století se rozšířili na pláně a proměnili lov, cestování i válku. Komančové patřili k nejlepším jezdcům, Nez Percé k vyhlášeným chovatelům.
+Horses came with the Spanish. In the 1600s and 1700s they spread across the plains and changed hunting, travel and war. The Comanche were among the finest riders, the Nez Perce renowned breeders.
+== deer | Jelenec běloocasý | White-tailed deer | 32 | -84.6,33.0 -78.6,41.1 -94.2,37.9 | cherokee,muscogee,choctaw | 4b474bdd-24e0-428d-b1f0-6d221ffc6367 |
+Z jeho kůže se šily košile, kamaše a mokasíny. V 18. století vyměňovali Čerokíové a Kríkové s Angličany desítky tisíc kůží ročně za látky, nástroje a pušky.
+Its hide became shirts, leggings and moccasins. In the 1700s the Cherokee and Muscogee traded tens of thousands of hides a year with the English for cloth, tools and guns.

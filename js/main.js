@@ -1,5 +1,5 @@
 /* Start aplikace, ovládací prvky nad mapou a automatická aktualizace. */
-import { S, D, L, $, t, esc, on, emit, store, loadData, loadProfiles, nation, nName, toggleFav, favs, seen, isPhone, anyFilter, V, search, thumbPic } from 'nl/core';
+import { S, D, L, $, t, esc, on, emit, store, loadData, loadExtra, loadProfiles, nation, nName, toggleFav, favs, seen, isPhone, anyFilter, V, search, thumbPic } from 'nl/core';
 import { icon, MARK, PIGMENT } from 'nl/art';
 import { FLAGS, ECO, ECOLOR } from 'nl/strings';
 import * as map from 'nl/map';
@@ -35,21 +35,26 @@ on('toast', toast);
 addView('mapset', () => ({ title: t('mapH'), html: `<div class="body top"><h2 class="big">${esc(t('mapH'))}</h2>
   <section class="sec"><h3>${esc(t('colorH'))}</h3><div class="seg wide">${[['region', 'cRegion'], ['family', 'cFamily'], ['eco', 'cEco']].map(([k, l]) => `<button type="button" data-color="${k}" aria-pressed="${S.colorBy === k}">${esc(t(l))}</button>`).join('')}</div>
   <div class="lg">${S.colorBy === 'region' ? Object.values(D.regions).map((r) => `<span><i style="background:${PIGMENT[r.id].c}"></i>${esc(L(r.name))}</span>`).join('') : S.colorBy === 'family' ? Object.values(D.families).map((f) => `<span><i style="background:${esc(f.color)}"></i>${esc(L(f.name))}</span>`).join('') : ECO.map((e) => `<span><i style="background:${ECOLOR[e]}"></i>${esc(t('eco_' + e))}</span>`).join('')}</div></section>
-  <section class="sec"><h3>${esc(t('showH'))}</h3>${[['names', 'lNames'], ['own', 'lOwn'], ['events', 'lEvents'], ['ancient', 'lAncient'], ['cities', 'lCities'], ['borders', 'lBorders'], ['resus', 'lResUs'], ['resca', 'lResCa'], ['geo', 'lGeo'], ['relief', 'lRelief'], ['d3', 'l3d']].map(([k, l]) => swRow('l:' + k, t(l), k === 'own' ? S.ownNames : k === 'ancient' ? S.ancient : map.layerOn(k))).join('')}</section></div>` }));
+  <section class="sec"><h3>${esc(t('showH'))}</h3>${[['names', 'lNames'], ['own', 'lOwn'], ['events', 'lEvents'], ['ancient', 'lAncient'], ['places', 'lPlaces'], ['cities', 'lCities'], ['fauna', 'lFauna'], ['marks', 'lMarks'], ['borders', 'lBorders'], ['resus', 'lResUs'], ['resca', 'lResCa'], ['geo', 'lGeo'], ['relief', 'lRelief'], ['d3', 'l3d']].map(([k, l]) => swRow('l:' + k, t(l), k === 'own' ? S.ownNames : k === 'ancient' ? S.ancient : map.layerOn(k))).join('')}</section></div>` }));
 
 /* ---------- klepnutí ---------- */
 function openNation(id, o = {}) {
   const n = nation(id); if (!n) return; S.terr = null; S.overlap = o.overlap || null;
   open('nation', id, { det: o.det || (isPhone() ? 'half' : 'full'), root: o.root }); map.showNation(n);
 }
-function route(name, arg) {
+function route(name, arg, fromMap) {
   if (quizOn() && name !== 'play') endQuiz();
   if (name !== 'story') endStory();
   if (name !== 'place') map.pin(null);
   if (name !== 'nation') { S.sel = null; S.terr = null; S.overlap = null; }
   const wasCmp = S.compare; S.compare = null; if (wasCmp) map.redraw();
   if (name === 'nation') return openNation(arg);
-  if (name === 'place') { const p = Array.isArray(arg) ? arg : D.cities[+arg].p; open('place', arg); map.pin(p); map.fly(p, Math.max(4, Math.min(5.4, map.map ? map.map.getZoom() : 4))); return; }
+  if (name === 'place') {
+    if (typeof arg === 'string' && arg.includes(',')) { const [x, y, ...n] = arg.split(','); arg = [+x, +y, n.join(',')]; }
+    const p = Array.isArray(arg) ? arg.slice(0, 2) : D.cities[+arg].p, z = map.map ? map.map.getZoom() : 4; open('place', arg); map.pin(p); map.fly(p, Array.isArray(arg) && arg[2] ? Math.max(5, Math.min(9, z)) : Math.max(4, Math.min(5.4, z))); return;
+  }
+  if (name === 'spot') { const x = D.places.find((q) => q.id === arg); if (!x) return; if (!map.layerOn('places')) map.setLayer('places', true); open('spot', arg, { replace: current() && current().name === 'spot' }); map.pin(x.p); map.fly(x.p, Math.max(5.6, Math.min(8, map.map ? map.map.getZoom() : 5.6))); return; }
+  if (name === 'animal') { const f = D.fauna.find((q) => q.id === arg); if (!f) return; open('animal', arg, { replace: current() && current().name === 'animal' }); if (!fromMap) map.fly(f.p[0], 4); return; }
   if (name === 'event') { const e = D.events[+arg]; if (!map.layerOn('events')) map.setLayer('events', true); open('event', arg, { replace: true, det: isPhone() ? 'mini' : 'full' }); map.fly(e.p, isPhone() ? 3.7 : 4.2); map.pin(e.p); return; }
   if (name === 'region') { open('region', arg); const T = D.terr.filter((x) => x.n.region === arg && x.n.main.includes(x.i) && x.n.era !== 'ancient'); map.fit(T.map((x) => x.box), { maxZoom: 5 }); return; }
   if (name === 'compare') { open('compare', arg); return; }
@@ -100,6 +105,8 @@ $('attr').addEventListener('click', () => route('about'));
 /* ---------- mapa → panel ---------- */
 on('pick', (T, hits) => { const same = S.sel === T.n.id; S.compare = null; openNation(T.n.id, { det: isPhone() ? 'mini' : 'full', root: !current() || !['nations', 'region', 'family'].includes(current().name), overlap: [...new Set(hits.map((h) => h.n.id))] }); if (S.mode !== 'home' || same) { S.terr = T.i; rerender(); emit('changed'); } });
 on('place', (p) => { if (S.sel && detent() !== 'closed') return close(); route('place', p.map((x) => +x.toFixed(3))); });
+on('spot', (id) => route('spot', id)); on('town', (n, p) => route('place', [+p[0].toFixed(3), +p[1].toFixed(3), n]));
+on('animal', (id) => route('animal', id, true));
 on('event', (i) => route('event', i)); on('eventfocus', (e) => { map.fly(e.p, 4.4, { duration: 1100 }); map.pin(e.p); });
 on('quizclick', clickMap);
 on('reservation', (p, layer) => toast(`${layer === 'resus-f' ? p.name : p.n || p.name}. ${t(layer === 'resus-f' ? 'resUs' : p.t === 'c' ? 'claimCa' : 'resCa')}`, 5200));
@@ -150,7 +157,9 @@ document.addEventListener('visibilitychange', checkUpdate); addEventListener('pa
   chrome(); initPanel(); setMode('home');
   if (!isPhone()) open('explore', null, { root: true }); else setDetent('closed', false);
   layout(false); document.body.classList.add('ready');
+  const extra = loadExtra();
   await map.initMap(); map.goHome(true);
+  extra.then(() => { map.redraw(); map.drawFauna(); const c = current(); if (c && ['explore', 'journal', 'nation'].includes(c.name)) rerender(); });
   if (deep) fromHash(start);
   if (resumed) toast(t('updated'), 3000);
 })();

@@ -399,3 +399,17 @@ body[data-mode="time"] #attr, body[data-mode="time"] .maplibregl-ctrl-bottom-rig
 
 /* pohyb orla zůstává i při „Omezit pohyb“, ostatní přechody se zkrátí */
 @media (prefers-reduced-motion: reduce) { *:not(#eagle, #eagle *, #intro), *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; } }
+
+/* místa a zvířata */
+.pi { width: 26px; height: 26px; flex: none; } .evk .pi { width: 22px; height: 22px; }
+.kinds { margin: 14px 0 4px; } .kinds .chip { display: inline-flex; align-items: center; gap: 8px; } .kinds .pi { width: 20px; height: 20px; } .chip.on { background: var(--s800); color: #fff; } .chip.on .pi { fill: #fff !important; }
+.pkinds button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 50px; padding: 4px 6px; border-radius: 10px; } .pkinds b { flex: 1; font-weight: 400; } .pkinds small { font-size: 13px; color: var(--ink2); }
+.care { padding: 14px 16px; border-radius: 12px; background: var(--fog2); font-size: 15px; }
+.beast { display: block; fill: #2b3327; }
+.track { height: 118px; display: grid; place-items: center start; margin-bottom: 14px; } .track .beast { height: 110px; max-width: 230px; }
+.zoo { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 4px; margin: 10px -4px 0; }
+.zoo button { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; min-height: 86px; padding: 8px 4px; border-radius: 12px; text-align: center; }
+.zoo .beast { height: 44px; max-width: 72px; } .zoo small { font-size: 12.5px; line-height: 1.2; color: var(--ink2); } .zoo .none .beast { fill: #b9c5bb; }
+.lead + .care, .care + .exts { margin-top: 14px; } .body > .care:first-child { margin-top: 14px; }
+/* větší dotyková plocha u nízkých tlačítek */
+#modes button, .gh button, .facts button, .ecol button, .over .chip { position: relative; } #modes button::after, .gh button::after, .facts button::after, .over .chip::after { content: ""; position: absolute; inset: -6px 0; } #attr { padding: 14px 0 6px; }
