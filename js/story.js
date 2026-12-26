@@ -42,7 +42,10 @@ export function gotoStep(v) {
   if (v === 'end') { const r = store.get('read', []); if (!r.includes(cur.id)) { r.push(cur.id); store.set('read', r); } endStory(); open('stories'); map.goHome(); emit('progress'); return; }
   at = Math.max(-1, Math.min(cur.steps.length - 1, +v));
   open('story', cur.id, { replace: true, det: isPhone() ? (at < 0 ? 'half' : 'mini') : 'full' });
-  if (at < 0) return;
+  if (at < 0) {
+    cancelAnimationFrame(raf); head?.remove(); head = bird = last = null; shown = 0;
+    return;
+  }
   const st = cur.steps[at]; map.fly(st.p, Math.max(2.3, (st.z || 5) - (isPhone() ? 1.7 : 1.1)), { duration: cur.route ? 2200 : 1700 });
   draw(idx(at));
   emit('storystep', cur, at);
@@ -68,7 +71,11 @@ function draw(to) {
     if (cur !== me) return;
     const k = Math.min(1, (now - t0) / D2), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2, v = from + (to - from) * e, i = Math.floor(v), f = v - i, a = path[i], b = path[Math.min(path.length - 1, i + 1)], h = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
     map.setRoute([...path.slice(0, i + 1), h], [h, ...path.slice(i + 1)]);
-    if (head) head.setLngLat(h); if (bird) bird.turn(way(k < 1 && b !== a ? [h, b] : [path[Math.max(0, i - 1)], h]), k, now);
+    if (head) head.setLngLat(h);
+    if (bird) {
+      const segment = [path[Math.max(0, i - 1)], path[Math.min(i + 1, path.length - 1)]];
+      bird.turn(way(to < from ? segment.reverse() : segment), k, now);
+    }
     shown = v; if (k < 1) raf = requestAnimationFrame(step);
   };
   raf = requestAnimationFrame(step);

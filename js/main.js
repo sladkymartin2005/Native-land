@@ -2,7 +2,7 @@
 import { S, D, L, $, t, esc, calm, on, emit, store, loadData, loadExtra, loadProfiles, nation, nName, toggleFav, favs, seen, isPhone, anyFilter, V, search, thumbPic } from 'nl/core';
 import { icon, eagleMark, PIGMENT } from 'nl/art';
 import { flight } from 'nl/eagle';
-import { FLAGS, ECO, ECOLOR } from 'nl/strings';
+import { ECO, ECOLOR } from 'nl/strings';
 import * as map from 'nl/map';
 import { initPanel, open, close, back, rerender, current, setDetent, detent, layout, stack, addView } from 'nl/panel';
 import { credit, dayNation, nextDay, randomNation, frameFilter, swRow } from 'nl/views';
@@ -11,24 +11,44 @@ import { gotoStep, endStory } from 'nl/story';
 import { startQuiz, answer, answerDay, clickMap, nextQ, endQuiz, quizOn } from 'nl/quiz';
 import { fresh, medal } from 'nl/badges';
 import { DOCS, wipe } from 'nl/legal';
-import { showIntro, skipIntro } from 'nl/intro';
+import { showIntro, skipIntro, soundButton } from 'nl/intro';
+
+// Starší index může po automatické aktualizaci načíst nové moduly z mezipaměti Pages.
+if (!$('atlas')) {
+  const freshPage = new URL(location.href);
+  if (!freshPage.searchParams.has('atlas-v')) {
+    freshPage.searchParams.set('atlas-v', V);
+    location.replace(freshPage.href);
+  }
+} else if (new URL(location.href).searchParams.has('atlas-v')) {
+  const url = new URL(location.href);
+  url.searchParams.delete('atlas-v');
+  history.replaceState(null, '', url.href);
+}
 
 /* ---------- pevné prvky ---------- */
 function chrome() {
   document.documentElement.lang = S.lang; document.title = t('docTitle');
   $('tabs').innerHTML = `<span class="mark">${eagleMark()}</span>` + [['explore', 'tabExplore'], ['nations', 'tabNations'], ['stories', 'tabStories'], ['quiz', 'tabQuiz'], ['journal', 'tabJournal']].map(([k, l]) => `<button type="button" data-tab="${k}" aria-current="false">${icon(k)}<span>${esc(t(l))}</span></button>`).join('') + `<button type="button" class="tset" data-go="settings">${icon('settings')}<span>${esc(t('menu'))}</span></button>`;
-  $('searchbtn').innerHTML = `${icon('search')}<span>${esc(t('searchPh'))}</span>`;
+  $('searchbtn').setAttribute('aria-label', t('searchPh'));
+  $('searchbtn').innerHTML = `${icon('search')}<span>${esc(t('searchPh'))}</span><kbd aria-hidden="true">/</kbd>`;
   $('modes').innerHTML = [['home', 'modeHome', 'modeHomeTip'], ['today', 'modeToday', 'modeTodayTip'], ['time', 'modeTime', 'modeTime']].map(([k, l, tip]) => `<button type="button" data-mode="${k}" aria-pressed="${S.mode === k}" title="${esc(t(tip))}">${esc(t(l))}</button>`).join('');
   $('tools').innerHTML = [['mapset', 'layers', 'mapH'], ['random', 'eagle', 'random'], ['whole', 'home', 'whole'], ['in', 'plus', 'zoomIn'], ['out', 'minus', 'zoomOut']].map(([a, i, l]) => `<button type="button" data-tool="${a}" title="${esc(t(l))}" aria-label="${esc(t(l))}">${i === 'eagle' ? eagleMark() : icon(i)}</button>`).join('');
   $('setbtn').innerHTML = icon('settings'); $('setbtn').setAttribute('aria-label', t('settingsH'));
   $('attr').textContent = t('attr'); $('p-back').setAttribute('aria-label', t('back')); $('p-close').setAttribute('aria-label', t('close')); $('p-close').title = t('close'); $('p-back').title = t('back');
-  $('intro-sub').textContent = t('tagline'); $('intro-go').textContent = t('enter'); $('intro-skip').textContent = t('skip');
-  $('intro-lang').innerHTML = ['cs', 'en'].map((l) => `<button type="button" data-lang="${l}" aria-pressed="${S.lang === l}" aria-label="${l === 'cs' ? 'Čeština' : 'English'}">${FLAGS[l]}</button>`).join('');
+  $('intro-sub').textContent = t('tagline');
+  $('intro-go').disabled = false;
+  $('intro-go').innerHTML = esc(t('enter')) + icon('arrow');
+  $('intro-skip').innerHTML = esc(t('skip')) + icon('next');
+  $('intro-place').innerHTML = icon('pin') + esc(t('introPlace'));
+  $('intro-lang').setAttribute('aria-label', t('langH'));
+  soundButton(); focusButton();
+  $('intro-lang').innerHTML = ['cs', 'en'].map((l) => `<button type="button" data-lang="${l}" aria-pressed="${S.lang === l}" aria-label="${l === 'cs' ? 'Čeština' : 'English'}">${l.toUpperCase()}</button>`).join('');
   peek(); if (S.mode === 'time') renderTime();
 }
 function peek() {
   const n = dayNation(), p = PIGMENT[n.region];
-  $('peek').innerHTML = `<button type="button" class="pk" data-go="nation" data-arg="${n.id}" style="--pig:${p.c};--pig-deep:${p.deep}">${thumbPic(n)}<span><small>${esc(t('today'))}</small><b>${esc(nName(n))}</b></span></button><button type="button" class="pr" data-act="random" aria-label="${esc(t('random'))}">${eagleMark()}</button>`;
+  $('peek').innerHTML = `<button type="button" class="pk" data-go="nation" data-arg="${n.id}" style="--pig:${p.c};--pig-deep:${p.deep}">${thumbPic(n)}<span><small>${esc(t('today'))}</small><b>${esc(nName(n))}</b></span>${icon('next')}</button><button type="button" class="pr" data-act="random" aria-label="${esc(t('random'))}">${eagleMark()}</button>`;
 }
 let toastT = 0;
 export function toast(m, ms = 4200) { const el = $('toast'); el.textContent = m; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, ms); }
@@ -85,14 +105,21 @@ const ACT = {
 };
 /* náhodný objev: orel odletí k národu, který ještě nemáš v deníku, a teprve tam se otevře jeho karta */
 let flying = false;
-async function discover() {
-  if (flying) return; const n = randomNation(), T = n.terr[n.main[n.main.length - 1]], g = map.map;
+async function discover(region) {
+  if (flying) return;
+  const n = randomNation(region), T = n.terr[n.main[n.main.length - 1]], g = map.map;
+  if (current() || detent() !== 'closed') close();
+  if (S.mode !== 'home') { setMode('home'); map.setLayer('resus', false); map.setLayer('resca', false); }
   if (!g || calm()) return openNation(n.id, { det: isPhone() ? 'mini' : 'full' });
-  flying = true; if (detent() !== 'closed') close(); if (S.mode !== 'home') setMode('home');
+  flying = true;
   const p = g.project(T.center), c = g.getCanvas().getBoundingClientRect(), left = isPhone() ? 0 : $('tabs').offsetWidth, mid = [left + (c.width - left) / 2, c.height / 2];
-  document.body.classList.add('flying'); map.fly(T.center, 4, { duration: 2500 });
-  await flight(mid, [p.x, p.y], [left, 0, c.width, c.height - (isPhone() ? 60 : 0)]); document.body.classList.remove('flying'); flying = false;
-  openNation(n.id, { det: isPhone() ? 'mini' : 'full' });
+  document.body.classList.add('flying');
+  try {
+    map.fly(T.center, 4, { duration: 2820 });
+    await flight(mid, [p.x, p.y], [left, 0, c.width, c.height - (isPhone() ? $('tabs').offsetHeight : 0)]);
+  } finally { document.body.classList.remove('flying'); flying = false; }
+  // Volbu provedenou během letu nepřepisujeme.
+  if (!current() && S.mode === 'home') openNation(n.id, { det: isPhone() ? 'mini' : 'full' });
 }
 function setFilter(k, v) { for (const x of ['region', 'family', 'eco', 'house', 'era']) S.filter[x] = null; S.filter.q = ''; S.filter[k] = v; }
 function terr(i) {
@@ -102,6 +129,7 @@ function terr(i) {
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button,a'); if (!b || b.disabled) return; const d = b.dataset;
+  if (d.go === 'destinations') return open('destinations', null, { det: 'full' });
   if (d.go) return route(d.go, d.arg);
   if (d.act) return ACT[d.act](d.arg);
   if (d.tab) { const c = current(); if (c && c.name === d.tab && isPhone()) return close(); if (d.tab === 'nations') S.filter.q = ''; endQuiz(); endStory(); map.pin(null); S.sel = null; S.overlap = null; if (S.compare) { S.compare = null; map.redraw(); } return open(d.tab, null, { root: true }); }
@@ -111,7 +139,7 @@ document.addEventListener('click', (e) => {
   if (d.only) { setFilter(d.only, d.v); frameFilter(); emit('changed'); if (isPhone()) setDetent('mini'); toast(t('nN', D.nations.filter((n) => n[d.only] === d.v).length)); return; }
   if (d.step) { const n = nation(S.sel); return terr((S.terr ?? n.main[n.main.length - 1]) + +d.step); }
   if (d.terr != null) return terr(+d.terr);
-  if (d.jump) { const el = document.getElementById(d.jump), v = $('view'); if (el) { if (isPhone()) setDetent('full'); v.scrollTo({ top: el.getBoundingClientRect().top - v.getBoundingClientRect().top + v.scrollTop - 62, behavior: 'smooth' }); } return; }
+  if (d.jump) { const el = document.getElementById(d.jump), v = $('view'); if (el) { if (isPhone()) setDetent('full'); v.scrollTo({ top: el.getBoundingClientRect().top - v.getBoundingClientRect().top + v.scrollTop - 126, behavior: calm() ? 'instant' : 'smooth' }); } return; }
   if (d.photo) return photo(d.photo);
   if (d.lang) return setLang(d.lang);
   if (d.color) { S.colorBy = d.color; store.set('colorBy', d.color); map.redraw(); return rerender(); }
@@ -124,7 +152,29 @@ document.addEventListener('change', (e) => {
   else if (k === 'l:own') { S.ownNames = v; store.set('ownNames', v); map.redraw(); } else if (k === 'l:ancient') { S.ancient = v; emit('changed'); }
   else map.setLayer(k.slice(2), v);
 });
-$('searchbtn').addEventListener('click', () => { S.filter.q = ''; open('nations', true, { root: true, det: 'full' }); });
+$('searchbtn').addEventListener('click', () => { endStory(); S.filter.q = ''; open('nations', true, { root: true, det: 'full' }); });
+
+// Čistá mapa je dočasná. Panel se při návratu otevře ve stejné poloze.
+function focusButton() {
+  const b = $('focus-map'), active = document.body.classList.contains('map-only');
+  b.innerHTML = icon(active ? 'shrink' : 'expand');
+  b.title = t(active ? 'leaveFocus' : 'focusMap'); b.setAttribute('aria-label', b.title);
+}
+function focusMap(active) {
+  document.body.classList.toggle('map-only', active);
+  focusButton(); layout();
+}
+if ($('focus-map')) $('focus-map').onclick = () => focusMap(!document.body.classList.contains('map-only'));
+function restoreMap() { if (document.body.classList.contains('map-only')) focusMap(false); }
+on('route', restoreMap); on('closed', restoreMap);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.body.classList.contains('map-only')) {
+    e.stopImmediatePropagation(); focusMap(false); $('focus-map').focus();
+  }
+  if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey || e.target.matches('input,select,textarea') ||
+    $('atlas').inert || $('zoom').open || quizOn() || flying) return;
+  e.preventDefault(); restoreMap(); $('searchbtn').click();
+});
 $('setbtn').addEventListener('click', () => route('settings'));
 $('attr').addEventListener('click', () => route('about'));
 
@@ -177,6 +227,7 @@ document.addEventListener('visibilitychange', checkUpdate); addEventListener('pa
 
 /* ---------- start ---------- */
 (async () => {
+  if (!$('atlas')) return;
   const resumed = ss && ss.getItem('nl-update'); if (resumed) ss.removeItem('nl-update');
   const start = location.hash, deep = start.length > 1, withIntro = !resumed && !deep && store.get('intro', true);
   if (withIntro) showIntro(() => layout()); else skipIntro();

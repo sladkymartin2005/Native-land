@@ -3,7 +3,13 @@ const pl = (n, a, b, c) => (n === 1 ? a : n >= 2 && n <= 4 ? b : c);
 export const STR = {
   docTitle: ['Native Land – mapa původních národů', 'Native Land – map of Indigenous nations'],
   tagline: ['Domoviny původních národů USA, Kanady a Mexika', 'Homelands of the Indigenous nations of the USA, Canada and Mexico'],
-  enter: ['Vstoupit', 'Enter'], skip: ['Klepnutím přeskočíš', 'Tap to skip'],
+  enter: ['Vstoupit do mapy', 'Enter the map'], skip: ['Přeskočit', 'Skip'],
+  introPlace: ['Zion, Utah', 'Zion, Utah'],
+  continent: ['Severní Amerika', 'North America'],
+  flyWhere: ['Vybrat krajinu', 'Choose a landscape'], flightTitle: ['Kam poletíme?', 'Where shall we fly?'],
+  flightTip: ['Vyber krajinu. Orel dá přednost národům, které ještě nemáš v deníku.', 'Choose a landscape. The eagle favors nations you haven’t visited yet.'],
+  flyRegion: ['Proletět se nad krajinou', 'Fly over this landscape'],
+  focusMap: ['Skrýt ovládání mapy', 'Hide map controls'], leaveFocus: ['Zobrazit ovládání mapy', 'Show map controls'],
   loadFail: ['Data se nepodařilo načíst. Zkontroluj připojení a otevři aplikaci znovu.', 'The data could not be loaded. Check your connection and reopen the app.'],
   noGl: ['Tento prohlížeč neumí zobrazit mapu (chybí WebGL). Seznam národů, příběhy i kvíz fungují dál.', 'This browser cannot draw the map (WebGL is missing). The list of nations, stories and quiz still work.'],
   /* lišta */
@@ -60,7 +66,7 @@ export const STR = {
   wipeQ: ['Smazat deník, odznaky, oblíbené, výsledky i nastavení? Nejde to vrátit.', 'Delete your journal, badges, favorites, results and settings? This cannot be undone.'], wiped: ['Uložená data jsou smazaná. Aplikace se otevře jako poprvé.', 'Your stored data has been deleted. The app will open as if for the first time.'], wipeFail: ['Data se nepodařilo smazat. Zkus to v nastavení prohlížeče.', 'The data could not be deleted. Try your browser’s settings.'],
   /* odznaky a otázka dne */
   dayQ: ['Otázka dne', 'Question of the day'], dayAsk: ['Dnes ještě bez odpovědi', 'Not answered yet today'], dayDone: ['Dnes zodpovězeno', 'Answered today'], dayNext: ['Další otázka přijde zítra.', 'The next question comes tomorrow.'],
-  runN: [(n) => `${n}. den v řadě`, (n) => `day ${n} in a row`], randomP: ['Orel odletí k národu, který ještě nemáš v deníku', 'The eagle flies to a nation not yet in your journal'],
+  runN: [(n) => `${n}. den v řadě`, (n) => `day ${n} in a row`], randomP: ['S orlem za dalším národem', 'Follow the eagle to another nation'],
   badgesH: ['Odznaky', 'Badges'], badgesP: [(a, b) => `Máš ${a} z ${b}. Za krajinu ho získáš, když otevřeš všechny její národy.`, (a, b) => `You have ${a} of ${b}. A landscape badge comes when you open all of its nations.`], newBadge: ['Nový odznak', 'New badge'], allOfLand: ['Všechny národy krajiny', 'Every nation of the land'],
   cNations: ['národů', 'nations'], cStories: ['výprav', 'journeys'], cAnimals: ['zvířat', 'animals'], cPlaces: ['míst', 'places'], ofN: [(a, b) => `${a} z ${b}`, (a, b) => `${a} of ${b}`], landsJ: ['Krajiny', 'Landscapes'],
   /* místa a zvířata */

@@ -17,7 +17,7 @@
   <meta name="apple-mobile-web-app-title" content="Native Land">
   <!-- Verze: číslo z version.json (bez mezipaměti) se přidá za adresy stylů a skriptů, aby se změny projevily hned po nahrání. -->
   <script>
-    window.APP_V = '27';
+    window.APP_V = '40';
     try { var vx = new XMLHttpRequest(); vx.open('GET', 'version.json?t=' + Date.now(), false); vx.send(); if (vx.status === 200) window.APP_V = String(JSON.parse(vx.responseText).v || window.APP_V); } catch (e) { /* bez připojení – výchozí verze */ }
     (function (v) {
       var im = { imports: { 'nl/maplibre': './vendor/maplibre/maplibre-gl.js?v=' + v } };
@@ -29,50 +29,57 @@
   <link rel="preload" href="vendor/fonts/grenze-latin.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body>
-  <div id="map" aria-label="Mapa"></div>
-  <div id="tip" hidden></div>
+  <main id="atlas" inert>
+    <div id="map" aria-label="Mapa"></div>
+    <div id="tip" hidden></div>
 
-  <div id="top">
-    <button type="button" id="searchbtn"></button>
-    <button type="button" id="setbtn"></button>
-    <div id="modes" role="group"></div>
-  </div>
-  <div id="tools"></div>
-  <button type="button" id="attr"></button>
+    <div id="top">
+      <button type="button" id="searchbtn"></button>
+      <button type="button" id="setbtn"></button>
+      <div id="modes" role="group"></div>
+    </div>
+    <div id="tools"></div>
+    <button type="button" id="focus-map"></button>
+    <button type="button" id="attr"></button>
 
-  <div id="peek"></div>
-  <div id="timebar" hidden></div>
+    <div id="peek"></div>
+    <div id="timebar" hidden></div>
 
-  <section id="panel" inert>
-    <button type="button" id="grab" aria-hidden="true" tabindex="-1"></button>
-    <div id="p-bar"><button type="button" id="p-back" hidden></button><b id="p-title"></b><button type="button" id="p-close"></button></div>
-    <div id="view"></div>
-  </section>
+    <section id="panel" inert>
+      <button type="button" id="grab" aria-hidden="true" tabindex="-1"></button>
+      <div id="p-bar"><button type="button" id="p-back" hidden></button><b id="p-title"></b><button type="button" id="p-close"></button></div>
+      <div id="view"></div>
+    </section>
 
-  <nav id="tabs"></nav>
-  <div id="toast" role="status" aria-live="polite" hidden></div>
-  <div id="badge" role="status" aria-live="polite" hidden></div>
-  <dialog id="zoom"></dialog>
+    <nav id="tabs"></nav>
+    <div id="toast" role="status" aria-live="polite" hidden></div>
+    <div id="badge" role="status" aria-live="polite" hidden></div>
+    <dialog id="zoom"></dialog>
+
+  </main>
 
   <!-- Úvod: nápis je mezi oblohou a horami, takže vrcholky zakrývají jeho spodní část. Prohlížeče pustí zvuk až po klepnutí. -->
   <div id="intro">
     <picture><source media="(max-aspect-ratio: 1/1)" srcset="media/intro-tall.webp"><img class="intro-bg" src="media/intro-wide.webp" alt=""></picture>
+    <div id="intro-emblem" aria-hidden="true"></div>
     <h1 id="intro-title"><span>Native</span> <span>Land</span></h1>
     <picture><source media="(max-aspect-ratio: 1/1)" srcset="media/intro-tall-front.webp"><img class="intro-fg" src="media/intro-wide-front.webp" alt=""></picture>
     <div class="intro-cta">
       <p id="intro-sub"></p>
-      <button id="intro-go" type="button"></button>
+      <button id="intro-go" type="button" disabled></button>
     </div>
-    <div id="intro-lang" role="group"></div>
-    <p id="intro-skip" hidden></p>
-  </div>
-  <!-- Orel shora: tělo a dvě křídla jako samostatné, stejně velké vrstvy. -->
-  <div id="eagle" aria-hidden="true" hidden>
-    <div class="eagle-inner">
-      <img class="e-wing e-up" src="media/eagle-top-wing-up.webp" alt="">
-      <img class="e-wing e-down" src="media/eagle-top-wing-down.webp" alt="">
-      <img class="e-body" src="media/eagle-top-body.webp" alt="">
+    <div id="intro-place"></div>
+    <div id="intro-options">
+      <button id="intro-sound" type="button"></button>
+      <div id="intro-lang" role="group"></div>
     </div>
   </div>
+  <div id="eagle-textures" hidden>
+    <img src="media/eagle-top-wing-up.webp" alt="">
+    <img src="media/eagle-top-wing-down.webp" alt="">
+    <img src="media/eagle-top-body.webp" alt="">
+  </div>
+  <div id="eagle" aria-hidden="true" hidden></div>
+  <button type="button" id="intro-skip" hidden></button>
 </body>
 </html>

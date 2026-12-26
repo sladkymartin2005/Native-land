@@ -49,6 +49,11 @@ export const houseIcon = (house) => `<svg class="house-ico" viewBox="-80 -86 160
 
 /* ---------- ikony (24 px, tah 1,8) ---------- */
 const I = {
+  sound: '<path d="M3 9h4l5-4v14l-5-4H3zM15 8.5a5 5 0 0 1 0 7M18 5.5a9 9 0 0 1 0 13"/>',
+  muted: '<path d="M3 9h4l5-4v14l-5-4H3zM16 9l5 6m0-6-5 6"/>',
+  arrow: '<path d="M3 12h17m-7-7 7 7-7 7"/>',
+  expand: '<path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/>',
+  shrink: '<path d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/>',
   search: '<circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.300 15.300 5.200 5.200"/>',
   close: '<path d="m6 6 12 12M18 6 6 18"/>', back: '<path d="M14.500 5 8 12l6.500 7"/>', next: '<path d="m9.500 5 6.500 7-6.500 7"/>', down: '<path d="m6 9.500 6 6 6-6"/>',
   explore: '<path d="M3 18.500 9 7.500l4 6.500 2.500-4L21 18.500Z"/><circle cx="17" cy="5.500" r="1.800"/>',
