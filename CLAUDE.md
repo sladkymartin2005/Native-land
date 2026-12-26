@@ -28,6 +28,7 @@ Interaktivní mapa domovin původních národů USA, Kanady a Mexika: 72 národ�
 - `js/panel.js` – panel (telefon na výšku: polohy mini / polovina / celý a tažení prstem; jinak sloupec vlevo).
 - `js/views.js` – obrazovky v panelu. `js/time.js` – časová osa. `js/story.js` – přehrávač příběhů. `js/quiz.js` – kvíz.
 - `js/art.js` – barevné obrázky obydlí, ikony, znak orla `eagleMark()` (SVG v kódu, barvy `--eb` a `--ew`) a barvy oblastí `PIGMENT`.
+- `js/scene.js` – kreslené krajiny 11 oblastí s obydlími (SVG kódem): `landPic`, `bandPic` (pruh v Národech), `nationPic`, `storyPic`. Denní dobu příběhu určuje `TIME`, Kolumbus má vlastní moře `carib`.
 - `js/ink.js` – kreslené značky mapy: hory, lesy, tráva, větrná růžice, siluety zvířat (`beast`) a značky míst (`placeIcon`).
 - `js/eagle.js` – orel shora: mávání (`pose`), průvodce příběhem (`guide`), let k náhodnému objevu (`flight`).
 - `js/badges.js` – 25 odznaků, série otázky dne, počítadla deníku. Nový odznak = řádek v `LIST`. Obrázky jen zvířata, krajiny a orel.
@@ -50,16 +51,15 @@ Interaktivní mapa domovin původních národů USA, Kanady a Mexika: 72 národ�
 - `data/gallery.json` + `data/gallery/*.webp` – fotografie národů: `{id: [{f soubor, t [česky, anglicky], a autor nebo [česky, anglicky],
   l licence („CC0“, „Public Domain“, „CC BY-SA 4.0“…), s adresa zdroje, w, h}]}`, nejvýš 4 na národ, delší strana 900 px.
   Místo uložení a odkaz na licenci si aplikace odvodí sama (`credit()` v `js/views.js`).
-- `data/land.json` + `data/land/*.webp` – fotky krajin 11 oblastí (`-s` = náhled), hlavičky národů `hero` a příběhů `stories` (jméno souboru z galerie;
-  hvězdička = snímek má papírový okraj a přiblíží se). Obrázky skládají `landPic`, `heroPic`, `thumbPic`, `storyPic` v `js/core.js`.
+- `data/land.json` + `data/land/*.webp` – skutečná fotka každé z 11 oblastí (na stránce oblasti, `landPhoto` v `js/core.js`) a údaje o fotce v úvodu (`extra.intro`).
 - `data/reservations-*.geojson` – dnešní rezervace (USA a Kanada, zjednodušené tvary).
 
 ## Dohodnutá pravidla (neměnit bez výslovného přání majitele)
 
 - **Hlavní je mapa a objevování národů.** Časová osa je jen doplněk, který si člověk zapne tlačítkem „V čase“. Ve výchozím stavu není vidět, nedominuje obrazovce a **nikdy se sama nespouští**.
 - **Mapa průzkumníka:** malovaná krajina s reliéfem, kreslené hory a lesy, větrná růžice s orlem. Města a místa přibývají při přibližování; při kvízu a časové ose se schovají.
-- **Obrazový atlas v panelu:** Objevuj začíná horou z úvodu s nápisem za štítem (`media/intro-head*.webp`), oblasti v Národech mají pruh se skutečnou fotkou, každý národ domeček a tvar domoviny,
-  příběhy jsou obrazové karty se skutečnou trasou, kvíz má obrázky z dat aplikace a Deník mapu objevů, která se vybarvuje.
+- **Obrazový atlas v panelu:** Objevuj začíná horou z úvodu s nápisem za štítem (`media/intro-head*.webp`), oblasti v Národech mají kreslený pruh krajiny, každý národ domeček a tvar domoviny,
+  příběhy jsou kreslené karty se skutečnou trasou, kvíz má obrázky z dat aplikace a Deník mapu objevů, která se vybarvuje.
 - **Orel je symbol aplikace:** znak v liště, ikona, růžice na mapě, průvodce příběhy, let k náhodnému objevu, řádek dole. Nikdy ne orlí pera jako odměna ani ozdoba.
 - **Vzhled:** tmavý smrk s vrstevnicemi v záhlaví, šedozelená mlha, akcent kukuřičná žlutá; ohnivá `--ember` jen pro Náhodný objev a ikonu; jinak má barvu jen národ, krajina a odznak.
   Nadpisy Grenze, text BC Sans. Žádné přechodové tapety, emoji ani cizí ikony.
@@ -70,7 +70,8 @@ Interaktivní mapa domovin původních národů USA, Kanady a Mexika: 72 národ�
 - **Úcta:** nekreslit ani nezveřejňovat obřadní předměty, masky, kačiny, pískové malby a lidské ostatky.
 - **Právní opatrnost:** žádné vlajky ani pečeti národů (jen odkaz), žádné fotky dnešních soukromých osob, žádná novodobá umělecká díla bez doložené licence.
 - **Barevné domečky (obydlí) u národů zůstávají**: v seznamu, v hlavičce profilu, na kartách, v porovnání i kvízu. Majitel je má rád.
-- **Krajiny jen skutečné fotografie**, žádné kreslené ani generované scény. Texty bez reklamních frází, vykřičníků a uvítacích nadpisů.
+- **Kreslené krajiny s obydlími** (`js/scene.js`) patří k příběhům, oblastem a národům; majitel si je 26. 12. 2026 výslovně vyžádal zpět místo fotek. Obrázek je nahoře, název v barevném pruhu pod ním, aby nezakrýval obydlí.
+  Skutečné fotky krajin jsou jen v úvodu, v záhlaví Objevuj a v textu stránky oblasti. Texty bez reklamních frází, vykřičníků a uvítacích nadpisů.
 - **Obrázky, zvuky, písma:** jen volná licence, vždy autor, licence a zdroj v aplikaci i v `README.md`.
   Wikimedia omezuje stahování: používej náhledy (`iiurlwidth` → `thumburl`) a respektuj Retry-After.
 - Všechny texty v obou jazycích. Tlačítka nejméně 44 bodů.

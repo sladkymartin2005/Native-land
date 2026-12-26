@@ -70,7 +70,8 @@ GitHub Pages a `s3.amazonaws.com` (výšky pro reliéf). Texty jsou v `js/legal.
 - **Písma:** Grenze (Omnibus-Type) a BC Sans (Province of British Columbia), obě SIL OFL 1.1.
 - **Díla v galeriích národů:** [The Metropolitan Museum of Art](https://www.metmuseum.org), [The Cleveland Museum of Art](https://www.clevelandart.org), [Art Institute of Chicago](https://www.artic.edu) (CC0) a [Minneapolis Institute of Art](https://collections.artsmia.org) (volná díla) a [Wikimedia Commons](https://commons.wikimedia.org) (volná díla, CC0, CC BY a CC BY-SA). Snímky jsou zmenšené. Autor, licence a odkaz u každého snímku jsou v `data/gallery.json` a v aplikaci.
 - **Fotka v úvodu:** The Watchman and Virgin River, národní park Zion, Keith Yahl, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Watchman_and_Virgin_River.jpg), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/); upraveno: výřez, doladěné barvy, na výšku doplněná obloha, hory vyříznuté do vlastní vrstvy (`scripts/build_intro.py`).
-- **Fotky krajin v hlavičkách:** [National Park Service, NPGallery](https://npgallery.nps.gov) (volná díla) a Wikimedia Commons. Autor, licence a odkaz u každé jsou v `data/land.json` a v aplikaci.
+- **Kreslené krajiny s obydlími** u příběhů, krajin a národů: vytvořené pro tuto aplikaci kódem (`js/scene.js`), bez cizích předloh.
+- **Skutečné fotky krajin** na stránkách oblastí: [National Park Service, NPGallery](https://npgallery.nps.gov) (volná díla) a Wikimedia Commons. Autor, licence a odkaz u každé jsou v `data/land.json` a v aplikaci.
 - **Obrázky obydlí a ikony:** vytvořené pro tuto aplikaci (`js/art.js`).
 - **Orel:** Casey Helton, [Bald eagle, Cannon Beach](https://commons.wikimedia.org/wiki/File:Bald_eagle_-_Cannon_Beach,_Oregon,_5-2026_3.jpg), CC BY-SA 4.0, upraveno na pohled shora (`scripts/eagle_topview.py`).
 - **Hlas v úvodu:** káně rudoocasá, Jonathon Jongsma, [xeno-canto XC71575](https://xeno-canto.org/71575), CC BY-SA 3.0, upraveno.

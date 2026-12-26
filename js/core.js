@@ -153,13 +153,7 @@ export const favs = () => store.get('favs', []);
 export const markSeen = (id) => { const s = seen(); if (!s.includes(id)) { s.push(id); store.set('seen', s); emit('journal'); } };
 export const toggleFav = (id) => { const f = favs(), i = f.indexOf(id); if (i < 0) f.push(id); else f.splice(i, 1); store.set('favs', f); emit('journal'); return i < 0; };
 
-/* ---------- obrázky ----------
-   Krajiny oblastí a hlavičky popisuje data/land.json. Hvězdička za jménem souboru = snímek má papírový okraj, proto se přiblíží. */
-const img = (f, cls = '', now) => `<img class="ph${cls}" src="${f.startsWith('media/') ? '' : 'data/'}${esc(f)}?v=${V}" alt="" decoding="async"${now ? '' : ' loading="lazy"'}>`;
-const small = (p) => p.sm || p.f.replace('.webp', '-s.webp');
-const named = (x, now) => (x[0] === '@' ? img(now ? D.land.extra[x.slice(1)].f : small(D.land.extra[x.slice(1)]), '', now) : img(`gallery/${x.replace('*', '')}.webp`, x.endsWith('*') ? ' zoom' : '', now));
-export const landPic = (r, big) => { const p = D.land.regions[r]; return img(big ? p.f : small(p), '', big); };
-export const heroPic = (n) => (D.land.hero[n.id] ? named(D.land.hero[n.id], true) : landPic(n.region, true));
-export const thumbPic = (n) => { const p = (D.gallery[n.id] || [])[0]; return p ? img('gallery/' + p.f, p.h > p.w ? ' tall' : '') : landPic(n.region); };
+/* ---------- fotky ----------
+   Skutečné fotky krajin popisuje data/land.json. Kreslené krajiny jsou v js/scene.js. */
+export const landPhoto = (r) => { const p = D.land.regions[r]; return `<img class="ph" src="data/${esc(p.f)}?v=${V}" alt="${esc(L(p.t))}" decoding="async" loading="lazy">`; };
 export const headPic = (x = '') => `<img class="vp${x ? ' vf' : ''}" src="media/intro-head${x}.webp?v=${V}" alt="" width="900" height="535">`;                  // hora z úvodu v záhlaví Objevuj
-export const storyPic = (s, r, big) => (s.ship ? img(s.ship, ' ship', big) : D.land.stories[s.id] ? named(D.land.stories[s.id], big) : landPic(r, big));

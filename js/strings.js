@@ -116,7 +116,7 @@ export const STR = {
 <p><strong>Story routes</strong> are simplified; places and dates follow the listed sources.</p>
 <p><strong>Independence.</strong> This app is not affiliated with Native Land Digital (native-land.ca), nor with the nations, museums and agencies it names. None of them has endorsed it.</p>
 <p><strong>Privacy.</strong> The app has no ads and no tracking. What it stores and which servers it contacts is described in the <button type="button" class="inl" data-go="legal" data-arg="privacy">Privacy policy</button>.</p>`],
-  creditsH: ['Obrázky, zvuky a písma', 'Images, sounds and typefaces'], photosH: ['Fotografie', 'Photographs'], photosP: ['Snímky jsou zmenšené, v hlavičkách a náhledech oříznuté. U fotky v úvodu je prodloužená obloha.', 'The pictures are resized, and cropped in headers and thumbnails. The sky in the intro photograph is extended.'], introPic: ['Úvod', 'Intro'], onPhoto: ['Na fotografii', 'Pictured'], sourcesH: ['Zdroje údajů', 'Data sources'],
+  creditsH: ['Obrázky, zvuky a písma', 'Images, sounds and typefaces'], photosH: ['Fotografie', 'Photographs'], photosP: ['Snímky jsou zmenšené a v náhledech oříznuté. U fotky v úvodu je prodloužená obloha.', 'The pictures are resized, and cropped in thumbnails. The sky in the intro photograph is extended.'], introPic: ['Úvod', 'Intro'], onPhoto: ['Na fotografii', 'Pictured'], sourcesH: ['Zdroje údajů', 'Data sources'],
 };
 export const HOUSES = {
   snowhouse: ['Sněhový dům (iglú)', 'Snow house (iglu)'], sodhouse: ['Drnový dům', 'Sod house'], tipi: ['Týpí', 'Tipi'], wigwam: ['Vigvam', 'Wigwam'], longhouse: ['Dlouhý dům', 'Longhouse'], plankhouse: ['Prkenný dům', 'Plank house'], totemhouse: ['Klanový dům s kůly', 'Clan house with carved poles'],

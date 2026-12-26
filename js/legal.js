@@ -135,13 +135,13 @@ const DOC = {
     <p class="lead">Aplikace používá jen díla, která jsou volná nebo mají licenci dovolující další použití. U každé fotografie je v aplikaci napsaný autor a licence.</p>${credits()}
     <h3>Upravená díla</h3><p>Fotografie orla a lodi i nahrávka káně jsou upravené. Upravené verze mají stejnou licenci jako jejich předlohy, takže je smíš dál používat za stejných podmínek.</p>
     <h3>Vlajky a pečeti národů</h3><p>V aplikaci nejsou, protože u většiny není jasné, kdo k nim má práva. V profilu je na vlajku jen odkaz.</p>
-    <h3>Co vzniklo pro tuto aplikaci</h3><p>Texty, kresby obydlí, ikony rozhraní, zjednodušené tvary území a program aplikace. Licence k jejich dalšímu použití zatím udělená není.</p>
+    <h3>Co vzniklo pro tuto aplikaci</h3><p>Texty, kresby krajin a obydlí, ikony rozhraní, zjednodušené tvary území a program aplikace. Licence k jejich dalšímu použití zatím udělená není.</p>
     <h3>Patří něco z toho tobě?</h3><p>Když najdeš dílo, které tu být nemá, nebo chybu v uvedení autora, napiš. Po ověření se opraví nebo odstraní.</p>${contact()}
     <p>${go('about', 'Úplný seznam zdrojů a všech fotografií')}</p>`, () => `
     <p class="lead">The app uses only works that are in the public domain or under a license that allows reuse. The author and license are shown with every photograph in the app.</p>${credits()}
     <h3>Modified works</h3><p>The photographs of the eagle and the ship and the hawk recording have been modified. The modified versions carry the same license as the originals, so you may reuse them under the same terms.</p>
     <h3>Flags and seals of the nations</h3><p>They are not in the app because for most of them it is unclear who holds the rights. A profile only links to the flag.</p>
-    <h3>Made for this app</h3><p>The texts, drawings of dwellings, interface icons, simplified land shapes and the program itself. No license for reusing them has been granted yet.</p>
+    <h3>Made for this app</h3><p>The texts, drawings of landscapes and dwellings, interface icons, simplified land shapes and the program itself. No license for reusing them has been granted yet.</p>
     <h3>Is something here yours?</h3><p>If you find a work that should not be here, or a mistake in a credit, please write. Once checked, it will be corrected or removed.</p>${contact()}
     <p>${go('about', 'Full list of sources and all photographs')}</p>`] },
 

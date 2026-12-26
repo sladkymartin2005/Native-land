@@ -1,5 +1,6 @@
 /* Start aplikace, ovládací prvky nad mapou a automatická aktualizace. */
-import { S, D, L, $, t, esc, calm, on, emit, store, loadData, loadExtra, loadProfiles, nation, nName, toggleFav, favs, seen, isPhone, anyFilter, V, search, thumbPic } from 'nl/core';
+import { S, D, L, $, t, esc, calm, on, emit, store, loadData, loadExtra, loadProfiles, nation, nName, toggleFav, favs, seen, isPhone, anyFilter, V, search } from 'nl/core';
+import { nationPic } from 'nl/scene';
 import { icon, eagleMark, PIGMENT } from 'nl/art';
 import { flight } from 'nl/eagle';
 import { ECO, ECOLOR } from 'nl/strings';
@@ -49,7 +50,7 @@ function chrome() {
 }
 function peek() {
   const n = dayNation(), p = PIGMENT[n.region];
-  $('peek').innerHTML = `<button type="button" class="pk" data-go="nation" data-arg="${n.id}" style="--pig:${p.c};--pig-deep:${p.deep}">${thumbPic(n)}<span><small>${esc(t('today'))}</small><b>${esc(nName(n))}</b></span>${icon('next')}</button><button type="button" class="pr" data-act="random" aria-label="${esc(t('random'))}">${eagleMark()}</button>`;
+  $('peek').innerHTML = `<button type="button" class="pk" data-go="nation" data-arg="${n.id}" style="--pig:${p.c};--pig-deep:${p.deep}">${nationPic(n)}<span><small>${esc(t('today'))}</small><b>${esc(nName(n))}</b></span>${icon('next')}</button><button type="button" class="pr" data-act="random" aria-label="${esc(t('random'))}">${eagleMark()}</button>`;
 }
 let toastT = 0;
 export function toast(m, ms = 4200) { const el = $('toast'); el.textContent = m; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, ms); }
