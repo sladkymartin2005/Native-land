@@ -12,7 +12,7 @@ const VALID = ['Platné od 26. prosince 2026', 'Effective December 26, 2026'];
 const KEYS = [
   [['lang'], ['Jazyk', 'Language'], ['Aby se aplikace příště otevřela ve stejném jazyce.', 'So the app opens in the same language next time.']],
   [['intro', 'sound'], ['Úvod s orlem a jeho zvuk', 'Eagle intro and its sound'], ['Pamatuje si, jestli je máš zapnuté.', 'Remembers whether you have them on.']],
-  [['layers', 'colorBy', 'ownNames'], ['Vzhled mapy', 'Map appearance'], ['Zapnuté vrstvy, barvení území a vlastní jména národů.', 'Layers you turned on, how lands are colored, and nations’ own names.']],
+  [['layers', 'paper', 'colorBy', 'ownNames'], ['Vzhled mapy', 'Map appearance'], ['Podklad, velikost názvů, zapnuté vrstvy, barvení území a vlastní jména národů.', 'Base map, label size, active layers, how lands are colored, and nations’ own names.']],
   [['seen', 'read', 'spots'], ['Deník', 'Journal'], ['Které národy, příběhy a místa už máš za sebou.', 'Which nations, stories and places you have visited.']],
   [['favs'], ['Oblíbené', 'Favorites'], ['Národy, které si označíš srdcem.', 'Nations you mark with a heart.']],
   [['best', 'daily'], ['Kvíz a otázka dne', 'Quiz and daily question'], ['Nejlepší výsledek, dnešní odpověď a počet dnů v řadě.', 'Best score, today’s answer and your run of days.']],
@@ -39,7 +39,7 @@ const LINKS = {
 
 const DOC = {
   privacy: { name: ['Ochrana osobních údajů', 'Privacy policy'], short: ['Kdo a co o tobě vidí', 'Who sees what about you'], html: [() => `
-    <p class="lead">Aplikace nemá účty, reklamy, formuláře ani měření návštěvnosti. Deník, oblíbené a nastavení zůstávají v tvém zařízení a provozovatel je nevidí.</p>
+    <p class="lead">Aplikace nemá účty, reklamy, formuláře ani měření návštěvnosti. Deník, oblíbené a nastavení včetně vzhledu mapy zůstávají v tvém zařízení a provozovatel je nevidí.</p>
     <h3>Provozovatel</h3>${contact()}
     <h3>Jaké údaje se zpracovávají</h3>
     <ul><li><strong>Adresa IP a technické údaje o požadavku</strong>, například čas, stažený soubor a typ prohlížeče. Prohlížeč je posílá při načtení každého webu. Vidí je servery, ze kterých se aplikace stahuje. Provozovatel k jejich záznamům nemá přístup.</li>
@@ -59,7 +59,7 @@ const DOC = {
     <p>Máš právo na přístup k údajům, na jejich opravu, výmaz a omezení zpracování a právo vznést námitku proti zpracování. Provozovatel sám žádné údaje o tobě nemá. Co je v zařízení, smažeš na stránce ${go('storage', 'Cookies a úložiště')}. Se záznamy serverů se můžeš obrátit i přímo na GitHub a AWS.</p>
     <p>Když máš za to, že se s tvými údaji zachází špatně, můžeš podat stížnost u ${a(LINKS.uoou, 'Úřadu pro ochranu osobních údajů')}, Pplk. Sochora 27, 170 00 Praha 7.</p>
     <h3>Změny</h3><p>Když se změní, co aplikace s údaji dělá, změní se i tato stránka a datum nahoře.</p>`, () => `
-    <p class="lead">The app has no accounts, ads, forms or visitor statistics. Your journal, favorites and settings stay on your device and the operator cannot see them.</p>
+    <p class="lead">The app has no accounts, ads, forms or visitor statistics. Your journal, favorites and settings, including the map style, stay on your device and the operator cannot see them.</p>
     <h3>Operator</h3>${contact()}
     <h3>What data is processed</h3>
     <ul><li><strong>IP address and technical details of the request</strong>, such as the time, the file downloaded and the type of browser. A browser sends these whenever it loads any website. The servers the app is downloaded from can see them. The operator has no access to their logs.</li>

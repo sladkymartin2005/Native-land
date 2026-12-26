@@ -12,13 +12,122 @@ const FC = (f = []) => ({ type: 'FeatureCollection', features: f });
 const INK = '#1c2a28', HALO = 'rgba(240,240,230,.82)';
 const ROSE = [-140, 33];                                                                                  // směrovka v Tichém oceánu
 const zi = (...a) => ['interpolate', ['linear'], ['zoom'], ...a];
-const KEEP = ['names', 'geo', 'events', 'borders', 'cities', 'places', 'fauna', 'relief'];                                    // volby, které si aplikace pamatuje
+const KEEP = ['large', 'names', 'geo', 'events', 'borders', 'cities', 'places', 'fauna', 'relief'];                                    // volby, které si aplikace pamatuje
 const noRelief = new URLSearchParams(location.search).has('norelief');
-const layersOn = { names: true, geo: true, events: false, borders: false, cities: true, places: true, resus: false, resca: false, relief: true, fauna: true, d3: false, ...store.get('layers', {}) };
+const layersOn = { large: false, names: true, geo: true, events: false, borders: false, cities: true, places: true, resus: false, resca: false, relief: true, fauna: true, d3: false, ...store.get('layers', {}) };
+
+/* Barvy podkladu jsou nezávislé na filtru, výběru i době. Při změně
+   přenastavíme pouze kresbu. Mapa, kamera i načtené dlaždice zůstanou stejné. */
+export const papers = ['terrain', 'paper', 'dusk'];
+const savedPaper = store.get('paper');
+export let paper = papers.includes(savedPaper) ? savedPaper : 'terrain';
+function pigments(id) {
+  const dark = id === 'dusk', light = id === 'paper';
+  const ink = dark ? '#fff5db' : light ? '#342c22' : '#102624';
+  const halo = dark ? 'rgba(11,28,37,.96)' : light ? 'rgba(252,244,218,.95)' : 'rgba(244,245,226,.9)';
+  const ocean = dark ? '#0c2232' : light ? '#9ebcbe' : '#153b4d';
+  const water = dark ? '#6891a0' : light ? '#5d8991' : '#38768b';
+  const label = { 'text-color': ink, 'text-halo-color': halo, 'text-halo-width': 1.55, 'text-halo-blur': .35 };
+  const small = { ...label, 'text-halo-width': 1.25, 'text-color': dark ? '#d2e3df' : '#384036' };
+  return {
+    bg: { 'background-color': ocean },
+    land: { 'fill-color': dark ? '#364d50' : light ? '#f5ebd2' : '#cdd2b6' },
+    paint: { 'raster-opacity': dark ? .36 : light ? .33 : .96, 'raster-saturation': light ? -.58 : dark ? -.4 : .18,
+      'raster-contrast': light ? .05 : .10, 'raster-brightness-max': dark ? .48 : .99 },
+    hills: { 'hillshade-exaggeration': zi(3.6, 0, 5, light ? .22 : .39, 7, light ? .32 : .54),
+      'hillshade-shadow-color': dark ? '#071723' : '#303e3a', 'hillshade-highlight-color': dark ? '#8ca7a5' : '#fffae5' },
+    ocean: { 'fill-color': ['match', ['get', 'k'], 1, dark ? '#214256' : light ? '#b9cfd0' : '#64969d', ocean] },
+    deep: { 'raster-opacity': dark ? .55 : light ? .26 : .94, 'raster-saturation': light ? -.32 : .17,
+      'raster-contrast': dark ? 0 : .08, 'raster-brightness-max': dark ? .49 : 1 },
+    relief: { 'color-relief-opacity': zi(5, 0, 7, light ? .17 : dark ? .24 : .68) },
+    sea: { 'line-color': light ? '#526f75' : '#b5d4d7', 'line-opacity': zi(1, .22, 4, .14, 6, 0) },
+    coast: { 'line-color': dark ? '#86a8b2' : '#315960', 'line-opacity': dark ? .58 : .76 },
+    lakes: { 'fill-color': dark ? '#1b3d51' : light ? '#abc7cc' : '#719fa9' },
+    'lakes-l': { 'line-color': water }, rivers: { 'line-color': water, 'line-opacity': zi(2, .54, 4, .89) },
+    'terr-l': { 'line-color': dark ? ['get', 'night'] : ['get', 'd'], 'line-opacity': ['*', ['coalesce', ['feature-state', 'v'], 0], dark ? .72 : .85] },
+    'terr-s': { 'line-color': dark ? '#f1cc7d' : '#153436', 'line-width': zi(2, 1.7, 6, 2.7) },
+    borders: { 'line-color': dark ? '#b3c4be' : '#33463f' },
+    'n-land': { ...small, 'text-color': dark ? '#c3cdbf' : '#585039' },
+    'n-sea': { ...small, 'text-color': ['match', ['get', 'k'], 'river', dark ? '#afd6e0' : '#225069', light ? '#214d5e' : '#d4e5e9'],
+      'text-halo-color': ['match', ['get', 'k'], 'river', halo, light ? '#d4e2dcaa' : '#153643aa'] },
+    label, city: small, place: small, 'ev-n': label, 'stop-n': label,
+    dots: { 'circle-color': dark ? ['get', 'night'] : ['get', 'd'], 'circle-stroke-color': dark ? '#152b35' : '#f8f2db' }
+  };
+}
+export function changePaper(id) {
+  if (!papers.includes(id)) return;
+  paper = id; store.set('paper', id);
+  document.body.dataset.paper = id;
+  if (!map?._nlReady) return;
+  for (const [layer, paint] of Object.entries(pigments(id))) {
+    for (const [key, value] of Object.entries(paint)) map.setPaintProperty(layer, key, value);
+  }
+}
+
+/* Měření po oblouku hlavní kružnice. Jednotlivé délky jsou v km.
+   Body existují jen do ukončení měření. */
+let pathPoints = null;
+export const measuring = () => pathPoints !== null;
+export function circleArc(a, b) {
+  const R = Math.PI / 180;
+  const [lon, lat] = a.map(x => x * R), [end, phi] = b.map(x => x * R);
+  const x = Math.cos(phi) * Math.sin(end - lon);
+  const y = Math.cos(lat) * Math.sin(phi) - Math.sin(lat) * Math.cos(phi) * Math.cos(end - lon);
+  const angle = Math.atan2(Math.hypot(x, y), Math.sin(lat) * Math.sin(phi) + Math.cos(lat) * Math.cos(phi) * Math.cos(end - lon));
+  const bearing = Math.atan2(x, y), count = Math.max(1, Math.ceil(angle / R));
+  const line = [a];
+  for (let i = 1; i < count; i++) {
+    const s = angle * i / count;
+    const h = Math.sin(lat) * Math.cos(s) + Math.cos(lat) * Math.sin(s) * Math.cos(bearing);
+    const l = lon + Math.atan2(Math.sin(bearing) * Math.sin(s) * Math.cos(lat), Math.cos(s) - Math.sin(lat) * h);
+    line.push([l / R, Math.asin(Math.max(-1, Math.min(1, h))) / R]);
+  }
+  line.push(b);
+  return line;
+}
+function measureDraw() {
+  const points = pathPoints || [], features = [], line = [];
+  let length = 0;
+  points.forEach((p, i) => {
+    features.push({ type: 'Feature', properties: { i: String(i + 1) }, geometry: { type: 'Point', coordinates: p } });
+    if (!i) return;
+    const arc = circleArc(points[i - 1], p);
+    length += dist(points[i - 1], p);
+    for (const [lng, lat] of arc.slice(i === 1 ? 0 : 1)) {
+      const prev = line.length ? line[line.length - 1][0] : lng;
+      line.push([lng + 360 * Math.round((prev - lng) / 360), lat]);
+    }
+  });
+  if (line.length) features.push({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: line } });
+  map.getSource('measure').setData(FC(features));
+  emit('distance', points.length, length);
+}
+export function measure(action) {
+  if (!map?._nlReady) return false;
+  if (action === 'start') {
+    pathPoints = [];
+    map.doubleClickZoom.disable();
+    map.getCanvas().style.cursor = 'crosshair';
+  } else if (action === 'end') {
+    pathPoints = null;
+    map.doubleClickZoom.enable();
+    map.getCanvas().style.cursor = '';
+  } else if (action === 'undo') pathPoints?.pop();
+  else if (action === 'clear') pathPoints = [];
+  measureDraw();
+  return true;
+}
 
 /* ---------- styl ---------- */
+function labelScale() {
+  const size = (a, b, c) => {
+    const k = layersOn.large ? 1.32 : 1;
+    return ['match', ['get', 's'], 3, a * k, 2, b * k, c * k];
+  };
+  return zi(1.6, size(12.5, 11.4, 10.7), 3, size(15, 13.4, 12), 6, size(22, 18, 15));
+}
 function style() {
-  return {
+  const spec = {
     version: 8, projection: { type: 'globe' },
     sky: { 'sky-color': '#07191e', 'horizon-color': '#93b2b8', 'fog-color': '#1d3a42', 'fog-ground-blend': 0.6, 'horizon-fog-blend': 0.5, 'sky-horizon-blend': 0.8, 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 0.7, 5, 0.35, 7, 0] },
     sources: {
@@ -28,6 +137,7 @@ function style() {
       fauna: { type: 'geojson', data: FC(), promoteId: 'i' }, rose: { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: ROSE } } },
       borders: { type: 'geojson', data: FC() }, resus: { type: 'geojson', data: FC() }, resca: { type: 'geojson', data: FC() },
       terr: { type: 'geojson', data: FC(), promoteId: 'k' }, pts: { type: 'geojson', data: FC(), promoteId: 'k' }, names: { type: 'geojson', data: FC() }, cities: { type: 'geojson', data: FC(), buffer: 64 }, places: { type: 'geojson', data: FC() }, glow: { type: 'geojson', data: FC(), promoteId: 'k' },
+      measure: { type: 'geojson', data: FC() },
       events: { type: 'geojson', data: FC() }, route: { type: 'geojson', data: FC() }, stops: { type: 'geojson', data: FC() }, moves: { type: 'geojson', data: FC() },
     },
     layers: [
@@ -63,13 +173,20 @@ function style() {
       { id: 'fauna', type: 'symbol', source: 'fauna', filter: ['<=', ['get', 'z'], ['zoom']], layout: { 'icon-image': ['get', 'f'], 'icon-size': zi(1.5, 0.5, 4, 0.72, 7, 1), 'icon-padding': 1 }, paint: { 'icon-opacity': 0.72 } },
       { id: 'city', type: 'symbol', source: 'cities', minzoom: 3.6, filter: ['<=', ['get', 'z'], ['zoom']], layout: { 'icon-image': ['step', ['get', 'p'], 'town0', 2e4, 'town1', 3e5, 'town2'], 'text-field': ['get', 'n'], 'text-font': ['BC Sans Map'], 'text-size': ['interpolate', ['linear'], ['zoom'], 4, ['step', ['get', 'p'], 10.5, 2e4, 11, 3e5, 12], 8, ['step', ['get', 'p'], 11.5, 2e4, 13, 3e5, 16]], 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 0.55, 'text-padding': 3, 'icon-padding': 1, 'text-max-width': 9, 'symbol-sort-key': ['-', 0, ['get', 'p']] }, paint: { 'text-color': '#3a372b', 'text-halo-color': 'rgba(243,240,222,.92)', 'text-halo-width': 1.3, 'text-opacity': zi(3.6, 0, 4, 1), 'icon-opacity': zi(3.6, 0, 4, 1) } },
       { id: 'place', type: 'symbol', source: 'places', minzoom: 3.2, filter: ['<=', ['get', 'z'], ['zoom']], layout: { 'icon-image': ['concat', 'p-', ['get', 'k']], 'icon-size': zi(3.4, 0.66, 6, 0.92, 10, 1.15), 'icon-padding': 1, 'text-field': ['step', ['zoom'], '', 5.4, ['get', 'n']], 'text-font': ['BC Sans Map'], 'text-size': zi(5, 11, 9, 13.5), 'text-anchor': 'top', 'text-offset': [0, 0.75], 'text-max-width': 9, 'text-line-height': 1.1, 'text-optional': true, 'text-padding': 2 }, paint: { 'text-color': ['get', 'c'], 'text-halo-color': 'rgba(244,242,230,.9)', 'text-halo-width': 1.3, 'icon-opacity': zi(3.2, 0, 3.6, 1) } },
-      { id: 'label', type: 'symbol', source: 'pts', filter: ['==', ['get', 'k'], ''], layout: { 'text-field': ['get', 'n'], 'text-font': ['BC Sans Bold'], 'text-size': zi(1.6, ['match', ['get', 's'], 3, 11.5, 2, 10.6, 10], 3, ['match', ['get', 's'], 3, 14, 2, 12.4, 11.4], 6, ['match', ['get', 's'], 3, 20, 2, 17, 14.5]), 'text-letter-spacing': 0.03, 'text-max-width': 8, 'text-line-height': 1.12, 'text-padding': 4, 'symbol-sort-key': ['get', 'r'], 'text-variable-anchor': ['center', 'top', 'bottom'], 'text-radial-offset': 0.4 }, paint: { 'text-color': INK, 'text-halo-color': HALO, 'text-halo-width': 1.2, 'text-halo-blur': 0.4 } },
+      { id: 'label', type: 'symbol', source: 'pts', filter: ['==', ['get', 'k'], ''], layout: { 'text-field': ['get', 'n'], 'text-font': ['BC Sans Bold'], 'text-size': labelScale(), 'text-letter-spacing': 0.03, 'text-max-width': 8, 'text-line-height': 1.12, 'text-padding': 4, 'symbol-sort-key': ['get', 'r'], 'text-variable-anchor': ['center', 'top', 'bottom'], 'text-radial-offset': 0.4 }, paint: { 'text-color': INK, 'text-halo-color': HALO, 'text-halo-width': 1.2, 'text-halo-blur': 0.4 } },
       { id: 'ev-d', type: 'circle', source: 'events', layout: { visibility: 'none' }, paint: { 'circle-radius': zi(2, 5, 6, 8), 'circle-color': '#fffbe8', 'circle-stroke-color': ['get', 'c'], 'circle-stroke-width': zi(2, 2.6, 6, 4) } },
       { id: 'ev-n', type: 'symbol', source: 'events', minzoom: 4, layout: { visibility: 'none', 'text-field': ['get', 'y'], 'text-font': ['BC Sans Bold'], 'text-size': 11.5, 'text-offset': [0, 1.1], 'text-anchor': 'top' }, paint: { 'text-color': INK, 'text-halo-color': HALO, 'text-halo-width': 1.5 } },
       { id: 'stop-d', type: 'circle', source: 'stops', paint: { 'circle-radius': ['match', ['get', 'on'], 1, 9, 5], 'circle-color': ['match', ['get', 'on'], 1, '#f2b632', '#fffbe8'], 'circle-stroke-color': INK, 'circle-stroke-width': 2 } },
       { id: 'stop-n', type: 'symbol', source: 'stops', layout: { 'text-field': ['get', 'n'], 'text-font': ['BC Sans Bold'], 'text-size': 13, 'text-anchor': 'left', 'text-offset': [0.9, 0], 'text-optional': true, 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 0.9 }, paint: { 'text-color': INK, 'text-halo-color': HALO, 'text-halo-width': 1.8 } },
+      { id: 'measure-edge', type: 'line', source: 'measure', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-width': 6, 'line-color': '#132c30' } },
+      { id: 'measure-path', type: 'line', source: 'measure', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-width': 3, 'line-color': '#f7c151' } },
+      { id: 'measure-dot', type: 'circle', source: 'measure', filter: ['has', 'i'], paint: { 'circle-radius': 11, 'circle-color': '#132c30', 'circle-stroke-color': '#f7c151', 'circle-stroke-width': 2 } },
+      { id: 'measure-index', type: 'symbol', source: 'measure', filter: ['has', 'i'], layout: { 'text-field': ['get', 'i'], 'text-font': ['BC Sans Bold'], 'text-size': 12, 'text-allow-overlap': true }, paint: { 'text-color': '#fff9e8' } },
     ],
   };
+  const colors = pigments(paper);
+  for (const layer of spec.layers) if (colors[layer.id]) Object.assign(layer.paint, colors[layer.id]);
+  return spec;
 }
 
 /* ---------- barvy území ---------- */
@@ -87,7 +204,7 @@ function terrData() {
   const order = D.terr.slice().sort((a, b) => b.area - a.area);
   order.forEach((T, r) => {
     const ci = S.compare ? S.compare.indexOf(T.n.id) : -1, c = ci === 0 ? '#0f918b' : ci === 1 ? '#b3213d' : colorOf(T.n), d = mix(c, '#0b1c1f', 0.45), big = Math.max(T.box[2] - T.box[0], T.box[3] - T.box[1]);
-    const p = { k: T.k, id: T.n.id, c, d, o: T.kind === 'res' || T.kind === 'moved' ? 0.55 : 0.24 };
+    const p = { k: T.k, id: T.n.id, c, d, night: mix(c, '#e1e9d8', .48), o: T.kind === 'res' || T.kind === 'moved' ? 0.53 : 0.29 };
     polys.push({ type: 'Feature', properties: p, geometry: T.geometry });
     pts.push({ type: 'Feature', properties: { ...p, n: keyName(T.n), r, s: T.area > 6e5 ? 3 : T.area > 9e4 ? 2 : 1, dot: big < 2.2 ? 1 : 0 }, geometry: { type: 'Point', coordinates: T.center } });
   });
@@ -211,11 +328,12 @@ function quiet() {
 /* ---------- vrstvy ---------- */
 const lazy = {};
 async function need(src, url, conv) { if (lazy[src]) return true; try { const d = await getJson(url); map.getSource(src).setData(conv ? conv(d) : d); lazy[src] = 1; return true; } catch (e) { emit('toast', t('layerFail')); return false; } }
-const GROUP = { names: [], geo: ['n-sea', 'n-land'], events: ['ev-d', 'ev-n'], borders: ['borders'], cities: ['city'], places: ['place'], resus: ['resus-f', 'resus-l'], resca: ['resca-f', 'resca-l'], relief: ['relief', 'hills'], fauna: ['fauna'] };
+const GROUP = { large: [], names: [], geo: ['n-sea', 'n-land'], events: ['ev-d', 'ev-n'], borders: ['borders'], cities: ['city'], places: ['place'], resus: ['resus-f', 'resus-l'], resca: ['resca-f', 'resca-l'], relief: ['relief', 'hills'], fauna: ['fauna'] };
 export const layerOn = (k) => layersOn[k];
 export async function setLayer(k, v) {
   layersOn[k] = v; if (KEEP.includes(k)) store.set('layers', Object.fromEntries(KEEP.filter((x) => x !== 'relief' || !noRelief).map((x) => [x, layersOn[x]])));
   if (!map) return;
+  if (k === 'large') { map.setLayoutProperty('label', 'text-size', labelScale()); return; }
   if (k === 'd3') { set3d(v); return; }
   if (v && k === 'borders') await need('borders', 'data/base/borders.geojson');
   if (v && k === 'resus') await need('resus', 'data/reservations-us.geojson');
@@ -267,6 +385,7 @@ export const marker = (el, p, o = {}) => new M.Marker({ element: el, ...o }).set
 export async function initMap() {
   await Promise.all([document.fonts.load('20px "BC Sans Bold"', 'Čřá A ᐃ'), document.fonts.load('16px "BC Sans Italic"', 'Čřá A'), document.fonts.load('16px "BC Sans Map"', 'Čřá A')]).catch(() => {});
   if (noRelief) layersOn.relief = false;                 // rychlé zkoušení bez výškových dat
+  document.body.dataset.paper = paper;
   const st = style();
   if (!layersOn.relief) st.layers.forEach((l) => { if (GROUP.relief.includes(l.id)) l.layout = { visibility: 'none' }; });
   try {
@@ -290,7 +409,7 @@ export async function initMap() {
   const setHov = (k) => { if (hov === k) return; for (const source of ['terr', 'glow']) { if (hov) map.setFeatureState({ source, id: hov }, { h: false }); if (k) map.setFeatureState({ source, id: k }, { h: true }); } hov = k; };
   if (matchMedia('(hover: hover)').matches) {
     map.on('mousemove', (e) => {
-      if (quizHide) { map.getCanvas().style.cursor = 'crosshair'; tip.hidden = true; return; }
+      if (quizHide || measuring()) { setHov(null); map.getCanvas().style.cursor = 'crosshair'; tip.hidden = true; return; }
       const ev = layersOn.events ? map.queryRenderedFeatures(e.point, { layers: ['ev-d'] })[0] : null;
       const x0 = ev ? null : spotAt(e.point), T = ev || x0 ? null : terrAt(e.point).sort((a, b) => a.area - b.area)[0];
       setHov(T ? T.k : null); map.getCanvas().style.cursor = T || ev || x0 ? 'pointer' : '';
@@ -305,6 +424,11 @@ export async function initMap() {
   map.on('click', (e) => {
     tip.hidden = true;
     const p = [e.lngLat.lng, e.lngLat.lat];
+    if (measuring()) {
+      if (map.project(e.lngLat).dist(e.point) > 5) return;
+      if (!p.every(Number.isFinite) || (pathPoints.length && dist(pathPoints.at(-1), p) < .001)) return;
+      pathPoints.push(p); measureDraw(); return;
+    }
     if (quizHide) { emit('quizclick', p); return; }
     if (layersOn.events) { const f = map.queryRenderedFeatures([[e.point.x - 8, e.point.y - 8], [e.point.x + 8, e.point.y + 8]], { layers: ['ev-d'] })[0]; if (f) { emit('event', f.properties.i); return; } }
     const sp = spotAt(e.point);

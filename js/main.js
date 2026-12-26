@@ -34,7 +34,7 @@ function chrome() {
   $('searchbtn').setAttribute('aria-label', t('searchPh'));
   $('searchbtn').innerHTML = `${icon('search')}<span>${esc(t('searchPh'))}</span><kbd aria-hidden="true">/</kbd>`;
   $('modes').innerHTML = [['home', 'modeHome', 'modeHomeTip'], ['today', 'modeToday', 'modeTodayTip'], ['time', 'modeTime', 'modeTime']].map(([k, l, tip]) => `<button type="button" data-mode="${k}" aria-pressed="${S.mode === k}" title="${esc(t(tip))}">${esc(t(l))}</button>`).join('');
-  $('tools').innerHTML = [['mapset', 'layers', 'mapH'], ['random', 'eagle', 'random'], ['whole', 'home', 'whole'], ['in', 'plus', 'zoomIn'], ['out', 'minus', 'zoomOut']].map(([a, i, l]) => `<button type="button" data-tool="${a}" title="${esc(t(l))}" aria-label="${esc(t(l))}">${i === 'eagle' ? eagleMark() : icon(i)}</button>`).join('');
+  $('tools').innerHTML = [['mapset', 'layers', 'mapH'], ['measure', 'ruler', 'measure'], ['random', 'eagle', 'random'], ['whole', 'home', 'whole'], ['in', 'plus', 'zoomIn'], ['out', 'minus', 'zoomOut']].map(([a, i, l]) => `<button type="button" data-tool="${a}" title="${esc(t(l))}" aria-label="${esc(t(l))}">${i === 'eagle' ? eagleMark() : icon(i)}</button>`).join('');
   $('setbtn').innerHTML = icon('settings'); $('setbtn').setAttribute('aria-label', t('settingsH'));
   $('attr').textContent = t('attr'); $('p-back').setAttribute('aria-label', t('back')); $('p-close').setAttribute('aria-label', t('close')); $('p-close').title = t('close'); $('p-back').title = t('back');
   $('intro-sub').textContent = t('tagline');
@@ -56,10 +56,16 @@ export function toast(m, ms = 4200) { const el = $('toast'); el.textContent = m;
 on('toast', toast);
 
 /* ---------- nastavení mapy (v panelu, aby byla mapa vidět) ---------- */
-addView('mapset', () => ({ title: t('mapH'), html: `<div class="body top"><h2 class="big">${esc(t('mapH'))}</h2>
+addView('mapset', () => ({ title: t('mapH'), html: `<div class="body top">
+  <h2 class="big">${esc(t('mapH'))}</h2>
+  <div class="papers" role="group" aria-label="${esc(t('baseMap'))}">${map.papers.map(id =>
+    `<button type="button" data-paper="${id}" aria-pressed="${map.paper === id}">
+      <span class="sample" aria-hidden="true">${icon('check')}</span>${esc(t(id))}</button>`).join('')}</div>
+  <button type="button" class="measure-start" data-measure="start">${icon('ruler')}${esc(t('measure'))}${icon('next')}</button>
+  <div class="map-options">${swRow('l:d3', t('l3d'), map.layerOn('d3'))}${swRow('l:large', t('labelSize'), map.layerOn('large'))}</div>
   <section class="sec"><h3>${esc(t('colorH'))}</h3><div class="seg wide">${[['region', 'cRegion'], ['family', 'cFamily'], ['eco', 'cEco']].map(([k, l]) => `<button type="button" data-color="${k}" aria-pressed="${S.colorBy === k}">${esc(t(l))}</button>`).join('')}</div>
   <div class="lg">${S.colorBy === 'region' ? Object.values(D.regions).map((r) => `<span><i style="background:${map.mute(PIGMENT[r.id].c)}"></i>${esc(L(r.name))}</span>`).join('') : S.colorBy === 'family' ? Object.values(D.families).map((f) => `<span><i style="background:${map.mute(f.color)}"></i>${esc(L(f.name))}</span>`).join('') : ECO.map((e) => `<span><i style="background:${map.mute(ECOLOR[e])}"></i>${esc(t('eco_' + e))}</span>`).join('')}</div></section>
-  <section class="sec"><h3>${esc(t('showH'))}</h3>${[['names', 'lNames'], ['own', 'lOwn'], ['events', 'lEvents'], ['ancient', 'lAncient'], ['places', 'lPlaces'], ['cities', 'lCities'], ['fauna', 'lFauna'], ['borders', 'lBorders'], ['resus', 'lResUs'], ['resca', 'lResCa'], ['geo', 'lGeo'], ['relief', 'lRelief'], ['d3', 'l3d']].map(([k, l]) => swRow('l:' + k, t(l), k === 'own' ? S.ownNames : k === 'ancient' ? S.ancient : map.layerOn(k))).join('')}</section></div>` }));
+  <section class="sec"><h3>${esc(t('showH'))}</h3>${[['names', 'lNames'], ['own', 'lOwn'], ['events', 'lEvents'], ['ancient', 'lAncient'], ['places', 'lPlaces'], ['cities', 'lCities'], ['fauna', 'lFauna'], ['borders', 'lBorders'], ['resus', 'lResUs'], ['resca', 'lResCa'], ['geo', 'lGeo'], ['relief', 'lRelief']].map(([k, l]) => swRow('l:' + k, t(l), k === 'own' ? S.ownNames : k === 'ancient' ? S.ancient : map.layerOn(k))).join('')}</section></div>` }));
 
 /* ---------- klepnutí ---------- */
 function openNation(id, o = {}) {
@@ -126,7 +132,7 @@ document.addEventListener('click', (e) => {
   if (d.act) return ACT[d.act](d.arg);
   if (d.tab) { const c = current(); if (c && c.name === d.tab && isPhone()) return close(); if (d.tab === 'nations') S.filter.q = ''; endQuiz(); endStory(); map.pin(null); S.sel = null; S.overlap = null; if (S.compare) { S.compare = null; map.redraw(); } return open(d.tab, null, { root: true }); }
   if (d.mode) { if (quizOn()) { endQuiz(); close(); } setMode(d.mode); if (d.mode === 'time' && isPhone()) close(); if (d.mode === 'today') { map.setLayer('resus', true); map.setLayer('resca', true); } else if (d.mode === 'home') { map.setLayer('resus', false); map.setLayer('resca', false); } if (S.sel) map.showNation(nation(S.sel)); return; }
-  if (d.tool) { if (d.tool === 'mapset') return current() && current().name === 'mapset' ? back() : route('mapset'); if (d.tool === 'random') return ACT.random(); if (d.tool === 'whole') return map.goHome(); return map.zoomBy(d.tool === 'in' ? 0.8 : -0.8); }
+  if (d.tool) { if (d.tool === 'measure') return startMeasure(); if (d.tool === 'mapset') return current() && current().name === 'mapset' ? back() : route('mapset'); if (d.tool === 'random') return ACT.random(); if (d.tool === 'whole') return map.goHome(); return map.zoomBy(d.tool === 'in' ? 0.8 : -0.8); }
   if (d.filter) { setFilter(d.filter, d.v); route('nations'); frameFilter(); return; }
   if (d.only) { setFilter(d.only, d.v); frameFilter(); emit('changed'); if (isPhone()) setDetent('mini'); toast(t('nN', D.nations.filter((n) => n[d.only] === d.v).length)); return; }
   if (d.step) { const n = nation(S.sel); return terr((S.terr ?? n.main[n.main.length - 1]) + +d.step); }
@@ -134,6 +140,17 @@ document.addEventListener('click', (e) => {
   if (d.jump) { const el = document.getElementById(d.jump), v = $('view'); if (el) { if (isPhone()) setDetent('full'); v.scrollTo({ top: el.getBoundingClientRect().top - v.getBoundingClientRect().top + v.scrollTop - 126, behavior: calm() ? 'instant' : 'smooth' }); } return; }
   if (d.photo) return photo(d.photo);
   if (d.lang) return setLang(d.lang);
+  if (d.paper) {
+    map.changePaper(d.paper);
+    for (const choice of b.parentElement.children) choice.setAttribute('aria-pressed', choice === b);
+    return;
+  }
+  if (d.measure) {
+    if (d.measure === 'start') startMeasure();
+    else if (d.measure === 'end') { focusMap(false); $('focus-map').focus(); }
+    else map.measure(d.measure);
+    return;
+  }
   if (d.color) { S.colorBy = d.color; store.set('colorBy', d.color); map.redraw(); return rerender(); }
   if (d.st != null) return gotoStep(d.st);
   if (d.quiz) return startQuiz(d.quiz); if (d.ans) return answer(d.ans); if (d.day) return answerDay(d.day);
@@ -152,7 +169,35 @@ function focusButton() {
   b.innerHTML = icon(active ? 'shrink' : 'expand');
   b.title = t(active ? 'leaveFocus' : 'focusMap'); b.setAttribute('aria-label', b.title);
 }
+function startMeasure() {
+  if (!map.map?._nlReady || quizOn() || flying) return;
+  if (!$('ruler')) $('atlas').insertAdjacentHTML('beforeend', '<div id="ruler" hidden></div>');
+  if (current()) close();
+  focusMap(true);
+  document.body.classList.add('measuring');
+  const bar = $('ruler');
+  bar.innerHTML = `<div role="status"><small>${esc(t('rulerTitle'))}</small><b></b></div>
+    <button type="button" data-measure="undo" aria-label="${esc(t('undoPoint'))}" title="${esc(t('undoPoint'))}">${icon('undo')}</button>
+    <button type="button" data-measure="clear" aria-label="${esc(t('clearLine'))}" title="${esc(t('clearLine'))}">${icon('resetLine')}</button>
+    <button type="button" data-measure="end" aria-label="${esc(t('endMeasure'))}" title="${esc(t('endMeasure'))}">${icon('close')}</button>`;
+  bar.hidden = false;
+  map.measure('start');
+  bar.querySelector('[data-measure="end"]').focus({ preventScroll: true });
+}
+on('distance', (count, km) => {
+  const box = $('ruler');
+  if (box.hidden) return;
+  const format = (v, unit) => v.toLocaleString(S.lang === 'cs' ? 'cs-CZ' : 'en-US', { maximumFractionDigits: v < 1 ? 3 : v < 100 ? 1 : 0 }) + ' ' + unit;
+  box.querySelector('b').textContent = count < 2 ? t(count ? 'secondPoint' : 'firstPoint') :
+    S.lang === 'cs' ? format(km, 'km') : format(km / 1.609344, 'mi') + ' · ' + format(km, 'km');
+  for (const b of box.querySelectorAll('button:not([data-measure="end"])')) b.disabled = !count;
+});
+
 function focusMap(active) {
+  if (!active && map.measuring()) {
+    $('ruler').hidden = true; document.body.classList.remove('measuring');
+    map.measure('end');
+  }
   document.body.classList.toggle('map-only', active);
   focusButton(); layout();
 }
@@ -167,6 +212,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && document.body.classList.contains('map-only')) {
     e.stopImmediatePropagation(); focusMap(false); $('focus-map').focus();
   }
+  if (map.measuring() && e.key === 'Backspace') { e.preventDefault(); map.measure('undo'); return; }
   if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey || e.target.matches('input,select,textarea') ||
     $('atlas').inert || $('zoom').open || quizOn() || flying) return;
   e.preventDefault(); restoreMap(); $('searchbtn').click();
