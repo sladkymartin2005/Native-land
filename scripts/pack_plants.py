@@ -19,6 +19,8 @@ for f in sorted(glob.glob(S + '/*.npz')):
     if only and n not in only: continue
     z = np.load(f); A = z['a'].astype('float32'); L = z['s'].astype('float32'); a = np.clip(A[..., 3:], 0, 1); rgb = A[..., :3] / np.maximum(a, 1e-3) * (a > .004); s = L / np.maximum(a, 1e-3) * (a > .004)
     rgb = rgb * np.array(next((v for p, v in TONE.items() if n.startswith(p)), (1, 1, 1)), 'float32')
+    if n.startswith('paint'):                               # kastileja: šarlatová do oranžova, ne čistá počítačová červená
+        r_ = rgb[..., :1]; m = np.clip((r_ - 1.8 * rgb[..., 1:2]) / np.maximum(r_, 1e-3), 0, 1); rgb = rgb * (1 - m * np.array([.10, 0, 0], 'float32')) + m * r_ * np.array([0, .072, .026], 'float32')
     h, w = a.shape[:2]; k = min(1, 1400 / h, 1700 / w)      # plné rozlišení i pro velký monitor; telefon si obrázek při načítání zmenší (js/camp.js)
     lum = rgb.mean(2, keepdims=True); q = np.clip(s / np.maximum(lum, .004), 0, 4)
     rgb, q = spread(np.clip(rgb, 0, 1.5), a), spread(q, a)

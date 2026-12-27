@@ -33,7 +33,7 @@ vec3 undo(vec3 c){c=min(pow(c,vec3(2.2)),vec3(.976));return c/(1.-c);}
 vec3 skyAt(vec3 r){float el=degrees(asin(clamp(r.y,-1.,1.))),u=fract(atan(r.x,-r.z)/6.2831853+turn);
   vec3 a=undo(textureLod(dome,vec2(u,.5+el/180.),0.).rgb);
   if(el>-3.9&&el<30.)a=mix(a,undo(textureLod(pano,vec2(u,(el+4.)/34.),0.).rgb),smoothstep(30.,26.,el));a=mix(a,vec3(1.13,1.06,1.)*dot(a,vec3(.3,.4,.3))*1.3,glow*exp(-max(el,0.)*.15));return a+air*(.35+.65*exp(-max(el,0.)*.035));}
-vec3 hazeAt(vec3 e){vec3 a=vec3(0.);for(int i=0;i<6;i++){float t=(float(i)-2.5)*.075;a+=skyAt(normalize(vec3(e.x*cos(t)+e.z*sin(t),e.y+.012*float(i),e.z*cos(t)-e.x*sin(t))));}return a/6.;}`;
+uniform sampler2D mist;vec3 hazeAt(vec3 e){return textureLod(mist,vec2(atan(e.x,-e.z)/6.2831853+.5,clamp(asin(clamp(e.y,0.,1.))/.4,.02,.98)),0.).rgb;}`;
 
 /* noc: obloha jen ze světla hvězd a měsíce; hvězdy a Mléčná dráha se kreslí zvlášť */
 const SKY_NIGHT = `
@@ -155,7 +155,13 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
   tex.pan = night ? tex.milkyway : tex['pan-' + d.sky.k]; tex.dome = night ? tex.milkyway : tex['sky-' + d.sky.k];
   for (const t of [tex.pan, tex.dome, ...belts.map((k) => tex[k + '-' + far[k][0]])]) { t.generateMipmaps = false; t.minFilter = T.LinearFilter; }
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(50, 1, .12, 900); camera.position.y = eye;
-  const skyU = { pano: { value: tex.pan }, dome: { value: tex.dome }, turn: { value: d.sky.turn }, air: { value: V(...(d.sky.air ?? [0, 0, 0])) }, moon: { value: V(0, 1, 0) }, glow: { value: d.sky.glow ?? { desert: .78, mount: .5, plains: .45, hills: .4, tropic: .4, forest: .25 }[d.sky.k] ?? 0 } };   // glow = světlý opar nízko nad obzorem
+  const skyU = { pano: { value: tex.pan }, dome: { value: tex.dome }, turn: { value: d.sky.turn }, air: { value: V(...(d.sky.air ?? [0, 0, 0])) }, moon: { value: V(0, 1, 0) }, mist: { value: null }, glow: { value: d.sky.glow ?? { desert: .78, mount: .5, plains: .45, hills: .4, tropic: .4, forest: .25 }[d.sky.k] ?? 0 } };   // glow = světlý opar nízko nad obzorem
+  /* barva oparu dokola: obloha nízko nad obzorem, předem a hladce rozostřená, takže v mlze nejsou pruhy z mraků */
+  if (!night) {
+    const o = keep(new T.WebGLRenderTarget(256, 16, { type: T.HalfFloatType, depthBuffer: false, wrapS: T.RepeatWrapping })), m = new T.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: skyU, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
+      fragmentShader: `varying vec2 u;${SKY}void main(){vec3 a=vec3(0.);float w=0.;for(int i=0;i<41;i++)for(int j=0;j<4;j++){float t=(float(i)-20.)*.018,k=exp(-t*t*16.),A=(u.x-.5)*6.2831853+t,e=u.y*.4+.004+float(j)*.018;a+=k*min(skyAt(vec3(sin(A)*cos(e),sin(e),-cos(A)*cos(e))),vec3(12.));w+=k;}gl_FragColor=vec4(a/w,1.);}` });
+    const q = new T.Mesh(new T.PlaneGeometry(2, 2), m), room = new T.Scene(); q.frustumCulled = false; room.add(q); renderer.setRenderTarget(o); renderer.render(room, new T.OrthographicCamera(-1, 1, 1, -1, 0, 1)); renderer.setRenderTarget(null); q.geometry.dispose(); m.dispose(); skyU.mist.value = o.texture;
+  }
 
   const geo = (o, index) => { const g = new T.BufferGeometry(); for (const k in o) g.setAttribute(k, new T.Float32BufferAttribute(o[k][0], o[k][1])); if (index) g.setIndex(index); return g; };
   let comet = null, stars = null;
@@ -223,7 +229,9 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
           float h=(el-lim.x)/(lim.y-lim.x);if(h>1.)discard;vec2 px=1./vec2(textureSize(map,0)),at=vec2(u,max(h,.002));vec4 c=textureLod(map,at,0.);if(c.a<.004)discard;
           if(c.a<.985){vec4 b=textureLod(map,at-vec2(0.,2.5*px.y),0.);if(b.a>c.a)c.rgb=b.rgb;}vec3 k=undo(c.rgb);          // hřeben bez tmavé linky: barvu má ze svahu pod sebou
           ${d.time === 'dusk' || d.time === 'dawn' ? `{vec3 m=vec3(0.);float w=0.;for(int i=0;i<8;i++){float a=float(i)*.785+.3;vec4 t=textureLod(map,at+vec2(cos(a),sin(a)*.8-.25)*px*(i%2==0?20.:9.),0.);t.a*=step(.98,t.a);m+=undo(t.rgb)*t.a;w+=t.a;}
-          if(w>.5){m/=w;float l=dot(m,vec3(.3,.6,.1)),q=dot(k,vec3(.3,.6,.1));k*=clamp(1.+${k === 'far' ? '1.4' : '.7'}*(q-l)/(l+.02),.45,1.8);}k*=${k === 'far' ? 'vec3(.74,.72,.77)' : 'vec3(.9)'};}` : ''}${night ? 'k=mix(k,vec3(dot(k,vec3(.32,.55,.13))),.80);' : ''}k*=tone;float e0=degrees(asin(clamp(r.y,-1.,1.)));
+          if(w>.5){m/=w;float l=dot(m,vec3(.3,.6,.1)),q=dot(k,vec3(.3,.6,.1));k*=clamp(1.+${k === 'far' ? '1.4' : '.7'}*(q-l)/(l+.02),.45,1.8);}k*=${k === 'far' ? 'vec3(.74,.72,.77)' : 'vec3(.9)'};
+          float back=smoothstep(.45,.97,dot(normalize(r.xz),normalize(vec2(${L.x.toFixed(4)},${L.z.toFixed(4)}))));          // proti slunci je hora tmavší než obloha za ní
+          k*=mix(1.,${k === 'far' ? '.60' : '.72'},back);k=mix(k,vec3(dot(k,vec3(.3,.6,.1)))*vec3(1.16,.94,.92),.35*back);}` : ''}${night ? 'k=mix(k,vec3(dot(k,vec3(.32,.55,.13))),.80);' : ''}k*=tone;float e0=degrees(asin(clamp(r.y,-1.,1.)));
           vec2 q=vec2(u*${k === 'far' ? '34.' : '22.'}-clock*${k === 'far' ? '.010' : '.022'},el*${k === 'far' ? '.42' : '.8'});k*=1.-(.12+.30*cover)*smoothstep(.45,.72,.66*vnoise(q)+.34*vnoise(q*2.7+4.));
           float fog_=${(d.valley ?? .4).toFixed(2)}*smoothstep(${k === 'far' ? '3.4' : '2.3'},-.2,e0)*(.30+.9*vnoise(vec2(u*${k === 'far' ? '16.' : '24.'}-clock*.008,e0*.9+clock*.006)));k=mix(k,hazeAt(normalize(vec3(r.x,max(r.y,.03),r.z))),min(fog_,.85));
           gl_FragColor=vec4(k,c.a);}` }));
@@ -490,7 +498,9 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
     const look = { snow: { roughness: .75 }, planks: { roughness: .82 }, birch: { roughness: .7 }, skin: { roughness: .85 } }, bumpy = { slab: 1.7, thatch: 1.8, clay: .8, birch: .8, skin: 1.2, snow: .7, cliff: 1.6, stones: 1.7 };
     for (const [k, b] of Object.entries(kit.bags)) {
       const g = geo({ position: [b.p, 3], normal: [b.n, 3], uv: [b.u, 2], color: [b.c, 3] }, b.i);
-      if (k === 'dark' || k === 'ice') { const m = keep(new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { clock }, vertexShader: 'attribute vec3 color;varying vec3 c;varying float s;void main(){c=color;s=position.x+position.z;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 c;varying float s;uniform float clock;void main(){float f=.8+.2*sin(clock*9.1+s*3.)*sin(clock*5.3+2.);gl_FragColor=vec4(c*mix(1.,f*2.2,smoothstep(.02,.2,c.r))' + (night ? k === 'ice' ? '*vec3(.34,.19,.075)' : '*vec3(.75,.62,.5)' : '') + ',1.);}' })); add(g, m, false, false); continue; }
+      // okénko z čirého ledu: namodralé, lesklé, zevnitř slabě prosvítá tuková lampa
+      if (k === 'ice') { add(g, tune(std({ map: tex.snow, side: T.DoubleSide, roughness: .16, color: new T.Color(...(night ? [.62, .66, .60] : [1.35, 1.75, 2.05])), emissive: new T.Color(...(night ? [.15, .062, .014] : d.time ? [.17, .075, .022] : [.035, .018, .006])) }), { pars: NOISE, color: 'diffuseColor.rgb*=.72+.5*fbm(vW.xy*7.+vW.z*5.);' })); continue; }
+      if (k === 'dark') { const m = keep(new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { clock }, vertexShader: 'attribute vec3 color;varying vec3 c;varying float s;void main(){c=color;s=position.x+position.z;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 c;varying float s;uniform float clock;void main(){float f=.8+.2*sin(clock*9.1+s*3.)*sin(clock*5.3+2.);gl_FragColor=vec4(c*mix(1.,f*2.2,smoothstep(.02,.2,c.r))' + (night ? '*vec3(.75,.62,.5)' : '') + ',1.);}' })); add(g, m, false, false); continue; }
       if (k === 'flesh') { add(g, tune(std({ vertexColors: true, side: T.DoubleSide, roughness: .7 }), { through: d.time ? .10 : .26 })); continue; }
       if (k === 'straw') { const m = tune(std({ map: tex.grass, vertexColors: true, side: T.DoubleSide, alphaTest: .34, roughness: .95 }), { flat: true, through: .12, pars: NOISE, color: 'diffuseColor.rgb*=.78+.5*fbm(vW.xz*1.3+vW.y*2.);' }); m.alphaToCoverage = true; const o = add(g, m, true); o.castShadow = !lite; continue; }
       const f = SKIN[k] ?? k, n = (bumpy[k] ?? 1.3).toFixed(2);
