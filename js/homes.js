@@ -8,7 +8,7 @@ const pow = (v, e) => sign(v) * abs(v) ** e;
 function evenly(fn, a, b, n = 400) { const T = [], S = [0], Q = Math.round((b - a) / (PI / 2)); let q; for (let i = 0; i <= n; i++) { const g = i / n * Q, e = min(Q - 1, floor(g)), r = g - e, t = a + (e + (r < .5 ? .5 * (2 * r) ** 4 : 1 - .5 * (2 - 2 * r) ** 4)) * PI / 2, p = fn(t); T.push(t); if (i) S.push(S[i - 1] + Math.hypot(p[0] - q[0], p[1] - q[1])); q = p; } return (u) => { const w = floor(u), s = (u - w) * S[n]; let l = 0, h = n; while (h - l > 1) { const m = (l + h) >> 1; S[m] <= s ? l = m : h = m; } return mix(T[l], T[h], (s - S[l]) / max(1e-6, S[h] - S[l])) + w * (b - a); }; }
 
 export function homes({ V, R, rand, height, tipi, lite }) {
-  const bags = {}, smoke = [], mark = [];                          // mark = půdorysy: kudy nesmí tráva a kde je ušlapáno
+  const bags = {}, smoke = [], mark = [], turf = [];                          // mark = půdorysy: kudy nesmí tráva a kde je ušlapáno
   const bag = (k) => bags[k] ??= { p: [], n: [], u: [], c: [], i: [] };
   const grey = (t) => Array.isArray(t) ? t : [t, t, t];
   /* plocha daná funkcí fn(u,v) → bod; m = metrů textury na jednotku */
@@ -120,7 +120,8 @@ export function homes({ V, R, rand, height, tipi, lite }) {
     /* plochá hliněná mohyla se schody z klád */
     mound(x, z, w, face, warm, { L = w * 1.2, H = 4, cover = 'green' } = {}) {
       const f = frame(x, z, face), O = (t, k) => [pow(cos(t), .28) * (L / 2 + k), pow(sin(t), .28) * (w / 2 + k)], S = (u, v) => { const [a, b] = O(-u * TAU, H * 1.15 * (1 - v)); return f.at(a, v * H - .15 + .06 * sin(u * 40 + v * 9), b); };
-      sheet(cover, 120, 12, S, { wrap: true, size: 2.4, tone: [.85, .8, .6] }); shag(S, 14, ceil((L + w) * 9), .42, { tone: [.62, .98, .42], out: 1.5, lie: -.3, vary: .35, wide: 1.2 }); sheet('soil', 16, 16, (u, v) => { const p = (q) => clamp((q - .5) * 2, -1, 1); return f.at(p(u) * L * .51, H - .12, -p(v) * w * .51); }, { size: 2.6 });
+sheet(cover, 120, 12, S, { wrap: true, size: 2.4, plan: true, tone: [.62, .66, .42] }); turf.push({ x, z, y: f.at(0, 0, 0).y, face, L, w, H });          // stébla na stráni vysází js/camp.js
+      sheet('soil', 16, 16, (u, v) => { const p = (q) => clamp((q - .5) * 2, -1, 1); return f.at(p(u) * L * .51, H - .12, -p(v) * w * .51); }, { size: 2.6 });
       const n = ceil(H / .24); for (let i = 0; i < n; i++) { const v = (i + .5) / n; rod('bark', [f.at(-1.3, v * H - .05, w / 2 + H * 1.15 * (1 - v) + .05), f.at(1.3, v * H - .05, w / 2 + H * 1.15 * (1 - v) + .05)], .13, .12, [.85, .74, .6], 7, 1.2); }
       mark.push([x, z, L / 2 + H * 1.2, w / 2 + H * 1.2, face]);
     },
@@ -271,7 +272,7 @@ export function homes({ V, R, rand, height, tipi, lite }) {
         const C = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].map((v) => V(...v).multiplyScalar(k * Q(.7, 1.3)).applyAxisAngle(V(0, 1, 0), a * 3));
         for (const [e, f, g] of [[0, 2, 4], [4, 2, 1], [1, 2, 5], [5, 2, 0], [4, 3, 0], [1, 3, 4], [5, 3, 1], [0, 3, 5]]) { const m = C[f].clone().sub(C[e]).cross(C[g].clone().sub(C[e])).normalize(); if (m.dot(C[e]) < 0) m.negate(); const w = b.p.length / 3; for (const v of [e, f, g]) put(c.clone().add(C[v]), m, a + C[v].x, r + C[v].y + C[v].z, [1, hot, up * max(0, m.y)]); b.i.push(w, w + 1, w + 2); }
       }
-      mark.push([x, z, .62, .62, 0]); this.wood(side > 0 ? x + 2.1 : x - 2.8, z, 0); smoke.push([V(x, y + .75, z), .55, 1]);
+      mark.push([x, z, .62, .62, 0]); this.wood(side > 0 ? x + 2.1 : x - 2.8, z, 0); smoke.push([V(x, y + .42, z), .55, 1]);
     },
     wood(x, z, t, n = 16) { const f = frame(x, z, t); for (let i = 0; i < n; i++) { const h = floor(i / 6), k = i % 6; pole(f.at(k * .13 + h * .06, .07 + h * .12, -.5 + R(-.1, .1)), f.at(k * .13 + h * .06 + R(-.05, .05), .07 + h * .12, .5 + R(-.1, .1)), R(.04, .065), .045, 1.25); } },
     /* sušák: maso, ryby nebo kukuřice */
@@ -316,5 +317,5 @@ export function homes({ V, R, rand, height, tipi, lite }) {
     wall(pts, h = .7, w = .45, k = 'stones', tint = 1) { for (let i = 0; i < pts.length - 1; i++) { const [a, b] = [pts[i], pts[i + 1]], n = max(2, ceil(Math.hypot(a[0] - b[0], a[1] - b[1]) * 1.5)), D = V(b[0] - a[0], 0, b[1] - a[1]).normalize(), N = V(-D.z, 0, D.x), P = [[w / 2, -.2], [w / 2 * .92, h * .5], [w / 2 * .8, h], [-w / 2 * .8, h], [-w / 2 * .92, h * .5], [-w / 2, -.2]]; sheet(k, n, 5, (u, v) => { const [o, y] = P[Math.round(v * 5)], x = mix(a[0], b[0], u), z = mix(a[1], b[1], u); return V(x + N.x * (o + .03 * sin(u * 70)), height(x, z) + y + .06 * sin(u * 37 + i), z + N.z * (o + .03 * sin(u * 70))); }, { size: 1.15, tone: tint, flip: true }); } },
     log(x, z, t, L = 3.4, r = .22) { const f = frame(x, z, t); rod('bark', step(8).map((q) => f.at((q - .5) * L, r * .75 + .03 * sin(q * 9), .05 * sin(q * 5))), r, r * .8, [.85, .76, .66], 12, 1.4); mark.push([x, z, L * .5, r * 1.4, t]); },
   };
-  return { build, props, bags, smoke, mark, pole, sheet, rod, shag };
+  return { build, props, bags, smoke, mark, turf, pole, sheet, rod, shag };
 }

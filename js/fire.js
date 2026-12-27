@@ -63,6 +63,32 @@ export function hearth(T, { scene, add, tune, std, keep, geo, coal, spots, sheet
   const haze = (camera) => spots.forEach(([x, y, z], i) => { e.set(x, y, z); g.copy(e).applyMatrix4(camera.matrixWorldInverse); if (g.z > -1) { hot[i].w = 0; return; } const far = -g.z; e.project(camera); hot[i].set(e.x * .5 + .5, e.y * .5 + .5, .5 / (far * Math.tan(camera.fov * PI / 360)), far); });
   return { flicker, haze, hot, spots };
 }
+/* kouř: spodní část jsou snímky ze simulace (scripts/fire/smoke.py), výš na ně navazují rozplývající se obláčky, které unáší vítr */
+export function smoke(T, { scene, keep, from, sheet, book, NOISE, WIND, clock, light, amb, ember, lite, rand }) {
+  const n = from.length, f = (v) => (+v).toFixed(5), { cols, rows, n: N, w, h, fps, rise } = book, SIZE = 1.7, per = lite ? 18 : 28, count = n * (per + 1);
+  const g = new T.InstancedBufferGeometry(), a = new Float32Array(count * 4), b = new Float32Array(count * 4);
+  for (let i = 0; i < count; i++) { const [p, k, open] = from[Math.floor(i / (per + 1))], j = i % (per + 1); a.set([p.x, p.y, p.z, k + (open ? 10 : 0)], i * 4); b.set([(j + .5 * rand()) / per, rand(), rand(), j === per ? 2 : rand()], i * 4); }      // poslední kus každého kouře = list se snímky
+  g.setAttribute('position', new T.Float32BufferAttribute([-.5, -.5, 0, .5, -.5, 0, -.5, .5, 0, .5, .5, 0], 3)); g.setIndex([0, 1, 2, 2, 1, 3]); g.instanceCount = count; g.setAttribute('from', new T.InstancedBufferAttribute(a, 4)); g.setAttribute('seed', new T.InstancedBufferAttribute(b, 4));
+  const o = new T.Mesh(g, keep(new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.NormalBlending, premultipliedAlpha: true, side: T.DoubleSide, uniforms: { clock, map: { value: sheet }, light: { value: light }, amb: { value: amb } }, vertexShader: `
+    attribute vec4 seed,from;uniform float clock;varying vec2 q;varying float t,k,lit,s;flat varying vec4 fr;${WIND}
+    vec3 drift(float h,float g){float t=pow(h/7.5,1.163);return vec3(5.5*pow(t,1.35)*(.55+.85*g),0.,1.6*t*t*(.4+1.1*g));}                    // kam vítr odnesl kouř ve výšce h
+    void main(){
+      lit=step(9.,from.w);k=from.w-10.*lit;q=position.xy;s=seed.y*9.;vec3 rx=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),ry=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);
+      if(seed.w>1.5){
+        float y=mod(clock*${f(fps * .85)}+seed.y*${N}.,${N}.);fr=vec4(min(floor(y),${N - 1}.),mod(floor(y)+1.,${N}.),fract(y),1.);float up=(position.y+.5)*${f(h * SIZE)};t=up/7.5;
+        vec3 side=normalize(vec3(rx.x,0.,rx.z)),c=from.xyz+vec3(0.,up*(1.04-.14*gust(from.xz)),0.)+drift(up,gust(from.xz+vec2(up*1.2,up*.4)))+side*position.x*${f(w * SIZE)}*(seed.z>.5?1.:-1.);gl_Position=projectionMatrix*viewMatrix*vec4(c,1.);return;}
+      fr=vec4(0.);t=fract(clock*.062+seed.x);float z=.5+t*3.4,g=gust(from.xz+vec2(t*9.,t*3.)),h=7.5*pow(t,.86);
+      vec3 c=from.xyz+vec3(0.,h*(1.12-.22*g),0.)+drift(h,g)+vec3(sin(t*7.+clock*.5),0.,cos(t*6.+clock*.4))*.32*t+(seed.yzw-.5)*vec3(.9,.4,.9)*t;
+      float a=seed.z*6.3+t*1.3;mat2 m=mat2(cos(a),-sin(a),sin(a),cos(a));vec2 e=m*position.xy*z;gl_Position=projectionMatrix*viewMatrix*vec4(c+rx*e.x+ry*e.y,1.);}`, fragmentShader: `
+    varying vec2 q;varying float t,k,lit,s;flat varying vec4 fr;uniform sampler2D map;uniform float clock;uniform vec3 light,amb;${NOISE}
+    float at(vec2 p,float i){p=clamp(p,vec2(.006,.004),vec2(.994,.996));float v=texture2D(map,vec2((mod(i,${cols}.)+p.x)/${cols}.,1.-(floor(i/${cols}.)+1.-p.y)/${rows}.)).r;return max(v*v-.0006,0.);}
+    void main(){
+      float a,d;if(fr.w>.5){vec2 p=q+.5;d=mix(at(p-vec2(0.,${f(rise)}*fr.z),fr.x),at(p+vec2(0.,${f(rise)}*(1.-fr.z)),fr.y),smoothstep(0.,1.,fr.z));a=(1.-exp(-d*3.4*k))*.50*smoothstep(.02,.20,p.y)*(1.-smoothstep(.45,1.,p.y));}
+      else{float r=length(q)*2.;d=smoothstep(1.,.1,r+.55*(fbm(q*3.2+s)-.45));a=d*k*.15*smoothstep(.10,.42,t)*pow(max(1.-t,0.),1.2);}
+      if(a<.002)discard;
+      vec3 c=amb*1.15+light*.052*(.6+.6*(fr.w>.5?1.-.55*d:fbm(q*4.+s+3.)));${ember ? `c+=vec3(1.,.36,.10)*lit*${(ember * .05).toFixed(3)}*exp(-t*11.)*(.85+.15*sin(clock*9.));` : ''}gl_FragColor=vec4(c*a,a);}` })));
+  o.frustumCulled = false; o.renderOrder = 5; scene.add(o);
+}
 /* chvění vzduchu v závěrečném obrazu: hot = místo ohně na obrazovce, výška jednoho metru, vzdálenost */
 export const SHIMMER = (n) => `uniform vec4 hot[${n}];vec2 shimmer(vec2 u,float asp,float deep){vec2 o=vec2(0.);for(int i=0;i<${n};i++){vec4 h=hot[i];if(h.w<=0.||deep<h.w-.3)continue;vec2 e=(u-h.xy)/h.z;e.x*=asp;float m=smoothstep(.30+.16*e.y,.04,abs(e.x-.10*e.y*e.y*.3))*smoothstep(.35,1.,e.y)*smoothstep(3.1,1.3,e.y);
   if(m>0.)o+=m*(vec2(vnoise(vec2(e.x*8.,e.y*5.-clock*6.5)),vnoise(vec2(e.x*8.+9.,e.y*5.-clock*6.5+4.)))-.5)*vec2(1./asp,1.)*h.z*.030;}return o;}`;

@@ -4,7 +4,7 @@
 import * as T from '../vendor/three/three.js';
 import { homes } from 'nl/homes';
 import { flag } from 'nl/flag';
-import { hearth, SHIMMER } from 'nl/fire';
+import { hearth, smoke, SHIMMER } from 'nl/fire';
 import { choose, fauna, herdU, PUSH, FEET } from 'nl/fauna';
 
 const { sin, cos, hypot, PI, max, min, abs, exp, sqrt, atan2, floor, round } = Math, TAU = 2 * PI;
@@ -126,9 +126,17 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
   for (const [k, x, z, ...a] of d.props ?? []) kit.props[k](...(typeof x === 'number' ? dry(x, z, k === 'boat' ? 1.1 : 2.8) : [x, z]), ...a);
   /* oheň hoří na volném místě: dost daleko od stěn, na suchu a tak, aby na něj bylo od kamery vidět */
   const open = (x, z, m) => { for (const [a, b, w, l, t] of kit.mark) { const dx = x - a, dz = z - b, c = cos(t), s = sin(t); if (abs(dx * c - dz * s) < w + m && abs(dx * s + dz * c) < l + m) return false; } return true; };
-  const racks = (d.props ?? []).filter(([k, x]) => (k === 'rack' || k === 'shade') && typeof x === 'number').map(([, x, z]) => dry(x, z, 2.8));
-  const plain = (x, z, wide = .30) => { if (Math.hypot(x, z) < 11 || Math.hypot(x, z) > 31 || abs(((Math.atan2(x, -z) - (d.yaw ?? 0) + 3 * PI) % TAU) - PI) > wide || W && bank(x, z) < 2.6 || !open(x, z, 1.5) || racks.some(([a, b]) => Math.hypot(a - x, b - z) < 3.2)) return false; for (let k = .15; k < .97; k += .03) if (!open(x * k, z * k, .45)) return false; return true; };
-  d.fires = (d.fires ?? []).map(([x, z]) => { [x, z] = dry(x, z, 3.2); if (plain(x, z)) return [x, z]; for (const wide of [.30, .45, 1]) for (let q = .5; q < 14; q += .5) for (let i = 0; i < 32; i++) { const a = (i % 2 ? -1 : 1) * (i >> 1) * PI / 16, X = x + q * sin(a), Z = z + q * cos(a); if (plain(X, Z, wide)) return [X, Z]; } return [x, z]; });
+  const near = (names, m) => (d.props ?? []).filter(([k, x]) => names.includes(k) && typeof x === 'number').map(([, x, z]) => [...dry(x, z, 2.8), m]), things = [...near(['rack', 'shade'], 3.2), ...near(['pot', 'basket', 'wood'], 1.5), ...(d.flag ? [[...dry(d.flag.x, d.flag.z, 2.2), 3.6]] : []), ...d.homes.map(([, x, z, r, f]) => [x + sin(f) * (r + 1.6), z + cos(f) * (r + 1.6), 2.9])];   // poslední = volno před vchody
+  const lit = [], plain = (x, z, [wide, wall, m, k0]) => {                  // šířka záběru, metry od stěn, odstup od věcí, volný výhled
+    const r = Math.hypot(x, z); if (r < 9.5 || r > 31 || abs(((atan2(x, -z) - (d.yaw ?? 0) + 3 * PI) % TAU) - PI) > wide || W && bank(x, z) < 2.4 || !open(x, z, wall) || things.some(([a, b, q]) => Math.hypot(a - x, b - z) < q * m) || lit.some(([a, b]) => Math.hypot(a - x, b - z) < 7)) return false;
+    for (let k = .15; k < .97; k += .03) if (!open(x * k, z * k, k0)) return false; return true;
+  };
+  for (const f of d.fires ?? []) {
+    const [a, b] = dry(...f, 3.2); let at = plain(a, b, [.30, 2.4, 1, .45]) ? [a, b] : null;
+    for (const how of [[.28, 2.8, 1, .45], [.32, 2.1, .9, .35], [.34, 1.4, .8, .3], [.34, 1, .62, .2], [.45, 1.2, .8, .3], [1, 1.2, .7, .3]]) for (let q = .4; !at && q < 16; q += .4) for (let i = 0; !at && i < 32; i++) { const t = (i % 2 ? -1 : 1) * (i >> 1) * PI / 16, X = a + q * sin(t), Z = b + q * cos(t); if (plain(X, Z, how)) at = [X, Z]; }
+    if (at || !lit.length) lit.push(at ?? [a, b]);
+  }
+  d.fires = lit;
   for (const [x, z] of d.fires) kit.props.fire(x, z, open(x + 2.4, z, .5) ? 1 : -1);
   // vlajka jen tam, kde ji v té době a na tom místě doložil pramen
   const mast = d.flag && kit.props.mast(...dry(d.flag.x, d.flag.z, 2.2), d.flag.h); if (mast) for (const k of [.03, .5, .97]) mast.tie(d.flag.h - .12 - k * d.flag.w / d.flag.ratio);
@@ -141,10 +149,10 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
 
   /* ---------- podklady ---------- */
   const G = d.ground, kinds = [...new Set(d.plants.map((p) => p.p))], SKIN = { logs2: 'planks', straw: 'grass', dark: '', ice: '', flesh: '', coal: 'bark', ware: 'clay' }, surf = [...new Set([G.a, G.b, G.c, ...Object.keys(kit.bags).map((k) => SKIN[k] ?? k), ...(tents.p.length ? ['hide'] : [])])].filter((n) => n && n !== 'grass');
-  const far = d.horizon ?? {}, belts = ['far', 'near'].filter((k) => far[k]), names = [...belts.map((k) => k + '-' + far[k][0]), ...(night ? ['milkyway'] : ['pan-' + d.sky.k, 'sky-' + d.sky.k]), 'grass', 'rocks', ...(d.fires.length ? ['flame'] : []), ...surf, ...surf.map((n) => n + '-n'), ...kinds.map((k) => 'p-' + k)];
-  const herd = choose(d, load, lite, still), [bin, book, dots, flames, ...pics] = await Promise.all([load.bytes('rocks.bin'), load.json('plants.json'), night && load.bytes('stars.bin'), d.fires.length ? load.json('flame.json') : null, ...names.map((n) => load.texture(n + '.webp'))]);
+  const far = d.horizon ?? {}, belts = ['far', 'near'].filter((k) => far[k]), names = [...belts.map((k) => k + '-' + far[k][0]), ...(night ? ['milkyway'] : ['pan-' + d.sky.k, 'sky-' + d.sky.k]), 'grass', 'rocks', ...(d.fires.length ? ['flame'] : []), ...(kit.smoke.length ? ['smoke'] : []), ...surf, ...surf.map((n) => n + '-n'), ...kinds.map((k) => 'p-' + k)];
+  const herd = choose(d, load, lite, still), [bin, book, dots, flames, ...pics] = await Promise.all([load.bytes('rocks.bin'), load.json('plants.json'), night && load.bytes('stars.bin'), d.fires.length || kit.smoke.length ? load.json('flame.json') : null, ...names.map((n) => load.texture(n + '.webp'))]);
   const tex = Object.fromEntries(names.map((n, i) => [n, keep(pics[i])]));
-  for (const n of names) { const t = tex[n], one = /^(sky|p|pan|far|near)-|^grass$|^milkyway$|^flame$/.test(n); t.colorSpace = /-n$|^(pan|sky|p|far|near)-|^milkyway$|^flame$/.test(n) ? T.NoColorSpace : T.SRGBColorSpace; t.wrapS = t.wrapT = one ? T.ClampToEdgeWrapping : T.RepeatWrapping; if (/^(pan|sky|far|near)-|^milkyway$/.test(n)) t.wrapS = T.RepeatWrapping; t.anisotropy = lite ? 4 : 8; }
+  for (const n of names) { const t = tex[n], one = /^(sky|p|pan|far|near)-|^grass$|^milkyway$|^(flame|smoke)$/.test(n); t.colorSpace = /-n$|^(pan|sky|p|far|near)-|^milkyway$|^(flame|smoke)$/.test(n) ? T.NoColorSpace : T.SRGBColorSpace; t.wrapS = t.wrapT = one ? T.ClampToEdgeWrapping : T.RepeatWrapping; if (/^(pan|sky|far|near)-|^milkyway$/.test(n)) t.wrapS = T.RepeatWrapping; t.anisotropy = lite ? 4 : 8; }
   const renderer = new T.WebGLRenderer({ canvas, context: gl, antialias: false, powerPreference: 'high-performance' });
   renderer.info.autoReset = false;
   /* Podklady jedou v plném rozlišení. Na telefonu se zmenší jen to, co na malém displeji nejde poznat, a při nedostatku paměti (lean) všechno.
@@ -154,6 +162,7 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
     const eye = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), pane = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ depthTest: false, depthWrite: false, blending: T.NoBlending, uniforms: { map: { value: null }, one: { value: new T.Vector2() } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
       fragmentShader: 'varying vec2 u;uniform sampler2D map;uniform vec2 one;void main(){vec2 q=one*.25;gl_FragColor=(texture2D(map,u+q)+texture2D(map,u-q)+texture2D(map,u+vec2(q.x,-q.y))+texture2D(map,u+vec2(-q.x,q.y)))*.25;}' })), room = new T.Scene(); room.add(pane); pane.frustumCulled = false;
     for (const n of names) {
+      const big = tex[n].image; if (big.width > most) { const c = document.createElement('canvas'); c.width = most; c.height = max(1, round(big.height * most / big.width)); const q = c.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(big, 0, 0, c.width, c.height); big.close?.(); tex[n].image = c; }   // slabší grafika neunese šířku hor
       const t = tex[n], f = (lean ? .5 : 1) * (!lite ? 1 : /^sky-|^milkyway$|-n$/.test(n) ? .5 : /^p-/.test(n) ? .66 : /^(far|near|pan)-/.test(n) ? 1 : .75), w = round(min(t.image.width * f, most)), h = max(1, round(t.image.height * w / t.image.width)); if (w >= t.image.width) continue;
       const o = keep(new T.WebGLRenderTarget(w, h, { depthBuffer: false, colorSpace: t.colorSpace, wrapS: t.wrapS, wrapT: t.wrapT, anisotropy: t.anisotropy, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, generateMipmaps: !/^(sky|pan|far|near)-|^milkyway$/.test(n) }));
       if (!o.texture.generateMipmaps) o.texture.minFilter = T.LinearFilter; t.generateMipmaps = false; t.minFilter = T.LinearFilter;
@@ -447,6 +456,16 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
     }
     // travnaté kopce v dálce: širší trsy až k okraji terénu
     if ((Y.n ?? 1) > .1) for (let i = 0, m = (lite ? 6000 : 17000) * min(1, .35 + (Y.n ?? 1) * .65); i < m; i++) { const r = sqrt(mix(42 ** 2, 178 ** 2, rand())), a = R(0, TAU), x = r * sin(a), z = -r * cos(a); if (bank(x, z) < 6 || camp(x, z) > .1 || patch(x * 1.7 + 40, z * 1.7) < rand() * .8 || !clear(x, z, 1)) continue; const g = R(.62, .98), green = clamp((Y.green ?? 0) + .8 * smooth(.45, .9, patch(z * .7, x * .7)) + R(-.15, .15), 0, 1); put(x, z, r, R(1.9, 3.4), R(.45, .95) * max(.55, hh), g, green); }
+    // zarostlé boky mohyl (stejný tvar jako v js/homes.js): stébla hustě po celé stráni, jen schody zůstanou volné
+    for (const t of kit.turf) {
+      const e = 1.15 * t.H, X = t.L / 2, Z = t.w / 2, c = cos(t.face), s = sin(t.face), n = ((t.L + t.w + 4 * e) * 2 * e) * (lite ? 5 : 11);
+      for (let i = 0; i < n; i++) {
+        const p = R(-1, 1) * (X + e), q = R(-1, 1) * (Z + e), out = (k) => (abs(p) / (X + k)) ** 7.143 + (abs(q) / (Z + k)) ** 7.143 > 1; if (q < -Z * .4 || out(e) || !out(0) || abs(p) < 1.55 && q > 0) continue;
+        let lo = 0, hi = e; for (let j = 0; j < 9; j++) { const m = (lo + hi) / 2; if (out(m)) lo = m; else hi = m; }
+        const v = 1 - hi / e, x = t.x + c * p + s * q, z = t.z - s * p + c * q, f2 = patch(x * 1.6, z * 1.6 + v * 5);
+        sets[3 + floor(rand() * 3)].push([x, z, R(.62, 1.05), R(.20, .46) * mix(.8, 1.25, f2), R(0, TAU), tone(R(.72, 1.08), clamp((Y.green ?? 0) + .25 + .5 * f2, 0, 1), R(-.2, .2)), t.y + v * t.H - .17 - height(x, z)]);
+      }
+    }
     // volná stébla mezi trsy těsně u kamery
     const loose = []; for (let i = 0; i < (lite ? 3200 : 10000) * (Y.n ?? 1); i++) { const r = 1.1 + 10.5 * rand() ** .8, a = R(0, TAU), x = r * sin(a), z = -r * cos(a); if (bank(x, z) < (Y.from ?? 1.5) + .2 + rand() * 2.4 || !clear(x, z, .15) || rand() < camp(x, z) ** 1.6) continue; loose.push([x, z, R(.8, 1.3), R(.16, .50) * hh, R(0, TAU), tone(R(.7, 1.1), clamp((Y.green ?? 0) + .45, 0, 1), R(-.5, .4)), -.02]); }
     const tall = hh > .7 && dry[0] > 1.1;
@@ -600,14 +619,7 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
   }
 
   /* ---------- částice: kouř, plameny a jiskry ---------- */
-  const quads = (n, seedCount, even = 0) => { const g = new T.InstancedBufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([-.5, -.5, 0, .5, -.5, 0, -.5, .5, 0, .5, .5, 0], 3)); g.setIndex([0, 1, 2, 2, 1, 3]); g.instanceCount = n; const s = new Float32Array(n * 4), o = new Float32Array(n * 4); for (let i = 0; i < n; i++) { s.set([even ? (i % even + .5 * rand()) / even : rand(), rand(), rand(), rand()], i * 4); o.set(seedCount(i), i * 4); } g.setAttribute('seed', new T.InstancedBufferAttribute(s, 4)); g.setAttribute('from', new T.InstancedBufferAttribute(o, 4)); return g; };
-  const fx = (g, blending, vertexShader, fragmentShader) => { const o = new T.Mesh(g, keep(new T.ShaderMaterial({ transparent: true, depthWrite: false, blending, premultipliedAlpha: blending === T.NormalBlending, side: T.DoubleSide, uniforms: { clock, L: { value: L }, amb: { value: V(...d.sky.amb).add(V(...(d.sky.air ?? [0, 0, 0]))) }, light: { value: new T.Color(...d.sky.light) } }, vertexShader, fragmentShader }))); o.frustumCulled = false; o.renderOrder = 5; scene.add(o); return o; };
-  const face = 'vec3 rx=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),ry=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);', per = lite ? 26 : 40;
-  if (smokeFrom.length) fx(quads(smokeFrom.length * per, (i) => { const [p, k, open] = smokeFrom[floor(i / per)]; return [p.x, p.y, p.z, k + (open ? 10 : 0)]; }, per), T.NormalBlending,
-    `attribute vec4 seed,from;uniform float clock;varying vec2 q;varying float t,k,lit;varying float s;${WIND}void main(){t=fract(clock*.062+seed.x);lit=step(9.,from.w);k=from.w-10.*lit;q=position.xy;s=seed.y*9.;float z=.3+t*3.4;
-      float g=gust(from.xz+vec2(t*9.,t*3.));vec3 c=from.xyz+vec3(5.5*pow(t,1.35)*(.55+.85*g),7.5*pow(t,.86)*(1.12-.22*g),1.6*t*t*(.4+1.1*g))+vec3(sin(t*7.+clock*.5),0.,cos(t*6.+clock*.4))*.32*t+(seed.yzw-.5)*vec3(.7,.3,.7)*t;
-      float a=seed.z*6.3+t*1.3;mat2 m=mat2(cos(a),-sin(a),sin(a),cos(a));vec2 e=m*position.xy*z;${face}gl_Position=projectionMatrix*viewMatrix*vec4(c+rx*e.x+ry*e.y,1.);}`,
-    `varying vec2 q;varying float t,k,s,lit;uniform float clock;uniform vec3 light,amb;${NOISE}void main(){float r=length(q)*2.,d=smoothstep(1.,.1,r+.55*(fbm(q*3.2+s)-.45));float a=d*k*(.10+.13*exp(-t*7.))*smoothstep(0.,.05,t)*pow(max(1.-t,0.),1.3);vec3 c=amb*1.15+light*.052*(.6+.6*fbm(q*4.+s+3.));${ember ? `c+=vec3(1.,.36,.10)*lit*${(ember * .05).toFixed(3)}*exp(-t*13.)*(.85+.15*sin(clock*9.));` : ''}gl_FragColor=vec4(c*a,a);}`);
+  if (smokeFrom.length) smoke(T, { scene, keep, from: smokeFrom, sheet: tex.smoke, book: flames.smoke, NOISE, WIND, clock, light: new T.Color(...d.sky.light), amb: V(...d.sky.amb).add(V(...(d.sky.air ?? [0, 0, 0]))), ember, lite, rand });
   const hearths = (d.fires ?? []).map(([x, z]) => [x, height(x, z), z]);
   const fire = hearths.length ? hearth(T, { scene, add, tune, std, keep, geo, coal: kit.bags.coal, spots: hearths, sheet: tex.flame, book: flames, skin: { map: tex.bark, normal: tex['bark-n'] }, NOISE, WIND, clock, thin, night, low: d.time !== 'day', lite }) : null;
 
