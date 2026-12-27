@@ -146,6 +146,17 @@ DYES = {
 }
 VALLEY = {'woods': .55, 'boreal': .6, 'south': .55, 'rain': .6, 'swamp': .6, 'maize': .5, 'oaks': .2, 'pines': .4, 'steppe': .32, 'plains': .32, 'basin': .28, 'desert': .14, 'canyon': .14, 'agaves': .3, 'tundra': .45, 'ice': .4}
 LANDS['boreal']['plants'] = LANDS['boreal']['plants'] + [W('aspen', 60, (40, 200), (.55, .95), open=.3)]
+# svahy ve střední dálce: nízké keře, mlází a kapradí, které výhled na hory nezakryjí
+HILL = {
+ 'boreal': [W('firs_c', 190, (42, 160), (.3, .8)), W('sh2_a', 510, (42, 155), (.9, 2.2)), W('pines_a', 240, (42, 135), (.8, 1.9)), S('sh2_a', 200, (42, 145), (.9, 2), CRIM), S('sh2_c', 150, (42, 145), (.8, 1.8), AMB)],
+ 'woods': [W('lucida_c', 200, (42, 155), (.9, 2)), W('sh2_a', 370, (42, 145), (.9, 2.1)), W('firs_c', 80, (42, 155), (.3, .7)), S('sh2_a', 130, (42, 135), (.9, 2), CRIM)],
+ 'south': [W('lucida_c', 200, (42, 155), (.9, 2)), W('sh2_a', 370, (42, 145), (.9, 2.1))],
+ 'pines': [W('firs_c', 150, (42, 165), (.3, .8)), W('sh2_a', 370, (42, 155), (.9, 2.1)), W('rooi_b', 260, (42, 155), (1, 2.3), tint=[1.2, 1.25, 1.2]), S('sh2_a', 130, (42, 135), (.9, 2), CRIM)],
+ 'rain': [W('firs_c', 100, (42, 160), (.3, .8), (9, 99)), W('lucida_c', 240, (42, 155), (.9, 2.1), (8, 99), tint=[.75, .95, .7])],
+ 'maize': [W('lucida_c', 400, (42, 160), (1, 2.2), tint=[.8, 1, .75])],
+ 'oaks': [W('lucida_a', 200, (42, 165), (.8, 1.8)), W('sh2_c', 330, (42, 155), (1, 2.2))], 'agaves': [W('lucida_a', 180, (42, 165), (.8, 1.7), tint=DK), W('sh2_c', 290, (42, 155), (1, 2.1), tint=DK)],
+}
+for k, v in HILL.items(): LANDS[k]['plants'] = LANDS[k]['plants'] + v
 for k, v in MEADOW.items(): LANDS[k]['plants'] = LANDS[k]['plants'] + v
 for k, v in DYES.items(): LANDS[k]['dyes'] = v
 for k, v in VALLEY.items(): LANDS[k]['valley'] = v
@@ -458,6 +469,10 @@ for k in LANDS: LANDS[k]['times'] = {t: w for t in ('dawn', 'dusk') if (w := at(
 for k, belt in (('dene', 'taiga'), ('yupik', 'taiga'), ('gwichin', 'snowwood')):
     land = order[k]['land']; order[k]['times'] = {t: {'horizon': {**LANDS[land]['times'][t]['horizon'], **w['horizon']}} for t in ('dawn', 'dusk') if (w := at(belt, t, land)) and t in LANDS[land]['times']}
 for k in order: order[k]['lat'] = round(SPOT[k][1], 1)
+# u mořského břehu se vzdálené hory svedou až k hladině (výšky jejich úpatí měří scripts/horizon/shore.py)
+SHORE = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'horizon', 'shore.json')))
+for k, c in order.items():
+    if (c.get('water') or {}).get('k') in ('sea', 'lake') and not c['water'].get('far') and c['land'] in SHORE: c['water']['shore'] = SHORE[c['land']]
 json.dump({'lands': LANDS, 'camps': order, 'night': times.NIGHT}, open(D + 'scenes.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 print(len(order), 'osad', os.path.getsize(D + 'scenes.json') // 1000, 'kB')
 # od jakého přiblížení mapy je ikona vidět: na celé zeměkouli jen několik daleko od sebe, zblízka všechny

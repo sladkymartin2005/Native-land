@@ -221,11 +221,13 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
   for (const [i, k] of belts.entries()) {
     const [, a, b] = far[k], P = [], I = [], nx = 72, ny = 5; for (let j = 0; j <= ny; j++) for (let q = 0; q <= nx; q++) { const u = q / nx * TAU, e = mix(a, b, j / ny) * PI / 180; P.push(sin(u) * cos(e), sin(e), -cos(u) * cos(e)); if (j < ny && q < nx) { const o = j * (nx + 1) + q; I.push(o, o + 1, o + nx + 1, o + 1, o + nx + 2, o + nx + 1); } }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setIndex(I);
-    const open = W && !river && !W.far && k === 'near', m = keep(new T.ShaderMaterial({ side: T.DoubleSide, blending: T.CustomBlending, blendSrc: T.SrcAlphaFactor, blendDst: T.OneMinusSrcAlphaFactor, depthWrite: false, depthTest: false, uniforms: { ...skyU, map: { value: tex[k + '-' + far[k][0]] }, lim: { value: new T.Vector2(a, b) }, sea: { value: V(ws, -wc, open ? b + .3 : 0) }, tone: { value: tone }, clock, cover },
+    const open = W && !river && !W.far && k === 'near', foot = k === 'far' && W?.shore, foot_ = foot && keep(new T.DataTexture(Float32Array.from(foot, (v) => v), foot.length, 1, T.RedFormat, T.FloatType)); if (foot) foot_.needsUpdate = true;   // foot = kde nad hladinou mají hory úpatí
+    const m = keep(new T.ShaderMaterial({ side: T.DoubleSide, blending: T.CustomBlending, blendSrc: T.SrcAlphaFactor, blendDst: T.OneMinusSrcAlphaFactor, depthWrite: false, depthTest: false, uniforms: { ...skyU, map: { value: tex[k + '-' + far[k][0]] }, lim: { value: new T.Vector2(a, b) }, sea: { value: V(ws, -wc, open ? b + .3 : 0) }, tone: { value: tone }, clock, cover, ...(foot ? { foot: { value: foot_ } } : {}) },
       vertexShader: 'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);gl_Position.z=0.;}',
-      fragmentShader: `varying vec3 v;uniform sampler2D map;uniform vec2 lim;uniform vec3 sea,tone;uniform float clock,cover;${SKY}${NOISE}
+      fragmentShader: `varying vec3 v;uniform sampler2D map;uniform vec2 lim;uniform vec3 sea,tone;uniform float clock,cover;${foot ? 'uniform sampler2D foot;' : ''}${SKY}${NOISE}
         void main(){vec3 r=normalize(v);float el=degrees(asin(clamp(r.y,-1.,1.))),u=fract(atan(r.x,-r.z)/6.2831853+turn);
           if(sea.z>0.)el+=sea.z*smoothstep(-.12,.34,dot(normalize(r.xz),sea.xy));
+          ${foot ? `{float x=u*${foot.length}.-.5,i=floor(x),lo=mix(texelFetch(foot,ivec2(mod(i,${foot.length}.),0),0).r,texelFetch(foot,ivec2(mod(i+1.,${foot.length}.),0),0).r,x-i);el=lo+max(el,-.3)*(lim.y-lo)/lim.y;}` : ''}
           float h=(el-lim.x)/(lim.y-lim.x);if(h>1.)discard;vec2 px=1./vec2(textureSize(map,0)),at=vec2(u,max(h,.002));vec4 c=textureLod(map,at,0.);if(c.a<.004)discard;
           if(c.a<.985){vec4 b=textureLod(map,at-vec2(0.,2.5*px.y),0.);if(b.a>c.a)c.rgb=b.rgb;}vec3 k=undo(c.rgb);          // hřeben bez tmavé linky: barvu má ze svahu pod sebou
           ${d.time === 'dusk' || d.time === 'dawn' ? `{vec3 m=vec3(0.);float w=0.;for(int i=0;i<8;i++){float a=float(i)*.785+.3;vec4 t=textureLod(map,at+vec2(cos(a),sin(a)*.8-.25)*px*(i%2==0?20.:9.),0.);t.a*=step(.98,t.a);m+=undo(t.rgb)*t.a;w+=t.a;}
@@ -289,7 +291,7 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
       K.push(1 - smooth(...(G.strand ?? [.6, 3.4]), b + .9 * wob(x * .7, z)), min(1, camp(x, z) * (G.worn ?? .95) + (r < 70 && !clear(x, z, .7) ? .5 : 0)), r < 90 ? dim(x, z) : 1);
       if (j < N && i < A) { const k = j * (A + 1) + i; I.push(k, k + 1, k + A + 1, k + 1, k + A + 2, k + A + 1); }
     }
-    const pack = `
+    const mead = d.grass?.n ?? 1, pack = `
     uniform sampler2D tA,tB,tC,nA,nB,nC;uniform vec3 ga,gb,gc,g1,g2,f1,f2;varying vec3 vK;${NOISE}${MANY}vec3 manyTex(sampler2D s,vec2 u){vec2 x=dFdx(u),y=dFdy(u);return mix(textureGrad(s,u+mA,x,y).rgb,textureGrad(s,u+mB,x,y).rgb,mK);}`;
     const m = tune(std({ roughness: .95 }), {
       vertex: `attribute vec3 kind;varying vec3 vK;uniform sampler2D nA,nB,nC;${NOISE}${MANY}`,
@@ -309,6 +311,13 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
         vec3 a=mix(manyTex(tA,p/2.3),texture2D(tA,far2(p)).rgb,.45),b=mix(manyTex(tB,p/2.6),texture2D(tB,far2(p)).rgb,.35),c=mix(texture2D(tC,p/1.7).rgb,texture2D(tC,far2(p)).rgb,.25);
         a*=ga*mix(g1,g2,low)*(.72+.56*big);b*=gb;c*=gc;
         {float t1=vnoise(p*vec2(.9,1.6)),t2=vnoise(p*.36+3.),t3=fbm(p*.052+1.);a=mix(a,mix(f1,f2,clamp(big*.5+t3*.6,0.,1.))*(.40+.40*t1+.36*t2)*(.72+.42*t3),smoothstep(22.,75.,dist));}
+        ${mead > .3 ? `{float on=smoothstep(9.,26.,dist);
+          if(on>.01){vec3 e=normalize(vW-cameraPosition);float px=length(dFdx(e)),az=atan(e.x,-e.z),s=(vW.y+cameraPosition.y*log(dist))/${(.52 * (d.grass?.h ?? 1)).toFixed(3)};
+            s+=2.6*vnoise(vec2(az*83.,s*.11+3.))+1.7*vnoise(vec2(az*260.,s*.17))+1.5*vnoise(vec2(az*760.+7.,s*.21))*(1.-smoothstep(.0011,.0024,px))+.8*vnoise(vec2(az*2100.,s*.3))*(1.-smoothstep(.0004,.0008,px));
+            float w=min(length(vec2(dFdx(s),dFdy(s))),1.),v=fract(s),k=v*(1.-smoothstep(1.-w,1.,v)),n=vnoise(vec2(az*420.+floor(s)*17.3,floor(s)*3.1)),pt=vnoise(vW.xz*.35);k=mix(k,.25+.5*n,.35*pt+.35*smoothstep(35.,110.,dist));
+            a*=mix(vec3(1.),mix(vec3(.50,.54,.44),mix(vec3(1.10,1.22,.72),vec3(1.62,1.42,1.06),n),k),on*(1.-smoothstep(.55,1.,w))*${min(1, mead * 1.05).toFixed(2)});
+            float f1_=fbm(p*.045+11.)+.16*(vnoise(p*.55)-.5),f2_=fbm(p*.07+31.)+.2*(vnoise(p*.7+4.)-.5);          // vlhčí a tmavší místa, suchá tráva
+            a*=mix(vec3(1.),mix(vec3(.60,.72,.52),vec3(1.),smoothstep(.36,.50,f1_)),on)*mix(vec3(1.),mix(vec3(1.),vec3(1.42,1.20,.86),smoothstep(.50,.66,f2_)),on);}}` : ''}          // louka v dálce: řady stébel, bližší zakrývá vzdálenější (kamera se nehýbe, stačí úhel a vzdálenost)
         vec3 col=a*wA.x+b*wA.y+c*wA.z;
         float wet=1.-smoothstep(.02,.3,vW.y+(big-.5)*.2);col*=mix(1.,.42,wet);
         for(int i=0;i<${FEET};i++)if(feet[i].z!=0.||feet[i].w!=0.){vec2 e=p-feet[i].xy,f=feet[i].zw;float a=dot(e,f),b=dot(e,vec2(-f.y,f.x));col*=1.-.5*exp(-(a*a*2.2+b*b*9.));}col*=vK.z*(1.+2.2*net_);
@@ -339,6 +348,7 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
     if (!all.length) return; const [x0, x1, y0, y1, flex] = book[kind], map = tex['p-' + kind], w = x1 - x0, h = y1 - y0;
     for (const [x, z, s] of all) if (hypot(x, z) < 136 && h * s > .8) blocks.push([x, z, h * s > 5 ? .25 + h * s * .022 : w * s * .36]);
     for (const [x, z, s] of all) if (hypot(x, z) < 96 && h * s > 1.3) leafy.push([x, z, w * s * (h * s < 10 ? .42 : .24)]);
+    const crown = /^(oak|maple|cotton|aspen)/.test(kind) ? kind === 'aspen' ? .45 : 1 : 0;   // koruna každého listnáče má jiný obrys a jiné průhledy na oblohu
     const m = keep(new T.ShaderMaterial({ side: T.DoubleSide, alphaToCoverage: true, uniforms: { clock, map: { value: map }, sunC: { value: V(...E.light).multiplyScalar(1 / PI) }, sunD: { value: L }, amb: { value: skyAmb }, tint: { value: V(...tint) }, bend: { value: flex * sway }, tall: { value: h }, cover, fireAt: blaze.at, fireC: blaze.warm, ...skyU },
       vertexShader: `attribute vec4 look,dye;varying vec4 dy;varying vec2 q;varying vec3 w3,p;varying float ph,gu;varying vec2 tn;varying vec4 hz;uniform vec3 sunD;uniform float clock,bend,tall;${WIND}${SKY}
         void main(){q=uv;dy=dye;ph=look.y;tn=look.zw;vec4 w=instanceMatrix*vec4(position,1.);float s=length(instanceMatrix[1].xyz)/tall,g=gust(w.xz),t=uv.y*uv.y;
@@ -347,9 +357,10 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
           w3=vec3(max(0.,1.-abs(a)),clamp(a>0.?1.-abs(a-1.):-a-1.,0.,1.),clamp(a<0.?1.-abs(a+1.):a-1.,0.,1.));float far=length(o-cameraPosition);hz=vec4(0.);if(far>60.){vec3 h=normalize(o-cameraPosition);h.y=.03;hz=vec4(hazeAt(h),smoothstep(60.,420.,far)*.42);}gl_Position=projectionMatrix*viewMatrix*w;}`,
       fragmentShader: `varying vec4 dy;varying vec2 q;varying vec3 w3,p;varying float ph,gu;varying vec2 tn;varying vec4 hz;uniform sampler2D map;uniform vec3 sunC,amb,tint,fireAt[2],fireC;uniform float clock,bend;${CLOUD}
         void main(){vec2 u=q;float fl=min(1.,bend*3.),k=.0016*fl*(.35+1.1*gu)*smoothstep(.12,.4,q.y),br=.0052*fl*gu*smoothstep(.10,.55,q.y)*smoothstep(.0,.32,abs(q.x-.5));
-          u+=br*vec2(sin(clock*1.9+q.y*13.+ph)+.6*sin(clock*3.1+q.x*17.+ph*3.),.8*cos(clock*1.6+q.x*15.+ph*2.));u+=k*vec2(sin(clock*3.7+q.y*47.+ph*9.+3.*sin(q.x*19.)),cos(clock*4.3+q.x*53.+ph*5.));u=clamp(u,.002,.998);
-          vec4 c=texture2D(map,vec2(u.x*.5,u.y),-.6);if(c.a<.3)discard;vec3 l=texture2D(map,vec2(.5+u.x*.5,u.y),-.6).rgb;l*=l*4.;vec3 b=pow(c.rgb,vec3(2.2));if(dy.a>.01)b=mix(b,dy.rgb*dot(b,vec3(.3,.6,.1)),dy.a*smoothstep(-.01,.13,(b.g-max(b.r,b.b))/max(b.g,.001)));b*=tint*vec3(tn.x*(.86+.34*tn.y),tn.x*(.97+.06*tn.y),tn.x*(1.04-.14*tn.y));${night ? 'vec3 warm_=b;b=mix(b,vec3(dot(b,vec3(.32,.55,.13)))*vec3(.70,.80,.90),.62);' : 'vec3 warm_=b;'}
-          vec3 o=b*(amb+sunC*cloudLit(p.xz)*dot(l,w3));${ember ? 'for(int i=0;i<2;i++){vec3 e=fireAt[i]-p;float d2=dot(e,e);o+=warm_*fireC*(.35+.65*l.x)*smoothstep(1100.,250.,d2)/(d2+2.);}' : ''}o=mix(o,hz.rgb,hz.a);
+          u+=br*vec2(sin(clock*1.9+q.y*13.+ph)+.6*sin(clock*3.1+q.x*17.+ph*3.),.8*cos(clock*1.6+q.x*15.+ph*2.));u+=k*vec2(sin(clock*3.7+q.y*47.+ph*9.+3.*sin(q.x*19.)),cos(clock*4.3+q.x*53.+ph*5.));
+          ${crown ? `float up=smoothstep(.20,.46,q.y)*${crown.toFixed(2)};u+=up*vec2(.040*sin(q.y*6.5+ph*3.)+.014*sin(q.y*15.+q.x*5.+ph*5.),.034*sin(q.x*7.5+ph*4.)+.013*sin(q.x*16.-q.y*6.+ph*7.));` : ''}u=clamp(u,.002,.998);
+          vec4 c=texture2D(map,vec2(u.x*.5,u.y),-.6);${crown ? 'float hole=sin(q.x*21.+ph*5.+2.2*sin(q.y*11.+ph))*sin(q.y*19.+ph*3.+2.2*sin(q.x*13.+ph*2.));vec4 mid=textureLod(map,vec2(u.x*.5,u.y),4.);c.a*=1.-up*smoothstep(.50,.66,.42*hole+1.5*(1.-dot(c.rgb,vec3(.3,.6,.1))/max(dot(mid.rgb,vec3(.3,.6,.1)),.01)));' : ''}if(c.a<.3)discard;vec3 l=texture2D(map,vec2(.5+u.x*.5,u.y),-.6).rgb;l*=l*4.;vec3 b=pow(c.rgb,vec3(2.2));if(dy.a>.01)b=mix(b,dy.rgb*dot(b,vec3(.3,.6,.1)),dy.a*smoothstep(-.01,.13,(b.g-max(b.r,b.b))/max(b.g,.001)));b*=tint*vec3(tn.x*(.86+.34*tn.y),tn.x*(.97+.06*tn.y),tn.x*(1.04-.14*tn.y));${night ? 'vec3 warm_=b;b=mix(b,vec3(dot(b,vec3(.32,.55,.13)))*vec3(.70,.80,.90),.62);' : 'vec3 warm_=b;'}
+          vec3 o=b*(amb+sunC*cloudLit(p.xz)*(dot(l,w3)${crown ? '+.55*l.x*w3.x*vec3(1.05,1.15,.45)' : ''}));${ember ? 'for(int i=0;i<2;i++){vec3 e=fireAt[i]-p;float d2=dot(e,e);o+=warm_*fireC*(.35+.65*l.x)*smoothstep(1100.,250.,d2)/(d2+2.);}' : ''}o=mix(o,hz.rgb,hz.a);
           gl_FragColor=vec4(o,smoothstep(.3,.62,c.a));}` }));
     for (const list of slices(all)) {
       const g = cardGeo.clone(), look = new Float32Array(list.length * 4), dyes = new Float32Array(list.length * 4), o = new T.InstancedMesh(g, m, list.length); plantGeos.push(g);
@@ -498,13 +509,14 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
     const look = { snow: { roughness: .75 }, planks: { roughness: .82 }, birch: { roughness: .7 }, skin: { roughness: .85 } }, bumpy = { slab: 1.7, thatch: 1.8, clay: .8, birch: .8, skin: 1.2, snow: .7, cliff: 1.6, stones: 1.7 };
     for (const [k, b] of Object.entries(kit.bags)) {
       const g = geo({ position: [b.p, 3], normal: [b.n, 3], uv: [b.u, 2], color: [b.c, 3] }, b.i);
+      const pale = night ? 'diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1)))*vec3(1.04,1.,.93),diffuseColor.rgb,.34);' : '';   // v měsíčním světle oko barvy skoro nevidí
       // okénko z čirého ledu: namodralé, lesklé, zevnitř slabě prosvítá tuková lampa
       if (k === 'ice') { add(g, tune(std({ map: tex.snow, side: T.DoubleSide, roughness: .16, color: new T.Color(...(night ? [.62, .66, .60] : [1.35, 1.75, 2.05])), emissive: new T.Color(...(night ? [.15, .062, .014] : d.time ? [.17, .075, .022] : [.035, .018, .006])) }), { pars: NOISE, color: 'diffuseColor.rgb*=.72+.5*fbm(vW.xy*7.+vW.z*5.);' })); continue; }
       if (k === 'dark') { const m = keep(new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { clock }, vertexShader: 'attribute vec3 color;varying vec3 c;varying float s;void main(){c=color;s=position.x+position.z;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 c;varying float s;uniform float clock;void main(){float f=.8+.2*sin(clock*9.1+s*3.)*sin(clock*5.3+2.);gl_FragColor=vec4(c*mix(1.,f*2.2,smoothstep(.02,.2,c.r))' + (night ? '*vec3(.75,.62,.5)' : '') + ',1.);}' })); add(g, m, false, false); continue; }
       if (k === 'flesh') { add(g, tune(std({ vertexColors: true, side: T.DoubleSide, roughness: .7 }), { through: d.time ? .10 : .26 })); continue; }
-      if (k === 'straw') { const m = tune(std({ map: tex.grass, vertexColors: true, side: T.DoubleSide, alphaTest: .34, roughness: .95 }), { flat: true, through: .12, pars: NOISE, color: 'diffuseColor.rgb*=.78+.5*fbm(vW.xz*1.3+vW.y*2.);' }); m.alphaToCoverage = true; const o = add(g, m, true); o.castShadow = !lite; continue; }
+      if (k === 'straw') { const m = tune(std({ map: tex.grass, vertexColors: true, side: T.DoubleSide, alphaTest: .34, roughness: .95 }), { flat: true, through: .12, pars: NOISE, color: 'diffuseColor.rgb*=.78+.5*fbm(vW.xz*1.3+vW.y*2.);' + pale }); m.alphaToCoverage = true; const o = add(g, m, true); o.castShadow = !lite; continue; }
       const f = SKIN[k] ?? k, n = (bumpy[k] ?? 1.3).toFixed(2);
-      add(g, tune(std({ map: tex[f], normalMap: tex[f + '-n'], vertexColors: true, side: T.DoubleSide, ...look[k] }), { pars: NOISE, color: (warmth[k] ?? '') + `{float a=fbm(vW.xz*.9+vW.y*1.7),b=vnoise(vec2(vW.x+vW.z,vW.y*.35)*5.);diffuseColor.rgb*=(.80+.38*a)*(.92+.16*b);}`,
+      add(g, tune(std({ map: tex[f], normalMap: tex[f + '-n'], vertexColors: true, side: T.DoubleSide, ...look[k] }), { pars: NOISE, color: (warmth[k] ?? '') + `{float a=fbm(vW.xz*.9+vW.y*1.7),b=vnoise(vec2(vW.x+vW.z,vW.y*.35)*5.);diffuseColor.rgb*=(.80+.38*a)*(.92+.16*b);}` + pale,
         normal: `{vec3 t=texture2D(normalMap,vNormalMapUv).xyz;t.xy=(t.xy*2.-1.)*${n};t.z=sqrt(max(.05,1.-dot(t.xy,t.xy)));normal=normalize(tbn*t);}` }));
     }
   }
