@@ -250,8 +250,28 @@ async function setLang(l) { if (S.lang === l) return; S.lang = l; store.set('lan
 let own = '';
 on('route', (c) => { const h = c && c.name === 'nation' ? c.arg : c && ['story', 'region', 'family', 'compare', 'legal'].includes(c.name) ? c.name + '/' + c.arg : ''; own = '#' + h; history.replaceState(null, '', h ? own : location.pathname + location.search); });
 on('closed', () => { own = '#'; history.replaceState(null, '', location.pathname + location.search); });
-function fromHash(from = location.hash) { const h = decodeURIComponent(from.slice(1)); if (!h) return false; const i = h.indexOf('/'), name = i < 0 ? 'nation' : h.slice(0, i), arg = i < 0 ? h : h.slice(i + 1); if (name === 'nation' ? nation(arg) : name === 'story' ? D.stories.some((s) => s.id === arg) : name === 'compare' ? arg.split('/').every((x) => nation(x)) : name === 'legal' ? DOCS.includes(arg) : (D[name === 'region' ? 'regions' : 'families'] || {})[arg]) { route(name, arg); return true; } return false; }
-addEventListener('hashchange', () => { if (location.hash !== own) fromHash(); });
+let visiting = false;
+async function visitCamp(previous) {
+  if (visiting) return;
+  visiting = true;
+  const atlas = $('atlas'), prior = document.activeElement;
+  window.nlMap?.stop();
+  atlas.inert = true;
+  try {
+    const { visit } = await import('nl/camera');
+    await visit('sioux');
+  } catch { toast(t('loadFail'), 4000); }
+  finally {
+    atlas.inert = false;
+    visiting = false;
+    if (location.hash === '#camera/sioux') history.replaceState(null,'',previous);
+    prior?.focus({preventScroll:true});
+  }
+}
+function fromHash(from = location.hash) {
+  if (from === '#camera/sioux') { visitCamp(location.pathname + location.search + (own || '')); return true; }
+ const h = decodeURIComponent(from.slice(1)); if (!h) return false; const i = h.indexOf('/'), name = i < 0 ? 'nation' : h.slice(0, i), arg = i < 0 ? h : h.slice(i + 1); if (name === 'nation' ? nation(arg) : name === 'story' ? D.stories.some((s) => s.id === arg) : name === 'compare' ? arg.split('/').every((x) => nation(x)) : name === 'legal' ? DOCS.includes(arg) : (D[name === 'region' ? 'regions' : 'families'] || {})[arg]) { route(name, arg); return true; } return false; }
+addEventListener('hashchange', () => { if (!visiting && location.hash !== own) fromHash(); });
 
 /* ---------- aktualizace: version.json hlídá i aplikace na ploše a sama se přenačte ---------- */
 let ss = null; try { ss = sessionStorage; } catch (e) { /* nic */ }
@@ -271,6 +291,10 @@ document.addEventListener('visibilitychange', checkUpdate); addEventListener('pa
   if (!$('atlas')) return;
   const resumed = ss && ss.getItem('nl-update'); if (resumed) ss.removeItem('nl-update');
   const start = location.hash, deep = start.length > 1, withIntro = !resumed && !deep && store.get('intro', true);
+  if (start === '#camera/sioux') {
+    skipIntro();
+    await visitCamp(location.pathname + location.search);
+  }
   if (withIntro) showIntro(() => layout()); else skipIntro();
   try { await loadData(); } catch (e) { $('intro-sub').textContent = t('loadFail'); toast(t('loadFail'), 60000); throw e; }
   chrome(); initPanel(); setMode('home');
@@ -279,6 +303,6 @@ document.addEventListener('visibilitychange', checkUpdate); addEventListener('pa
   const extra = Promise.all([loadExtra(), loadShapes()]);
   await map.initMap(); map.goHome(true);
   extra.then(() => { map.redraw(); map.drawFauna(); const c = current(); if (c && ['explore', 'journal', 'nation', 'quiz'].includes(c.name)) rerender(); });
-  if (deep) fromHash(start);
+  if (deep && start !== '#camera/sioux') fromHash(start);
   if (resumed) toast(t('updated'), 3000);
 })();

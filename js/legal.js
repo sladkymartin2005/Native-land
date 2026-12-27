@@ -6,7 +6,7 @@ import { addView } from 'nl/panel';
 
 /* Kontakt na provozovatele. Dokud je prázdný, stránky říkají, že se doplní. Vyplnit jen se souhlasem majitele. */
 const CONTACT = { name: '', email: '' };
-const VALID = ['Platné od 26. prosince 2026', 'Effective December 26, 2026'];
+const VALID = ['Platné od 27. prosince 2026', 'Effective December 27, 2026'];
 
 /* všechno, co aplikace ukládá v prohlížeči: klíč, [co], [k čemu] */
 const KEYS = [
@@ -167,6 +167,13 @@ const CC = { by2: ['CC BY 2.0', 'https://creativecommons.org/licenses/by/2.0/'],
 const PD = ['volné dílo', 'public domain'];
 /* [co], autor, licence, zdroj, [poznámka] */
 const CREDITS = [
+  [['Rekonstrukce osady', 'Camp reconstruction'], [
+    [['3D zobrazení', '3D rendering'], 'Three.js Authors r160', ['MIT','MIT'], 'https://github.com/mrdoob/three.js/tree/r160'],
+    [['Světlo a obloha', 'Lighting and sky'], 'Sergej Majboroda · Poly Haven', 'cc0', 'https://polyhaven.com/a/quarry_01'],
+    [['Modely, zvuk, výtvarné podklady s AI', 'Models, sound and AI-assisted artwork'], 'Native Land', ['vlastní tvorba','original work'], 'https://github.com/sladkymartin2005/Native-land/tree/main/media/camera'],
+    [['Tábor a týpí', 'Camp and tipis'], 'Aktá Lakota Museum', ['podklad','reference'], 'https://aktalakota.stjo.org/lakota-tipi/'],
+    [['Porost údolí', 'Valley vegetation'], 'National Park Service', ['podklad','reference'], 'https://irma.nps.gov/DataStore/FileSource/Get/2190511?filename=1+libirpt.pdf']
+  ]],
   [['Mapa', 'Map'], [
     [['Pevnina, jezera, řeky, hranice', 'Land, lakes, rivers, borders'], 'Natural Earth', PD, 'https://www.naturalearthdata.com'],
     [['Lesy, prérie, pouště a tundra', 'Forests, prairies, deserts and tundra'], 'Ecoregions 2017, RESOLVE', 'by4', 'https://ecoregions.appspot.com', ['zjednodušeno a překresleno', 'simplified and redrawn']],

@@ -955,3 +955,19 @@ body:not(.phone):not(.map-only)[data-det="full"]:has(.v-mapset) [data-tool="maps
   body:not(.map-only) .maplibregl-ctrl-bottom-right { bottom: 53px !important; right: 22px; }
 }
 #atlas :is(#focus-map,#setbtn,#tools button,#ruler button):focus-visible { outline: 3px solid var(--maize); outline-offset: -3px; }
+
+.visit {display:block;margin:12px 16px;padding:14px;text-align:center;border-radius:16px;background:#163e35;color:#fff4d6;font-weight:bold;text-decoration:none}
+dialog.lookout {position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;padding:0;margin:0;border:0;background:#233b34 center/cover;color:#fff}
+.lookout canvas {width:100%;height:100%;touch-action:none;cursor:grab}
+.lookout canvas:active {cursor:grabbing}
+.lookout strong,.look-controls {position:absolute;top:calc(12px + env(safe-area-inset-top));background:#0d2924da;border:1px solid #fff4;border-radius:30px}
+.lookout strong {left:calc(14px + env(safe-area-inset-left));font-size:11px;text-transform:uppercase;letter-spacing:1.3px;padding:10px 14px;line-height:22px;color:#ffe4a0;pointer-events:none}
+.look-controls {right:calc(14px + env(safe-area-inset-right));display:flex}
+.look-controls button {width:46px;height:44px;font:26px/1 sans-serif;color:white;background:none;border:none}
+.look-controls svg {width:22px;vertical-align:middle}
+.look-controls [aria-pressed=true] .mute {display:none}
+.lookout footer {position:absolute;inset:auto 0 0;padding:72px max(22px,env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left));background:linear-gradient(transparent,#0b201baa 50%,#081d19f2);pointer-events:none;text-shadow:0 1px 5px #000}
+.lookout h2 {font:600 clamp(28px,4vw,48px)/1.12 Grenze,serif;margin:0;color:white}
+.lookout b {font-size:clamp(12px,1.5vw,16px);color:#ffe6ad}
+.lookout p {font-size:clamp(12px,1.4vw,15px);max-width:620px;line-height:1.4;margin:5px 0 0}
+@media(max-height:500px){.lookout footer{padding-top:26px;padding-bottom:max(6px,env(safe-area-inset-bottom))}.lookout h2{display:inline;margin-right:12px;font-size:23px}.lookout p{margin:0}}

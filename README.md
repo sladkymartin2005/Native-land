@@ -83,3 +83,13 @@ GitHub Pages a `s3.amazonaws.com` (výšky pro reliéf). Texty jsou v `js/legal.
 Upravené verze orla, lodi a hlasu káně mají stejnou licenci jako jejich předlohy.
 
 Aplikace není spojená s organizací Native Land Digital (native-land.ca) ani s uvedenými národy, muzei a úřady.
+
+### Rekonstrukce / Reconstruction · #camera/sioux
+Lakotové, údolí Little Bighornu, léto kolem roku 1870. Přibližná ukázka, poloha je smyšlená.
+Lakota, Little Bighorn valley, summer c. 1870. Illustrative camp, fictional location.
+
+- [Aktá Lakota Museum](https://aktalakota.stjo.org/lakota-tipi/) – kruh a orientace / layout and orientation. [W. H. Over Museum](https://whovermuseum.org/exhibit-lakota-family-camp/) – kůže / hides.
+- [National Park Service](https://irma.nps.gov/DataStore/FileSource/Get/2190511?filename=1+libirpt.pdf) – vegetace / vegetation.
+- [Three.js Authors r160](https://github.com/mrdoob/three.js/tree/r160) – MIT, vendor/three/LICENSE.
+- [Sergej Majboroda, Quarry 01, Poly Haven](https://polyhaven.com/a/quarry_01) – CC0. Horní polokoule / upper hemisphere, RGBE 512×128, [HDR source](https://github.com/mrdoob/three.js/blob/dev/examples/textures/equirectangular/quarry_01_1k.hdr).
+- Native Land · vlastní tvorba / original project assets in js/camera.js and media/camera. Procedural models and Web Audio. Landscape, plant and surface artwork created with OpenAI ImageGen. No camera, microphone, tracking or new storage.

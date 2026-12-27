@@ -99,3 +99,9 @@ Playwright s Chromiem potřebuje pro mapu softwarové WebGL:
 `?norelief` v adrese vypne reliéf (rychlejší zkoušky), `document.documentElement.map-idle` = mapa je připravená, `window.nlMap` = mapa.
 Zkoušej 375×667 (iPhone SE na výšku), 667×375 (na šířku), 1440×900 (Mac): úvod, klepnutí na území, profil, hledání, filtry,
 „Kdo tu žil?“, příběh, kvíz, porovnání, časovou osu, angličtinu. Konzole bez chyb.
+
+## Rekonstrukce osad
+- Zatím jen #camera/sioux a odkaz v profilu. Další šest až po schválení, potom další skupiny a ikony schválených scén (44 bodů, bez kolizí, skrýt v kvízu a čase).
+- js/camera.js a vendor/three až při otevření. data/scenes.json určuje období, místo, obydlí a jedinečné uspořádání. Jen místní soubory, do 12 MB na scénu. Žádné ukládání ani přístup ke skutečné kameře.
+- Vždy označit rekonstrukci, odhady a zdroje v obou jazycích. Ověřit profil, obydlí, vegetaci a období. Bez lidí, obřadních předmětů, hrobů a posvátných míst. Jen zde lze po klepnutí přehrávat přírodní zvuky bez hudby. Při skrytí pozastavit, při zavření uvolnit prostředky a obnovit mapu.
+- Kontrolovat čtyři směry, pohyb vody a větví, snížený pohyb, statickou náhradu a obě orientace telefonu.

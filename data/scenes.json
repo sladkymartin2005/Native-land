@@ -1,0 +1,9 @@
+{
+  "sioux": {
+    "title":["Siouxové · Lakotové","Sioux · Lakota"],
+    "place":["Údolí Little Bighornu, Montana · léto kolem 1870","Little Bighorn Valley, Montana · summer around 1870"],
+    "note":["Za řekou stojí kruh týpí z bizoních kůží. Poloha tábora i podoba krajiny jsou přibližné.","Across the river, bison hide tipis form a circle. Camp location and landscape are approximate."],
+    "seed":1870, "camp":[2,-46], "radius":13, "count":10, "house":"tipi", "panorama":"valley",
+    "trees":[[-14,-19],[21,-21],[29,-26],[-25,-35],[11,8],[-8,14],[-22,10],[28,19],[-37,-29],[42,-23],[16,38],[-27,30]]
+  }
+}
