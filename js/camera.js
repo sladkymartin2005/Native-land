@@ -87,7 +87,7 @@ export async function visit(id) {
       const k = fov * .018 / root.clientHeight;
       az = drag[2] + (drag[0] - e.clientX) * k; el = clamp(drag[3] + (e.clientY - drag[1]) * k, -.9, 1.2);
     });
-    const mine = canvas; listen(canvas, 'webglcontextlost', () => { if (mine === canvas && !root.classList.contains('turning')) fallback('webglcontextlost'); });
+    const mine = canvas; listen(canvas, 'webglcontextlost', () => { if (mine === canvas) fallback('webglcontextlost'); });
   }
   hands();
   function save() {
@@ -124,10 +124,11 @@ export async function visit(id) {
     foot.innerHTML = `<h2>${esc(L(scene.title))}</h2><b>${esc(L(scene.place))}</b><p>${esc(L(scene.note))}${scene.flag ? ' ' + esc(L(scene.flag.note)) : ''} <small>${extra}${label('Hory, příroda a rozmístění domů jsou umělecký odhad.', 'The mountains, nature and layout of homes are an artistic estimate.')}</small></p>`;
     const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
     if (!gl) throw Error('WebGL');
-    const loader = new TextureLoader(), made = await createCamp({ canvas, gl, scene, small, lean, still: reduce, load: {
+    const loader = new TextureLoader(); let made; try { made = await createCamp({ canvas, gl, scene, small, lean, still: reduce, load: {
       texture: (n) => loader.loadAsync(file(n)), json: (n) => get(file(n)).then((r) => r.json()), bytes: (n) => get(file(n)).then((r) => r.arrayBuffer()),
-    } });
+    } }); } catch (e) { if (mine !== turn) return; throw gl.isContextLost() ? Error('webglcontextlost') : e; }          // chyba scény, kterou už nahradila jiná, se nepočítá
     if (closed || mine !== turn) { made.dispose(); return; }
+    if (gl.isContextLost()) { made.dispose(); throw Error('webglcontextlost'); }
     camp = made;
     const near = [...new Set((camp.life?.names ?? []).map((n) => L(NAME[n])))]; if (near.length) foot.querySelector('p').insertAdjacentHTML('beforeend', ` <small class="near">${label('Teď je tu', 'Here now')}: ${esc(near.join(', '))}. ${label('Příště to může být jiné.', 'Next time it may differ.')}</small>`);
     resize(); camp.render(0, yaw, pitch, fov, aspect);

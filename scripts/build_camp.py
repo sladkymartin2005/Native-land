@@ -174,19 +174,19 @@ def grass():
                         an, l = rng.uniform(-1.5, 1.5) + a, rng.uniform(9, 24); s = rng.uniform(.55, 1.15) * (.55 + .5 * t)
                         cv2.line(c, (int(nx), int(ny)), (int(nx + np.sin(an) * l), int(ny - np.cos(an) * l)), (.47 * s, .5 * s, .38 * s, 1), int(rng.integers(2, 5)), cv2.LINE_AA)
     at[1690:] = c[1690:]
-    save('grass', finish(cv2.resize(at, (1024, 1024), interpolation=cv2.INTER_AREA)), 86)
+    save('grass', finish(at), 72)
 
 def hide():
     """plášť týpí: sešívané vyčiněné kůže, zašpinění dole, saze nahoře. Obvod = šířka, výška = výška."""
-    W, H = 2048, 1024; yy, xx = np.mgrid[0:H, 0:W].astype('float32')
+    z = 2; w0, h0 = 2048, 1024; W, H = w0 * z, h0 * z; yy, xx = np.mgrid[0:H, 0:W].astype('float32') / z      # rozměry švů a skvrn jsou v bodech velikosti 2048 × 1024
     lea = rd('leather_white_d.jpg').mean(2); lea = np.tile(lea / lea.mean(), (1, 2)); lh = rd('leather_white_h.jpg'); lh = lh if lh.ndim == 2 else lh[..., 0]; lh = np.tile(lh, (1, 2))
     pts = []
     for r, k in enumerate((9, 8, 7, 5, 4)):
-        for i in range(k): pts.append(((i + .5 * (r % 2) + rng.uniform(-.17, .17)) * W / k, H - (r + .5 + rng.uniform(-.14, .14)) * H / 5))
+        for i in range(k): pts.append(((i + .5 * (r % 2) + rng.uniform(-.17, .17)) * w0 / k, h0 - (r + .5 + rng.uniform(-.14, .14)) * h0 / 5))
     wx = (noise(H, W, 5, 3, 3, 1) - .5) * 90; wy = (noise(H, W, 5, 3, 3, 2) - .5) * 90
     D = []
     for px, py in pts:
-        dx = np.abs(xx + wx - px); dx = np.minimum(dx, W - dx); D.append(np.hypot(dx * .92, (yy + wy - py) * 1.12))
+        dx = np.abs(xx + wx - px); dx = np.minimum(dx, w0 - dx); D.append(np.hypot(dx * .92, (yy + wy - py) * 1.12))
     D = np.stack(D); o = np.argsort(D, 0)[:2]; d1, d2 = np.take_along_axis(D, o[:1], 0)[0], np.take_along_axis(D, o[1:2], 0)[0]; edge = (d2 - d1) / 2; ident = o[0]
     tone = rng.uniform(.9, 1.07, len(pts)); warm = rng.uniform(-.018, .02, len(pts))
     t, wm = tone[ident], warm[ident]
@@ -195,15 +195,15 @@ def hide():
     col *= (.85 + .26 * blot + .14 * (vein - .5) + .16 * (fine - .5))[..., None]
     seam = np.exp(-(edge / 1.5) ** 2) * (.45 + .55 * fine); st = np.clip(np.sin((xx + yy) * .5), 0, 1) * np.exp(-((edge - 3) / 2.2) ** 2)
     col *= (1 - .24 * seam - .08 * st)[..., None]; col *= (1 - .07 * np.exp(-edge / 18))[..., None]
-    v = 1 - yy / H; soot = np.clip((v - .55 + .28 * (blot - .5)) / .45, 0, 1) ** 1.5
+    v = 1 - yy / h0; soot = np.clip((v - .55 + .28 * (blot - .5)) / .45, 0, 1) ** 1.5
     col = col * (1 - .72 * soot[..., None]) + np.array([.10, .075, .055]) * .6 * soot[..., None]
     run = noise(H, W, 130, 3, 3, 6); col *= (1 - .3 * np.clip(run - .52, 0, 1) * 2.4 * np.clip(v * 1.8, 0, 1))[..., None]
     dirt = np.clip(1 - v / (.10 + .13 * noise(H, W, 24, 2, 4, 5)), 0, 1)[..., None]; col = col * (1 - .62 * dirt) + np.array([.23, .17, .11]) * .62 * dirt
     pucker = np.sin(edge * .0 + (xx * .9 - yy * .5) * .2) * np.exp(-edge / 15)
     h = lh * .9 + noise(H, W, 26, 14, 5, 7) * 16 + (1 - np.exp(-edge / 9)) * 1.1 - seam * .9 + pucker * 1.1 + st * .7
-    h = cv2.GaussianBlur(h.astype('float32'), (0, 0), 1.1); gx = cv2.Sobel(h, cv2.CV_32F, 1, 0) / 8; gy = cv2.Sobel(h, cv2.CV_32F, 0, 1) / 8
+    h = cv2.GaussianBlur(h.astype('float32'), (0, 0), 1.5); gx = cv2.Sobel(h, cv2.CV_32F, 1, 0) / 8 * z; gy = cv2.Sobel(h, cv2.CV_32F, 0, 1) / 8 * z
     n = np.dstack([-gx * 1.7, gy * 1.7, np.ones_like(gx)]); n /= np.linalg.norm(n, axis=2, keepdims=True)
-    save('hide', col, 86); save('hide-n', np.dstack([n[..., 0] * .5 + .5, n[..., 1] * .5 + .5, np.clip(1 - seam, 0, 1)]), 88)
+    save('hide', col, 60); save('hide-n', np.dstack([n[..., 0] * .5 + .5, n[..., 1] * .5 + .5, np.clip(1 - seam, 0, 1)]), 62)
 
 only = sys.argv[2:] or ['panorama', 'ground', 'grass', 'hide']
 for f in only:                                              # např. panorama:forest,desert

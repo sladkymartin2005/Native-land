@@ -19,8 +19,10 @@ export const NAME = {
 export const herdU = () => { const t = new T.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); t.needsUpdate = true; return { herd: { value: t }, crop: { value: new T.Vector4() }, push: { value: Array.from({ length: PUSH }, () => new T.Vector4(0, 0, 0, 0)) }, feet: { value: Array.from({ length: FEET }, () => new T.Vector4(0, 0, 0, 0)) } }; };
 
 /* kdo se dnes objeví: náhodný výběr podle krajiny, světla a oblačnosti; soubory se stahují hned */
+/* v noci dravci, krkavci, krocani ani jeřábi nelétají: zůstanou vodní ptáci, tažné husy, sovy a savci */
+const AWAKE = ['geese', 'goose', 'duck', 'swan', 'snowyowl', 'alligator'];
 export async function choose(d, load, lite, still) {
-  const rnd = Math.random, wild = d.wild ?? [], only = globalThis.nlWild, dusk = d.sky.height < 20, dull = (d.sky.cover ?? 0) > .6;
+  const rnd = Math.random, wild = (d.wild ?? []).filter((e) => d.time !== 'night' || e[0] in KIND || AWAKE.includes(e[0])), only = globalThis.nlWild, dusk = d.sky.height < 20, dull = (d.sky.cover ?? 0) > .6;
   const weight = (e) => (e[2] ?? 1) * (dusk || dull ? e[3]?.dusk ?? 1 : 1) * (e[0] in BIRDS && BIRDS[e[0]].how === 'soar' && dull ? .4 : 1);
   const draw = (list, n) => { const l = list.map((e) => [e, weight(e)]), out = []; while (l.length && out.length < n) { let s = 0; for (const e of l) s += e[1]; let r = rnd() * s, i = 0; while ((r -= l[i][1]) > 0 && i < l.length - 1) i++; out.push(l.splice(i, 1)[0][0]); } return out; };
   const beasts = wild.filter((e) => e[0] in KIND), ground = wild.filter((e) => ['walk', 'swim', 'sit', 'bask'].includes(BIRDS[e[0]]?.how)), air = wild.filter((e) => ['soar', 'rove', 'skein'].includes(BIRDS[e[0]]?.how));

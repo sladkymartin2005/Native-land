@@ -220,7 +220,10 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
       fragmentShader: `varying vec3 v;uniform sampler2D map;uniform vec2 lim;uniform vec3 sea,tone;uniform float clock,cover;${SKY}${NOISE}
         void main(){vec3 r=normalize(v);float el=degrees(asin(clamp(r.y,-1.,1.))),u=fract(atan(r.x,-r.z)/6.2831853+turn);
           if(sea.z>0.)el+=sea.z*smoothstep(-.12,.34,dot(normalize(r.xz),sea.xy));
-          float h=(el-lim.x)/(lim.y-lim.x);if(h>1.)discard;vec4 c=textureLod(map,vec2(u,max(h,.002)),0.);if(c.a<.004)discard;vec3 k=undo(c.rgb);${night ? 'k=mix(k,vec3(dot(k,vec3(.32,.55,.13))),.80);' : ''}k*=tone;float e0=degrees(asin(clamp(r.y,-1.,1.)));
+          float h=(el-lim.x)/(lim.y-lim.x);if(h>1.)discard;vec2 px=1./vec2(textureSize(map,0)),at=vec2(u,max(h,.002));vec4 c=textureLod(map,at,0.);if(c.a<.004)discard;
+          if(c.a<.985){vec4 b=textureLod(map,at-vec2(0.,2.5*px.y),0.);if(b.a>c.a)c.rgb=b.rgb;}vec3 k=undo(c.rgb);          // hřeben bez tmavé linky: barvu má ze svahu pod sebou
+          ${d.time === 'dusk' || d.time === 'dawn' ? `{vec3 m=vec3(0.);float w=0.;for(int i=0;i<8;i++){float a=float(i)*.785+.3;vec4 t=textureLod(map,at+vec2(cos(a),sin(a)*.8-.25)*px*(i%2==0?20.:9.),0.);t.a*=step(.98,t.a);m+=undo(t.rgb)*t.a;w+=t.a;}
+          if(w>.5){m/=w;float l=dot(m,vec3(.3,.6,.1)),q=dot(k,vec3(.3,.6,.1));k*=clamp(1.+${k === 'far' ? '1.4' : '.7'}*(q-l)/(l+.02),.45,1.8);}k*=${k === 'far' ? 'vec3(.74,.72,.77)' : 'vec3(.9)'};}` : ''}${night ? 'k=mix(k,vec3(dot(k,vec3(.32,.55,.13))),.80);' : ''}k*=tone;float e0=degrees(asin(clamp(r.y,-1.,1.)));
           vec2 q=vec2(u*${k === 'far' ? '34.' : '22.'}-clock*${k === 'far' ? '.010' : '.022'},el*${k === 'far' ? '.42' : '.8'});k*=1.-(.12+.30*cover)*smoothstep(.45,.72,.66*vnoise(q)+.34*vnoise(q*2.7+4.));
           float fog_=${(d.valley ?? .4).toFixed(2)}*smoothstep(${k === 'far' ? '3.4' : '2.3'},-.2,e0)*(.30+.9*vnoise(vec2(u*${k === 'far' ? '16.' : '24.'}-clock*.008,e0*.9+clock*.006)));k=mix(k,hazeAt(normalize(vec3(r.x,max(r.y,.03),r.z))),min(fog_,.85));
           gl_FragColor=vec4(k,c.a);}` }));
@@ -403,6 +406,11 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
       const rim = W ? smooth(1.2, 6.5, b) : 1;
       put(x, z, r, R(.75, 1.25) * mix(.5, 1, rim) * mix(1, 2.6, smooth(20, 120, r)) * mix(.7, 1, hh), R(.34, .86) * hh * mix(.6, 1.2, pat) * (1 - .6 * k) * mix(.42, 1, rim) * near * mix(1, 1.35, smooth(40, 120, r)), g, green);
     }
+    // zarostlé břehy: souvislý travnatý pás mezi vodou a loukou i na druhé straně řeky
+    const low = (Y.from ?? 1.5) - .45; if (W && (Y.n ?? 1) > .3) for (let i = 0, m = (lite ? 11000 : 34000) * (Y.n ?? 1); i < m; i++) {
+      const r = 58 * sqrt(rand()), a = R(0, TAU), x = r * sin(a), z = -r * cos(a), b = bank(x, z), k = camp(x, z); if (b < low + rand() * 1.1 || b > 13 - rand() * 7 || rand() < k * 1.4 || rand() > .35 + .9 * patch(x * 1.9 + 9, z * 1.9) || !clear(x, z, .15)) continue;
+      const rim = smooth(low, low + 2.2, b); put(x, z, r, R(.8, 1.35) * mix(.7, 1.15, rim), R(.36, .82) * hh * mix(.5, 1, rim) * (1 - .6 * k), R(.72, 1.08), clamp(wet0 * (1 - b / 11) + (Y.green ?? 0) * .8 + R(-.2, .28), 0, 1));
+    }
     // travnaté kopce v dálce: širší trsy až k okraji terénu
     if ((Y.n ?? 1) > .1) for (let i = 0, m = (lite ? 6000 : 17000) * min(1, .35 + (Y.n ?? 1) * .65); i < m; i++) { const r = sqrt(mix(42 ** 2, 178 ** 2, rand())), a = R(0, TAU), x = r * sin(a), z = -r * cos(a); if (bank(x, z) < 6 || camp(x, z) > .1 || patch(x * 1.7 + 40, z * 1.7) < rand() * .8 || !clear(x, z, 1)) continue; const g = R(.62, .98), green = clamp((Y.green ?? 0) + .8 * smooth(.45, .9, patch(z * .7, x * .7)) + R(-.15, .15), 0, 1); put(x, z, r, R(1.9, 3.4), R(.45, .95) * max(.55, hh), g, green); }
     // volná stébla mezi trsy těsně u kamery
@@ -478,7 +486,7 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
   }
   /* povrchy domů: díly ze stejné látky se kreslí najednou */
   {
-    const warmth = { bark: 'diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.33))),diffuseColor.rgb,.8)*1.25;' };
+    const warmth = { bark: 'diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.33))),diffuseColor.rgb,.8)*1.25;', snow: 'diffuseColor.rgb*=vec3(1.50,1.55,1.62);' };
     const look = { snow: { roughness: .75 }, planks: { roughness: .82 }, birch: { roughness: .7 }, skin: { roughness: .85 } }, bumpy = { slab: 1.7, thatch: 1.8, clay: .8, birch: .8, skin: 1.2, snow: .7, cliff: 1.6, stones: 1.7 };
     for (const [k, b] of Object.entries(kit.bags)) {
       const g = geo({ position: [b.p, 3], normal: [b.n, 3], uv: [b.u, 2], color: [b.c, 3] }, b.i);
@@ -539,7 +547,7 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
         vec4 sc=shadeM*vec4(p,1.);float lit=step(sc.z-.002,unpackRGBAToDepth(texture2D(shade,sc.xy)))*cloudLit(p.xz);
         vec3 h=normalize(L-e);float g=pow(max(dot(n,h),0.),900.)*60.;
         float a=1.-exp(-k.x*2.1/max(.25,-e.y+.18)*.45);
-        vec3 deep_=body*(.55+light*.10*lit);
+        vec3 deep_=${night ? 'dot(body,vec3(.333))*vec3(.09,.14,.22)' : 'body*(.55+light*.10*lit)'};
         float fo=f.z*smoothstep(.5,.86,fbm(vec2(p.x*1.5-clock*1.25,p.z*6.+.5*sin(p.x*2.-clock)))*1.15+.22*f.z)+.3*smoothstep(.74,.9,w.z)*smoothstep(.75,1.15,speed)*(1.-smoothstep(10.,45.,dist));
         #ifdef OPEN
         float n1=fbm(p.xz*.10+3.),off=k.y+2.6*n1,ph=off*.62+clock*.62,cr=pow(.5+.5*sin(ph),9.)*smoothstep(13.,2.,off)*smoothstep(-.2,1.6,k.y),lace=fbm(p.xz*2.1+vec2(clock*.12,0.));
