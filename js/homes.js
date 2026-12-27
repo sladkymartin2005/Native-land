@@ -89,7 +89,7 @@ export function homes({ V, R, rand, height, tipi, lite }) {
       const S = (u, v, out = 0) => { const a = u * PI, q = turn(clamp(v, 0, .99999)), t = pow(sin(q), 2 / p), k = max(.001, cos(q)) ** (2 / p); const c = cos(a), s = sin(a), hs = tri ? 1 - abs(1 - 2 * u) : pow(s, .78), ws = tri ? 1 - 2 * u : pow(c, .82); return f.at(ws * (w / 2 * k + out), hs * (H * k ** .7 + out) - .05, t * (L / 2 + out)); };
       const run = L + w * .75;
       const ns = max(4, Math.round(run / 1.15)), nr = tri ? 6 : max(5, Math.round((w * .5 + H) * 1.6 / 1.15)), T = skin;
-      sheet(T, 22, max(10, ns * 3), (u, v) => S(1 - u, v, -.03), { tone: .42, size: 1.5 });
+      sheet(T, 22, max(10, ns * 3), (u, v) => S(1 - u, v, -.03), { tone: (u) => min(u, 1 - u) < .03 ? .8 : .42, size: 1.5 });
       if (skin === 'thatch' || shagLen) shag((u, v) => S(1 - v * .5, u), 8, ceil(run * 5), shagLen || .8, { tone: tone || undefined }), shag((u, v) => S(v * .5, 1 - u), 8, ceil(run * 5), shagLen || .8, { tone: tone || undefined });
       else {
         const hue = skin === 'birch' ? (t) => [1.02 * t, .93 * t, .80 * t] : skin === 'mat' ? (t) => [1.0 * t, .92 * t, .72 * t] : (t) => [1.75 * t, 1.42 * t, 1.16 * t];
@@ -97,11 +97,13 @@ export function homes({ V, R, rand, height, tipi, lite }) {
         for (const side of [0, 1]) clad(T, (u, v) => side ? S(v * .51, 1 - u) : S(1 - v * .51, u), ns, ceil(nr / 2), { lap: 1.2, lift: skin === 'mat' ? .02 : .055, size: skin === 'mat' ? 1 : 1.3, hue, jitter: .09, tones: [.7, 1.12], turn: skin !== 'mat' });
       }
       const ribs = max(3, Math.round(L / 1.25));
-      if (lashed) { for (let i = 0; i <= ribs; i++) { const e = w * .36 / run, v = mix(e, 1 - e, i / ribs) + R(-.006, .006); rod('bark', step(16).map((u) => S(u, v, .085)), .024, .024, .8, 5); } for (const u of [.14, .3, .5, .7, .86]) rod('bark', step(max(8, ns * 2)).map((v) => S(u, .02 + .96 * v, .1)), .02, .02, .75, 5); }
+      const gate = (p) => { const q = p.clone().sub(f.O), a = q.dot(f.S), b = q.dot(f.F); return q.y < dh + .1 && abs(a) < door * .62 && (b > L / 2 - 1.3 || doors > 1 && b < 1.3 - L / 2); };
+      const lash = (pts, a, tone) => { let run_ = []; for (const p of [...pts, null]) { if (p && !gate(p)) { run_.push(p); continue; } if (run_.length > 1) rod('bark', run_, a, a, tone, 5); run_ = []; } };          // pruty končí u rámu dveří, nevedou přes vchod
+      if (lashed) { for (let i = 0; i <= ribs; i++) { const e = w * .36 / run, v = mix(e, 1 - e, i / ribs) + R(-.006, .006); lash(step(i && i < ribs ? 16 : 40).map((u) => S(u, v, .085)), .024, .8); } for (const u of [.14, .3, .5, .7, .86]) lash(step(max(8, ns * 5)).map((v) => S(u, .02 + .96 * v, .1)), .02, .75); }
       if (tri) for (let i = 0; i <= ribs * 2; i++) { const t = -.94 + 1.88 * i / (ribs * 2), k = .5; for (const q of [-1, 1]) pole(f.at(q * w * .5, -.05, t * L / 2), f.at(-q * w * .07, H + k * R(.6, 1.3), t * L / 2 + R(-.1, .1)), .04, .025, R(.7, 1)); }
       for (let e = 0; e < doors; e++) { const g = e ? -1 : 1, D = L / 2 + .06, slope = (h) => D - L / 2 * (1 - max(0, 1 - min(1, h / H) ** (p / .7)) ** (1 / p)) + .05;
         dark((u, v) => f.at((u - .5) * 2 * door * .5, v * dh, g * slope(v * dh)), warm); for (const s of [-1, 1]) pole(f.at(s * door * .56, -.1, g * (slope(0) + .04)), f.at(s * door * .56, dh + .08, g * (slope(dh) + .04)), .04, .035, .8); pole(f.at(-door * .7, dh + .04, g * (slope(dh) + .06)), f.at(door * .7, dh + .04, g * (slope(dh) + .06)), .035, .035, .8);
-        drape(skin === 'thatch' ? 'mat' : 'skin', (x, y, o) => f.at(x, y, g * (slope(y) + .03 + o)), door * 1.05, dh, R(.15, .75) * door); }
+        drape(skin === 'thatch' ? 'mat' : 'skin', (x, y, o) => f.at(x, y, g * (slope(y) + .15 + o)), door * 1.05, dh, R(.15, .75) * door); }
       const holes = max(1, Math.round(L / 6)); for (let i = 0; i < holes; i++) { const v = (i + .5) / holes, c = S(.5, v, .07); sheet('dark', 6, 1, (u, q) => c.clone().add(V(cos(u * TAU) * .34 * q, .03, sin(u * TAU) * .34 * q)), { tone: .01, flip: true }); if (warm > .3) smoke.push([c.add(V(0, .1, 0)), .55]); }
       mark.push([x, z, w * .62, L * .56, face]);
     },

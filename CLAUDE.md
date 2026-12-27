@@ -131,7 +131,7 @@ Zkoušej 375×667 (iPhone SE na výšku), 667×375 (na šířku), 1440×900 (Mac
 - **Hory musí být ostré:** skály, erozní žlábky a koruny lesa se dopočítávají v `bake.py` (`paint_land`, `forest`, `turf`). Rozmazaný kopec je chyba.
 - **Hory:** `scripts/horizon/fetch.py` stáhne výšky a družicové barvy 17 pohoří, `bake.py` je podle `lands.py` vykreslí dokola do `media/camera/far-<krajina>.webp` (2,6–42 km) a `near-<krajina>.webp` (40 m až 2,6 km)
   a zapíše úhly do `data/horizon.json`; potom spusť `build_scenes.py`. `clean_sky.py` odstranil z fotek oblohy původní kopce (spouštět jen na původní snímky z gitu). U moře a jezer `shore.py` spočítá, jak vysoko nad hladinou začíná protější břeh (`shore.json`), aby hory navazovaly na vodu. Kamera stojí na místě, proto stačí obrázky a telefon to utáhne.
-- Moduly osad a `vendor/three` se načítají až při otevření. Jen místní soubory, do 16 MB na scénu. Nic se neukládá a nepoužívá se skutečná kamera.
+- Moduly osad a `vendor/three` se načítají až při otevření. Jen místní soubory, do 17 MB na scénu. Nic se neukládá a nepoužívá se skutečná kamera.
 - Vždy označit rekonstrukci, místo, dobu a odhad v obou jazycích. Bez lidí, obřadních předmětů, hrobů, chrámů, kiv a erbovních sloupů; malby na týpí a průčelích nekreslit. Při skrytí pozastavit, při zavření uvolnit prostředky a obnovit mapu.
 - Ikony se ukážou **až po větším přiblížení** (`CAMPZ` v `js/map.js`, přání majitele 27. 12. 2026), na celé zeměkouli nejsou; 44 bodů pro prst, hustší skupiny se objeví postupně; v kvízu, příběhu a na časové ose skryté, vypínají se v nastavení mapy.
 - Plynulost má přednost: `tick()` v `js/camera.js` při pomalém přístroji sníží rozlišení a potom `lighten()` odraz a vzdálenou trávu. Cíl je 30 snímků za sekundu na iPhonu SE 2020.

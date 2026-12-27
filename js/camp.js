@@ -126,14 +126,14 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
   for (const [k, x, z, ...a] of d.props ?? []) kit.props[k](...(typeof x === 'number' ? dry(x, z, k === 'boat' ? 1.1 : 2.8) : [x, z]), ...a);
   /* oheň hoří na volném místě: dost daleko od stěn, na suchu a tak, aby na něj bylo od kamery vidět */
   const open = (x, z, m) => { for (const [a, b, w, l, t] of kit.mark) { const dx = x - a, dz = z - b, c = cos(t), s = sin(t); if (abs(dx * c - dz * s) < w + m && abs(dx * s + dz * c) < l + m) return false; } return true; };
-  const near = (names, m) => (d.props ?? []).filter(([k, x]) => names.includes(k) && typeof x === 'number').map(([, x, z]) => [...dry(x, z, 2.8), m]), things = [...near(['rack', 'shade'], 3.2), ...near(['pot', 'basket', 'wood'], 1.5), ...(d.flag ? [[...dry(d.flag.x, d.flag.z, 2.2), 3.6]] : []), ...d.homes.map(([, x, z, r, f]) => [x + sin(f) * (r + 1.6), z + cos(f) * (r + 1.6), 2.9])];   // poslední = volno před vchody
-  const lit = [], plain = (x, z, [wide, wall, m, k0]) => {                  // šířka záběru, metry od stěn, odstup od věcí, volný výhled
-    const r = Math.hypot(x, z); if (r < 9.5 || r > 31 || abs(((atan2(x, -z) - (d.yaw ?? 0) + 3 * PI) % TAU) - PI) > wide || W && bank(x, z) < 2.4 || !open(x, z, wall) || things.some(([a, b, q]) => Math.hypot(a - x, b - z) < q * m) || lit.some(([a, b]) => Math.hypot(a - x, b - z) < 7)) return false;
+  const near = (names, m) => (d.props ?? []).filter(([k, x]) => names.includes(k) && typeof x === 'number').map(([, x, z]) => [...dry(x, z, 2.8), m]), things = [...near(['rack', 'shade'], 3.2), ...near(['crib'], 4.2), ...near(['pot', 'basket', 'wood'], 1.5), ...(d.flag ? [[...dry(d.flag.x, d.flag.z, 2.2), 3.6]] : []), ...d.homes.map(([, x, z, r, f]) => [x + sin(f) * (r + 1.6), z + cos(f) * (r + 1.6), 2.9])];   // poslední = volno před vchody
+  const pole_ = d.flag && dry(d.flag.x, d.flag.z, 2.2), lit = [], plain = (x, z, [wide, wall, m, k0, shore = 2.4]) => {                  // šířka záběru, metry od stěn, odstup od věcí, volný výhled
+    const r = Math.hypot(x, z); if (r < 9.5 || r > 31 || abs(((atan2(x, -z) - (d.yaw ?? 0) + 3 * PI) % TAU) - PI) > wide || W && bank(x, z) < shore || !open(x, z, wall) || things.some(([a, b, q]) => Math.hypot(a - x, b - z) < q * m) || lit.some(([a, b]) => Math.hypot(a - x, b - z) < 7) || pole_ && abs(atan2(x, -z) - atan2(pole_[0], -pole_[1])) < .11 * m) return false;      // ani v zákrytu se stožárem
     for (let k = .15; k < .97; k += .03) if (!open(x * k, z * k, k0)) return false; return true;
   };
   for (const f of d.fires ?? []) {
     const [a, b] = dry(...f, 3.2); let at = plain(a, b, [.30, 2.4, 1, .45]) ? [a, b] : null;
-    for (const how of [[.28, 2.8, 1, .45], [.32, 2.1, .9, .35], [.34, 1.4, .8, .3], [.34, 1, .62, .2], [.45, 1.2, .8, .3], [1, 1.2, .7, .3]]) for (let q = .4; !at && q < 16; q += .4) for (let i = 0; !at && i < 32; i++) { const t = (i % 2 ? -1 : 1) * (i >> 1) * PI / 16, X = a + q * sin(t), Z = b + q * cos(t); if (plain(X, Z, how)) at = [X, Z]; }
+    for (const how of [[.28, 2.8, 1, .45], [.32, 2.1, .9, .35], [.34, 1.4, .8, .3], [.34, 1, .62, .2], [.45, 1.2, .8, .3], [.44, 1, .55, .2, 1.7], [1, 1.2, .7, .3]]) for (let q = .4; !at && q < 16; q += .4) for (let i = 0; !at && i < 32; i++) { const t = (i % 2 ? -1 : 1) * (i >> 1) * PI / 16, X = a + q * sin(t), Z = b + q * cos(t); if (plain(X, Z, how)) at = [X, Z]; }
     if (at || !lit.length) lit.push(at ?? [a, b]);
   }
   d.fires = lit;
@@ -144,6 +144,8 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
   const smokeFrom = kit.smoke, clear = (x, z, m = 0) => {
     for (const [a, b] of d.fires) { const j = .45 * sin(x * 2.3 + z * 1.7) * sin(z * 2.9 - x * 1.1) + .2 * sin(x * 7.1 - z * 5.3); if (Math.hypot(x - a, z - b) < 1.6 + m + j) return false; }      // kolem ohně je ušlapáno a kytky ho nezakrývají
     for (const [a, b, w, l, t] of kit.mark) { const dx = x - a, dz = z - b, c = cos(t), s = sin(t); if (abs(dx * c - dz * s) < w + m && abs(dx * s + dz * c) < l + m) return false; } return true; };
+  // vyšlapaná zem kolem ohně a u stěn, do okolí přechází plynule
+  const trod = (x, z) => { let v = 0; for (const [a, b] of d.fires) v = max(v, .62 * (1 - smooth(1.1, 4.2, Math.hypot(x - a, z - b)))); for (const [a, b, w, l, t] of kit.mark) { const dx = x - a, dz = z - b, c = cos(t), s = sin(t); v = max(v, .55 * (1 - smooth(.3, 1.9, Math.hypot(max(0, abs(dx * c - dz * s) - w), max(0, abs(dx * s + dz * c) - l))))); } return v; };
   // jak hluboko v půdorysu bod leží: u zdí je tma a sešlapaná zem
   const dim = (x, z) => { let v = 1; for (const [a, b, w, l, t] of kit.mark) { const dx = x - a, dz = z - b, c = cos(t), s = sin(t), q = max(abs(dx * c - dz * s) / w, abs(dx * s + dz * c) / l), e = max(0, q - 1) * min(w, l); if (e < 2) v *= 1 - .45 * exp(-((e * 1.5) ** 2)); } return v; };
 
@@ -312,7 +314,7 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
       const r = .45 * q ** j, a = i / A * TAU, x = r * sin(a), z = -r * cos(a), y = height(x, z), e = max(.05, r * .012);
       const n = V(height(x - e, z) - height(x + e, z), 2 * e, height(x, z - e) - height(x, z + e)).normalize(), b = bank(x, z);
       P.push(x, y, z); Nn.push(n.x, n.y, n.z);
-      K.push(1 - smooth(...(G.strand ?? [.6, 3.4]), b + .9 * wob(x * .7, z)), min(1, camp(x, z) * (G.worn ?? .95) + (r < 70 && !clear(x, z, .7) ? .5 : 0)), r < 90 ? dim(x, z) : 1);
+      K.push(1 - smooth(...(G.strand ?? [.6, 3.4]), b + .9 * wob(x * .7, z)), min(1, camp(x, z) * (G.worn ?? .95) + (r < 70 ? trod(x, z) : 0)), r < 90 ? dim(x, z) : 1);
       if (j < N && i < A) { const k = j * (A + 1) + i; I.push(k, k + 1, k + A + 1, k + 1, k + A + 2, k + A + 1); }
     }
     const mead = d.grass?.n ?? 1, pack = `
@@ -331,7 +333,7 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
         many(p);vec3 hA=manyTex(nA,p/2.3),hB=manyTex(nB,p/2.6),hC=texture2D(nC,p/1.7).rgb;
         float kC=clamp(vK.x+(big-.5)*.5*step(.02,vK.x)*step(vK.x,.98),0.,1.),kB=clamp(vK.y+(big-.5)*1.1*smoothstep(0.,.2,vK.y),0.,1.);
         wA=vec3((1.-kB)*(1.-kC),kB*(1.-kC),kC)*1.6+vec3(hA.b,hB.b,hC.b)*.55*step(.02,vec3((1.-kB)*(1.-kC),kB*(1.-kC),kC));
-        float top=max(wA.x,max(wA.y,wA.z));wA=max(wA-top+.28,0.);wA/=wA.x+wA.y+wA.z;
+        float top=max(wA.x,max(wA.y,wA.z));wA=max(wA-top+.36,0.);wA/=wA.x+wA.y+wA.z;
         vec3 a=mix(manyTex(tA,p/2.3),texture2D(tA,far2(p)).rgb,.45),b=mix(manyTex(tB,p/2.6),texture2D(tB,far2(p)).rgb,.35),c=mix(texture2D(tC,p/1.7).rgb,texture2D(tC,far2(p)).rgb,.25);
         a*=ga*mix(g1,g2,low)*(.72+.56*big);b*=gb;c*=gc;
         {float t1=vnoise(p*vec2(.9,1.6)),t2=vnoise(p*.36+3.),t3=fbm(p*.052+1.);a=mix(a,mix(f1,f2,clamp(big*.5+t3*.6,0.,1.))*(.40+.40*t1+.36*t2)*(.72+.42*t3),smoothstep(22.,75.,dist));}
@@ -549,7 +551,7 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
       if (k === 'ice') { add(g, tune(std({ map: tex.snow, side: T.DoubleSide, roughness: .16, color: new T.Color(...(night ? [.62, .66, .60] : [1.35, 1.75, 2.05])), emissive: new T.Color(...(night ? [.15, .062, .014] : d.time !== 'day' ? [.17, .075, .022] : [.035, .018, .006])) }), { pars: NOISE, color: 'diffuseColor.rgb*=.72+.5*fbm(vW.xy*7.+vW.z*5.);' })); continue; }
       if (k === 'dark') { const m = keep(new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { clock }, vertexShader: 'attribute vec3 color;varying vec3 c;varying float s;void main(){c=color;s=position.x+position.z;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 c;varying float s;uniform float clock;void main(){float f=.8+.2*sin(clock*9.1+s*3.)*sin(clock*5.3+2.);gl_FragColor=vec4(c*mix(1.,f*2.2,smoothstep(.02,.2,c.r))' + (night ? '*vec3(.75,.62,.5)' : '') + ',1.);}' })); add(g, m, false, false); continue; }
       if (k === 'flesh') { // sušené maso a ryby: vlákna, světlé žilky tuku, tmavší zaschlé okraje
-        add(g, tune(std({ vertexColors: true, side: T.DoubleSide, roughness: .62 }), { through: d.time !== 'day' ? .10 : .22, vertex: 'varying vec2 vM;', begin: 'vM=uv;', pars: NOISE + 'varying vec2 vM;', color: `if(vM.y>150.){diffuseColor.rgb*=.6+.7*fbm(vec2(vM.x*40.,vM.y*.4));}else if(vM.y>90.){vec2 g=vec2(vM.x*12.,vM.y*1.25+.5*mod(floor(vM.x*12.),2.)),f=fract(g)-.5;diffuseColor.rgb*=(1.18-2.3*dot(f,f))*(.80+.40*h21(floor(g)));}else{float w=vM.x*9.+1.8*fbm(vM*vec2(2.,5.)),fi=fbm(vec2(w*3.,vM.y*3.)),fat=smoothstep(.60,.74,fbm(vec2(w*1.1+4.,vM.y*2.2))),e=abs(fract(vM.x)-.5)*2.;diffuseColor.rgb*=(.45+1.05*fi)*mix(1.,.42,smoothstep(.55,1.,e+.35*(fi-.5)));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.46,.30,.20)*(.6+.7*fi),fat*.55);}` + pale })); continue; }
+        add(g, tune(std({ vertexColors: true, side: T.DoubleSide, roughness: .62 }), { through: d.time !== 'day' ? .022 : .20, vertex: 'varying vec2 vM;', begin: 'vM=uv;', pars: NOISE + 'varying vec2 vM;', color: `if(vM.y>150.){diffuseColor.rgb*=.6+.7*fbm(vec2(vM.x*40.,vM.y*.4));}else if(vM.y>90.){vec2 g=vec2(vM.x*12.,vM.y*1.25+.5*mod(floor(vM.x*12.),2.)),f=fract(g)-.5;diffuseColor.rgb*=(1.18-2.3*dot(f,f))*(.80+.40*h21(floor(g)));}else{float w=vM.x*9.+1.8*fbm(vM*vec2(2.,5.)),fi=fbm(vec2(w*3.,vM.y*3.)),fat=smoothstep(.60,.74,fbm(vec2(w*1.1+4.,vM.y*2.2))),e=abs(fract(vM.x)-.5)*2.;diffuseColor.rgb*=(.45+1.05*fi)*mix(1.,.42,smoothstep(.55,1.,e+.35*(fi-.5)));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.46,.30,.20)*(.6+.7*fi),fat*.55);}` + pale })); continue; }
       if (k === 'straw') { const m = tune(std({ map: tex.grass, vertexColors: true, side: T.DoubleSide, alphaTest: .34, roughness: .95 }), { flat: true, through: .12, pars: NOISE, color: 'diffuseColor.rgb*=.78+.5*fbm(vW.xz*1.3+vW.y*2.);' + pale }); m.alphaToCoverage = true; const o = add(g, m, true); o.castShadow = !lite; continue; }
       const f = SKIN[k] ?? k, n = (bumpy[k] ?? 1.3).toFixed(2);
       add(g, tune(std({ map: tex[f], normalMap: tex[f + '-n'], vertexColors: true, side: T.DoubleSide, ...look[k] }), { pars: NOISE, color: (warmth[k] ?? '') + `{float a=fbm(vW.xz*.9+vW.y*1.7),b=vnoise(vec2(vW.x+vW.z,vW.y*.35)*5.);diffuseColor.rgb*=(.80+.38*a)*(.92+.16*b);}` + pale,

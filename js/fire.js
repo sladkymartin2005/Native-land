@@ -14,11 +14,11 @@ export function hearth(T, { scene, add, tune, std, keep, geo, coal, spots, sheet
     color: `float disc=step(1.5,vB.z),ash=vB.z-2.*disc,char_=vB.x;vec2 cq=mix(vC,vW.xz,disc);
       if(disc>.5&&ash<.20+.55*fbm(vW.xz*7.)+.16*h21(floor(vW.xz*300.)))discard;
       vec2 cp=mix(vec2(cq.x*36.,cq.y*21.)+.35*vnoise(cq*60.),cq*38.,disc);vec3 ce=cells(cp);float blur_=smoothstep(.12,.7,length(fwidth(cp))),crack=mix(smoothstep(.34,.02,ce.y),.34,blur_),soft_=fbm(cq*16.+3.),fine=fbm(cq*85.);
-      vec3 black=vec3(.021,.0185,.017)*(.55+1.1*ce.z)*(1.-.65*crack)*(.7+.6*fine),dust=vec3(.30,.265,.235)*(.45+.85*fine);
-      float cover=mix(smoothstep(.62,1.02,ash+.55*soft_)*(1.-.75*crack),smoothstep(.34,.70,ash*.42+soft_*.62)*(1.-smoothstep(.25,.75,vB.y)*smoothstep(.38,.52,soft_+.3*ce.z)),disc);
+      vec3 black=vec3(.021,.0185,.017)*(.55+1.1*ce.z)*(1.-.65*crack)*(.7+.6*fine),dust=vec3(.30,.265,.235)*(.45+.85*fine)*mix(1.,.38+1.15*fbm(cq*27.+9.),disc);
+      float cover=mix(smoothstep(.62,1.02,ash+.55*soft_)*(1.-.75*crack),smoothstep(.50,.72,ash*.34+soft_*.52+.20*ce.z)*(1.-smoothstep(.25,.75,vB.y)*smoothstep(.38,.52,soft_+.3*ce.z)),disc);
       diffuseColor.rgb=mix(mix(diffuseColor.rgb*1.15,black,smoothstep(.12,.62,char_+.5*(soft_-.45))),dust,cover);
       float breath=.80+.34*vnoise(cq*7.+vec2(0.,clock*.55))+.10*sin(clock*2.3+ce.z*31.),heat_=vB.y*breath*(.62+.75*soft_);
-      nlEm=glowing(heat_*mix(.42+.5*ce.z*ce.z,1.32,crack))*(1.-.86*cover)*${(9 * power).toFixed(2)};`,
+      nlEm=glowing(heat_*mix(mix(.40+.5*ce.z*ce.z,.56+.62*vnoise(cq*23.+5.),crack),(.20+1.05*ce.z*ce.z)*smoothstep(.02,.26,ce.y)*(.55+.9*vnoise(cq*95.))+.30*smoothstep(.45,.75,soft_),disc))*(1.-.86*cover)*${(9 * power).toFixed(2)};`,
     normal: '{vec3 t=texture2D(normalMap,vNormalMapUv).xyz;t.xy=(t.xy*2.-1.)*1.6;t.z=sqrt(max(.05,1.-dot(t.xy,t.xy)));normal=normalize(tbn*t);}', end: 'outgoingLight=outgoingLight/(1.+dot(outgoingLight,vec3(1.1)))+nlEm;' });     // světlo z plamenů těsně u polen nesmí přepálit obraz
   add(geo({ position: [coal.p, 3], normal: [coal.n, 3], uv: [coal.u, 2], burn: [coal.c, 3] }, coal.i), m, true, true);
 
