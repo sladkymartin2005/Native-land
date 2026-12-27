@@ -108,10 +108,10 @@ Zkoušej 375×667 (iPhone SE na výšku), 667×375 (na šířku), 1440×900 (Mac
   `js/homes.js` = stavby (týpí, wigwam, dlouhý dům, hliněný dům, pueblo, hogan, iglú, prkenný dům…) a drobné věci kolem nich.
 - **Divoká zvířata** (přání majitele 27. 12. 2026): `js/beasts.js` = savci (kostra, chůze s nohama na terénu, dýchání, mrkání, srst), `js/birds.js` = ptáci a aligátor, `js/fauna.js` = náhodný výběr, stáda, chování,
   stíny a ústup trávy; hlasy z místa, kde zvíře stojí, jsou v `js/camera.js` (`VOICE`, `spatial`). Které druhy kde žijí, určuje `WILD` v `scripts/build_scenes.py` (`'druh min-max váha~'`, `~` = spíš za šera):
-  **jen druhy, které v dané krajině a době opravdu žily.** Podklady `media/camera/f-*.bin`, `t-*.webp`, `fauna.json` vyrábí `scripts/wildlife/` (návod v jeho README). Druh bez dost dobrého volného modelu se vynechá,
+  **jen druhy, které v dané krajině a době opravdu žily.** Podklady `media/camera/f-*.bin`, `t-*.webp`, `fauna.json` vyrábí `scripts/wildlife/` (návod v jeho README). První stádo se umisťuje do prvního záběru (`field` ve `js/fauna.js`), aby bylo vidět hned i na telefonu na výšku. Druh bez dost dobrého volného modelu se vynechá,
   nenahrazuje se kresbou ani hrubým modelem. Na telefonu (`lite`) je méně zvířat. Zvířata se nepočítají, nesbírají ani neukládají. Snímky osad v `media/camera/<id>.webp` jsou bez zvířat, protože výběr je pokaždé jiný.
 - `scripts/build_scenes.py` → `data/scenes.json` (16 krajin `lands` a 72 osad `camps`) a `data/camps.json` (kde ikona leží, od jakého přiblížení je vidět, název místa). Scény neupravovat ručně v JSON.
-  Obloha a světlo každé krajiny jsou v `data/skies.json`. Podklady: `scripts/build_camp.py`, `build_rocks.mjs`, `build_plants.py` → `render_plants.py` → `pack_plants.py`, zvuky `build_sounds.py`, retuš `scripts/camp_retouch.json`.
+  Obloha a světlo každé krajiny jsou v `data/skies.json`. Podklady: `scripts/build_camp.py`, `build_rocks.mjs` + `build_rocks_pad.py`, `build_plants.py` → `render_plants.py` → `pack_plants.py`, zvuky `build_sounds.py`, retuš `scripts/camp_retouch.json`.
 - `media/camera/<id>.webp` = snímek osady (náhled v profilu, pozadí při načítání, náhrada bez WebGL). Po viditelné změně scény ho vyrob znovu (960×600).
 - **Zvuky** jen v osadě a jen po klepnutí, bez hudby: nahrávky National Park Service (volné dílo) a vlastní výpočet. Zvířata musí v dané krajině opravdu žít.
 - Moduly osad a `vendor/three` se načítají až při otevření. Jen místní soubory, do 12 MB na scénu. Nic se neukládá a nepoužívá se skutečná kamera.

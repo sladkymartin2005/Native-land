@@ -105,8 +105,8 @@ def paint_ear(kind):
         inside=sm(.1,.6,N[:,2]);return mx(c0*.92,C(.74,.67,.59),inside*.85),np.full(len(V),.009),np.zeros(len(V))
     return f
 def paint_bison(V,N):
-    x,y,z=V.T;n=noise(V,6,1)*.5+noise(V,17,2)*.5;fr=sm(-.16,.10,z+.10*(n-.5));c=mx(C(.255,.19,.14),C(.275,.20,.14),fr);c=mx(c,C(.42,.32,.22),fr*sm(.72,1.1,y)*sm(.5,.2,z)*.8);c=mx(c,C(.165,.12,.09),sm(.36,.48,z)*.95);c=mx(c,C(.13,.09,.066),sm(.58,.42,y)*fr*.9)
-    c=mx(c,C(.17,.12,.09),sm(.45,.3,y)*.8);L=.022+.075*fr+.05*sm(.42,.55,z)*sm(.55,.75,y);L=L*(1-.85*sm(.62,.70,z)*sm(.62,.5,y));chap=fr*sm(.56,.48,y)*sm(.24,.32,y);L=L+.055*chap;L=np.where(y<.24,.012,L);beard=np.exp(-((z-.60)/.08)**2-((y-.30)/.10)**2);L=L+.05*beard
+    x,y,z=V.T;n=noise(V,6,1)*.5+noise(V,17,2)*.5;fr=sm(-.16,.10,z+.10*(n-.5));c=mx(C(.325,.245,.18),C(.335,.245,.17),fr);c=mx(c,C(.47,.36,.25),fr*sm(.72,1.1,y)*sm(.5,.2,z)*.8);c=mx(c,C(.225,.165,.12),sm(.36,.48,z)*.95);c=mx(c,C(.185,.13,.095),sm(.58,.42,y)*fr*.9)
+    c=mx(c,C(.23,.165,.12),sm(.45,.3,y)*.8);L=.022+.075*fr+.05*sm(.42,.55,z)*sm(.55,.75,y);L=L*(1-.85*sm(.62,.70,z)*sm(.62,.5,y));chap=fr*sm(.56,.48,y)*sm(.24,.32,y);L=L+.055*chap;L=np.where(y<.24,.012,L);beard=np.exp(-((z-.60)/.08)**2-((y-.30)/.10)**2);L=L+.05*beard
     nose=sm(.735,.755,z)*sm(.47,.44,y);c=mx(c,C(.055,.05,.05),nose);L=np.where(nose>.4,0,L);hoof=sm(.052,.044,y);c=mx(c,C(.06,.05,.045),hoof);L=np.where(hoof>.3,0,L);tl=(z<-.745)&(y<.80);L=np.where(tl,.012+.05*sm(.42,.33,y),L);L=np.minimum(L,.105);return c*(.78+.44*n)[:,None],L,np.where((hoof>.5)|(nose>.5),1.,0.)
 def paint_bear(kind):
     P=dict(brown=(C(.235,.175,.125),C(.36,.285,.21),C(.155,.115,.085),C(.33,.255,.185)),black=(C(.058,.050,.048),C(.085,.07,.062),C(.045,.04,.04),C(.42,.29,.18)))[kind]
@@ -179,7 +179,7 @@ def make(name):
     det=lambda v:np.clip(sm(j['head'][0]-.03,j['head'][0]+.02,v[:,2])+sm(j['met'][1]+.10,j['met'][1],v[:,1]),0,1)
     info=dict(scale=scale,joints=[[round(float(c),4) for c in P[b]] for b,_ in BONES],tips={b:[round(float(c),4) for c in tip(rk,P,b)] for b in('head','tail2','toeL','toeR','htoL','htoR')},lods=[]);blob=b''
     fm=0
-    for nf in((8800,2300) if SHAGGY else (6800,1900)):
+    for nf in((8800,3800) if SHAGGY else (6800,1900)):
         v,f=lod(Vs,Fb,nf,det);S=[]
         def part(v,f,c,L,g,W,N): S.append((v,f,c,L,g,W,N))
         _,k=th.query(v);N=Nh[k];N=smooth(N,f,1,.3);N/=np.linalg.norm(N,axis=1,keepdims=True)
