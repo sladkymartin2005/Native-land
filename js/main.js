@@ -258,7 +258,7 @@ async function visitCamp(previous) {
   window.nlMap?.stop();
   atlas.inert = true;
   try {
-    const { visit } = await import('nl/camera');
+    const { visit } = await import('./camera.js?v=' + V);
     await visit('sioux');
   } catch { toast(t('loadFail'), 4000); }
   finally {
