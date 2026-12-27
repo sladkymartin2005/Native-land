@@ -96,7 +96,7 @@ export async function visit(id) {
     const all = await (await get('data/scenes.json?v=' + V)).json(); if (!all.camps[id]) return close();
     scene = compose(all, id);
     yaw = az = scene.yaw ?? 0;
-    foot.innerHTML = `<h2>${esc(L(scene.title))}</h2><b>${esc(L(scene.place))}</b><p>${esc(L(scene.note))} <small>${label('Hory, příroda a rozmístění domů jsou umělecký odhad.', 'The mountains, nature and layout of homes are an artistic estimate.')}${scene.flag ? ' ' + label('Přesný vzor a velikost vlajky také.', 'So are the exact pattern and size of the flag.') : ''}</small></p>`;
+    foot.innerHTML = `<h2>${esc(L(scene.title))}</h2><b>${esc(L(scene.place))}</b><p>${esc(L(scene.note))} <small>${label('Hory, příroda a rozmístění domů jsou umělecký odhad.', 'The mountains, nature and layout of homes are an artistic estimate.')}</small></p>`;
     const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
     if (!gl) throw Error('WebGL');
     const loader = new TextureLoader(), made = await createCamp({ canvas, gl, scene, small, still: reduce, load: {
