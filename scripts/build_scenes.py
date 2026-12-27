@@ -263,12 +263,93 @@ SPOT = dict(
     dene=(-111.85, 62.6), innu=(-65.5, 53.0), gwichin=(-140.0, 67.4), beothuk=(-56.7, 48.75), inuit=(-94.2, 69.2), aleut=(-167.5, 53.4), yupik=(-163.0, 61.3), aztec=(-99.1, 19.26), maya=(-88.9, 20.6), purepecha=(-101.62, 19.62), zapotec=(-96.65, 17.0), mixtec=(-97.5, 17.55), otomi=(-99.2, 20.45),
     totonac=(-97.35, 20.4), huichol=(-104.1, 22.0), mississippian=(-90.06, 38.66), anasazi=(-108.49, 37.18), hohokam=(-111.9, 33.15), toltec=(-99.34, 20.06), dorset=(-70.0, 67.0))
 
+# ---------- divoká zvířata: druh nejmenší–největší počet, váha výběru, ~ = spíš za šera; jen druhy, které v dané krajině a době žily ----------
+# Druhy a jejich pohyb jsou v js/beasts.js (savci) a js/birds.js (ptáci, aligátor). Haida Gwaii neměla do roku 1878 jeleny, na Aleutách východně od Unimaku nežil žádný velký savec.
+WILD = dict(
+    iroquois='whitetail 3-4 3, blackbear 1-1 .7~, wolf 1-2 .3~, turkey 3-5 1.5, goose 3-4 .7, crow 2-3 .8, geese 7-11 1, redtail 1-1 1, raven 2-2 .8, baldeagle 1-1 .5',
+    huron='whitetail 3-4 3, blackbear 1-1 .8~, wolf 1-2 .4~, crow 2-4 1.4, goose 3-4 .7, geese 7-11 1, redtail 1-1 1, raven 2-2 1',
+    lenape='whitetail 3-4 3, blackbear 1-1 .5~, turkey 3-5 1.5, goose 3-4 1, crow 2-3 .7, geese 7-11 1, baldeagle 1-1 1, turkeyvulture 1-2 .7',
+    wampanoag='whitetail 2-4 3, turkey 3-5 .9, gull 3-5 1.5, goose 3-4 .7, gulls 3-5 2, geese 7-11 .8, baldeagle 1-1 .7',
+    mikmaq='caribou 2-4 1.6, blackbear 1-1 1~, gull 3-5 2, goose 3-4 .7, gulls 3-5 2, baldeagle 1-1 1.2, geese 7-11 .6',
+    abenaki='whitetail 2-4 3, blackbear 1-1 1~, wolf 1-2 .3~, goose 3-4 1, crow 2-3 .9, geese 7-11 1, raven 2-2 1, baldeagle 1-1 .8',
+    powhatan='whitetail 3-4 3, blackbear 1-1 .4~, turkey 3-5 2, crow 2-4 1, baldeagle 1-2 1.4, turkeyvulture 1-2 1, geese 7-11 .7',
+    shawnee='whitetail 3-4 3, elk 2-4 1, blackbear 1-1 .6~, turkey 3-5 2, goose 3-4 .6, crow 2-3 .7, turkeyvulture 1-3 1, redtail 1-1 1, geese 7-11 .8',
+    miami='whitetail 3-4 3, elk 2-3 .8, turkey 3-5 1.6, crow 2-3 .9, goose 3-4 .8, geese 7-11 1, redtail 1-1 1, turkeyvulture 1-2 .8',
+    ojibwe='caribou 2-3 1.2, whitetail 2-3 1, blackbear 1-1 1.4~, wolf 1-2 .8~, gull 3-5 1.3, goose 3-4 1, baldeagle 1-1 1.4, raven 2-2 1, gulls 2-4 1, geese 7-11 .8',
+    potawatomi='whitetail 3-4 3, wolf 1-2 .3~, turkey 3-5 1.4, gull 3-5 1.2, crow 2-3 .7, gulls 3-5 1.4, redtail 1-1 1, baldeagle 1-1 .7',
+    hochunk='whitetail 3-4 3, elk 2-3 .6, blackbear 1-1 .4~, duck 3-6 2, goose 3-4 1, geese 7-11 1.2, cranes 4-7 1, baldeagle 1-1 1',
+    cherokee='whitetail 3-4 3, elk 2-3 .5, blackbear 1-1 1.1~, turkey 3-5 2, crow 2-3 .8, turkeyvulture 1-3 1.2, redtail 1-1 1, raven 2-2 .4',
+    muscogee='whitetail 3-4 3, blackbear 1-1 .5~, turkey 3-5 2, crow 2-4 1, turkeyvulture 1-3 1.5, redtail 1-1 1',
+    choctaw='whitetail 3-4 3, blackbear 1-1 .7~, turkey 3-5 2, crow 2-4 1, turkeyvulture 1-3 1.5, redtail 1-1 1',
+    chickasaw='whitetail 3-4 3, blackbear 1-1 .4~, turkey 3-5 2, crow 2-4 1, turkeyvulture 1-3 1.5, redtail 1-1 1.2',
+    seminole='whitetail 2-4 2, blackbear 1-1 .4~, alligator 2-3 5, crow 2-3 .5, turkeyvulture 2-3 1.6, baldeagle 1-1 .7, cranes 2-4 .5',
+    natchez='whitetail 3-4 3, blackbear 1-1 .6~, turkey 3-5 2, crow 2-4 1, turkeyvulture 1-3 1.5, redtail 1-1 1',
+    timucua='whitetail 3-4 3, blackbear 1-1 .5~, alligator 2-3 3, turkey 3-5 1, turkeyvulture 2-3 1.5, baldeagle 1-1 1, cranes 2-4 .6',
+    caddo='whitetail 3-4 3, bison 3-5 .7, blackbear 1-1 .4~, turkey 3-5 2, crow 2-4 1, turkeyvulture 1-3 1.5, redtail 1-1 1',
+    sioux='bison 4-6 4, pronghorn 3-4 2, muledeer 2-3 .5, wolf 1-2 .5~, coyote 1-2 .9~, goose 3-4 .5, sagegrouse 3-5 .8, redtail 1-1 1, goldeneagle 1-1 1, turkeyvulture 1-2 .6, raven 2-2 .5',
+    cheyenne='bison 4-6 3.5, pronghorn 3-5 2.4, wolf 1-2 .5~, coyote 1-2 1~, crow 2-3 1, redtail 1-1 1.2, goldeneagle 1-1 1, turkeyvulture 1-2 .8, raven 2-2 .7',
+    arapaho='elk 3-4 2.4, muledeer 3-4 2, bison 3-4 .7, blackbear 1-1 .5~, coyote 1-2 .7~, goose 3-4 .7, crow 2-3 .8, raven 2-3 1, goldeneagle 1-1 1, redtail 1-1 1',
+    comanche='bison 4-6 3, muledeer 2-4 1.4, pronghorn 3-4 1.2, wolf 1-2 .4~, coyote 1-2 1~, turkey 3-5 1.5, turkeyvulture 1-3 1.4, redtail 1-1 1, raven 2-2 .7, cranes 5-8 .6',
+    kiowa='bison 4-6 3.5, elk 2-4 1, whitetail 2-3 1, pronghorn 3-4 1, coyote 1-2 1~, turkey 3-5 1.5, crow 2-3 .7, turkeyvulture 1-3 1.3, redtail 1-1 1.2',
+    crow='bison 4-6 3, elk 3-4 1.6, pronghorn 3-4 1.4, muledeer 2-3 .7, wolf 1-2 .5~, coyote 1-2 .7~, brownbear 1-1 .4, sagegrouse 3-5 1.2, goose 3-4 .7, goldeneagle 1-1 1.2, raven 2-3 1, redtail 1-1 .8',
+    blackfoot='bison 4-6 3.5, elk 3-4 1.4, pronghorn 3-4 1.2, wolf 1-2 .7~, coyote 1-2 .6~, brownbear 1-1 .6, goose 3-4 1, crow 2-3 .7, goldeneagle 1-1 1.2, raven 2-3 1, redtail 1-1 .8, geese 7-11 .7',
+    pawnee='bison 4-6 3, elk 2-4 1, whitetail 2-4 1, pronghorn 3-4 1, coyote 1-2 .8~, wolf 1-2 .4~, goose 3-4 1, crow 2-3 .8, cranes 6-9 1.6, geese 7-11 1, redtail 1-1 1',
+    osage='whitetail 3-4 2.6, elk 2-4 1.4, bison 3-5 1, blackbear 1-1 .4~, turkey 3-5 2, crow 2-3 1, turkeyvulture 1-3 1.2, redtail 1-1 1.2',
+    mandan='bison 4-6 3, elk 2-4 1, pronghorn 3-4 1.2, wolf 1-2 .6~, coyote 1-2 .6~, goose 3-5 2, crow 2-3 .6, geese 7-11 1.4, cranes 5-8 1, baldeagle 1-1 .8, redtail 1-1 .8',
+    assiniboine='bison 4-6 3.4, elk 2-4 1.2, pronghorn 3-4 1, wolf 1-2 .8~, coyote 1-2 .7~, crow 2-4 1, goose 3-4 .8, geese 7-11 1, cranes 5-8 1, redtail 1-1 1, raven 2-2 .7',
+    cree='caribou 3-4 3, blackbear 1-1 1~, wolf 1-3 1~, goose 3-5 1.6, swan 2-3 1.2, geese 7-11 1.4, raven 2-2 1.2, cranes 3-6 .8, baldeagle 1-1 .6',
+    navajo='muledeer 2-4 3, coyote 1-2 1.4~, raven 2-3 2, turkeyvulture 1-3 1.3, redtail 1-1 1, goldeneagle 1-1 1',
+    apache='elk 2-4 1.4, muledeer 3-4 2, blackbear 1-1 .8~, wolf 1-2 .4~, coyote 1-1 .7~, turkey 3-5 2, raven 2-3 1.4, turkeyvulture 1-2 1, redtail 1-1 1',
+    hopi='muledeer 2-3 2, pronghorn 3-4 1.6, coyote 1-2 1.4~, raven 2-3 2, turkeyvulture 1-2 1.2, redtail 1-1 1',
+    zuni='muledeer 2-4 2, pronghorn 3-4 1.4, coyote 1-2 1.4~, raven 2-3 2, turkeyvulture 1-2 1.2, redtail 1-1 1',
+    pueblo='muledeer 2-4 2.2, pronghorn 3-4 1, coyote 1-2 1.3~, goose 3-4 1.4, crow 2-3 .8, raven 2-3 1.4, cranes 5-8 1.2, turkeyvulture 1-2 .9, redtail 1-1 .8',
+    tohono='muledeer 2-4 2.6, pronghorn 2-4 .8, coyote 1-2 1.6~, turkeyvulture 2-3 2, redtail 1-1 1.4, raven 2-2 1',
+    yaqui='whitetail 2-3 1.6, muledeer 2-3 1.2, coyote 1-2 1.5~, turkeyvulture 2-4 2, redtail 1-1 1.2, raven 2-2 .8',
+    raramuri='whitetail 2-4 3, blackbear 1-1 .6~, wolf 1-2 .5~, coyote 1-1 .8~, turkey 3-5 1.6, raven 2-3 1.6, turkeyvulture 1-2 1, redtail 1-1 1',
+    seri='muledeer 2-3 2, coyote 1-2 2~, gulls 3-5 2, turkeyvulture 2-3 1.4, raven 2-2 .8',
+    shoshone='pronghorn 3-5 2.4, muledeer 3-4 2, elk 2-3 .6, coyote 1-2 1~, sagegrouse 3-5 2, goose 3-4 .8, goldeneagle 1-1 1.2, raven 2-3 1.2, redtail 1-1 .8, geese 7-11 .7',
+    ute='elk 3-4 3, muledeer 3-4 2, blackbear 1-1 .7~, brownbear 1-1 .4, wolf 1-2 .4~, coyote 1-1 .7~, goose 3-4 .7, raven 2-3 1.4, goldeneagle 1-1 1.2, redtail 1-1 .9',
+    paiute='muledeer 2-4 2, pronghorn 3-4 1.6, coyote 1-2 1.2~, duck 3-6 1.6, swan 2-3 1, gull 3-5 1, goose 3-4 .8, gulls 3-5 1.3, raven 2-2 1, geese 7-11 .9, turkeyvulture 1-2 .7, goldeneagle 1-1 .7',
+    nezperce='elk 3-4 2.4, whitetail 2-3 1.4, muledeer 2-4 1.2, blackbear 1-1 .9~, brownbear 1-1 .4, goose 3-4 1.2, crow 2-3 .7, baldeagle 1-1 1.3, raven 2-3 1.2, geese 7-11 .8',
+    chumash='muledeer 2-4 2.6, coyote 1-2 1.3~, brownbear 1-1 .4, gull 3-5 1.8, crow 2-3 .7, gulls 3-5 2, turkeyvulture 1-3 1.2, redtail 1-1 1',
+    pomo='muledeer 2-4 2, elk 3-4 1.4, coyote 1-2 1~, brownbear 1-1 .4, duck 3-5 1.2, goose 3-4 1.2, crow 2-3 .8, geese 7-11 1, turkeyvulture 1-3 1.2, redtail 1-1 1, baldeagle 1-1 .7',
+    tlingit='brownbear 1-1 2, muledeer 2-3 2, gull 3-5 1.5, crow 2-4 1, baldeagle 2-3 2.4, raven 2-3 1.4, gulls 3-5 1.4',
+    haida='blackbear 1-1 2, gull 3-5 1.5, crow 2-4 1, baldeagle 2-3 2.4, raven 2-3 1.6, gulls 3-5 1.4',
+    kwakwakawakw='blackbear 1-1 1.6, muledeer 2-3 2, elk 2-3 .8, wolf 1-2 .7~, gull 3-5 1.4, crow 2-4 1, baldeagle 2-3 2.2, raven 2-3 1.6, gulls 3-5 1.2',
+    coastsalish='muledeer 2-4 2.4, elk 2-3 1, blackbear 1-1 1, gull 3-5 1.5, crow 2-4 1.2, baldeagle 1-2 2, gulls 3-5 1.4, raven 2-2 .8, geese 7-11 .7',
+    chinook='elk 3-4 2.4, muledeer 2-3 1.6, blackbear 1-1 .8, swan 2-4 1.6, goose 3-4 1.2, gull 3-5 1, baldeagle 1-2 1.6, geese 7-11 1.2, gulls 3-5 1, raven 2-2 .8',
+    dene='caribou 4-6 5, wolf 1-3 1.2~, brownbear 1-1 .5, goose 3-5 1, swan 2-3 1, geese 7-11 1.4, raven 2-2 1.2, cranes 3-6 .9, goldeneagle 1-1 .5',
+    innu='caribou 3-5 4, blackbear 1-1 1~, wolf 1-3 .8~, goose 3-5 1.4, geese 7-11 1.4, raven 2-2 1.4, goldeneagle 1-1 .4',
+    gwichin='caribou 3-5 4, wolf 1-3 1.2~, raven 2-3 1',
+    beothuk='caribou 3-4 3.4, blackbear 1-1 1~, wolf 1-2 .6~, goose 3-4 1.3, geese 7-11 1, baldeagle 1-1 1.2, gulls 2-4 .8, raven 2-2 1',
+    inuit='snowyowl 1-1 .5, raven 2-3 1',
+    aleut='gull 3-5 1.6, goose 3-4 1, baldeagle 2-3 1.6, raven 2-3 1.4, gulls 3-6 2, geese 7-11 .7',
+    yupik='brownbear 1-1 1, caribou 2-4 .8, goose 3-5 1.8, swan 2-3 1.4, gull 3-4 .7, snowyowl 1-1 .5, geese 7-11 1.8, cranes 4-7 1.4, raven 2-2 .8, gulls 2-4 .7',
+    aztec='duck 3-5 1, turkeyvulture 1-2 1.2, redtail 1-1 1',
+    maya='whitetail 2-3 2, turkeyvulture 2-4 1',
+    purepecha='whitetail 2-3 1.4, coyote 1-1 .8~, turkeyvulture 1-3 1.2, redtail 1-1 1',
+    zapotec='whitetail 2-3 2, coyote 1-2 1.2~, turkeyvulture 1-3 1.4, redtail 1-1 1, raven 2-2 .7',
+    mixtec='whitetail 2-3 2, coyote 1-2 1.2~, turkeyvulture 1-3 1.4, redtail 1-1 1, raven 2-2 .8',
+    otomi='whitetail 2-3 1.6, coyote 1-2 1.5~, turkeyvulture 1-3 1.2, redtail 1-1 1.2, raven 2-2 1',
+    totonac='whitetail 2-3 2, turkeyvulture 2-4 1',
+    huichol='whitetail 2-4 2.6, coyote 1-1 1~, turkey 3-5 1.3, raven 2-3 1.2, turkeyvulture 1-3 1, redtail 1-1 1',
+    mississippian='whitetail 3-4 3, elk 2-3 .8, turkey 3-5 1.8, goose 3-4 .8, crow 2-3 .8, geese 7-11 1.2, turkeyvulture 1-2 1, redtail 1-1 1, baldeagle 1-1 .7',
+    anasazi='muledeer 2-4 2.6, coyote 1-2 1~, turkey 3-5 1.8, raven 2-3 1.6, turkeyvulture 1-3 1.3, redtail 1-1 1',
+    hohokam='muledeer 2-3 2, pronghorn 2-4 .7, coyote 1-2 1.6~, turkeyvulture 2-3 1.6, redtail 1-1 1.3, raven 2-2 1',
+    toltec='whitetail 2-3 1.8, coyote 1-2 1.3~, turkeyvulture 1-3 1.2, redtail 1-1 1.1, raven 2-2 .9',
+    dorset='caribou 3-4 2.4, wolf 1-2 .8~, snowyowl 1-1 .8, raven 2-3 1')
+def wild(t):
+    out = []
+    for e in t.split(', '):
+        n, c, w = e.split(); out.append([n, [int(v) for v in c.split('-')], float(w.rstrip('~'))] + ([{'dusk': 2.2}] if w[-1] == '~' else []))
+    return out
+
 # ---------- složit a uložit ----------
 names = {n['id']: [n['name'], n['en'].split(' / ')[0]] for n in T}
 miss = [n for n in names if n not in C]; extra = [c for c in C if c not in names]
-assert not miss and not extra and set(SPOT) == set(names), (miss, extra, set(names) ^ set(SPOT))
+assert not miss and not extra and set(SPOT) == set(names) == set(WILD), (miss, extra, set(names) ^ set(SPOT))
 for k, c in C.items():
-    c['title'] = names[k]; c.pop('more', None)
+    c['title'] = names[k]; c.pop('more', None); c['wild'] = wild(WILD[k])
     if 'plants_add' in c: c['more'] = c.pop('plants_add')
 C['sioux']['title'] = ['Siouxové · Lakotové', 'Sioux · Lakota']
 for k in ('tlingit', 'haida', 'kwakwakawakw', 'coastsalish', 'chinook'): C[k]['yaw'] = .5

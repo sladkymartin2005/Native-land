@@ -1,0 +1,202 @@
+/* Čtvernožci v krajině osad: kostra, chůze a chování. Nic není předem natočené.
+   Každá noha má vlastní krok: ve stoji zůstává kopyto na jednom místě země, v kroku se přenese tam, kam tělo směřuje,
+   a klouby nohy se k němu dopočítají (inverzní kinematika). Tělo jede na nohách, dýchá, přenáší váhu a drží terén. */
+import * as T from '../vendor/three/three.js';
+
+const { sin, cos, hypot, PI, max, min, abs, exp, sqrt, atan2, floor, acos } = Math, TAU = 2 * PI;
+const clamp = (v, a, b) => max(a, min(b, v)), mix = (a, b, t) => a + (b - a) * t, smooth = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
+const wrap = (a) => a - TAU * Math.round(a / TAU);
+const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), Q = () => new T.Quaternion(), X = V(1, 0, 0), Y = V(0, 1, 0), Z = V(0, 0, 1);
+const rnd = Math.random, any = (a, b) => a + rnd() * (b - a), pick = (l) => l[floor(rnd() * l.length)];
+
+export const NAMES = ['pelvis', 'loin', 'chest', 'neck1', 'neck2', 'head', 'earL', 'earR', 'tail1', 'tail2', 'scapL', 'humL', 'radL', 'canL', 'toeL', 'scapR', 'humR', 'radR', 'canR', 'toeR', 'femL', 'tibL', 'metL', 'htoL', 'femR', 'tibR', 'metR', 'htoR'];
+const B = Object.fromEntries(NAMES.map((n, i) => [n, i])), DATA = NAMES.length;
+
+/* Povahy druhů: rychlost kroku (m/s), jak hluboko se při pastvě skloní, jak často zvedne hlavu, rozestup ve stádu, plachost.
+   neck = sklon krku v klidu a při pastvě (radiány), tail = jak často švihne ocasem. */
+export const KIND = {
+  whitetail: { walk: .95, run: 5.5, space: 3.2, shy: 1, look: .5, tail: .35, rest: .12 },
+  muledeer: { walk: .95, run: 5.5, space: 3.4, shy: .9, look: .45, tail: .3, rest: .14 },
+  elk: { walk: 1.15, run: 6, space: 4.6, shy: .7, look: .35, tail: .12, rest: .16, neck: -.12 },
+  caribou: { walk: 1.2, run: 6, space: 4, shy: .6, look: .3, tail: .15, rest: .12, neck: -.62 },
+  pronghorn: { walk: 1.05, run: 8, space: 4, shy: .9, look: .5, tail: .25, rest: .1 },
+  bison: { walk: .85, run: 5, space: 4.8, shy: .25, look: .15, tail: .5, rest: .22, down: [-1.12, -1.25, -1.5], dip: .07 },
+  brownbear: { walk: 1, run: 5, space: 9, shy: .2, look: .3, tail: 0, rest: .1, paw: 1, forage: 1, down: [-1, -1.15, -1.25], dip: .15 },
+  blackbear: { walk: .95, run: 5, space: 9, shy: .5, look: .4, tail: 0, rest: .1, paw: 1, forage: 1, down: [-1, -1.15, -1.25], dip: .15 },
+  wolf: { walk: 1.25, run: 6, space: 4, shy: .5, look: .7, tail: .2, rest: .2, paw: 1, hunter: 1, down: [-.9, -1, -1.2], dip: .11 },
+  coyote: { walk: 1.15, run: 6, space: 6, shy: .8, look: .7, tail: .2, rest: .1, paw: 1, hunter: 1, down: [-.9, -1, -1.2], dip: .11 },
+};
+
+/* pružina: hodnota dojíždí k cíli se setrvačností, nikdy neskočí */
+class Spring { constructor(v = 0, k = 4) { this.v = this.to = v; this.d = 0; this.k = k; } go(dt, k = this.k) { const a = k * k * (this.to - this.v) - 2 * k * this.d; this.d += a * dt; this.v += this.d * dt; return this.v; } }
+
+export function parse(bin, info) {
+  let o = 0; const u8 = new Uint8Array(bin);
+  return info.lods.map((l) => {
+    const g = new T.BufferGeometry();
+    for (const [name, Type, size, off, norm] of [['position', Int16Array, 4, 0, true], ['normal', Int8Array, 4, 8, true], ['hair', Int8Array, 4, 12, true], ['coat', Uint8Array, 4, 16, true], ['skinIndex', Uint8Array, 4, 20, false], ['skinWeight', Uint8Array, 4, 24, true]]) {
+      const b = Type.BYTES_PER_ELEMENT * size, out = new Uint8Array(l.n * b); for (let i = 0; i < l.n; i++) for (let k = 0; k < b; k++) out[i * b + k] = u8[o + i * 28 + off + k];
+      g.setAttribute(name, new T.BufferAttribute(new Type(out.buffer), size, norm));
+    }
+    { const a = new Uint8Array(l.n * 4); for (let i = 0; i < l.n; i++) a[i * 4] = u8[o + i * 28 + 6]; g.setAttribute('shade', new T.BufferAttribute(a, 4, true)); }
+    o += l.n * 28; if (l.uv) { g.setAttribute('uv', new T.BufferAttribute(new Uint16Array(bin.slice(o, o + l.n * 4)), 2, true)); o += l.n * 4; }
+    g.setIndex(new T.BufferAttribute(new Uint16Array(bin.slice(o, o + l.t * 2)), 1)); o += l.t * 2; if (l.t % 2) o += 2; g.userData = l; return g;
+  });
+}
+const shelled = (g, n) => { const h = new T.InstancedBufferGeometry(); for (const k in g.attributes) h.setAttribute(k, g.attributes[k]); h.setIndex(g.index); h.instanceCount = n; h.setAttribute('shell', new T.InstancedBufferAttribute(new Float32Array(n).map((_, i) => i / max(1, n - 1)), 1)); h.userData = g.userData; return h; };
+
+/* Srst: povrch těla se vykreslí v několika vrstvách nad sebou a z každé zbudou jen chomáčky chlupů,
+   takže obrys zvířete není hladký. Oči a kopyta jsou lesklé, víčko se při mrknutí zavře přes oko. */
+export const FUR = (n = DATA) => ({
+  vertex: `attribute float shell;attribute vec4 hair,coat,shade;varying vec3 vR;varying vec4 vC;varying vec3 vF;varying float vLid;varying vec3 vTint;`,
+  begin: `mat4 nlD=getBoneMatrix(${n}.);float fl=max(hair.w,0.);float sh=min(1.,shell*nlD[2].w);vF=vec3(sh,fl,shade.x);vC=coat;vLid=nlD[0].w;vTint=nlD[0].xyz;
+    vec3 rs=(position*nlD[1].x+nlD[2].xyz-hair.xyz*sh*fl*nlD[1].y*.8)*nlD[1].w;vR=rs*(1.-.8*abs(hair.xyz));
+    transformed+=(normal*sh*(1.-.25*sh)+hair.xyz*sh*sh*.62)*fl*nlD[1].z;`,
+  pars: `varying vec3 vR;varying vec4 vC;varying vec3 vF;varying float vLid;varying vec3 vTint;
+    float fh(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
+    float fn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(fh(i),fh(i+vec3(1,0,0)),f.x),mix(fh(i+vec3(0,1,0)),fh(i+vec3(1,1,0)),f.x),f.y),mix(mix(fh(i+vec3(0,0,1)),fh(i+vec3(1,0,1)),f.x),mix(fh(i+vec3(0,1,1)),fh(i+1.),f.x),f.y),f.z);}`,
+  color: `float hs=vF.x,wet_=0.,eye_=0.;if(hs>0.&&vF.y<.03)discard;float ds=length(vW-cameraPosition),fine=smoothstep(26.,7.,ds);
+    vec3 k_=pow(vC.rgb,vec3(2.2));
+    #ifdef USE_MAP
+    if(vC.a<.08)k_=diffuseColor.rgb;
+    #endif
+    if(vC.a<.08){float s1=fn(vR*300.),s2=fn(vR*120.+7.),px=length(fwidth(vR)),st=mix(s2,s1*.62+s2*.38,fine*smoothstep(1.4,.5,px*300.)),s3=fn(vR*26.+3.);st=mix(st,.28+.5*s3,smoothstep(.5,1.6,px*120.));
+      if(hs>0.){float cut=hs*hs*.86+.08,w=mix(.22,.10,fine);diffuseColor.a=smoothstep(cut-w,cut+w,st+.10);if(diffuseColor.a<.12)discard;}
+      k_=mix(vec3(dot(k_,vec3(.3,.6,.1))),k_,.78)*mix(1.,mix(.60,1.14,hs)*mix(.80,1.18,st)*mix(.90,1.10,s3),min(1.,vF.y*4.+.35))*vTint;}
+    else if(vC.a>.6){float h=(vC.a*3.-2.);eye_=step(h,vLid);k_=mix(vec3(.16,.115,.08),k_,eye_);wet_=eye_;}
+    else wet_=vC.a>.25?.5:.12;
+    diffuseColor.rgb=k_*mix(1.,vF.z,.92);`,
+  rough: 'roughnessFactor=mix(.93,.06,wet_);',
+});
+
+export class Beast {
+  constructor(world, sp, info, geos, material, o = {}) {
+    Object.assign(this, { world, sp, kind: KIND[sp], info });
+    const s = this.s = info.scale * (o.size ?? any(.94, 1.05)), J = this.J = info.joints.map((j) => V(...j));
+    this.p = NAMES.map(() => V()); this.q = NAMES.map(() => Q());
+    const bones = [...NAMES, 'data'].map(() => { const b = new T.Bone(); b.matrixAutoUpdate = b.matrixWorldAutoUpdate = false; return b; }); this.bones = bones;
+    this.meshes = geos.map((g) => {
+      const l = g.userData, inv = J.map((j) => new T.Matrix4().makeScale(l.s, l.s, l.s).setPosition(l.c[0] - j.x, l.c[1] - j.y, l.c[2] - j.z)); inv.push(new T.Matrix4());
+      const m = new T.SkinnedMesh(g, material); m.bind(new T.Skeleton(bones, inv), new T.Matrix4()); m.castShadow = false; m.receiveShadow = true; m.matrixAutoUpdate = m.matrixWorldAutoUpdate = false; m.boundingSphere = new T.Sphere(V(), 1); m.visible = false; m.layers.enable(2); m.onBeforeRender = (r, sc, cam) => { g.instanceCount = cam === world.camera ? this.shells : 1; }; world.scene.add(m); return m;
+    });
+    const f = info.fur * s, D = bones[DATA].matrixWorld.elements, tone = any(.88, 1.1); this.D = D; D.fill(0);
+    D[0] = tone * any(.98, 1.03); D[1] = tone; D[2] = tone * any(.95, 1.02); D[3] = 1; this.fur = info.fur;
+    this.x = o.x ?? 0; this.z = o.z ?? 0; this.h = o.h ?? 0; this.v = 0; this.w = 0; this.phase = rnd(); this.age = any(0, 50); this.male = !!o.male;
+    this.graze = new Spring(0, 2.6); this.lie = new Spring(0, 1.7); this.turn = new Spring(0, 3.2); this.nod = new Spring(0, 3); this.roll = new Spring(0, 4); this.sway = new Spring(0, 2.6); this.dy = new Spring(0, 7); this.pt = new Spring(0, 6); this.rl = new Spring(0, 5); this.crouch = new Spring(0, 5); this.bend = new Spring(0, 3); this.reach = new Spring(0, 2.4);
+    this.ears = [new Spring(0, 14), new Spring(0, 14)]; this.tail = [new Spring(0, 7), new Spring(0, 5)]; this.lift = new Spring(0, 5); this.lid = 1; this.blink = any(1, 5); this.tilt = new Spring(0, 5);
+    // nohy: LF, PF, LZ, PZ; posun v kroku (chůze) a v klusu
+    this.legs = [['scapL', 'humL', 'radL', 'canL', 'toeL'], ['scapR', 'humR', 'radR', 'canR', 'toeR'], ['femL', 'tibL', 'metL', 'htoL'], ['femR', 'tibR', 'metR', 'htoR']].map((n, i) => {
+      const ix = n.map((k) => B[k]), front = i < 2, c = front ? ix.slice(1) : ix, tip = V(...info.tips[n.at(-1)]), a = c.slice(0, 3), seg = a.map((k, j) => { const d = J[c[j + 1]].clone().sub(J[k]); return { y: d.y, z: d.z, x: d.x }; });
+      const reach = seg.reduce((r, d) => r + hypot(d.y, d.z), 0);
+      return { ix, front, chain: c, seg, reach, tip: tip.clone().sub(J[c[3]]), home: V(tip.x, 0, tip.z), off: [.25, .75, 0, .5][i], foot: V(), from: V(), to: V(), t: -1, y: 0, pitch: 0, n: V(0, 1, 0), s: front ? 1 : -1, last: 1 };
+    });
+    this.root = V(); this.stand(); this.goal = null; this.act = 'graze'; this.until = any(4, 14); this.pose(0);
+  }
+  /* místo těla v soustavě zvířete → svět */
+  spot(x, z, out = V()) { const s = this.s, c = cos(this.h), n = sin(this.h); return out.set(this.x + (x * c + z * n) * s, 0, this.z + (z * c - x * n) * s); }
+  stand() { for (const l of this.legs) { this.spot(l.home.x + any(-.01, .01), l.home.z + any(-.05, .05), l.foot); l.foot.y = this.world.height(l.foot.x, l.foot.z); l.t = -1; } this.first = true; }
+
+  /* ---------- krok ---------- */
+  step(dt) {
+    const w = this.world, s = this.s, leg = this.legs[2].reach * s, k = clamp((this.v - this.kind.walk * 1.5) / (this.kind.walk * 1.4), 0, 1), moving = this.v > .06 || abs(this.w) > .25;
+    const stride = leg * mix(.72 + .54 * min(1, this.v / this.kind.walk), 2.1 + .28 * max(0, this.v - 2), k), duty = mix(.66, .42, k), freq = max(this.v / stride, abs(this.w) * .55); this.gait = k;
+    if (moving) this.phase = (this.phase + dt * freq) % 1;
+    const c = cos(this.h), n = sin(this.h), vx = n * this.v, vz = c * this.v, swingT = clamp((1 - duty) / max(freq, .35), .16, .62); let air = 0; for (const l of this.legs) if (l.t >= 0) air++;
+    this.legs.forEach((l, i) => {
+      const home = this.spot(l.home.x * mix(1, .72, min(1, this.v)) + (l.dx ?? 0), l.home.z + (l.dz ?? 0) + (l.front ? 0 : mix(.02, this.info.tuck ?? .075, min(1, this.v))), l.h ??= V()), off = i === 0 ? mix(.25, .5, k) : i === 1 ? mix(.75, 1, k) : l.off, ph = (this.phase + off) % 1;
+      if (l.t < 0) {
+        const far = hypot(l.foot.x - home.x, l.foot.z - home.z), stay = this.lie.v > .02;
+        const go = moving ? ph >= duty && l.last < duty || far > leg * .95 : !stay && far > leg * (this.graze.v > .5 ? .22 : .16) && air < 1 && rnd() < dt * 5;
+        if (go && !stay) { l.t = 0; l.from.copy(l.foot); l.dur = moving ? swingT : any(.34, .5); air++; }
+      }
+      l.last = ph;
+      if (l.t >= 0) {
+        l.t += dt / l.dur; const u = min(1, l.t), left = (1 - u) * l.dur, ahead = left + (moving ? duty / max(freq, .3) * .5 : 0), a = this.w * ahead * .6;
+        const hx = home.x - this.x, hz = home.z - this.z, X_ = this.x + hx * cos(a) + hz * sin(a) + vx * ahead, Z_ = this.z + hz * cos(a) - hx * sin(a) + vz * ahead;
+        if (u < .8 || l.t === 0) l.to.set(X_, 0, Z_);
+        const e = u * u * (3 - 2 * u), q = mix(u, e, .75); l.foot.x = mix(l.from.x, l.to.x, q); l.foot.z = mix(l.from.z, l.to.z, q);
+        const g0 = l.from.y, g1 = w.height(l.to.x, l.to.z), gm = w.height(l.foot.x, l.foot.z), up = leg * (this.kind.paw ? .10 : .13) * mix(1, 1.7, k) * (moving ? 1 : .7) * (w.deep?.(l.foot.x, l.foot.z) ?? 1);
+        l.foot.y = max(mix(g0, g1, q), gm) + up * sin(PI * min(1, u ** .8)); l.swing = sin(PI * u);
+        l.pitch = u < .5 ? mix(l.lift0 ?? 0, 1.05, smooth(0, .42, u)) : mix(1.05, -.10, smooth(.5, .96, u));
+        if (l.t >= 1) { l.t = -1; l.foot.copy(l.to); l.foot.y = g1; l.swing = 0; l.pitch = -.10; this.thud?.(l); }
+      } else {
+        // pata se zvedá, když tělo přejede přes nohu
+        const back = ((l.foot.x - home.x) * n + (l.foot.z - home.z) * c) / leg, heel = moving ? clamp((-back - .20) * 2.6, 0, .75) : 0; l.pitch += (heel - l.pitch) * (1 - exp(-dt * 16)); l.lift0 = l.pitch; l.swing = 0;
+        l.foot.y = w.height(l.foot.x, l.foot.z);
+      }
+      const e = .12 * s; l.n.set(w.height(l.foot.x - e, l.foot.z) - w.height(l.foot.x + e, l.foot.z), 2 * e, w.height(l.foot.x, l.foot.z - e) - w.height(l.foot.x, l.foot.z + e)).normalize();
+    });
+  }
+
+  /* ---------- noha: tři články od kyčle nebo ramene ke kotníku ---------- */
+  limb(l, fwd, lat) {
+    const { p, q, J, s } = this, c = l.chain, H = p[c[0]], d = (l.d ??= V()), lx = (l.lx ??= V()), lz = (l.lz ??= V()), ly = (l.ly ??= V());
+    // kopyto leží na zemi, špička je střed otáčení
+    const tq = q[c[3]]; tq.setFromUnitVectors(Y, l.n).multiply(QY(this.h + (l.yaw ?? 0))).multiply(QX(l.pitch * (l.front ? 1 : .9)));
+    const ankle = p[c[3]].copy(l.tip).multiplyScalar(-s).applyQuaternion(tq).add(l.foot); ankle.y += .004;
+    d.copy(ankle).sub(H); let D = d.length();
+    const sw = l.swing ?? 0, W = l.front ? [mix(-.8, -.55, sw), mix(.55, .75, sw), mix(-.15, -1.75, sw)] : [.62, -.62, .72], S = l.seg, r = D / s;
+    const at = (f, o) => { let y = 0, z = 0; for (let i = 0; i < 3; i++) { const a = W[i] * f, u = cos(a), v = sin(a), e = S[i]; z += e.z * u - e.y * v; y += e.z * v + e.y * u; } o[0] = z; o[1] = y; return hypot(z, y); }, o = [0, 0];
+    let a = -.75, b = 2.3; for (let i = 0; i < 13; i++) { const m = (a + b) / 2; if (at(m, o) > r) a = m; else b = m; }
+    const f = (a + b) / 2, got = at(f, o); this.over = max(this.over ?? 0, r - got);
+    lx.copy(lat).addScaledVector(d, -d.dot(lat) / (D * D)).normalize(); lz.copy(fwd).addScaledVector(lx, -fwd.dot(lx)).normalize(); ly.crossVectors(lz, lx);
+    const turn = atan2(d.dot(ly), d.dot(lz)) - atan2(o[1], o[0]), base = QM(lx, ly, lz), P = p[c[0]].clone();
+    for (let i = 0; i < 3; i++) { q[c[i]].copy(base).multiply(QX(-(turn + W[i] * f))); if (i) p[c[i]].copy(P); P.add(tv.set(0, S[i].y, S[i].z).multiplyScalar(s).applyQuaternion(q[c[i]])); }
+    for (let i = 1; i < 3; i++) p[c[i]].addScaledVector(lx, 0);
+  }
+
+  /* ---------- celé tělo ---------- */
+  pose(dt) {
+    const { p, q, J, s, legs: L, world: w } = this, k = this.gait ?? 0, t = this.age += dt, G = clamp(this.graze.go(dt), -.05, 1.1), lie = clamp(this.lie.go(dt), 0, 1), first = this.first;
+    const mv = min(1, this.v / this.kind.walk), ph = this.phase * TAU;
+    // výška zemského povrchu pod předníma a zadníma nohama
+    const g = (a) => (L[a].foot.y - (L[a].t >= 0 ? (L[a].foot.y - w.height(L[a].foot.x, L[a].foot.z)) * .9 : 0)); const yf = (g(0) + g(1)) / 2, yh = (g(2) + g(3)) / 2, len = abs(J[B.humL].z - J[B.femL].z) * s;
+    this.dy.to = (yf + yh) / 2; this.pt.to = atan2(yf - yh, len); this.rl.to = clamp(atan2((g(0) + g(2)) / 2 - (g(1) + g(3)) / 2, .3 * s), -.2, .2) * .5;
+    if (first) { this.dy.v = this.dy.to; this.pt.v = this.pt.to; this.rl.v = this.rl.to; this.first = false; }
+    const base = this.dy.go(dt), pitch = this.pt.go(dt), rol = this.rl.go(dt);
+    // váha se přenáší nad nohy, které stojí
+    let cx = 0, cn = 0; const c = cos(this.h), n = sin(this.h); for (const l of L) if (l.t < 0) { cx += ((l.foot.x - this.x) * c - (l.foot.z - this.z) * n); cn++; }
+    this.sway.to = cn ? clamp(cx / cn, -.06 * s, .06 * s) * .45 * (1 - lie) + .012 * s * sin(t * .43 + this.D[0] * 40) * (1 - mv) : 0; const sway = this.sway.go(dt);
+    const bob = (.012 * mv * (1 - k) * cos(ph * 2) - .035 * k * cos(ph * 2 + .6)) * s, breath = sin(t * (1.5 + 2.2 * mv + 3 * k)) * (.5 + .5 * mv);
+    const dropF = (lie > 0 ? smooth(0, .62, lie) : 0), dropH = lie > 0 ? smooth(.34, 1, lie) : 0, belly = this.belly ??= this.info.belly ?? min(J[B.radL].y, J[B.tibL].y) - .055, cr = this.crouch.go(dt);
+    const sink = belly * .97, fz = J[B.humL].z, hz = J[B.femL].z, yF = base + bob - s * (sink * dropF + ((this.kind.dip ?? .05) * G + max(0, this.reach.go(dt))) * (1 - lie) + cr * .10), yH = base + bob * .8 - s * (sink * dropH + cr * .07 - .004 * G);
+    const lean = atan2(yF - yH, len) + pitch * mix(1, .55, 0), be = this.bend.v;
+    // pánev, bedra, hrudník
+    const mid = (fz + hz) / 2; q[0].copy(QY(this.h - be * .5)).multiply(QX(-lean)).multiply(QZ(rol + this.roll.v + .02 * mv * sin(ph))); const surge = .012 * s * mv * cos(ph * 2 + 1);
+    tv.set(J[0].x, 0, J[0].z - mid).multiplyScalar(s).applyQuaternion(q[0]); p[0].set(this.x + tv.x + sway * c + n * surge, (yF + yH) / 2 + J[0].y * s + tv.y, this.z + tv.z - sway * n + c * surge); if (this.jump) p[0].y += this.jump;
+    const kid = (a, b, r) => { q[b].copy(q[a]).multiply(r); p[b].copy(J[b]).sub(J[a]).multiplyScalar(s).applyQuaternion(q[a]).add(p[a]); };
+    kid(0, 1, QE(.006 * breath - .05 * k * sin(ph * 2), be * .5, 0)); kid(1, 2, QE(-.006 * breath + .05 * k * sin(ph * 2) + .03 * G, be * .5, -.025 * mv * sin(ph)));
+    // krk a hlava: buď se skloní k zemi (dopočítá se podle terénu), nebo se dívají
+    const N1 = J[B.neck2], N0 = J[B.neck1], HD = J[B.head], NS = this.nose ??= V(...this.info.tips.head), rest = this.kind.neck ?? 0, look = this.turn.go(dt), up = this.nod.go(dt), down = this.kind.down ?? [-1, -1.25, -1.42];
+    const chestPitch = lean, seg = [[N1.z - N0.z, N1.y - N0.y], [HD.z - N1.z, HD.y - N1.y], [NS.z - HD.z, NS.y - HD.y]], bobH = (.045 * mv * (1 - k) * sin(ph * 2 + 2.2)), tilt = (this.incline ??= seg.map(([z, y]) => atan2(y, z))), ang = (e) => [rest * .55, rest, rest * .35].map((r, i) => r * (1 - e) + (down[i] - tilt[i] - chestPitch) * e + up * [.25, .45, 1][i] + bobH * [1, -.4, 0][i]);
+    kid(2, 3, QE(0, 0, 0)); const nh = (e) => { const a = ang(e); let y = 0; for (let i = 0; i < 3; i++) { const r = a[i] + chestPitch; y += seg[i][0] * sin(r) + seg[i][1] * cos(r); } return p[3].y + y * s; };
+    let e = G; if (G > .02) { const fx = p[3].x + n * .22 * s, fzz = p[3].z + c * .22 * s, ground = max(w.height(fx, fzz), this.drink ? 0 : -9) + (this.bite ?? .05) * s; let a = 0, b = 1; for (let i = 0; i < 8; i++) { const m = (a + b) / 2; if (nh(m) > ground) a = m; else b = m; } e = G * a; this.reach.to = G > .7 ? clamp(this.reach.v + (nh(1) - ground) / s, 0, .11) : 0; } else this.reach.to = 0;
+    const a = ang(e), side = look * (1 - .6 * G), gs = this.graze.v > .6 ? .10 * sin(t * .7 + 2) + .05 * sin(t * 1.9) : 0;
+    const r1 = a[0], r2 = a[1] - a[0], r3 = a[2] - a[1]; kid(2, 3, QE(-r1, side * .34 + gs, 0)); kid(3, 4, QE(-r2, side * .36 + gs * .6, 0)); kid(4, 5, QE(-r3 + (G > .8 ? .035 * max(0, sin(t * 8.4)) * (sin(t * .9) > -.3 ? 1 : 0) : 0), side * .42, this.tilt.go(dt)));
+    for (const i of [0, 1]) { const v = this.ears[i].go(dt), m = i ? -1 : 1; kid(5, i ? B.earR : B.earL, QE(v * .5 - .25 * G, m * -v * .9, m * v * .35)); }
+    const lag = this.tail[0].go(dt), tl = this.lift.go(dt); kid(0, 8, QE(.10 * mv * sin(ph * 2) + tl, lag, 0)); kid(8, 9, QE(tl * .5 + .05 * sin(t * 1.3), this.tail[1].v + lag * .7, 0)); this.tail[1].to = lag; this.tail[1].go(dt);
+    // nohy: lopatka se kývá s nohou, kyčel jede s pánví; vleže jsou složené pod tělem
+    const fwd = (this.fwd ??= V()), lat = (this.lat ??= V()); this.over = 0;
+    for (const l of L) {
+      const root = l.front ? 2 : 0; fwd.set(0, 0, 1).applyQuaternion(q[root]); lat.set(1, 0, 0).applyQuaternion(q[root]); const f0 = l.foot;
+      if (lie > .001) { const sgn = l.home.x > 0 ? 1 : -1, u = l.front ? smooth(.02, .55, lie) : smooth(.30, .95, lie), pt = this.spot(sgn * (l.front ? .10 : .145), l.front ? J[B.humL].z - .02 : J[B.femL].z + .17, tv2); pt.y = w.height(pt.x, pt.z) + .02 * s; l.keep ??= V(); l.keep.copy(l.foot); l.foot.lerp(pt, u); l.pitch = mix(0, l.front ? 1.45 : .25, u); l.n.set(0, 1, 0); l.swing = l.front ? u : 0; }
+      if (l.front) { const b = l.ix[0], back = clamp(((l.foot.x - this.x) * n + (l.foot.z - this.z) * c) / s - l.home.z, -.3, .3); kid(2, b, QE(back * .55, 0, 0)); p[l.ix[1]].copy(J[l.ix[1]]).sub(J[b]).multiplyScalar(s).applyQuaternion(q[b]).add(p[b]); }
+      else p[l.ix[0]].copy(J[l.ix[0]]).sub(J[0]).multiplyScalar(s).applyQuaternion(q[0]).add(p[0]);
+      this.limb(l, fwd, lat); if (l.keep && lie > .001) l.foot.copy(l.keep);
+    }
+    // mrkání
+    this.blink -= dt; if (this.blink < 0) this.blink = rnd() < .2 ? .35 : any(2, 7); this.lid = this.blink < .16 ? abs(this.blink - .08) / .08 : 1; this.D[3] = this.lid * 1.02;
+    // matice kostí
+    const br = 1 + .014 * breath; for (let i = 0; i < DATA; i++) { ts.setScalar(s); if (i === 1) { ts.x *= br; ts.y *= br; } this.bones[i].matrixWorld.compose(p[i], q[i], ts); }
+  }
+
+  /* podle vzdálenosti: počet vrstev srsti a hrubost sítě, mimo záběr nic */
+  show(eye, shells) {
+    const d = hypot(this.x - eye.x, this.z - eye.z), i = d < 24 ? 0 : 1, D = this.D; this.far = d; this.shells = d < 9 ? shells : d < 24 ? max(4, shells - 3) : d < 45 ? 4 : 2;
+    this.meshes.forEach((m, k) => { m.visible = k === i; if (k !== i) return; m.boundingSphere.center.copy(this.p[2]).lerp(this.p[0], .4); m.boundingSphere.radius = this.s * 1.15; const l = m.geometry.userData; D[4] = l.s; D[5] = this.fur; D[6] = this.fur / l.s; D[7] = this.s / (this.info.clump ?? 1); D[8] = l.c[0]; D[9] = l.c[1]; D[10] = l.c[2]; D[11] = (shells - 1) / (this.shells - 1); }); this.mesh = this.meshes[i];
+  }
+  remove() { for (const m of this.meshes) { this.world.scene.remove(m); m.skeleton.dispose(); } }
+}
+const tv = V(), tv2 = V(), ts = V(), pool = Array.from({ length: 24 }, Q); let pi = 0; const next = () => pool[pi = (pi + 1) % 24];
+const QX = (a) => next().setFromAxisAngle(X, a), QY = (a) => next().setFromAxisAngle(Y, a), QZ = (a) => next().setFromAxisAngle(Z, a), ev = new T.Euler(), QE = (x, y, z) => next().setFromEuler(ev.set(x, y, z, 'YXZ')), tm = new T.Matrix4(), QM = (x, y, z) => next().setFromRotationMatrix(tm.makeBasis(x, y, z));
+export { Spring, shelled, clamp, mix, smooth, wrap, V, any, pick };

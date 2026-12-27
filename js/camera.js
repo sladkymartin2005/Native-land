@@ -2,18 +2,21 @@
 import { L, calm, V, esc } from 'nl/core';
 import { TextureLoader } from '../vendor/three/three.js';
 import { createCamp, compose } from 'nl/camp';
+import { NAME } from 'nl/fauna';
 
 const file = (n) => 'media/camera/' + n + '?v=' + V;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), any = (a, b) => a + Math.random() * (b - a);
 
 /* ---------- zvuky přírody ----------
    Smyčky (vítr, voda, hmyz, oheň) hrají stále, zvířata se ozývají občas a z různých stran.
-   Oheň a voda zní ze svého místa: při otáčení se zvuk posouvá do stran. */
+   Oheň a voda zní ze svého místa: při otáčení se zvuk posouvá do stran.
+   Zvíře, které v krajině právě je, se ozývá odtud, kde stojí: s dálkou hlas slábne a ztrácí výšky. Blízko jsou slyšet i kroky a trhání trávy. */
 const LOOPS = { wind: .5, stream: .5, waves: .55, lake: .4, cricket: .16, hopper: .09, treefrog: .2, insects: .1, fire: .42 };
 const CALLS = { wolf: .22, bison: .2, elk: .2, coyote: .22, crane: .3, goose: .3, raven: .34, eagle: .34, gull: .34, pigfrog: .4, anhinga: .3 };   // vzdálená zvířata tišeji, ostatní .4
+const VOICE = { bison: 'bison', elk: 'elk', wolf: 'wolf', coyote: 'coyote', raven: 'raven', goose: 'goose', geese: 'goose', gull: 'gull', gulls: 'gull', cranes: 'crane', baldeagle: 'eagle' };   // druh ve scéně → nahrávka
 const LAP = 22;                                                                       // délka smyčky v souborech (scripts/build_sounds.py)
 
-function nature(d, look) {
+function nature(d, look, life) {
   const ctx = new AudioContext(), out = ctx.createGain(), spots = [], calls = []; let dead = false, timer;
   const near = d.fires?.length ? d.fires.reduce((a, b) => (Math.hypot(...a) < Math.hypot(...b) ? a : b)) : null;
   out.gain.value = 0; out.connect(ctx.destination);
@@ -23,7 +26,7 @@ function nature(d, look) {
     if (p) g.connect(p).connect(out); else g.connect(out);
     if (at != null) spots.push({ g, p, at, level }); return g;
   };
-  const names = [...d.sounds]; if (near) names.push('fire');
+  const names = [...new Set([...d.sounds, ...(life?.names ?? []).map((n) => VOICE[n]).filter(Boolean)])]; if (near) names.push('fire');
   for (const n of names) get(n).then((buf) => {
     if (dead) return;
     if (n in LOOPS) {
@@ -36,20 +39,40 @@ function nature(d, look) {
   function call() {
     if (dead) return; timer = setTimeout(call, any(6, 17) * 1000);
     if (ctx.state !== 'running') return;
-    const [n, buf] = calls[Math.floor(Math.random() * calls.length)], s = ctx.createBufferSource(), a = any(-Math.PI, Math.PI);
+    const here = Math.random() < .6 ? calls.filter((c) => life?.voice(c[0])) : [], from = here.length ? here : calls;
+    const [n, buf] = from[Math.floor(Math.random() * from.length)], s = ctx.createBufferSource(), a = any(-Math.PI, Math.PI), who = life?.voice(n);
     s.buffer = buf; s.playbackRate.value = any(.97, 1.03);
+    if (who) { spatial(s, who, .9, 7); return; }
     const node = place((CALLS[n] ?? .4) * any(.45, 1), a), spot = spots.at(-1); s.connect(node); s.start();
     s.onended = () => { node.disconnect(); spots.splice(spots.indexOf(spot), 1); }; turn();
   }
+  /* zvuk z místa v krajině (metry od kamery) */
+  function spatial(s, [x, y, z], level, ref) {
+    const p = ctx.createPanner(), f = ctx.createBiquadFilter(), g = ctx.createGain(); p.panningModel = 'HRTF'; p.distanceModel = 'inverse'; p.refDistance = ref; p.rolloffFactor = 1;
+    p.setPosition(x, y - 1.6, z); f.type = 'lowpass'; f.frequency.value = Math.max(1100, 15000 * Math.exp(-Math.hypot(x, z) / 38)); g.gain.value = level;
+    s.connect(f).connect(g).connect(p).connect(out); s.start(); s.onended = () => p.disconnect();
+  }
+  /* krátké šelesty vypočítané z šumu: došlápnutí, utržení trávy, usrknutí vody */
+  const rustle = (sec, fn) => Array.from({ length: 4 }, () => { const b = ctx.createBuffer(1, sec * ctx.sampleRate, ctx.sampleRate), o = b.getChannelData(0); let l = 0, m = 0; for (let i = 0; i < o.length; i++) { const n = Math.random() * 2 - 1; l += (n - l) * .035; m += (n - m) * .4; o[i] = fn(i / ctx.sampleRate, l, n - m, m); } return b; });
+  const BITS = life && {
+    step: rustle(.24, (t, low, high) => 2.6 * low * Math.exp(-t * 26) * Math.min(1, t * 260) + .10 * high * Math.exp(-t * 15) * Math.min(1, t * 60)),
+    bite: rustle(.34, (t, low, high, mid) => (.16 * high + .10 * mid) * Math.max(0, Math.sin(t * 9.2)) ** 2 * (.5 + .5 * Math.sin(t * 190 + 9 * low))),
+    sip: rustle(.20, (t, low, high, mid) => .22 * mid * Math.max(0, Math.sin(t * 15.7)) ** 3 * (.6 + .4 * Math.sin(t * (700 + 1500 * t)))),
+  };
+  let busy = 0; if (life) life.hear = (k, x, y, z, size) => {
+    const r = Math.hypot(x, z); if (dead || ctx.state !== 'running' || r > 26 || busy > 7) return; busy++; setTimeout(() => { busy--; }, 300);
+    const s = ctx.createBufferSource(); s.buffer = BITS[k][Math.floor(Math.random() * 4)]; s.playbackRate.value = any(.85, 1.15) * (size > 1.5 ? .75 : 1); spatial(s, [x, y, z], k === 'step' ? Math.min(1, size * .45) : .5, 4);
+  };
   function turn() {
-    const y = look();
+    const y = look(), e = ctx.listener;
+    if (e.forwardX) { e.forwardX.value = Math.sin(y); e.forwardZ.value = -Math.cos(y); e.forwardY.value = 0; } else e.setOrientation(Math.sin(y), 0, -Math.cos(y), 0, 1, 0);
     for (const s of spots) { const a = s.at - y; if (s.p) s.p.pan.value = Math.sin(a) * .8; s.g.gain.setTargetAtTime(s.level * (.72 + .28 * Math.cos(a)), ctx.currentTime, .08); }
   }
   return {
     turn,
     play() { ctx.resume(); out.gain.cancelScheduledValues(ctx.currentTime); out.gain.setTargetAtTime(1, ctx.currentTime, .5); },
     pause() { ctx.suspend(); },
-    stop() { dead = true; clearTimeout(timer); ctx.close(); },
+    stop() { dead = true; if (life) life.hear = null; clearTimeout(timer); ctx.close(); },
   };
 }
 /* směr k vodě: řeka teče napříč před kamerou nebo za ní, břeh má vlastní natočení */
@@ -120,7 +143,7 @@ export async function visit(id) {
     az = drag[2] + (drag[0] - e.clientX) * k; el = clamp(drag[3] + (e.clientY - drag[1]) * k, -.9, 1.2);
   });
   function listenTo() {
-    if (!scene) return; audio ??= nature(scene, () => yaw); sound = !sound; sound ? audio.play() : audio.pause();
+    if (!scene) return; audio ??= nature(scene, () => yaw, camp?.life); sound = !sound; sound ? audio.play() : audio.pause();
     root.querySelector('[data-cam=sound]').setAttribute('aria-pressed', String(sound)); foot.querySelector('.hear')?.remove();
   }
   function save() {
@@ -158,7 +181,9 @@ export async function visit(id) {
       texture: (n) => loader.loadAsync(file(n)), json: (n) => get(file(n)).then((r) => r.json()), bytes: (n) => get(file(n)).then((r) => r.arrayBuffer()),
     } });
     if (closed) { made.dispose(); return; }
-    camp = made; resize(); camp.render(0, yaw, pitch, fov, aspect);
+    camp = made; if (audio) { audio.stop(); audio = nature(scene, () => yaw, camp.life); if (sound) audio.play(); }
+    const near = [...new Set((camp.life?.names ?? []).map((n) => L(NAME[n])))]; if (near.length) foot.querySelector('p').insertAdjacentHTML('beforeend', ` <small class="near">${label('Teď je tu', 'Here now')}: ${esc(near.join(', '))}. ${label('Příště to může být jiné.', 'Next time it may differ.')}</small>`);
+    resize(); camp.render(0, yaw, pitch, fov, aspect);
     root.classList.add('ready'); prev = performance.now(); frame = requestAnimationFrame(tick);
   }
   // bez WebGL nebo když přístroji dojde grafická paměť: hotový snímek téže scény

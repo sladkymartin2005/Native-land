@@ -3,6 +3,7 @@
    stromy a keře jsou předem vykreslené skeny skutečných rostlin (scripts/build_plants.py), domy skládá js/homes.js. */
 import * as T from '../vendor/three/three.js';
 import { homes } from 'nl/homes';
+import { choose, fauna, herdU, PUSH, RINGS } from 'nl/fauna';
 
 const { sin, cos, hypot, PI, max, min, abs, exp, sqrt, atan2, floor } = Math, TAU = 2 * PI;
 const clamp = (v, a, b) => max(a, min(b, v)), mix = (a, b, t) => a + (b - a) * t, smooth = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
@@ -59,7 +60,20 @@ function softShadows(samples) {
     float r=clamp((c.z-z/n)*${(DEEP / SPAN * .011).toFixed(5)},.00028,.0075),s=0.;
     for(int i=0;i<${samples};i++)s+=step(c.z-.0004-r*.05,unpackRGBAToDepth(texture2D(m,c.xy+disk(i,${samples}.,a)*r)));
     return s/${samples}.;
-  }`).replace(/#if defined\( SHADOWMAP_TYPE_PCF \)/, 'shadow=pcss(shadowMap,shadowCoord.xyz);\n#if 0\n#elif defined( SHADOWMAP_TYPE_PCF )');
+  }
+  float herdS(vec3 c){
+    #ifdef NL_CLOCK
+    if(crop.z==0.)return 1.;vec2 q=(c.xy-crop.xy)*crop.zw;if(min(q.x,q.y)<0.||max(q.x,q.y)>1.)return 1.;
+    float a=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2831853,z=0.,n=0.,s=0.;
+    for(int i=0;i<${samples - 4};i++){float d=unpackRGBAToDepth(texture2D(herd,q+disk(i,${samples - 4}.,a)*.0036*crop.zw));if(d<c.z-.0003){z+=d;n+=1.;}}
+    if(n<.5)return 1.;
+    float r=clamp((c.z-z/n)*${(DEEP / SPAN * .011).toFixed(5)},.00012,.0045);
+    for(int i=0;i<${samples - 2};i++)s+=step(c.z-.0003-r*.04,unpackRGBAToDepth(texture2D(herd,q+disk(i,${samples - 2}.,a)*r*crop.zw)));
+    return s/${samples - 2}.;
+    #else
+    return 1.;
+    #endif
+  }`).replace(/#if defined\( SHADOWMAP_TYPE_PCF \)/, 'shadow=pcss(shadowMap,shadowCoord.xyz)*herdS(shadowCoord.xyz);\n#if 1\n#elif defined( SHADOWMAP_TYPE_PCF )');
 }
 
 /* scéna = krajina (společná) + to, co je u národa jiné */
@@ -70,7 +84,7 @@ export function compose(data, id) {
 
 export async function createCamp({ canvas, gl, scene: d, load, small, still }) {
   const rand = random(d.seed), R = (a, b) => a + rand() * (b - a), trash = new Set(), keep = (o) => (trash.add(o), o);
-  const clock = { value: 0 }, lite = small;
+  const clock = { value: 0 }, lite = small, U = herdU(), blocks = [], stones = [];
   softShadows(lite ? 12 : 18);
 
   /* ---------- krajina jako funkce ---------- */
@@ -105,7 +119,7 @@ export async function createCamp({ canvas, gl, scene: d, load, small, still }) {
   /* ---------- podklady ---------- */
   const G = d.ground, kinds = [...new Set(d.plants.map((p) => p.p))], SKIN = { logs2: 'planks', straw: 'grass', dark: '', ice: '', flesh: '' }, surf = [...new Set([G.a, G.b, G.c, ...Object.keys(kit.bags).map((k) => SKIN[k] ?? k), ...(tents.p.length ? ['hide'] : [])])].filter((n) => n && n !== 'grass');
   const names = ['pan-' + d.sky.k, 'sky-' + d.sky.k, 'grass', 'rocks', ...surf, ...surf.map((n) => n + '-n'), ...kinds.map((k) => 'p-' + k)];
-  const [bin, book, ...pics] = await Promise.all([load.bytes('rocks.bin'), load.json('plants.json'), ...names.map((n) => load.texture(n + '.webp'))]);
+  const herd = choose(d, load, lite, still), [bin, book, ...pics] = await Promise.all([load.bytes('rocks.bin'), load.json('plants.json'), ...names.map((n) => load.texture(n + '.webp'))]);
   const tex = Object.fromEntries(names.map((n, i) => [n, keep(pics[i])]));
   for (const n of names) { const t = tex[n], one = /^(sky|p|pan)-|^grass$/.test(n); t.colorSpace = /-n$|^(pan|sky|p)-/.test(n) ? T.NoColorSpace : T.SRGBColorSpace; t.wrapS = t.wrapT = one ? T.ClampToEdgeWrapping : T.RepeatWrapping; t.anisotropy = lite ? 4 : 8; }
   tex.pan = tex['pan-' + d.sky.k]; tex.dome = tex['sky-' + d.sky.k];
@@ -139,8 +153,8 @@ export async function createCamp({ canvas, gl, scene: d, load, small, still }) {
   /* úprava běžného materiálu: hodiny pro stín, vítr a prosvítání proti slunci */
   function tune(m, { vertex = '', begin = '', pars = '', wind = '', color = '', through = 0, flat = false, normal = '', rough = '', uniforms = {}, end = '' }) {
     m.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, { clock, cover }, uniforms);
-      s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nuniform float clock;varying vec3 vW;\n${wind ? WIND : ''}\n${vertex}`)
+      Object.assign(s.uniforms, { clock, cover, herd: U.herd, crop: U.crop, push: U.push }, uniforms);
+      s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nuniform float clock;varying vec3 vW;\n${wind ? WIND + `uniform vec4 push[${PUSH}];` : ''}\n${vertex}`)
         .replace('#include <begin_vertex>', `#include <begin_vertex>\n${begin}`)
         .replace('#include <project_vertex>', `vec4 nlW=vec4(transformed,1.);
           #ifdef USE_INSTANCING
@@ -149,7 +163,7 @@ export async function createCamp({ canvas, gl, scene: d, load, small, still }) {
           nlW=modelMatrix*nlW;${wind}
           vW=nlW.xyz;vec4 mvPosition=viewMatrix*nlW;gl_Position=projectionMatrix*mvPosition;`)
         .replace('#include <worldpos_vertex>', 'vec4 worldPosition=nlW;');
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#define NL_CLOCK\n#include <common>\nuniform float clock;varying vec3 vW;\n${CLOUD}\n${pars}`)
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#define NL_CLOCK\n#include <common>\nuniform float clock;uniform sampler2D herd;uniform vec4 crop;varying vec3 vW;\n${CLOUD}\n${pars}`)
         .replace('#include <color_fragment>', `#include <color_fragment>\n${color}`);
       if (flat) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;');
       if (normal) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', normal);
@@ -225,6 +239,7 @@ export async function createCamp({ canvas, gl, scene: d, load, small, still }) {
   const plantGeos = [];
   function plant(kind, all, { tint = [1, 1, 1], cast = true, sway = 1 } = {}) {
     if (!all.length) return; const [x0, x1, y0, y1, flex] = book[kind], map = tex['p-' + kind], w = x1 - x0, h = y1 - y0;
+    for (const [x, z, s] of all) if (hypot(x, z) < 76 && h * s > .8) blocks.push([x, z, h * s > 5 ? .25 + h * s * .022 : w * s * .36]);
     const m = keep(new T.ShaderMaterial({ side: T.DoubleSide, alphaToCoverage: true, uniforms: { clock, map: { value: map }, sunC: { value: V(...E.light).multiplyScalar(1 / PI) }, sunD: { value: L }, amb: { value: skyAmb }, tint: { value: V(...tint) }, bend: { value: flex * sway }, tall: { value: h }, cover, ...skyU },
       vertexShader: `attribute vec4 look;varying vec2 q;varying vec3 w3,p;varying float ph,gu;varying vec2 tn;uniform vec3 sunD;uniform float clock,bend,tall;${WIND}
         void main(){q=uv;ph=look.y;tn=look.zw;vec4 w=instanceMatrix*vec4(position,1.);float s=length(instanceMatrix[1].xyz)/tall,g=gust(w.xz),t=uv.y*uv.y;
@@ -257,7 +272,7 @@ export async function createCamp({ canvas, gl, scene: d, load, small, still }) {
   }
 
   /* ---------- tráva: trsy s průhledností (alpha masking) a skutečná stébla u kamery ---------- */
-  const bend = (k) => `{float g=gust(nlW.xz),s=${k};nlW.x+=s*(.10+.34*g+.09*sin(clock*3.1+nlW.x*2.3+nlW.z*1.7));nlW.z+=s*(.05+.13*g+.07*sin(clock*2.6+nlW.x*3.1));nlW.y-=s*g*.10;}`;
+  const bend = (k) => `{float g=gust(nlW.xz),s=${k};nlW.x+=s*(.10+.34*g+.09*sin(clock*3.1+nlW.x*2.3+nlW.z*1.7));nlW.z+=s*(.05+.13*g+.07*sin(clock*2.6+nlW.x*3.1));nlW.y-=s*g*.10;for(int i=0;i<${PUSH};i++){vec2 e=nlW.xz-push[i].xy;float l=length(e),f=1.-smoothstep(.25,1.,l/max(push[i].z,.01));if(f>0.&&push[i].z>0.){nlW.xz+=e/max(l,.05)*f*s*.9;nlW.y-=f*s*1.5*push[i].w;}}}`;
   function field(g, m, all) { return slices(all).map((list) => {
     const o = new T.InstancedMesh(g, m, list.length), col = new T.Color();
     list.forEach(([x, z, w, h, t, c, dy = 0], i) => { o.setMatrixAt(i, M.compose(V(x, height(x, z) + dy, z), qt.setFromAxisAngle(UP, t), V(w, h, w))); o.setColorAt(i, col.setRGB(...c)); });
@@ -290,13 +305,13 @@ export async function createCamp({ canvas, gl, scene: d, load, small, still }) {
     for (let k = 0; k < 3; k++) { const nv = head[k * 2], ni = head[k * 2 + 1], f = new T.InterleavedBuffer(new Float32Array(bin, o, nv * 8), 8), g = new T.BufferGeometry(); o += nv * 32; g.setIndex(new T.BufferAttribute(new Uint32Array(bin, o, ni), 1)); o += ni * 4; g.setAttribute('position', new T.InterleavedBufferAttribute(f, 3, 0)); g.setAttribute('normal', new T.InterleavedBufferAttribute(f, 3, 3)); g.setAttribute('uv', new T.InterleavedBufferAttribute(f, 2, 6)); shapes.push(g); }
     const m = tune(std({ map: tex.rocks, roughness: .9 }), { pars: NOISE, color: `float wet=1.-smoothstep(.04,.2,vW.y+.08*vnoise(vW.xz*6.));diffuseColor.rgb*=vec3(${(d.rocks?.tint ?? [1.18, 1.12, 1.02]).map((v) => v.toFixed(3)).join()})*mix(1.,${W ? '.52' : '1.'},wet)*mix(.8,1.12,vnoise(vW.xz*3.));`, rough: W ? 'roughnessFactor=mix(.92,.3,1.-smoothstep(.04,.2,vW.y));' : '' });
     const L3 = [[], [], []], e = new T.Euler();
-    const K = d.rocks ?? {}, put = (x, z, s, y) => L3[floor(rand() * 3)].push([x, z, s, y]);
+    const K = d.rocks ?? {}, put = (x, z, s, y) => { L3[floor(rand() * 3)].push([x, z, s, y]); if (s > .3 && hypot(x, z) < 76) blocks.push([x, z, s * .9]); };
     if (river) for (let i = 0; i < (K.water ?? 8); i++) { const x = R(-15, 15), z = mid(x) + R(-.62, .62) * half(x), s = R(.28, .62) * min(1, rw * 1.4); inWater.push([x, z, s * .85]); put(x, z, s, .04 * s - height(x, z)); }
     if (W) for (let i = 0; i < (K.edge ?? 420); i++) { const a = R(-46, 46), s = (.07 + .42 * rand() ** 4) * (K.size ?? 1); let x, z; if (river) { x = a; z = mid(x) + (rand() < .5 ? -1 : 1) * (half(x) * sqrt(1 + slope(x) ** 2) + R(-.7, 2.6)); } else { const o = edge(a) - R(-3.5, 4.5) * (K.wide ?? 1); x = a * wc + o * ws; z = a * ws - o * wc; } if (hypot(x, z) > 3 && clear(x, z, .4)) put(x, z, s, -.25 * s); }
     for (let i = 0; i < (K.land ?? 0); i++) { const r = 3 + 62 * rand() ** .8, a = R(0, TAU), x = r * sin(a), z = -r * cos(a), s = (.08 + .75 * rand() ** 5) * (K.big ?? 1); if (bank(x, z) > 1 && camp(x, z) < .5 && clear(x, z, s + .3)) put(x, z, s, -.22 * s); }
     for (const [x, z, s, y = -.2] of K.at ?? []) put(x, z, s, y * s);
     for (const [x, z] of d.fires ?? []) for (let i = 0; i < 13; i++) { const a = i / 13 * TAU; put(x + .62 * cos(a), z + .62 * sin(a), R(.13, .19), .02); }
-    L3.forEach((l, k) => { if (!l.length) return; const o = new T.InstancedMesh(shapes[k], m, l.length); l.forEach(([x, z, s, y], i) => o.setMatrixAt(i, M.compose(V(x, height(x, z) + y, z), qt.setFromEuler(e.set(R(-.3, .3), R(0, TAU), R(-.3, .3))), V(s * R(.85, 1.25), s * R(.7, 1), s)))); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; scene.add(o); });
+    shapes.forEach((g) => g.computeBoundingBox()); L3.forEach((l, k) => { if (!l.length) return; const top = shapes[k].boundingBox.max.y; for (const [x, z, s, y] of l) if (s > .34) stones.push([x, z, height(x, z) + y + top * s * .74]); const o = new T.InstancedMesh(shapes[k], m, l.length); l.forEach(([x, z, s, y], i) => o.setMatrixAt(i, M.compose(V(x, height(x, z) + y, z), qt.setFromEuler(e.set(R(-.3, .3), R(0, TAU), R(-.3, .3))), V(s * R(.85, 1.25), s * R(.7, 1), s)))); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; scene.add(o); });
   }
 
   /* ---------- týpí: šitý plášť vypnutý na tyčích ---------- */
@@ -360,7 +375,7 @@ export async function createCamp({ canvas, gl, scene: d, load, small, still }) {
 
   /* ---------- řeka: mapa proudění (flow map), rovinný odraz, pěna ---------- */
   const mirror = keep(new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: 0 }));
-  const waterU = { clock, mirror: { value: mirror.texture }, size: { value: new T.Vector2(1, 1) }, L: { value: L }, light: { value: new T.Color(...d.sky.light) }, cover, ...skyU, flow: { value: null }, waves: { value: null }, shade: { value: null }, shadeM: { value: sun.shadow.matrix } };
+  const waterU = { clock, mirror: { value: mirror.texture }, size: { value: new T.Vector2(1, 1) }, L: { value: L }, light: { value: new T.Color(...d.sky.light) }, cover, ...skyU, rings: U.rings, flow: { value: null }, waves: { value: null }, shade: { value: null }, shadeM: { value: sun.shadow.matrix } };
   let water;
   if (W) {
     // vlnky: opakovatelná mapa normál ze součtu náhodných vln
@@ -381,7 +396,7 @@ export async function createCamp({ canvas, gl, scene: d, load, small, still }) {
     const m = keep(new T.ShaderMaterial({ side: T.DoubleSide, transparent: true, premultipliedAlpha: true, depthWrite: false, uniforms: { ...waterU, rough: { value: W.rough ?? (sea ? 1 : .35) }, body: { value: V(...(W.body ?? [.055, .062, .036])) } }, defines: river ? {} : { OPEN: 1 },
       vertexShader: 'attribute vec2 deep;uniform float clock,rough;varying vec3 p;varying vec2 k;void main(){p=position;k=deep;\n#ifdef OPEN\np.y+=rough*.09*(sin(p.x*.31+clock*.9)+sin(p.z*.27-clock*.8+p.x*.11)+.6*sin(p.x*.7+p.z*.6+clock*1.5))*smoothstep(0.,9.,k.y);\n#endif\ngl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}',
       fragmentShader: `#include <packing>
-      varying vec3 p;varying vec2 k;uniform sampler2D mirror,flow,waves,shade;uniform mat4 shadeM;uniform vec2 size;uniform vec3 L,light,body;uniform float clock,rough;${NOISE}${SKY}${CLOUD}
+      varying vec3 p;varying vec2 k;uniform sampler2D mirror,flow,waves,shade;uniform mat4 shadeM;uniform vec2 size;uniform vec3 L,light,body;uniform float clock,rough;uniform vec4 rings[${RINGS}];${NOISE}${SKY}${CLOUD}
       vec3 wave(vec2 q,vec2 f){float t=clock*.62,a=fract(t),b=fract(t+.5),w=abs(1.-2.*a);
         vec3 A=texture2D(waves,(q-f*a*1.4)*.31).xyz,B=texture2D(waves,(q-f*b*1.4)*.31+.37).xyz,C=texture2D(waves,(q-f*a*1.4)*1.13+.2).xyz,D=texture2D(waves,(q-f*b*1.4)*1.13+.7).xyz;
         return mix(A,B,w)*.62+mix(C,D,w)*.38;}
@@ -399,7 +414,7 @@ export async function createCamp({ canvas, gl, scene: d, load, small, still }) {
         #ifdef OPEN
         n2=(w.xy*2.-1.)*mix(.07,.34,rough)*mix(1.,.30,smoothstep(8.,120.,dist));
         #endif
-        
+        for(int i=0;i<${RINGS};i++)if(rings[i].z>0.){vec2 e=p.xz-rings[i].xy;float l=length(e),t=max(l-rings[i].w,0.);n2+=e/max(l,.04)*rings[i].z*.30*sin(l*15.-clock*6.5+float(i))*exp(-t*1.25)*smoothstep(0.,.12,l);}
         vec3 n=normalize(vec3(n2.x,1.,n2.y));vec3 r=reflect(e,n);r.y=abs(r.y);
         vec2 s=gl_FragCoord.xy/size;vec2 o=n2*vec2(.42,.6)*mix(1.,.45,smoothstep(4.,40.,dist));o.y=-abs(o.y);
         vec3 re=vec3(0.);float jit=h21(gl_FragCoord.xy);for(int i=0;i<6;i++){float t=(float(i)+jit)/6.;re+=min(texture2D(mirror,clamp(vec2(s.x,1.-s.y)+o*(.45+.9*t)+vec2(0.,-.022*t),.002,.998)).rgb,vec3(6.));}re/=6.;
@@ -475,9 +490,12 @@ export async function createCamp({ canvas, gl, scene: d, load, small, still }) {
       vec2 v=uv_-.5;c*=1.-.42*dot(v,v);c=mix(c*12.92,1.055*pow(max(c,vec3(.0031308)),vec3(1./2.4))-.055,step(.0031308,c));
       float n=fract(sin(dot(gl_FragCoord.xy+fract(clock)*61.,vec2(12.9898,78.233)))*43758.5453);gl_FragColor=vec4(c+(n-.5)*.013,1.);}`);
 
+  /* ---------- divoká zvířata ---------- */
+  const life = await fauna({ scene, camera, d, lite, still, height, bank, clear, blocks, stones, U, renderer, sun, span: { w: SPAN, h: 68, deep: DEEP }, tune, std, sky: SKY, skyU, view: { yaw: d.yaw ?? 0, aspect: canvas.clientWidth / max(1, canvas.clientHeight) } }, await herd).catch((e) => { console.warn(e); return null; });
+
   const under = new T.PerspectiveCamera(); let tick = 0, last = '', thrift = 0;
   /* úspornější stupeň: 1 = menší a řidší odraz, 2 = polovina vyhlazování hran, 3 = méně vzdálené trávy; false = už není z čeho ubrat */
-  function lighten() { if (thrift > 2) return false; thrift++; if (thrift === 3) scene.traverse((o) => { if (o.userData.lawn) o.count = floor(o.count * .62); }); return true; }
+  function lighten() { if (thrift > 2) return false; thrift++; life?.lighten(); if (thrift === 3) scene.traverse((o) => { if (o.userData.lawn) o.count = floor(o.count * .62); }); return true; }
   function size(w, h, ratio) {
     renderer.setPixelRatio(ratio); renderer.setSize(w, h, false); const W = canvas.width, H = canvas.height, a = max(2, W >> 1), b = max(2, H >> 1);
     mirror.setSize(max(2, floor(W * (thrift ? .34 : .5))), max(2, floor(H * (thrift ? .34 : .5)))); waterU.size.value.set(W, H); last = '';
@@ -497,6 +515,7 @@ export async function createCamp({ canvas, gl, scene: d, load, small, still }) {
     clock.value += dt * (still ? .06 : 1); camera.fov = fov; camera.aspect = aspect; camera.updateProjectionMatrix(); camera.rotation.set(pitch, -yaw, 0, 'YXZ'); camera.updateMatrixWorld(); inv.copy(camera.matrixWorld);
     renderer.toneMapping = T.NoToneMapping; renderer.info.reset();
     const key = [yaw.toFixed(3), pitch.toFixed(3), fov].join(); if (water) water.visible = false;
+    life?.update(dt, camera);
     if (!sun.shadow.map || water && (key !== last || tick++ % (thrift ? 7 : 4) === 0)) { last = key; under.copy(camera, false); under.layers.set(0); under.position.set(0, -eye, 0); under.rotation.set(-pitch, -yaw, 0, 'YXZ'); above(under); renderer.setRenderTarget(mirror); renderer.render(scene, under); }
     if (water) water.visible = true; waterU.shade.value = sun.shadow.map.texture;
     if (!rich) { renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = d.sky.exposure; renderer.setRenderTarget(null); renderer.render(scene, camera); return; }
@@ -507,8 +526,9 @@ export async function createCamp({ canvas, gl, scene: d, load, small, still }) {
     film.uniforms.expo.value = d.sky.exposure * mix(1, .6, max(0, sin(yaw - az + PI / 2)) ** 3); film.uniforms.map.value = main.texture; film.uniforms.soft.value = soft.texture; film.uniforms.glow.value = chain[0].texture; film.uniforms.half_.value.set(1 / soft.width, 1 / soft.height); draw(film, null);
   }
   function dispose() {
+    life?.dispose();
     scene.traverse((o) => { o.geometry?.dispose(); if (o.isInstancedMesh) o.dispose(); }); skyMat.dispose(); sheet.geometry.dispose(); main?.depthTexture?.dispose(); sun.shadow.map?.dispose();
     plantGeos.forEach((g) => g.dispose()); trash.forEach((t) => t.dispose()); renderer.dispose(); renderer.forceContextLoss();
   }
-  return { size, render, dispose, lighten, info: renderer.info };
+  return { size, render, dispose, lighten, life, eye, info: renderer.info };
 }
