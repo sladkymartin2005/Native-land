@@ -173,8 +173,9 @@ const PD = ['volné dílo', 'public domain'];
 const CREDITS = [
   [['Rekonstrukce osady', 'Camp reconstruction'], [
     [['3D zobrazení', '3D rendering'], 'Three.js Authors r160', ['MIT','MIT'], 'https://github.com/mrdoob/three.js/tree/r160'],
-    [['Světlo a obloha', 'Lighting and sky'], 'Sergej Majboroda · Poly Haven', 'cc0', 'https://polyhaven.com/a/quarry_01'],
-    [['Modely, zvuk, krajina, kůže a porost s OpenAI ImageGen', 'Models, sound, landscape, hides and vegetation with OpenAI ImageGen'], 'Native Land', ['vlastní tvorba','original work'], 'https://github.com/sladkymartin2005/Native-land/tree/main/media/camera'],
+    [['Obloha, kopce a sluneční světlo (fotografie z jižní Afriky, retušovaná)', 'Sky, hills and sunlight (photograph from southern Africa, retouched)'], 'Dimitrios Savva, Jarod Guest · Poly Haven', 'cc0', 'https://polyhaven.com/a/rolling_hills'],
+    [['Povrchy, kůra, listy, usně a kameny (fotografie a skeny, upravené)', 'Surfaces, bark, leaves, leather and rocks (photographs and scans, adapted)'], 'Poly Haven', 'cc0', 'https://polyhaven.com/license'],
+    [['Modely obydlí a stromů, tráva, voda a zvuk', 'Models of dwellings and trees, grass, water and sound'], 'Native Land', ['vlastní tvorba','original work'], 'https://github.com/sladkymartin2005/Native-land/tree/main/media/camera'],
     [['Tábor a týpí', 'Camp and tipis'], 'Aktá Lakota Museum', ['podklad','reference'], 'https://aktalakota.stjo.org/lakota-tipi/'],
     [['Porost údolí', 'Valley vegetation'], 'National Park Service', ['podklad','reference'], 'https://irma.nps.gov/DataStore/FileSource/Get/2190511?filename=1+libirpt.pdf']
   ]],

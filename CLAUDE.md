@@ -102,6 +102,8 @@ Zkoušej 375×667 (iPhone SE na výšku), 667×375 (na šířku), 1440×900 (Mac
 
 ## Rekonstrukce osad
 - Zatím jen #camera/sioux a odkaz v profilu. Další šest až po schválení, potom další skupiny a ikony schválených scén (44 bodů, bez kolizí, skrýt v kvízu a čase).
-- js/camera.js a vendor/three až při otevření. data/scenes.json určuje období, místo, obydlí a jedinečné uspořádání. Jen místní soubory, do 12 MB na scénu. Žádné ukládání ani přístup ke skutečné kameře.
+- `js/camera.js` = okno, ovládání a zvuk; `js/camp.js` = scéna a dokončení obrazu (terén s displacementem, fraktální stromy, tráva s alpha maskou, stíny PCSS, SSAO, rovinný odraz, flow mapa, částice, sluneční paprsky, bloom).
+  Majitel chce co nejrealističtější vzhled, nic kresleného: povrchy z fotografií a skenů CC0 (Poly Haven), obloha a světlo z HDR fotografie. Podklady vyrábí `scripts/build_camp.py` a `scripts/build_rocks.mjs`, retuš moderních prvků je v `scripts/camp_retouch.json`.
+- js/camera.js, js/camp.js a vendor/three až při otevření. data/scenes.json určuje období, místo, obydlí a jedinečné uspořádání. Jen místní soubory, do 12 MB na scénu. Žádné ukládání ani přístup ke skutečné kameře.
 - Vždy označit rekonstrukci, odhady a zdroje v obou jazycích. Ověřit profil, obydlí, vegetaci a období. Bez lidí, obřadních předmětů, hrobů a posvátných míst. Jen zde lze po klepnutí přehrávat přírodní zvuky bez hudby. Při skrytí pozastavit, při zavření uvolnit prostředky a obnovit mapu.
 - Kontrolovat čtyři směry, pohyb vody a větví, snížený pohyb, statickou náhradu a obě orientace telefonu.

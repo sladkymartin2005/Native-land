@@ -972,6 +972,9 @@ dialog.lookout {position:fixed;inset:0;width:100%;height:100%;max-width:none;max
 .lookout p {font-size:clamp(12px,1.4vw,15px);max-width:620px;line-height:1.4;margin:5px 0 0}
 @media(max-height:500px){.lookout footer{padding-top:26px;padding-bottom:max(6px,env(safe-area-inset-bottom))}.lookout h2{display:inline;margin-right:12px;font-size:23px}.lookout p{margin:0}}
 dialog.lookout:focus {outline:0}
+.lookout canvas {opacity:0;transition:opacity .9s}.lookout.ready canvas {opacity:1}
+.look-wait {position:absolute;left:0;top:0;height:3px;width:100%;background:var(--maize);transform-origin:left;animation:look-wait 9s cubic-bezier(.1,.7,.2,1) both}.lookout.ready .look-wait {display:none}
+@keyframes look-wait {from {transform:scaleX(0)} to {transform:scaleX(.94)}}
 .look-controls button {display:grid;place-items:center;padding:0;border-radius:50%}
 .look-controls button[hidden] {display:none}
 @media(max-width:405px){.lookout strong {font-size:10px;letter-spacing:.6px;padding:10px}.look-controls button {width:44px}}
