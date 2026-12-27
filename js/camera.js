@@ -16,7 +16,7 @@ export function valley(scene,d,images,sky,time) {
     const b=bank(x,z);
     return clamp(b*.29,-.9,1.08)+(.07*sin(x*.58)+.05*cos(z*.74+x)+.036*sin(x*3+z*2))+
       clamp((b-8)/18,0,1)*(.25*sin(x*.14+z*.13)+.18*cos(z*.32))+
-      Math.max(0,hypot(x,z)-56)*.036*(1+.6*sin(.06*x+.08*z));
+      Math.max(0,hypot(x,z)-56)*.026*(1+.6*sin(.06*x+.08*z));
   }
   const eye=height(0,0)+1.62;
   function mesh(g,m,x=0,y=0,z=0){
@@ -36,6 +36,7 @@ export function valley(scene,d,images,sky,time) {
   scene.add(ambient,sun);
   scene.fog=new T.FogExp2(0xe5d6b7,.006);
   const [pano,surface,plant]=images;
+  pano.minFilter=T.LinearFilter;pano.generateMipmaps=false;
   for(const t of images)t.colorSpace=T.SRGBColorSpace;
   const dome=mesh(new T.SphereGeometry(220,96,48),new T.ShaderMaterial({
     side:T.BackSide,depthWrite:false,uniforms:{p:{value:pano},hdr:{value:new T.DataTexture(sky,512,128)},clock:time},
@@ -47,7 +48,7 @@ export function valley(scene,d,images,sky,time) {
       float u=atan(r.x,-r.z)/6.283185+.5;
       float h=asin(r.y);
       vec2 uv=vec2(u,.5+h*.73);
-      uv.x+=clock*.00018*smoothstep(.15,.55,h);
+      uv.x+=sin(clock*.028)*.008*smoothstep(.15,.55,h)*(1.-smoothstep(.38,.48,abs(u-.5)));
       vec3 color=texture2D(p,uv).rgb;
       color=mix(color,texture2D(p,vec2(1.-u,uv.y)).rgb,.5*smoothstep(.46,.5,abs(u-.5)));
       vec4 a=texture2D(hdr,vec2(fract(u+.43),clamp(1.-h*.63662,0.,.999)));
@@ -91,17 +92,46 @@ export function valley(scene,d,images,sky,time) {
       flap.setAttribute('uv',new T.Float32BufferAttribute([0,0,1,1,0,1],2));
       flap.computeVertexNormals();mesh(flap,m,x,y,z).rotation.y=turn;
     }
-    const door=mesh(new T.CircleGeometry(1,24),new T.MeshLambertMaterial({color:0x37291b}),x+(r-.34)*sin(turn),y+.51,z+(r-.34)*cos(turn));
-    door.rotation.order='YXZ';door.rotation.y=turn;door.rotation.x=-Math.atan((r+.17)/h);door.scale.set(.43,.79,1);
+    const doorShape=new T.Shape();
+    doorShape.moveTo(-.87,-1);doorShape.lineTo(-.71,.42);
+    doorShape.quadraticCurveTo(-.24,1.35,.61,.58);
+    doorShape.lineTo(.91,-1);doorShape.closePath();
+    const door=mesh(new T.ShapeGeometry(doorShape),new T.MeshLambertMaterial({color:i%3===0?0x704932:0x241a13,side:T.DoubleSide}),x+(r-.34)*sin(turn),y+.51,z+(r-.34)*cos(turn));
+    door.rotation.order='YXZ';door.rotation.y=turn;door.rotation.x=-Math.atan((r+.17)/h);door.scale.set(.48,.84,1);
+    // Lacing pins along the overlap above the entrance.
+    for(let j=0;j<9;j++){
+      const high=1.38+j*.205,front=r-(r+.17)*(high+.34)/(h+.38)+.08;
+      const center=vec(x+front*sin(turn),y+high,z+front*cos(turn));
+      pole(center.clone().add(vec(-.105,0,0)),center.clone().add(vec(.105,.014,0)),.019);
+    }
   }
+  // Combine all poles into one draw call, retaining per-pole taper and grain.
+  const poles=scene.children.filter(o=>o.material===wood);
+  const merged=new T.BufferGeometry();
+  for(const p of poles)p.updateMatrix();
+  for(const key of ['position','normal','uv']){
+    const a=[];
+    for(const p of poles){
+      if(key==='position')p.geometry.applyMatrix4(p.matrix);
+      a.push(...p.geometry.attributes[key].array);
+    }
+    merged.setAttribute(key,new T.Float32BufferAttribute(a,key==='uv'?2:3));
+  }
+  let offset=0;
+  merged.setIndex(poles.flatMap(p=>{
+    const ids=Array.from(p.geometry.index.array,i=>i+offset);
+    offset+=p.geometry.attributes.position.count;
+    p.geometry.dispose();scene.remove(p);return ids;
+  }));
+  mesh(merged,wood);
   const foliage=[],coords=[],colors=[],motion=[],indices=[];
   function tuft(x,z,w,h,type){
-    const dist=hypot(x,z),dx=-z/dist*w/2,dz=x/dist*w/2,y=height(x,z)-.06;
+    const dist=hypot(x,z),dx=-z/dist*w/2,dz=x/dist*w/2,y=height(x,z)-(type<2?.36:.075);
     const [l,b,r,t]=[[0,.542,.628,1],[.644,.54,1,1],[0,.02,.536,.44],[.54,.02,1,.442]][type];
-    const k=foliage.length/3,flip=rand()<.5,phase=rand()*6,shade=.66+rand()*.37;
+    const k=foliage.length/3,flip=rand()<.5,phase=rand()*6,shade=(type===3?.34:.64)+rand()*.44;
     for(let i=0;i<4;i++){
       const side=i%2?1:-1,a=i>>1;
-      foliage.push(x+side*dx,y+a*h,z+side*dz);
+      foliage.push(x+side*dx+a*h*.10*sin(phase),y+a*h,z+side*dz);
       coords.push((i%2)^flip?l:r,a?t:b);
       colors.push(shade,shade,shade*(.77+rand()*.2));
       motion.push(phase,a*Math.min(.35,h*.15));
@@ -110,19 +140,19 @@ export function valley(scene,d,images,sky,time) {
   }
   for(let [x,z] of d.trees){
     const h=7+rand()*8;
-    tuft(x,z,h*(.78+rand()*.46),h,0); shadows.push([x,z,3]);
+    tuft(x,z,h*(.68+rand()*.56),h,x===21||x===-8||x===28?1:0); shadows.push([x,z,3]);
     for(let i=0;i<4;i++)tuft(x+rand()*6-3,z+rand()*2,2+rand()*3,4+rand()*6,1);
   }
-  for(let i=0;i<6600;i++){
+  for(let i=0;i<10800;i++){
     const a=rand()*tau,r=1.35+rand()**1.5*53,x=r*cos(a),z=r*sin(a);
     if(bank(x,z)<.57||hypot(x-d.camp[0],z-d.camp[1])<17)continue;
-    const bush=rand()<.047&&r>4,h=(bush?.64:.23)*(.55+rand()*1.7);
-    tuft(x,z,h*(.71+rand()*.64),h,bush?2:3);
+    const bush=rand()<.024&&r>4,h=(bush?.72:.27)*(.45+rand()*1.55)*(.84+.34*sin(x*1.52+sin(z*1.61)));
+    tuft(x,z,h*(.41+rand()*1.15),h,bush?2:3);
   }
   const leaves=new T.BufferGeometry();
   for(let [n,a,s] of [['position',foliage,3],['uv',coords,2],['color',colors,3],['wind',motion,2]])leaves.setAttribute(n,new T.Float32BufferAttribute(a,s));
   leaves.setIndex(indices);
-  const leaf=new T.MeshBasicMaterial({map:plant,vertexColors:true,side:T.DoubleSide,alphaTest:.39});
+  const leaf=new T.MeshBasicMaterial({map:plant,vertexColors:true,side:T.DoubleSide,alphaTest:.24});
   leaf.onBeforeCompile=s=>{
     s.uniforms.clock=time;
     s.vertexShader='uniform float clock;attribute vec2 wind;\n'+s.vertexShader.replace('#include <begin_vertex>',`
@@ -135,7 +165,7 @@ export function valley(scene,d,images,sky,time) {
   const land=new T.PlaneGeometry(240,240,350,350).rotateX(-PI/2),pos=land.attributes.position,tones=[];
   for(let i=0;i<pos.count;i++){
     const x=pos.getX(i),z=pos.getZ(i);pos.setY(i,height(x,z));
-    let light=.8+.1*sin(x*.62+cos(z))+.08*sin(z*1.7);
+    let light=1.06+.1*sin(x*.62+cos(z))+.08*sin(z*1.7);
     for(const [a,b,r] of shadows){
       let dx=x-a,dz=z-b;
       light*=1-.56*Math.exp(-((dx*.53+dz*.85)**2+((dx*.85-dz*.53)-r)**2*.23)/(r*r));
@@ -154,8 +184,8 @@ export function valley(scene,d,images,sky,time) {
   const rocks=new T.InstancedMesh(new T.IcosahedronGeometry(1,2),new T.MeshLambertMaterial({map:gravel}),320);
   const foam=[];
   for(let i=0;i<320;i++){
-    const x=rand()*64-32,z=channel(x)+(rand()<.5?1:-1)*(i<12?3.9+rand()*.65:4.6+rand()*1.8);
-    const r=i<12?.57:.04+rand()**3*.39,o=new T.Object3D();
+    const x=rand()*64-32,z=channel(x)+(rand()<.5?1:-1)*(i<12?4.22+rand()*.36:4.6+rand()*1.8);
+    const r=i<12?.66:.04+rand()**3*.39,o=new T.Object3D();
     o.position.set(x,height(x,z),z);o.rotation.set(.3*rand(),rand()*6,.41*rand());o.scale.set(1.34*r,.74*r,r);
     o.updateMatrix();rocks.setMatrixAt(i,o.matrix);
     if(i<12)foam.push(vec(x,z,r));
@@ -189,7 +219,7 @@ export function valley(scene,d,images,sky,time) {
         float len=length(delta*vec2(.68,1.));
         foam+=(1.-smoothstep(.2,.76,len+n*.21))*smoothstep(.04,.44,n+.26);
       }
-      c+=foam*.49+.5*smoothstep(.43,.64,n);
+      c+=foam*.76+.5*smoothstep(.43,.64,n);
       gl_FragColor=vec4(c,.32+.65*smoothstep(0.,2.,edge));
       #include <colorspace_fragment>
     }`
@@ -216,16 +246,17 @@ export async function visit(id){
   root.className='lookout';
   let finish,engine,audio,frame,closed=false,sound=false;
   const done=new Promise(r=>finish=r),control=new AbortController();
-  const listen=(target,type,fn)=>target.addEventListener(type,fn,{signal:control.signal});
+  const listen=(target,type,fn)=>target.addEventListener(type,fn,{signal:control.signal,capture:type==='keydown'});
   const label=(a,b)=>esc(L([a,b]));
   const button=(key,title,icon)=>'<button data-cam="'+key+'" aria-label="'+title+'" title="'+title+'">'+icon+'</button>';
   root.innerHTML=`<canvas></canvas><strong>${label('Rekonstrukce','Reconstruction')}</strong>
   <div class="look-controls">
   ${button('sound',label('Zvuk přírody','Nature sounds'),'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 9h4l5-4v14l-5-4H3Z M15 8q4 4 0 8 M18 5q7 7 0 14"/><path class="mute" d="M3 2L22 22"/></svg>')}
+  ${button('save',label('Uložit snímek','Save view'),'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg>')}
   ${button('zoom',label('Přiblížení','Zoom'),'+')}
   ${button('exit',label('Zavřít','Close'),'×')}</div>
   <footer><small>${label('Načítám krajinu…','Loading landscape…')}</small></footer>`;
-  document.body.append(root);root.showModal();
+  document.body.append(root);root.showModal();root.tabIndex=-1;root.focus();
   const canvas=root.querySelector('canvas'),foot=root.querySelector('footer');
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(54,1,.08,300),time={value:0};
   const textures=new Set();
@@ -284,6 +315,24 @@ export async function visit(id){
     const b=e.target.closest('button');
     if(!b)return;
     if(b.dataset.cam==='exit')return close();
+    if(b.dataset.cam==='save'){
+      if(!engine)return;
+      engine.render(scene,camera);
+      const shot=document.createElement('canvas');
+      shot.width=canvas.width;shot.height=canvas.height;
+      const ctx=shot.getContext('2d'),size=Math.max(12,Math.min(shot.width/26,shot.height/23));
+      ctx.drawImage(canvas,0,0);ctx.fillStyle='rgba(12,36,32,.84)';
+      ctx.fillRect(0,shot.height-size*2.35,shot.width,size*2.35);
+      ctx.font='bold '+size+'px sans-serif';ctx.fillStyle='#ffe2a0';
+      ctx.fillText(label('Rekonstrukce · Lakotové','Reconstruction · Lakota'),size,shot.height-size*.83);
+      shot.toBlob(blob=>{
+        if(!blob||closed)return;
+        const a=document.createElement('a');
+        a.download='Native-Land-'+id+'.jpg';a.href=URL.createObjectURL(blob);
+        a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+      },'image/jpeg',.94);
+      return;
+    }
     if(b.dataset.cam==='zoom'){zoom=!zoom;b.textContent=zoom?'−':'+';resize();return}
     audio??=atmosphere();sound=!sound;
     b.setAttribute('aria-pressed',String(sound));sound?audio.resume():audio.suspend();
@@ -314,6 +363,7 @@ export async function visit(id){
     if(closed)return;
     canvas.hidden=true;root.style.backgroundImage='url('+file(id+'.webp')+')';
     root.querySelector('[data-cam=zoom]').hidden=true;
+    root.querySelector('[data-cam=save]').hidden=true;
     foot.insertAdjacentHTML('beforeend','<small>'+label('Statický pohled','Still view')+'</small>');
   });
   return done;
