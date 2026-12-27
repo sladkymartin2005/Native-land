@@ -396,15 +396,15 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
     begin: `float top=position.y,Sx=length(instanceMatrix[0].xyz),Sy=length(instanceMatrix[1].xyz),far_=length(instanceMatrix[3].xyz-cameraPosition),phase=dot(rib.xy,vec2(37.7,91.3));{float hw=abs(rib.z),need=min(abs(rib.w)*thin*far_,.09);transformed.xz+=rib.xy*sign(rib.z)*max(hw,need)/Sx;}`,
     wind: bend('top*top*Sy*.52') + 'nlW.xz+=vec2(sin(clock*5.3+phase),cos(clock*4.4+phase*1.7))*top*top*Sy*.018;' });
   {
-    const Y = d.grass ?? {}, sets = Array.from({ length: 9 }, () => []), n = (lite ? 17000 : 40000) * (Y.n ?? 1), wet0 = Y.wet ?? .6, dry = Y.dry ?? [1.34, 1.24, 1.0], lush = Y.lush ?? [.70, 1.09, .66], hh = Y.h ?? 1, near1 = lite ? 8 : 12.5, near2 = lite ? 28 : 40;
+    const Y = d.grass ?? {}, sets = Array.from({ length: 9 }, () => []), n = (lite ? 19000 : 52000) * (Y.n ?? 1), wet0 = Y.wet ?? .6, dry = Y.dry ?? [1.34, 1.24, 1.0], lush = Y.lush ?? [.70, 1.09, .66], hh = Y.h ?? 1, near1 = lite ? 8 : 12.5, near2 = lite ? 28 : 40;
     const base = [.335, .262, .098], spring = [.102, .165, .036], tone = (g, green, jit) => dry.map((v, q) => g * mix(base[q] * v / [1.34, 1.24, 1][q], spring[q] * lush[q] / [.70, 1.09, .66][q], clamp(green + jit, 0, 1)));
     const put = (x, z, r, w, h, g, green) => sets[(r < near1 ? 0 : r < near2 ? 3 : 6) + floor(rand() * 3)].push([x, z, w, h, R(0, TAU), tone(g, green, R(-.16, .16)), -.02]);
     for (let i = 0; i < n; i++) {
-      const r = .9 + (lite ? 104 : 134) * rand() ** 1.9, a = R(0, TAU), x = r * sin(a), z = -r * cos(a), b = bank(x, z), k = camp(x, z), pat = .5 + .5 * sin(x * .31 + 2 * sin(z * .21)) * cos(z * .27 + x * .1);
+      const r = .9 + (lite ? 104 : 134) * rand() ** 1.9, a = R(0, TAU), x = r * sin(a), z = -r * cos(a), b = bank(x, z), k = camp(x, z) ** 1.9, pat = .5 + .5 * sin(x * .31 + 2 * sin(z * .21)) * cos(z * .27 + x * .1);
       if (b < (Y.from ?? 1.5) + rand() * 1.1 || rand() < k * (Y.camp ?? 1.15) || rand() > (Y.even ?? .55) + pat || !clear(x, z, .15)) continue;
-      const near = clamp(r / 8, .55, 1), g = R(.74, 1.12) * mix(.84, 1.06, pat), f2 = .5 + .5 * sin(x * .13 - z * .19 + 2.2 * sin(x * .07 + 1)), green = clamp((W && b < 9 ? wet0 * (1 - b / 9) : 0) + (Y.green ?? 0) + .75 * smooth(.62, .95, f2) + R(-.12, .2), 0, 1);
+      const near = clamp(r / 6, .66, 1), g = R(.74, 1.12) * mix(.84, 1.06, pat), f2 = .5 + .5 * sin(x * .13 - z * .19 + 2.2 * sin(x * .07 + 1)), green = clamp((W && b < 9 ? wet0 * (1 - b / 9) : 0) + (Y.green ?? 0) + .75 * smooth(.62, .95, f2) + R(-.12, .2), 0, 1);
       const rim = W ? smooth(1.2, 6.5, b) : 1;
-      put(x, z, r, R(.75, 1.25) * mix(.5, 1, rim) * mix(1, 2.6, smooth(20, 120, r)) * mix(.7, 1, hh), R(.34, .86) * hh * mix(.6, 1.2, pat) * (1 - .6 * k) * mix(.42, 1, rim) * near * mix(1, 1.35, smooth(40, 120, r)), g, green);
+      put(x, z, r, R(.75, 1.25) * mix(.5, 1, rim) * mix(1, 2.6, smooth(20, 120, r)) * mix(.7, 1, hh), R(.34, .86) * hh * mix(.72, 1.25, pat) * (1 - .55 * k) * mix(.42, 1, rim) * near * mix(1, 1.35, smooth(40, 120, r)), g, green);
     }
     // zarostlé břehy: souvislý travnatý pás mezi vodou a loukou i na druhé straně řeky
     const low = (Y.from ?? 1.5) - .45; if (W && (Y.n ?? 1) > .3) for (let i = 0, m = (lite ? 11000 : 34000) * (Y.n ?? 1); i < m; i++) {
@@ -414,7 +414,7 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
     // travnaté kopce v dálce: širší trsy až k okraji terénu
     if ((Y.n ?? 1) > .1) for (let i = 0, m = (lite ? 6000 : 17000) * min(1, .35 + (Y.n ?? 1) * .65); i < m; i++) { const r = sqrt(mix(42 ** 2, 178 ** 2, rand())), a = R(0, TAU), x = r * sin(a), z = -r * cos(a); if (bank(x, z) < 6 || camp(x, z) > .1 || patch(x * 1.7 + 40, z * 1.7) < rand() * .8 || !clear(x, z, 1)) continue; const g = R(.62, .98), green = clamp((Y.green ?? 0) + .8 * smooth(.45, .9, patch(z * .7, x * .7)) + R(-.15, .15), 0, 1); put(x, z, r, R(1.9, 3.4), R(.45, .95) * max(.55, hh), g, green); }
     // volná stébla mezi trsy těsně u kamery
-    const loose = []; for (let i = 0; i < (lite ? 2600 : 6500) * (Y.n ?? 1); i++) { const r = 1.1 + 10.5 * rand() ** .8, a = R(0, TAU), x = r * sin(a), z = -r * cos(a); if (bank(x, z) < (Y.from ?? 1.5) + .2 + rand() * 2.4 || !clear(x, z, .15) || rand() < camp(x, z)) continue; loose.push([x, z, R(.8, 1.3), R(.14, .42) * hh, R(0, TAU), tone(R(.7, 1.1), clamp((Y.green ?? 0) + .45, 0, 1), R(-.5, .4)), -.02]); }
+    const loose = []; for (let i = 0; i < (lite ? 3200 : 10000) * (Y.n ?? 1); i++) { const r = 1.1 + 10.5 * rand() ** .8, a = R(0, TAU), x = r * sin(a), z = -r * cos(a); if (bank(x, z) < (Y.from ?? 1.5) + .2 + rand() * 2.4 || !clear(x, z, .15) || rand() < camp(x, z) ** 1.6) continue; loose.push([x, z, R(.8, 1.3), R(.16, .50) * hh, R(0, TAU), tone(R(.7, 1.1), clamp((Y.green ?? 0) + .45, 0, 1), R(-.5, .4)), -.02]); }
     const tall = hh > .7 && dry[0] > 1.1;
     const kinds_ = [0, 1, 2].flatMap((q) => [tuft(lite ? 11 : 14, lite ? 3 : 4, .40, .0066, { heads: tall && q ? 1 : 0, least: 1.25, seed: q + 1 })]).concat([0, 1, 2].map((q) => tuft(lite ? 7 : 9, 2, .48, .0072, { heads: tall && !lite && q === 1 ? 1 : 0, least: 1.45, seed: q + 5 })), [0, 1, 2].map((q) => tuft(lite ? 5 : 6, 1, .52, .012, { least: 1.7, seed: q + 9 })));
     sets.forEach((l, q) => l.length && field(kinds_[q], grassMat, l).forEach((v) => q < 3 && v.layers.set(1)));      // nejbližší tráva se v řece nezrcadlí

@@ -65,7 +65,7 @@ export function homes({ V, R, rand, height, tipi, lite }) {
       const v = mix(from, to, clamp((j + R(-.3, .3)) / max(1, rows), 0, 1)), u = (i + R(0, 1)) / per; if (skip?.(u, v)) continue;
       const e = .004, p = S(u, v), X = S(u + e, v).sub(S(u - e, v)), Y = S(u, min(1, v + e)).sub(S(u, max(0, v - e))); if (X.lengthSq() < 1e-12) X.set(1, 0, 0); X.normalize(); Y.normalize(); const N = X.clone().cross(Y).normalize(), D = Y.clone().multiplyScalar(-lie).addScaledVector(N, out * R(.4, 1.5)).addScaledVector(X, R(-.16, .16)).normalize();
       const l = len * R(.8, 1.25), w = l * wide * R(.8, 1.2), q = floor(rand() * 2), o = b.p.length / 3, k = R(1 - vary, 1 + vary), o0 = p.clone().addScaledVector(N, .02).addScaledVector(D, -l * .12);
-      for (let a = 0; a <= 1; a++) for (let s = 0; s <= 1; s++) { const z = o0.clone().addScaledVector(X, (s - .5) * w).addScaledVector(D, a * l); b.p.push(z.x, z.y, z.z); b.n.push(N.x, N.y, N.z); b.u.push(mix(.05, .95, s), mix(1 - (q * 560 + 540) / 2048, 1 - (q * 560 + 60) / 2048, a)); const g = k * mix(.84, 1.05, a); b.c.push(tone[0] * g, tone[1] * g, tone[2] * g); }
+      for (let a = 0; a <= 1; a++) for (let s = 0; s <= 1; s++) { const z = o0.clone().addScaledVector(X, (s - .5) * w).addScaledVector(D, a * l); b.p.push(z.x, z.y, z.z); b.n.push(N.x, N.y, N.z); b.u.push(mix(.05, .95, s), mix(1 - (q * 560 + 478) / 2048, 1 - (q * 560 + 60) / 2048, a)); const g = k * mix(.97, 1.04, a); b.c.push(tone[0] * g, tone[1] * g, tone[2] * g); }
       b.i.push(o, o + 1, o + 2, o + 1, o + 3, o + 2);
     }
   }
@@ -126,14 +126,15 @@ export function homes({ V, R, rand, height, tipi, lite }) {
     dome(x, z, r, face, warm, { prof = 'half', H = null, rows = null, len = .75, tone = [.95, .85, .66], sticks = 0, bands = 0, skin = 'thatch', top = 0, earth = 0, bald = false, cover = 'soil' } = {}) {
       const f = frame(x, z, face); H ??= r * (prof === 'bee' ? 1.75 : prof === 'low' ? .8 : 1.02);
       const P = (v) => prof === 'bee' ? [r * (1 - v ** 1.9) ** .82 * (1 - .1 * v) + .05, H * v ** .93] : [r * cos(v * PI / 2) ** .82 + .02, H * sin(v * PI / 2) ** (prof === 'low' ? .9 : 1)], ph = rand() * 9;
-      const S = (u, v) => { const [a, h] = P(clamp(v, 0, 1)), t = u * TAU, k = 1 + .025 * sin(t * 3 + ph) + .015 * sin(t * 7 + v * 9); return f.at(sin(t) * a * k, h - .05, cos(t) * a * k); }, dw = min(.9, r * .34), dh = min(1.5, H * .5), hole = (u, v) => v * H < dh * 1.02 && min(u, 1 - u) * TAU * r < dw * .55;
+      const S = (u, v) => { const [a, h] = P(clamp(v, 0, 1)), t = u * TAU, k = 1 + .025 * sin(t * 3 + ph) + .015 * sin(t * 7 + v * 9); return f.at(sin(t) * a * k, h - .05, cos(t) * a * k); }, dw = min(.9, r * .34), dh = min(1.5, H * .5), gap = (u, v, side, over) => P(v)[1] < dh + over && min(u, 1 - u) * TAU * r < dw * .5 + side, hole = (u, v) => gap(u, v, .05, .05);
       sheet(skin, 48, 20, S, { size: 1.5, wrap: true, tone: (u, v) => skin === 'thatch' ? tone.map((c) => c * .78) : .8 });
-      if (!bald) shag(S, rows ?? ceil(H * 4), ceil(r * TAU * 4.6), len, { tone, skip: hole });
+      if (!bald) shag(S, rows ?? ceil(H * 4), ceil(r * TAU * 4.6), len, { tone, skip: (u, v) => gap(u, v, len * .62, len * .9) });
+      if (!bald) shag(S, (rows ?? ceil(H * 4)) * 2, ceil(r * TAU * 9), .36, { tone, wide: .8, skip: (u, v) => gap(u, v, .15, .36) || !gap(u, v, len * .8, len * 1.1) });          // kolem dveří krátké došky, aby nevisely do otvoru
       if (earth) sheet(cover, 48, 6, (u, v) => { const p = S(u, v * earth), q = f.at(0, 0, 0); return p.add(p.clone().sub(q).setY(0).normalize().multiplyScalar(.12 + .05 * sin(u * 40))); }, { wrap: true, size: 2, plan: true });
-      for (let i = 0; i < bands; i++) { const v = (i + .8) / (bands + .4); rod('bark', step(40).map((u) => { const p = S(u, v), q = f.at(0, 0, 0); q.y = p.y; return p.add(p.clone().sub(q).normalize().multiplyScalar(.13)); }), .018, .018, .8, 5); }
+      for (let i = 0; i < bands; i++) { const v = (i + .8) / (bands + .4), cut = P(v)[1] < dh + .06 ? dw * .56 / (TAU * r) : 0; rod('bark', step(40).map((t) => { const p = S(mix(cut, 1 - cut, t), v), q = f.at(0, 0, 0); q.y = p.y; return p.add(p.clone().sub(q).normalize().multiplyScalar(.13)); }), .018, .018, .8, 5); }
       for (let i = 0; i < sticks; i++) { const u = (i + R(-.3, .3)) / sticks; if (hole(u, .1)) continue; const pts = step(10).map((v) => S(u, v * .97)); rod('bark', pts.map((p, j) => { const q = f.at(0, 0, 0); q.y = p.y; return p.add(p.clone().sub(q).normalize().multiplyScalar(.12 + R(0, .02))); }), .022, .014, R(.6, .95), 5); if (rand() < .8) { const a = S(u, .92), b = S(u + .5, .93); pole(a.clone().lerp(b, .3).add(V(0, .05, 0)), b.clone().lerp(a, .45).add(V(R(-.2, .2), R(.25, .6), R(-.2, .2))), .02, .01, .8, 5); } }
       if (top) for (let i = 0; i < 5; i++) pole(f.at(R(-.08, .08), H - .2, R(-.08, .08)), f.at(R(-.3, .3), H + top * R(.6, 1.1), R(-.3, .3)), .03, .015, .9);
-      const df = (h) => { let v = 0; while (P(v)[1] < h && v < 1) v += .01; return P(v)[0] + .14; };
+      const df = (h) => { let v = 0; while (P(v)[1] < h && v < 1) v += .01; return P(v)[0] * (1 + .025 * sin(ph) + .015 * sin(v * 9)) + (earth ? .23 : .12); };
       dark((u, v) => f.at((u - .5) * dw, v * dh, df(v * dh)), warm); for (const s of [-1, 1]) pole(f.at(s * dw * .54, -.1, df(0) + .05), f.at(s * dw * .54, dh + .05, df(dh) + .06), .04, .03, .8); pole(f.at(-dw * .66, dh, df(dh) + .07), f.at(dw * .66, dh, df(dh) + .07), .035, .03, .8);
       if (warm > .3) smoke.push([f.at(0, H, 0), .5]); mark.push([x, z, r * 1.08, r * 1.08, 0]);
     },
