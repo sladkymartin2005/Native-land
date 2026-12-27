@@ -45,14 +45,21 @@ export function parse(bin, info) {
 }
 const shelled = (g, n) => { const h = new T.InstancedBufferGeometry(); for (const k in g.attributes) h.setAttribute(k, g.attributes[k]); h.setIndex(g.index); h.instanceCount = n; h.setAttribute('shell', new T.InstancedBufferAttribute(new Float32Array(n).map((_, i) => i / max(1, n - 1)), 1)); h.userData = g.userData; return h; };
 
-/* Srst: povrch těla se vykreslí v několika vrstvách nad sebou a z každé zbudou jen chomáčky chlupů,
-   takže obrys zvířete není hladký. Oči a kopyta jsou lesklé, víčko se při mrknutí zavře přes oko. */
+/* Srst: povrch těla se vykreslí v mnoha vrstvách nad sebou a z každé zbudou jen konečky chlupů, takže obrys zvířete není hladký.
+   Prameny běží podél směru růstu (šum se rozmaže po srsti) a jejich tloušťka se řídí tím, jak velký je obrazový bod, proto jsou vidět zblízka i z dálky.
+   Kořínky jsou tmavé, konečky světlejší a lesk se láme napříč chlupy. Oči a kopyta jsou lesklé, víčko se při mrknutí zavře přes oko. */
 export const FUR = (n = DATA) => ({
-  vertex: `attribute float shell;attribute vec4 hair,coat,shade;varying vec3 vR;varying vec4 vC;varying vec3 vF;varying float vLid;varying vec3 vTint;`,
+  vertex: `attribute float shell;attribute vec4 hair,coat,shade;varying vec3 vR,vH,vM,vT;varying vec4 vC,vP;varying vec3 vF;varying float vLid;varying vec3 vTint;`,
   begin: `mat4 nlD=getBoneMatrix(${n}.);float fl=max(hair.w,0.);float sh=min(1.,shell*nlD[2].w);vF=vec3(sh,fl,shade.x);vC=coat;vLid=nlD[0].w;vTint=nlD[0].xyz;
-    vec3 rs=(position*nlD[1].x+nlD[2].xyz-hair.xyz*sh*fl*nlD[1].y*.8)*nlD[1].w;vR=rs*(1.-.8*abs(hair.xyz));
+    vec3 rs=(position*nlD[1].x+nlD[2].xyz-hair.xyz*sh*fl*nlD[1].y*.8)*nlD[1].w;vR=rs;vH=hair.xyz;vM=position*nlD[1].x+nlD[2].xyz;vP=nlD[3];
+    #ifdef USE_SKINNING
+    vT=mat3(viewMatrix)*mat3(skinMatrix)*(hair.xyz+normal*.35);
+    #else
+    vT=normal;
+    #endif
+
     transformed+=(normal*sh*(1.-.25*sh)+hair.xyz*sh*sh*.62)*fl*nlD[1].z;`,
-  pars: `varying vec3 vR;varying vec4 vC;varying vec3 vF;varying float vLid;varying vec3 vTint;
+  pars: `float fSt=.5,fLen=0.;varying vec3 vR,vH,vM,vT;varying vec4 vC,vP;varying vec3 vF;varying float vLid;varying vec3 vTint;
     float fh(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
     float fn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(fh(i),fh(i+vec3(1,0,0)),f.x),mix(fh(i+vec3(0,1,0)),fh(i+vec3(1,1,0)),f.x),f.y),mix(mix(fh(i+vec3(0,0,1)),fh(i+vec3(1,0,1)),f.x),mix(fh(i+vec3(0,1,1)),fh(i+1.),f.x),f.y),f.z);}`,
   color: `float hs=vF.x,wet_=0.,eye_=0.;if(hs>0.&&vF.y<.03)discard;float ds=length(vW-cameraPosition),fine=smoothstep(26.,7.,ds);
@@ -60,13 +67,26 @@ export const FUR = (n = DATA) => ({
     #ifdef USE_MAP
     if(vC.a<.08)k_=diffuseColor.rgb;
     #endif
-    if(vC.a<.08){float s1=fn(vR*300.),s2=fn(vR*120.+7.),px=length(fwidth(vR)),st=mix(s2,s1*.62+s2*.38,fine*smoothstep(1.4,.5,px*300.)),s3=fn(vR*26.+3.);st=mix(st,.28+.5*s3,smoothstep(.5,1.6,px*120.));
-      if(hs>0.){float cut=hs*hs*.86+.08,w=mix(.22,.10,fine);diffuseColor.a=smoothstep(cut-w,cut+w,st+.10);if(diffuseColor.a<.12)discard;}
-      k_=mix(vec3(dot(k_,vec3(.3,.6,.1))),k_,.78)*mix(1.,mix(.60,1.14,hs)*mix(.80,1.18,st)*mix(.90,1.10,s3),min(1.,vF.y*4.+.35))*vTint;}
+    if(vC.a<.08){float px=max(length(fwidth(vR)),1e-5);vec3 H=vH/max(length(vH),.05);fLen=min(1.,vF.y*4.+.25);float shag=smoothstep(.02,.10,vF.y*vP.x);hs=clamp(hs+(fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))))-.5)*.06*step(.001,hs),0.,1.);
+      float L=log2(clamp(.60/px,14.,420.)),l0=floor(L),w1=smoothstep(.15,.85,L-l0),f0=exp2(l0),a0=0.,a1=0.;
+      for(int i=0;i<4;i++){float o=float(i)-1.5;a0+=fn((vR+H*o*1.5/f0)*f0+3.);if(w1>.01)a1+=fn((vR+H*o*.75/f0)*f0*2.+3.);}
+      float s3=.5*(fn((vR+H*.012)*38.+3.)+fn((vR-H*.012)*38.+3.)),s4=fn(vR*8.+11.),st=clamp((mix(a0,a1,w1)*.25-.5)*2.3+.5,0.,1.);
+      if(hs>0.){float cut=hs*hs*.80+.10,w=mix(.20,.09,fine);diffuseColor.a=smoothstep(cut-w,cut+w,st*.88+mix(.08,.24,shag)*s3+.04);if(diffuseColor.a<.10)discard;}
+      fSt=st;float tuft=.62*s3+.38*s4;k_=mix(vec3(dot(k_,vec3(.3,.6,.1))),k_,.86);
+      if(vP.y!=0.){float fr=smoothstep(vP.y-.10,vP.z-.02,vM.z+.10*(s4-.5)),up=smoothstep(vP.w-.34,vP.w-.02,vM.y+.12*(s4-.5)),hd=smoothstep(vP.z+.16,vP.z+.34,vM.z);
+        k_=mix(vec3(.060,.035,.021),mix(vec3(.024,.015,.011),vec3(.112,.067,.035),up*(1.-hd)),fr)*mix(1.,.45+1.1*tuft,.35+.65*fr);}
+      float tone=mix(.52,1.10,pow(hs,.8))*mix(.55,1.42,st)*mix(mix(.92,1.06,tuft),mix(.76,1.20,tuft),shag);k_=mix(k_,mix(vec3(dot(k_,vec3(.3,.6,.1))),k_,mix(1.25,.80,st*hs)),fLen);k_*=mix(1.,tone,fLen)*vTint;}
     else if(vC.a>.6){float h=(vC.a*3.-2.);eye_=step(h,vLid);k_=mix(vec3(.16,.115,.08),k_,eye_);wet_=eye_;}
     else wet_=vC.a>.25?.5:.12;
     diffuseColor.rgb=k_*mix(1.,vF.z,.92);`,
-  rough: 'roughnessFactor=mix(.93,.06,wet_);',
+  rough: 'roughnessFactor=mix(.88,.06,wet_);',
+  normal: `if(vC.a<.08){vec3 px_=dFdx(-vViewPosition),py_=dFdy(-vViewPosition);vec2 dh=vec2(dFdx(fSt),dFdy(fSt))*fLen*.34;vec3 X_=normalize(px_),Y_=normalize(py_),r1=cross(Y_,normal),r2=cross(normal,X_);float dt=dot(X_,r1);normal=normalize(abs(dt)*normal-sign(dt)*(dh.x*r1+dh.y*r2));}`,
+  rim: `{
+    #if NUM_DIR_LIGHTS>0
+    vec3 t_=normalize(vT+normal*(fSt-.5)*.8),v_=normalize(vViewPosition),l_=directionalLights[0].direction,h_=normalize(l_+v_);float th=dot(t_,h_),sp=sqrt(max(1.-th*th,0.)),lit_=smoothstep(-.15,.5,dot(normal,l_));
+    outgoingLight+=(1.-wet_)*fLen*lit_*directLight.color*(pow(sp,60.)*.10*mix(.2,1.8,fSt)+pow(sp,10.)*.030*mix(.4,1.5,fSt))*diffuseColor.rgb;
+    #endif
+    }{float nv=max(dot(normal,normalize(vViewPosition)),0.);outgoingLight*=1.+(1.-wet_)*(.42*pow(1.-nv,3.)-.08);}`,
 });
 
 export class Beast {
@@ -80,7 +100,7 @@ export class Beast {
       const m = new T.SkinnedMesh(g, material); m.bind(new T.Skeleton(bones, inv), new T.Matrix4()); m.castShadow = false; m.receiveShadow = true; m.matrixAutoUpdate = m.matrixWorldAutoUpdate = false; m.boundingSphere = new T.Sphere(V(), 1); m.visible = false; m.layers.enable(2); m.onBeforeRender = (r, sc, cam) => { g.instanceCount = cam === world.camera ? this.shells : 1; }; world.scene.add(m); return m;
     });
     const f = info.fur * s, D = bones[DATA].matrixWorld.elements, tone = any(.88, 1.1); this.D = D; D.fill(0);
-    D[0] = tone * any(.98, 1.03); D[1] = tone; D[2] = tone * any(.95, 1.02); D[3] = 1; this.fur = info.fur;
+    D[0] = tone * any(.98, 1.03); D[1] = tone; D[2] = tone * any(.95, 1.02); D[3] = 1; this.fur = info.fur; D[12] = f; if (sp === 'bison') { D[13] = J[B.loin].z; D[14] = J[B.chest].z; D[15] = J[B.chest].y; }
     this.x = o.x ?? 0; this.z = o.z ?? 0; this.h = o.h ?? 0; this.v = 0; this.w = 0; this.phase = rnd(); this.age = any(0, 50); this.male = !!o.male;
     this.graze = new Spring(0, 2.6); this.lie = new Spring(0, 1.7); this.turn = new Spring(0, 3.2); this.nod = new Spring(0, 3); this.roll = new Spring(0, 4); this.sway = new Spring(0, 2.6); this.dy = new Spring(0, 7); this.pt = new Spring(0, 6); this.rl = new Spring(0, 5); this.crouch = new Spring(0, 5); this.bend = new Spring(0, 3); this.reach = new Spring(0, 2.4);
     this.ears = [new Spring(0, 14), new Spring(0, 14)]; this.tail = [new Spring(0, 7), new Spring(0, 5)]; this.lift = new Spring(0, 5); this.lid = 1; this.blink = any(1, 5); this.tilt = new Spring(0, 5);
@@ -99,11 +119,11 @@ export class Beast {
   /* ---------- krok ---------- */
   step(dt) {
     const w = this.world, s = this.s, leg = this.legs[2].reach * s, k = clamp((this.v - this.kind.walk * 1.5) / (this.kind.walk * 1.4), 0, 1), moving = this.v > .06 || abs(this.w) > .25;
-    const stride = leg * mix(.72 + .54 * min(1, this.v / this.kind.walk), 2.1 + .28 * max(0, this.v - 2), k), duty = mix(.66, .42, k), freq = max(this.v / stride, abs(this.w) * .55); this.gait = k;
+    const stride = leg * mix(.72 + .54 * min(1, this.v / this.kind.walk), 2.1 + .28 * max(0, this.v - 2), k), gal = clamp((this.v - this.kind.walk * 2.6) / (this.kind.walk * 1.1), 0, 1), duty = mix(mix(.66, .42, k), .30, gal), freq = max(this.v / stride, abs(this.w) * .55); this.gait = k; this.gal = gal;
     if (moving) this.phase = (this.phase + dt * freq) % 1;
     const c = cos(this.h), n = sin(this.h), vx = n * this.v, vz = c * this.v, swingT = clamp((1 - duty) / max(freq, .35), .16, .62); let air = 0; for (const l of this.legs) if (l.t >= 0) air++;
     this.legs.forEach((l, i) => {
-      const home = this.spot(l.home.x * mix(1, .72, min(1, this.v)) + (l.dx ?? 0), l.home.z + (l.dz ?? 0) + (l.front ? 0 : mix(.02, this.info.tuck ?? .075, min(1, this.v))), l.h ??= V()), off = i === 0 ? mix(.25, .5, k) : i === 1 ? mix(.75, 1, k) : l.off, ph = (this.phase + off) % 1;
+      const home = this.spot(l.home.x * mix(1, .72, min(1, this.v)) + (l.dx ?? 0), l.home.z + (l.dz ?? 0) + (l.front ? 0 : mix(.02, this.info.tuck ?? .075, min(1, this.v))), l.h ??= V()), off = i === 0 ? mix(mix(.25, .5, k), .54, gal) : i === 1 ? mix(mix(.75, 1, k), .68, gal) : i === 3 ? mix(.5, .14, gal) : 0, ph = (this.phase + off) % 1;
       if (l.t < 0) {
         const far = hypot(l.foot.x - home.x, l.foot.z - home.z), stay = this.lie.v > .02;
         const go = moving ? ph >= duty && l.last < duty || far > leg * .95 : !stay && far > leg * (this.graze.v > .5 ? .22 : .16) && air < 1 && rnd() < dt * 5;
@@ -118,7 +138,7 @@ export class Beast {
         const g0 = l.from.y, g1 = w.height(l.to.x, l.to.z), gm = w.height(l.foot.x, l.foot.z), up = leg * (this.kind.paw ? .10 : .13) * mix(1, 1.7, k) * (moving ? 1 : .7) * (w.deep?.(l.foot.x, l.foot.z) ?? 1);
         l.foot.y = max(mix(g0, g1, q), gm) + up * sin(PI * min(1, u ** .8)); l.swing = sin(PI * u);
         l.pitch = u < .5 ? mix(l.lift0 ?? 0, 1.05, smooth(0, .42, u)) : mix(1.05, -.10, smooth(.5, .96, u));
-        if (l.t >= 1) { l.t = -1; l.foot.copy(l.to); l.foot.y = g1; l.swing = 0; l.pitch = -.10; this.thud?.(l); }
+        if (l.t >= 1) { l.t = -1; l.foot.copy(l.to); l.foot.y = g1; l.swing = 0; l.pitch = -.10; }
       } else {
         // pata se zvedá, když tělo přejede přes nohu
         const back = ((l.foot.x - home.x) * n + (l.foot.z - home.z) * c) / leg, heel = moving ? clamp((-back - .20) * 2.6, 0, .75) : 0; l.pitch += (heel - l.pitch) * (1 - exp(-dt * 16)); l.lift0 = l.pitch; l.swing = 0;
@@ -147,7 +167,7 @@ export class Beast {
 
   /* ---------- celé tělo ---------- */
   pose(dt) {
-    const { p, q, J, s, legs: L, world: w } = this, k = this.gait ?? 0, t = this.age += dt, G = clamp(this.graze.go(dt), -.05, 1.1), lie = clamp(this.lie.go(dt), 0, 1), first = this.first;
+    const { p, q, J, s, legs: L, world: w } = this, k = this.gait ?? 0, t = this.age += dt, G = clamp(this.graze.go(dt), -.05, 1.1), lie = clamp(this.lie.go(dt), 0, 1), first = this.first, gal = this.gal ?? 0;
     const mv = min(1, this.v / this.kind.walk), ph = this.phase * TAU;
     // výška zemského povrchu pod předníma a zadníma nohama
     const g = (a) => (L[a].foot.y - (L[a].t >= 0 ? (L[a].foot.y - w.height(L[a].foot.x, L[a].foot.z)) * .9 : 0)); const yf = (g(0) + g(1)) / 2, yh = (g(2) + g(3)) / 2, len = abs(J[B.humL].z - J[B.femL].z) * s;
@@ -157,15 +177,15 @@ export class Beast {
     // váha se přenáší nad nohy, které stojí
     let cx = 0, cn = 0; const c = cos(this.h), n = sin(this.h); for (const l of L) if (l.t < 0) { cx += ((l.foot.x - this.x) * c - (l.foot.z - this.z) * n); cn++; }
     this.sway.to = cn ? clamp(cx / cn, -.06 * s, .06 * s) * .45 * (1 - lie) + .012 * s * sin(t * .43 + this.D[0] * 40) * (1 - mv) : 0; const sway = this.sway.go(dt);
-    const bob = (.012 * mv * (1 - k) * cos(ph * 2) - .035 * k * cos(ph * 2 + .6)) * s, breath = sin(t * (1.5 + 2.2 * mv + 3 * k)) * (.5 + .5 * mv);
+    const bob = (.012 * mv * (1 - k) * cos(ph * 2) - .035 * k * (1 - gal) * cos(ph * 2 + .6) + .055 * gal * cos(ph - 5.2)) * s, rock = .042 * gal * s, breath = sin(t * (1.5 + 2.2 * mv + 3 * k)) * (.5 + .5 * mv);
     const dropF = (lie > 0 ? smooth(0, .62, lie) : 0), dropH = lie > 0 ? smooth(.34, 1, lie) : 0, belly = this.belly ??= this.info.belly ?? min(J[B.radL].y, J[B.tibL].y) - .055, cr = this.crouch.go(dt);
-    const sink = belly * .97, fz = J[B.humL].z, hz = J[B.femL].z, yF = base + bob - s * (sink * dropF + ((this.kind.dip ?? .05) * G + max(0, this.reach.go(dt))) * (1 - lie) + cr * .10), yH = base + bob * .8 - s * (sink * dropH + cr * .07 - .004 * G);
+    const sink = belly * .97, fz = J[B.humL].z, hz = J[B.femL].z, yF = base + bob - s * (sink * dropF + ((this.kind.dip ?? .05) * G + max(0, this.reach.go(dt))) * (1 - lie) + cr * .10) + rock * sin(ph - .4), yH = base + bob * .8 - rock * sin(ph - .4) - s * (sink * dropH + cr * .07 - .004 * G);
     const lean = atan2(yF - yH, len) + pitch * mix(1, .55, 0), be = this.bend.v;
     // pánev, bedra, hrudník
     const mid = (fz + hz) / 2; q[0].copy(QY(this.h - be * .5)).multiply(QX(-lean)).multiply(QZ(rol + this.roll.v + .02 * mv * sin(ph))); const surge = .012 * s * mv * cos(ph * 2 + 1);
     tv.set(J[0].x, 0, J[0].z - mid).multiplyScalar(s).applyQuaternion(q[0]); p[0].set(this.x + tv.x + sway * c + n * surge, (yF + yH) / 2 + J[0].y * s + tv.y, this.z + tv.z - sway * n + c * surge); if (this.jump) p[0].y += this.jump;
     const kid = (a, b, r) => { q[b].copy(q[a]).multiply(r); p[b].copy(J[b]).sub(J[a]).multiplyScalar(s).applyQuaternion(q[a]).add(p[a]); };
-    kid(0, 1, QE(.006 * breath - .05 * k * sin(ph * 2), be * .5, 0)); kid(1, 2, QE(-.006 * breath + .05 * k * sin(ph * 2) + .03 * G, be * .5, -.025 * mv * sin(ph)));
+    kid(0, 1, QE(.006 * breath - .05 * k * (1 - gal) * sin(ph * 2) + .13 * gal * sin(ph + 1.2), be * .5, 0)); kid(1, 2, QE(-.006 * breath + .05 * k * (1 - gal) * sin(ph * 2) - .10 * gal * sin(ph + 1.2) + .03 * G, be * .5, -.025 * mv * sin(ph)));
     // krk a hlava: buď se skloní k zemi (dopočítá se podle terénu), nebo se dívají
     const N1 = J[B.neck2], N0 = J[B.neck1], HD = J[B.head], NS = this.nose ??= V(...this.info.tips.head), rest = this.kind.neck ?? 0, look = this.turn.go(dt), up = this.nod.go(dt), down = this.kind.down ?? [-1, -1.25, -1.42];
     const chestPitch = lean, seg = [[N1.z - N0.z, N1.y - N0.y], [HD.z - N1.z, HD.y - N1.y], [NS.z - HD.z, NS.y - HD.y]], bobH = (.045 * mv * (1 - k) * sin(ph * 2 + 2.2)), tilt = (this.incline ??= seg.map(([z, y]) => atan2(y, z))), ang = (e) => [rest * .55, rest, rest * .35].map((r, i) => r * (1 - e) + (down[i] - tilt[i] - chestPitch) * e + up * [.25, .45, 1][i] + bobH * [1, -.4, 0][i]);
@@ -192,8 +212,8 @@ export class Beast {
 
   /* podle vzdálenosti: počet vrstev srsti a hrubost sítě, mimo záběr nic */
   show(eye, shells) {
-    const d = hypot(this.x - eye.x, this.z - eye.z), i = d < 24 ? 0 : 1, D = this.D; this.far = d; this.shells = d < 9 ? shells : d < 24 ? max(4, shells - 3) : d < 45 ? 4 : 2;
-    this.meshes.forEach((m, k) => { m.visible = k === i; if (k !== i) return; m.boundingSphere.center.copy(this.p[2]).lerp(this.p[0], .4); m.boundingSphere.radius = this.s * 1.15; const l = m.geometry.userData; D[4] = l.s; D[5] = this.fur; D[6] = this.fur / l.s; D[7] = this.s / (this.info.clump ?? 1); D[8] = l.c[0]; D[9] = l.c[1]; D[10] = l.c[2]; D[11] = (shells - 1) / (this.shells - 1); }); this.mesh = this.meshes[i];
+    const d = hypot(this.x - eye.x, this.z - eye.z), near = d * (this.world.camera?.fov ?? 50) / 50, i = near < 36 ? 0 : 1, D = this.D; this.far = d; this.shells = near < 14 ? shells : near < 26 ? max(7, shells - 6) : near < 46 ? 7 : 4;
+    this.meshes.forEach((m, k) => { m.visible = k === i; if (k !== i) return; m.boundingSphere.center.copy(this.p[2]).lerp(this.p[0], .4); m.boundingSphere.radius = this.s * 1.15; const l = m.geometry.userData; D[4] = l.s; D[5] = this.fur; D[6] = this.fur * 1.25 / l.s; D[7] = this.s / (this.info.clump ?? 1); D[8] = l.c[0]; D[9] = l.c[1]; D[10] = l.c[2]; D[11] = (shells - 1) / (this.shells - 1); }); this.mesh = this.meshes[i];
   }
   remove() { for (const m of this.meshes) { this.world.scene.remove(m); m.skeleton.dispose(); } }
 }

@@ -5,7 +5,7 @@ import { Beast, FUR, KIND, parse, shelled, clamp, mix, smooth, wrap, V, any, pic
 import { Flock, BIRDS, hatch } from 'nl/birds';
 
 const { sin, cos, hypot, PI, max, min, abs, exp, sqrt, atan2, floor } = Math, TAU = 2 * PI;
-export const PUSH = 8, RINGS = 6;
+export const PUSH = 8, FEET = 16;
 
 export const NAME = {
   whitetail: ['jelenec běloocasý', 'white-tailed deer'], muledeer: ['jelenec ušatý', 'mule deer'], elk: ['jelen wapiti', 'elk'], caribou: ['sob karibu', 'caribou'], pronghorn: ['vidloroh', 'pronghorn'], bison: ['bizon', 'bison'],
@@ -16,7 +16,7 @@ export const NAME = {
 };
 
 /* stín zvířat: samostatná malá mapa hloubky ze směru slunce, kterou čtou všechny povrchy (js/camp.js) */
-export const herdU = () => { const t = new T.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); t.needsUpdate = true; return { herd: { value: t }, crop: { value: new T.Vector4() }, push: { value: Array.from({ length: PUSH }, () => new T.Vector4(0, 0, 0, 0)) }, rings: { value: Array.from({ length: RINGS }, () => new T.Vector4(0, 0, 0, 0)) } }; };
+export const herdU = () => { const t = new T.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); t.needsUpdate = true; return { herd: { value: t }, crop: { value: new T.Vector4() }, push: { value: Array.from({ length: PUSH }, () => new T.Vector4(0, 0, 0, 0)) }, feet: { value: Array.from({ length: FEET }, () => new T.Vector4(0, 0, 0, 0)) } }; };
 
 /* kdo se dnes objeví: náhodný výběr podle krajiny, světla a oblačnosti; soubory se stahují hned */
 export async function choose(d, load, lite, still) {
@@ -31,44 +31,56 @@ export async function choose(d, load, lite, still) {
 }
 
 export async function fauna(w, { picks, book, files }) {
-  const { scene, d, lite, still, height, bank, clear, blocks, U, renderer, sun, span, tune, std, view } = w, rnd = Math.random;
-  const [cx, cz] = d.camp, pack = {}, herds = [], flocks = [], trash = [], life = {}, say = (k, x, y, z, s) => life.hear?.(k, x, y, z, s);   // hear = zvuky kroků a pastvy (js/camera.js)
+  const { scene, d, lite, still, height, bank, clear, blocks, leafy, U, renderer, sun, span, tune, std, view } = w, rnd = Math.random;
+  const [cx, cz] = d.camp, pack = {}, herds = [], flocks = [], trash = [], life = {};
 
   /* ---------- kde se dá chodit ---------- */
   const grid = new Map(), key = (x, z) => floor(x / 3) + ',' + floor(z / 3); for (const b of blocks) { const k = key(b[0], b[1]); grid.get(k)?.push(b) ?? grid.set(k, [b]); }
   const near = (x, z, m) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const [a, b, r] of grid.get(key(x + i * 3, z + j * 3)) ?? []) if (hypot(x - a, z - b) < r + m) return true; return false; };
-  const home = d.radius + (d.wildRoom ?? 1.5), free = (x, z, m = .5, wet = 1.2, off = 0, gap = 7) => { const r = hypot(x, z); return r > gap && r < 72 && bank(x, z) > wet && hypot(x - cx, z - cz) > home + off && clear(x, z, m + 1) && !near(x, z, m); };
-  const seen = (x, z) => { const r = hypot(x, z); for (let t = 3; t < r - 1; t += .8) { const a = x / r * t, b = z / r * t; if (!clear(a, b, .2) || near(a, b, .1)) return false; } return true; };
-  const small = (x, z, m, wet, off) => free(x, z, m, wet, off, 4.6), world = { scene, height, bank, free: small, camera: w.camera, deep: null };
+  const home = d.radius + (d.wildRoom ?? 15), free = (x, z, m = .5, wet = 1.2, off = 0, gap = 15) => { const r = hypot(x, z); return r > gap && r < 104 && bank(x, z) > wet && hypot(x - cx, z - cz) > home + off && clear(x, z, m + 1) && !near(x, z, m); };
+  // je zvíře vidět? Výhled nesmí zakrýt dům, kopec ani keř: napřed se podle směru vyberou koruny v cestě, potom se zkouší terén
+  const fans = Array.from({ length: 180 }, () => []); for (const [x, z, r] of leafy) { const e = hypot(x, z), a = atan2(x, z), q = Math.asin(min(.9, r / max(e, r))); for (let i = floor((a - q + TAU) / TAU * 180); i <= floor((a + q + TAU) / TAU * 180); i++) fans[i % 180].push([e, a, q]); }
+  const eyeY = w.camera.position.y, seen = (x, z, tall = .8) => {
+    const r = hypot(x, z), a = atan2(x, z), top = height(x, z) + tall; for (const [e, b, q] of fans[floor((a + TAU) / TAU * 180) % 180]) if (e < r - .5 && abs(wrap(a - b)) < q) return false;
+    for (let t = 3; t < r - 1; t += t < 30 ? .9 : 2) { const u = x / r * t, v = z / r * t; if (!clear(u, v, .2) || height(u, v) > eyeY + (top - eyeY) * t / r) return false; } return true;
+  };
+  const small = (x, z, m, wet, off) => free(x, z, m, wet, off, 6), world = { scene, height, bank, free: small, camera: w.camera, deep: null };
 
-  const material = tune(std({ side: T.FrontSide, envMapIntensity: 1 }), { ...FUR(), pars: FUR().pars + w.sky, uniforms: w.skyU, through: .34, end: '{float dh=length(vW-cameraPosition);if(dh>50.){vec3 e=normalize(vW-cameraPosition);e.y=max(e.y,.015);outgoingLight=mix(outgoingLight,hazeAt(e),smoothstep(50.,420.,dh)*.6);}}' }); material.alphaToCoverage = true;
-  let shells = lite ? 9 : 14;
+  const material = tune(std({ side: T.FrontSide, envMapIntensity: 1.1 }), { ...FUR(), pars: FUR().pars + w.sky, uniforms: w.skyU, through: .34, end: FUR().rim + '{float dh=length(vW-cameraPosition);if(dh>50.){vec3 e=normalize(vW-cameraPosition);e.y=max(e.y,.015);outgoingLight=mix(outgoingLight,hazeAt(e),smoothstep(60.,420.,dh)*.42);}}' }); material.alphaToCoverage = true;
+  let shells = lite ? 14 : 22;
   for (const [n] of picks) {
     if (n in KIND) pack[n] = parse(files[n].bin, book[n]).map((g) => { const full = shelled(g, shells), bare = shelled(g, shells); bare.setDrawRange(0, g.userData.body); trash.push(full, bare); return [bare, full]; });
     else pack[n] = hatch(n, book[n], files[n], { ...w, trash });
   }
 
-  /* místo pro stádo. První stádo se většinou usadí tam, kde je hned po otevření vidět; když to jinak nejde, i na okraji osady mezi domy. Ostatní mohou být kolem dokola. */
-  function field(size, lo, hi, taken, off, shy) {
-    const lim = view.aspect < 1 ? .27 : .5, tries = !taken.length && rnd() < .9 ? (shy ? [0, -1.5, -3] : [0, -2, -4.5]) : [];
-    const search = (n, spot, value) => { let best = null, score = -1e9; for (let i = 0; i < n; i++) { const [o, r] = spot(), a = view.yaw + o, x = r * sin(a), z = -r * cos(a), s = value(x, z, o, r); if (s > score) { score = s; best = [x, z]; } } return best; };
-    const room = (x, z, q) => { let n = 0; for (let k = 0; k < 8; k++) n += free(x + size * cos(k * PI / 4), z + size * sin(k * PI / 4), .6, 1.2, q) ? 1 : 0; return n; };
-    for (const q of tries) { const at = search(900, () => [any(-lim, lim), any(lo * .85, 46)], (x, z, o, r) => (free(x, z, .9, 1.2, q) && seen(x, z) ? room(x, z, q) * .8 - abs(o) * 4 - max(0, r - 20) * .12 + rnd() : -1e9)); if (at) return [...at, q, true]; }
-    const at = search(420, () => [rnd() < .75 ? any(-lim, lim) : any(-1.25, 1.25), any(lo, hi)], (x, z, o, r) => (free(x, z, 1, 1.2, off) ? room(x, z, 0) * .9 - abs(o) * 5.5 - abs(r - (lo + hi) * .42) * .1 + (seen(x, z) ? 11 : 0) - (taken.some((t) => hypot(t[0] - x, t[1] - z) < 11) ? 8 : 0) + rnd() : -1e9)); return at && [...at, 0];
+  /* místo pro stádo: vždycky stranou od domů. První se pase v dálce za osadou nebo vedle ní tak, aby bylo hned po otevření vidět; další jsou kolem dokola, kde se dá přijít na dohled. */
+  function field(size, big, taken) {
+    const lim = view.aspect < 1 ? .26 : .52, first = !taken.length;
+    const room = (x, z) => { let n = 0; for (let k = 0; k < 8; k++) n += free(x + size * cos(k * PI / 4), z + size * sin(k * PI / 4), .6) ? 1 : 0; return n; };
+    const look = (first) => {
+    let best = null, score = -1e9, open = false;
+    for (let i = 0; i < 900; i++) {
+      const o = first ? any(-lim, lim) : (rnd() < .5 ? 1 : -1) * any(lim * .8, 2.6), r = first ? any(20, 84) : any(17 + big * 2, 52), a = view.yaw + o, x = r * sin(a), z = -r * cos(a); if (!free(x, z, 1)) continue;
+      const bid = room(x, z) * .8 - (first ? max(0, r - 40) * .16 + abs(o) * 2 : abs(r - 26 - big * 3) * .12 + abs(o) * (taken.length ? 1.2 : 5)) - (taken.some((t) => hypot(t[0] - x, t[1] - z) < 20) ? 9 : 0) + rnd(); if (bid + 21 < score) continue;
+      const vis = seen(x, z, big * .7), c = z / r * 2.6, e = -x / r * 2.6, s = bid + (vis ? 12 : 0) + (seen(x + c, z + e, big * .7) ? 4.5 : 0) + (seen(x - c, z - e, big * .7) ? 4.5 : 0);
+      if (s > score) { score = s; best = [x, z]; open = vis; }
+    }
+    return [best, open]; };
+    const [a, open] = look(first); if (!first || open) return a; const [b, ok] = look(false); return ok ? b : a;                       // když domy zakryjí celý výhled, usadí se stranou
   }
   const taken = [];
   const calm = (e) => (KIND[e[0]]?.hunter ? 1 : 0);                                    // napřed místo pro stáda, šelmy až potom
   for (const [n, [a, b], , o = {}] of [...picks].sort((p, q) => calm(p) - calm(q))) {
     if (!pack[n]) continue;
     if (!(n in KIND)) { flocks.push(new Flock(n, floor(any(a, b + .99)), pack[n], { ...w, world, free: small, seen, taken })); continue; }
-    const k = KIND[n], count = floor(any(a, b + .99)), size = k.space * sqrt(count) * .5, big = book[n].scale, at = field(max(1.5, size), 7 + big * 2.4, 24 + big * 7, taken, k.wary = n === 'bison' || k.hunter || k.forage ? 7 : 3.5, k.wary > 5); if (!at) continue; taken.push(at);
-    const g = { sp: n, k, list: [], x: at[0], z: at[1], off: at[2], until: any(25, 70), alarm: 0 }; herds.push(g);
+    const k = KIND[n], count = floor(any(a, b + .99) * (b > 3 ? lite ? 1.3 : 1.7 : 1)), size = k.space * sqrt(count) * .5, at = field(max(1.5, size), book[n].scale, taken); if (!at) continue; taken.push(at);
+    const g = { sp: n, k, list: [], x: at[0], z: at[1], off: 0, until: any(15, 40), alarm: 0, dash: any(40, 110) }; herds.push(g);
     const lead = view.yaw + any(-.6, .6) + (rnd() < .5 ? PI / 2 : -PI / 2);
     for (let i = 0; i < count; i++) {
-      let x, z, t = 0; do { const r = at[3] && !i ? t * .05 : size * sqrt(rnd()) * (1 + t * .03), q = any(0, TAU), e = hypot(at[0], at[1]), u = r * cos(q) * (at[3] ? .6 : 1), v = r * sin(q) * (at[3] ? 1.25 : 1); x = at[0] + (u * at[1] + v * at[0]) / e; z = at[1] + (v * at[1] - u * at[0]) / e; } while (++t < 60 && (!free(x, z, .7, 1.2, at[3] ? g.off : 2) || g.list.some((m) => hypot(m.x - x, m.z - z) < k.space * .8)));
+      let x, z, t = 0; do { const r = i ? size * sqrt(rnd()) * (1 + t * .03) : t * .05, q = any(0, TAU), e = hypot(at[0], at[1]), u = r * cos(q) * .75, v = r * sin(q) * 1.25; x = at[0] + (u * at[1] + v * at[0]) / e; z = at[1] + (v * at[1] - u * at[0]) / e; } while (++t < 60 && (!free(x, z, .7) || g.list.some((m) => hypot(m.x - x, m.z - z) < k.space * .8)));
       if (t >= 60) continue; const male = o.males === false ? false : n === 'bison' || n === 'pronghorn' ? rnd() < .8 : n === 'caribou' ? rnd() < .75 : count === 1 || i === 0, female = male ? 1 : .86;
       const m = new Beast(world, n, book[n], pack[n].map((p) => p[male ? 1 : 0]), material, { x, z, h: PI - lead + any(-.7, .7), male, size: any(.95, 1.04) * female * (count > 3 && i === count - 1 ? .72 : 1) });
-      m.g = g; m.thud = (l) => say('step', l.foot.x, l.foot.y, l.foot.z, m.s); g.list.push(m); decide(m, true); if (rnd() < k.rest && count > 1 && !globalThis.nlWild) act(m, 'rest', true); if (m.act === 'graze') m.graze.v = m.graze.to = 1;
+      m.g = g; g.list.push(m); decide(m, true); if (rnd() < k.rest && count > 1 && !globalThis.nlWild) act(m, 'rest', true); if (m.act === 'graze') m.graze.v = m.graze.to = 1;
     }
   }
 
@@ -80,7 +92,7 @@ export async function fauna(w, { picks, book, files }) {
     if (a === 'walk') { m.graze.to = k.hunter || k.forage ? (rnd() < .45 ? .62 : .12) : .06; m.nod.to = 0; m.until = 40; m.turn.to = 0; }
     if (a === 'rest') { m.graze.to = 0; m.until = any(50, 160); m.nod.to = 0; m.glance = any(3, 9); }
     if (a === 'drink') { m.graze.to = 0; m.until = 60; }
-    if (a === 'flee') { m.graze.to = 0; m.nod.to = .12; m.until = any(3, 5); m.pace = k.run * .75; m.turn.to = 0; for (const e of m.ears) e.to = .7; }
+    if (a === 'flee') { m.graze.to = 0; m.nod.to = .12; m.until = any(3, 5); m.pace = k.run * any(.82, .98); m.turn.to = 0; for (const e of m.ears) e.to = .7; }
     if (a === 'hunt') { m.graze.to = .18; m.crouch.to = .9; m.until = any(1.6, 3.4); m.turn.to = 0; for (const e of m.ears) e.to = -.3; }
   }
   function spotNear(g, x, z, r, m = .7, off = 2.5) { if (g.off < 0) off = g.off; for (let i = 0; i < 24; i++) { const a = any(0, TAU), q = r * sqrt(rnd()), X = x + q * cos(a), Z = z + q * sin(a); if (free(X, Z, m, 1.2, off)) return [X, Z]; } return null; }
@@ -97,10 +109,9 @@ export async function fauna(w, { picks, book, files }) {
   }
   function brain(m, dt) {
     const g = m.g, k = g.k; m.until -= dt; let want = 0, head = m.h;
-    // mouchy, vítr a zvuky: švihnutí ocasem, natočení boltce
+    // mouchy, vítr a šelesty: švihnutí ocasem, natočení boltce
     if (rnd() < dt * .22) { const e = pick(m.ears); e.d += any(-9, 9); } if (rnd() < dt * .10) for (const e of m.ears) e.to = any(-.35, .55); if (rnd() < dt * k.tail) { m.tail[0].d += any(-9, 9); if (rnd() < .3) m.lift.d += 2.5; }
     m.tail[0].to = m.v * m.w * .3;
-    if (m.graze.v > .85 && !m.v && m.p[5] && rnd() < dt * (m.drink ? 1.6 : .8)) say(m.drink ? 'sip' : 'bite', m.p[5].x, m.p[5].y, m.p[5].z, m.s);
     if (m.act === 'graze') { m.hop -= dt; if (m.hop < 0 && !m.goal) { m.hop = any(2, 9); const a = m.h + any(-.7, .7), r = any(.5, 1.7), x = m.x + r * sin(a), z = m.z + r * cos(a); if (free(x, z, .6, 1.2, g.off)) { m.goal = [x, z]; m.pace = k.walk * .36; } else { m.goal = spotNear(g, m.x, m.z, 3); m.pace = k.walk * .5; } } }
     if (m.act === 'look' || m.act === 'rest') { m.glance -= dt; if (m.glance < 0) { m.glance = any(1.4, m.act === 'rest' ? 11 : 4); m.turn.to = any(-1, 1); m.nod.to = any(-.05, .15); if (m.act === 'rest' && rnd() < .2) m.nod.to = -.22; } }
     if (m.act === 'drink' && m.goal === null) { m.graze.to = 1; m.drink = true; m.bite = .012; }
@@ -118,18 +129,20 @@ export async function fauna(w, { picks, book, files }) {
     if (m.act !== 'look' && g.alarm > 0 && !m.lie.to && rnd() < dt * 1.6 * k.shy) { act(m, 'look'); m.turn.to = clamp(wrap(g.alarmAt - m.h), -1.2, 1.2); m.nod.to = .14; m.until = any(3, 7); m.glance = 5; }
   }
   function group(g, dt) {
-    g.until -= dt; g.alarm -= dt; if (g.until < 0) { g.until = any(35, 90); const s = spotNear(g, g.x, g.z, 11, 1.4, g.k.wary); if (s && seen(...s)) [g.x, g.z] = s; }
+    g.until -= dt; g.alarm -= dt; if (g.until < 0) { g.until = any(24, 60); const s = spotNear(g, g.x, g.z, 19, 1.4, 1); if (s && seen(...s)) { [g.x, g.z] = s; if (!g.k.hunter) for (const m of g.list) if (m.act !== 'rest' && rnd() < .7) m.until = min(m.until, any(0, 5)); } }
+    // občas se celé stádo rozběhne a o kus dál se zase uklidní
+    if (!g.k.hunter && !g.k.forage && g.list.length > 1 && (g.dash -= dt) < 0) { g.dash = any(70, 170); let to = null; for (let i = 0; i < 40 && !to; i++) { const a = any(0, TAU), r = any(18, 34), x = g.x + r * cos(a), z = g.z + r * sin(a); if (free(x, z, 1.5, 1.2, 1) && free((x + g.x) / 2, (z + g.z) / 2, 1) && seen(x, z)) to = [x, z]; } if (to) { const a = atan2(to[0] - g.x, to[1] - g.z), t = hypot(to[0] - g.x, to[1] - g.z) / (g.k.run * .8); [g.x, g.z] = to; g.until = any(25, 50); for (const m of g.list) if (!m.lie.to) { m.away = a + any(-.12, .12); act(m, 'flee'); m.until = t * any(.85, 1.15); } } }
     if (rnd() < dt * .012 * g.k.shy) { g.alarm = any(1.5, 3); g.alarmAt = any(0, TAU); }
     // šelma v okolí: stádo zvedne hlavy, když se přiblíží, odběhne
     if (!g.k.hunter) for (const o of herds) if (o.k.hunter) for (const h of o.list) for (const m of g.list) { const dx = m.x - h.x, dz = m.z - h.z, r = hypot(dx, dz); if (r < 15) { g.alarm = max(g.alarm, 1); g.alarmAt = atan2(-dx, -dz); } if (r < 6.5 && m.act !== 'flee' && g.sp !== 'bison') { m.away = atan2(dx, dz); act(m, 'flee'); } }
   }
 
-  /* ---------- stín, tráva, vlnky ---------- */
+  /* ---------- stín a tráva ---------- */
   const size = lite ? 768 : 1024, map = new T.WebGLRenderTarget(size, size, { minFilter: T.NearestFilter, magFilter: T.NearestFilter }), eye = new T.OrthographicCamera(-1, 1, 1, -1, 1, span.deep + 1), depth = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, side: T.DoubleSide }), q = V(), was = new T.Color(), white = new T.Color(1, 1, 1);
   eye.position.copy(sun.position); eye.lookAt(sun.target.position); eye.updateMatrixWorld(); const inv = eye.matrixWorld.clone().invert(); eye.layers.set(2);
   function shadow() {
     let a = 1e9, b = -1e9, c = 1e9, e = -1e9, any_ = 0; const all = []; for (const h of herds) all.push(...h.list); for (const f of flocks) all.push(...f.casters());
-    for (const m of all) { if (m.far > 46) continue; q.copy(m.p?.[2] ?? m.pos).applyMatrix4(inv); const r = (m.s ?? .4) * 1.15 + .12; if (abs(q.x) > span.w / 2 || abs(q.y) > span.h / 2) continue; a = min(a, q.x - r); b = max(b, q.x + r); c = min(c, q.y - r); e = max(e, q.y + r); any_++; }
+    for (const m of all) { if (m.far > 80) continue; q.copy(m.p?.[2] ?? m.pos).applyMatrix4(inv); const r = (m.s ?? .4) * 1.15 + .12; if (abs(q.x) > span.w / 2 || abs(q.y) > span.h / 2) continue; a = min(a, q.x - r); b = max(b, q.x + r); c = min(c, q.y - r); e = max(e, q.y + r); any_++; }
     if (!any_) { U.crop.value.set(0, 0, 0, 0); return; }
     Object.assign(eye, { left: a, right: b, bottom: c, top: e }); eye.updateProjectionMatrix();
     renderer.getClearColor(was); const al = renderer.getClearAlpha(); renderer.setClearColor(white, 1); scene.overrideMaterial = depth; renderer.setRenderTarget(map); renderer.render(scene, eye); scene.overrideMaterial = null; renderer.setClearColor(was, al);
@@ -140,17 +153,14 @@ export async function fauna(w, { picks, book, files }) {
   function update(dt, cam) {
     const steps = dt > .05 ? 2 : 1, h = min(dt, .12) / steps * (still ? .0 : 1);
     for (let i = 0; i < steps; i++) for (const g of herds) { group(g, h); for (const m of g.list) { brain(m, h); m.x += sin(m.h) * m.v * h; m.z += cos(m.h) * m.v * h; m.h = wrap(m.h + m.w * h); m.step(h); } }
-    let p = 0; const P = U.push.value; for (const g of herds) for (const m of g.list) { m.pose(min(dt, .12) * (still ? .25 : 1)); m.show(eyeAt, shells); if (p < PUSH && m.far < 40) P[p++].set(m.x, m.z, m.s * mix(.55, .8, m.lie.v), 1); } for (const f of flocks) for (const b of f.casters()) if (p < PUSH && b.far < 24) P[p++].set(b.pos.x, b.pos.z, b.s * .9 + .12, 1); while (p < PUSH) P[p++].set(0, 0, 0, 0);
-    let r = 0; const K = U.rings.value; for (const g of herds) for (const m of g.list) if (m.drink && m.graze.v > .8 && r < RINGS) { q.copy(m.nose).sub(m.J[5]).multiplyScalar(m.s).applyQuaternion(m.q[5]).add(m.p[5]); K[r++].set(q.x, q.z, .5, .6); }
-    for (const f of flocks) { f.update(min(dt, .12) * (still ? .3 : 1), cam); for (const o of f.rings()) if (r < RINGS) K[r++].set(o[0], o[1], o[2], o[3]); } while (r < RINGS) K[r++].set(0, 0, 0, 1);
+    { let i = 0; const F = U.feet.value; for (const g of herds) for (const m of g.list) if (i < FEET) F[i++].set(m.x, m.z, sin(m.h) / m.s, cos(m.h) / m.s); while (i < FEET) F[i++].set(0, 0, 0, 0); }
+    let p = 0; const P = U.push.value; for (const g of herds) for (const m of g.list) { m.pose(min(dt, .12) * (still ? .25 : 1)); m.show(eyeAt, shells); if (p < PUSH && m.far < 60) P[p++].set(m.x, m.z, m.s * mix(.55, .8, m.lie.v), 1); } for (const f of flocks) for (const b of f.casters()) if (p < PUSH && b.far < 24) P[p++].set(b.pos.x, b.pos.z, b.s * .9 + .12, 1); while (p < PUSH) P[p++].set(0, 0, 0, 0);
+    for (const f of flocks) f.update(min(dt, .12) * (still ? .3 : 1), cam);
     shadow();
   }
   return Object.assign(life, {
     update, herds, flocks, names: [...new Set([...herds, ...flocks].filter((g) => g.list.length).map((g) => g.sp))],
-    lighten() { shells = max(5, shells - 2); },
-    /* hlasy: kde právě stojí zvíře daného druhu */
-    voice(n) { const l = []; for (const g of herds) if (g.sp === n || BOOK[n]?.includes(g.sp)) l.push(...g.list.map((m) => [m.p[5].x, m.p[5].y, m.p[5].z, m])); for (const f of flocks) if (f.sp === n || BOOK[n]?.includes(f.sp)) l.push(...f.voices()); return l.length ? pick(l) : null; },
+    lighten() { shells = max(7, shells - 4); },
     dispose() { for (const g of herds) for (const m of g.list) m.remove(); for (const f of flocks) f.dispose(); trash.forEach((t) => t.dispose()); map.dispose(); depth.dispose(); U.crop.value.set(0, 0, 0, 0); },
   });
 }
-const BOOK = { goose: ['goose', 'geese'], gull: ['gull', 'gulls'], eagle: ['baldeagle'], crane: ['cranes'] };

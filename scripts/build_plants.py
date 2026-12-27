@@ -10,7 +10,7 @@ SP=''
 rng=None
 def R(a,b): return rng.uniform(a,b)
 def clean(): bpy.ops.wm.read_factory_settings(use_empty=True)
-def mat(name,col=None,tex=None,nrm=None,rough=.7,trans=0,tint=(1,1,1),noise=None,scale=(1,1,1)):
+def mat(name,col=None,tex=None,nrm=None,rough=.7,trans=0,tint=(1,1,1),noise=None,scale=(1,1,1),glow=(1.5,1.45,.7)):
     m=bpy.data.materials.new(name);m.use_nodes=True;t=m.node_tree;b=t.nodes['Principled BSDF'];L=t.links.new;N=t.nodes.new
     b.inputs['Roughness'].default_value=rough;b.inputs['Specular IOR Level'].default_value=.25
     uv=N('ShaderNodeUVMap');mp=N('ShaderNodeMapping');mp.inputs['Scale'].default_value=scale;L(uv.outputs[0],mp.inputs[0]);out=None
@@ -27,7 +27,7 @@ def mat(name,col=None,tex=None,nrm=None,rough=.7,trans=0,tint=(1,1,1),noise=None
     if nrm:
         i=N('ShaderNodeTexImage');i.image=bpy.data.images.load(os.path.abspath('src/')+'/'+nrm);i.image.colorspace_settings.name='Non-Color';L(mp.outputs[0],i.inputs[0]);n=N('ShaderNodeNormalMap');n.inputs[0].default_value=1.4;L(i.outputs[0],n.inputs[1]);L(n.outputs[0],b.inputs['Normal'])
     if trans:
-        tr=N('ShaderNodeBsdfTranslucent');g=N('ShaderNodeVectorMath');g.operation='MULTIPLY';g.inputs[1].default_value=(1.5,1.45,.7);L(out,g.inputs[0]);L(g.outputs[0],tr.inputs[0]);k=N('ShaderNodeMixShader');k.inputs[0].default_value=trans;L(b.outputs[0],k.inputs[1]);L(tr.outputs[0],k.inputs[2]);L(k.outputs[0],t.nodes['Material Output'].inputs[0])
+        tr=N('ShaderNodeBsdfTranslucent');g=N('ShaderNodeVectorMath');g.operation='MULTIPLY';g.inputs[1].default_value=glow;L(out,g.inputs[0]);L(g.outputs[0],tr.inputs[0]);k=N('ShaderNodeMixShader');k.inputs[0].default_value=trans;L(b.outputs[0],k.inputs[1]);L(tr.outputs[0],k.inputs[2]);L(k.outputs[0],t.nodes['Material Output'].inputs[0])
     return m
 class Mesh:
     def __init__(s): s.v=[];s.f=[];s.u=[];s.t=[];s.m=[];s.n=0
@@ -186,4 +186,5 @@ J={'oak':lambda:broad('oak',H=14,crown=(5.6,5.4,4.6),cz=8.4,trunk=2.3,seed=11,ti
 'cotton':lambda:broad('cotton',crown=(6.6,6.2,5.2),cz=9.6,trunk=1.8,seed=31,tintbark=(.75,.72,.66),rb=.42,lean=.12,dens=1.4),'aspen':lambda:broad('aspen',crown=(2.0,2.0,4.9),cz=9,trunk=4,seed=43,rb=.13,att=2200,kill=.36,shell=.1,bark='palm_tree_bark',tintbark=(1.05,1.03,.95),tw=2.0),
 'willow':lambda:broad('willow',crown=(3.6,3.4,2.9),cz=4.4,trunk=.9,seed=53,rb=.2,att=1500,twigsrc='island_tree_03',tw=2.2),
 'saguaro_a':saguaro,'saguaro_b':lambda:saguaro(5,1,4.6,'saguaro_b'),'opuntia_a':opuntia,'agave_a':agave,'yucca_a':yucca,'palm_a':palm,'sabal_a':lambda:palm(9,'sabal_a',7,True),'corn_a':corn,'corn_b':lambda:corn(16,'corn_b',6,.45),'reeds_a':reeds,'ocotillo_a':ocotillo}
-for k in sys.argv[1:]: J[k]()
+if __name__=='__main__':
+    for k in sys.argv[1:]: J[k]()

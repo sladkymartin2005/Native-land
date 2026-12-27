@@ -66,7 +66,7 @@ Interaktivní mapa domovin původních národů USA, Kanady a Mexika: 72 národ�
   Nadpisy Grenze, text BC Sans. Žádné přechodové tapety, emoji ani cizí ikony.
 - **Úvod:** fotka skal Smith Rock ve večerním světle (Oregon, Patrick Bösiger, CC0; `media/smith-wide*.webp` na šířku a `smith-tall*.webp` na výšku vyrábí `scripts/build_intro.py`) s nápisem za vrcholky, Vstoupit, přelet orla (na výšku zdola nahoru), který odkrývá mapu. Klepnutím se dá přeskočit,
   v Nastavení vypnout. Orel letí i při „Omezit pohyb“. Fotku Smith Rocku si vybral majitel 26. 12. 2026; na fotce nechce sníh a má rád večerní světlo.
-- **Hudba:** žádná, aplikace je tichá (jen hlas dravce v úvodu, dá se vypnout, a přírodní zvuky v osadě po klepnutí). Žádná hudba chráněná autorským právem ani s licencí „jen nekomerčně“.
+- **Hudba:** žádná, aplikace je tichá (jen hlas dravce v úvodu, dá se vypnout; osady jsou bez zvuku). Žádná hudba chráněná autorským právem ani s licencí „jen nekomerčně“.
 - **Věcná správnost:** jen ověřené údaje a přesné názvy míst; odhady označit; zdroje v „O datech a zdrojích“.
 - **Úcta:** nekreslit ani nezveřejňovat obřadní předměty, masky, kačiny, pískové malby a lidské ostatky.
 - **Právní opatrnost:** žádné vlajky ani pečeti národů (jen odkaz), žádné fotky dnešních soukromých osob, žádná novodobá umělecká díla bez doložené licence.
@@ -102,18 +102,23 @@ Zkoušej 375×667 (iPhone SE na výšku), 667×375 (na šířku), 1440×900 (Mac
 
 ## Rekonstrukce osad
 - Každý ze 72 národů má osadu `#camera/<id>`: ikona ohně na mapě (vrstva `camps`), karta se snímkem v profilu. Majitel ji schválil a rozšířil na všechny národy 27. 12. 2026.
-- **Skutečný vzhled, nic kresleného:** povrchy, stromy, keře a kameny ze skenů a fotografií CC0 (Poly Haven), obloha, kopce a světlo z HDR fotografií. Stromy jsou předem vykreslené pohledy na 3D skeny
+- **Skutečný vzhled, nic kresleného:** povrchy, stromy, keře a kameny ze skenů a fotografií CC0 (Poly Haven), obloha a světlo z HDR fotografií, hory na obzoru ze skutečných výšek a družicových barev. Stromy jsou předem vykreslené pohledy na 3D skeny
   (kamera stojí na místě, takže se od modelu neliší, a telefon je utáhne); neměnit je na kreslené ani na hrubé modely.
-- `js/camera.js` = okno, ovládání, zvuky a uložení snímku; `js/camp.js` = scéna a dokončení obrazu (terén s displacementem, vítr v poryvech, stíny mraků, stíny PCSS, SSAO, odraz, flow mapa, lom světla, kouř, paprsky, bloom);
+- `js/camera.js` = okno, ovládání a uložení snímku; `js/camp.js` = scéna a dokončení obrazu (terén s displacementem, vítr v poryvech, stíny mraků, stíny PCSS, SSAO, odraz, flow mapa, lom světla, kouř, paprsky, bloom);
   `js/homes.js` = stavby (týpí, wigwam, dlouhý dům, hliněný dům, pueblo, hogan, iglú, prkenný dům…) a drobné věci kolem nich.
 - **Divoká zvířata** (přání majitele 27. 12. 2026): `js/beasts.js` = savci (kostra, chůze s nohama na terénu, dýchání, mrkání, srst), `js/birds.js` = ptáci a aligátor, `js/fauna.js` = náhodný výběr, stáda, chování,
-  stíny a ústup trávy; hlasy z místa, kde zvíře stojí, jsou v `js/camera.js` (`VOICE`, `spatial`). Které druhy kde žijí, určuje `WILD` v `scripts/build_scenes.py` (`'druh min-max váha~'`, `~` = spíš za šera):
-  **jen druhy, které v dané krajině a době opravdu žily.** Podklady `media/camera/f-*.bin`, `t-*.webp`, `fauna.json` vyrábí `scripts/wildlife/` (návod v jeho README). První stádo se umisťuje do prvního záběru (`field` ve `js/fauna.js`), aby bylo vidět hned i na telefonu na výšku. Druh bez dost dobrého volného modelu se vynechá,
+  stíny a ústup trávy. Které druhy kde žijí, určuje `WILD` v `scripts/build_scenes.py` (`'druh min-max váha~'`, `~` = spíš za šera):
+  **jen druhy, které v dané krajině a době opravdu žily.** Podklady `media/camera/f-*.bin`, `t-*.webp`, `fauna.json` vyrábí `scripts/wildlife/` (návod v jeho README). **Zvířata se drží nejméně 15 m od domů** (`wildRoom`, přání majitele 27. 12. 2026). První stádo se umisťuje do prvního záběru, a když je celý zakrytý domy, vedle něj (`field` ve `js/fauna.js`); `seen` hlídá, aby ho nezakryl dům, kopec ani koruna stromu. Kolem zvířat ani ve vzduchu žádná světélka, prach ani kruhy na vodě. Druh bez dost dobrého volného modelu se vynechá,
   nenahrazuje se kresbou ani hrubým modelem. Na telefonu (`lite`) je méně zvířat. Zvířata se nepočítají, nesbírají ani neukládají. Snímky osad v `media/camera/<id>.webp` jsou bez zvířat, protože výběr je pokaždé jiný.
 - `scripts/build_scenes.py` → `data/scenes.json` (16 krajin `lands` a 72 osad `camps`) a `data/camps.json` (kde ikona leží, od jakého přiblížení je vidět, název místa). Scény neupravovat ručně v JSON.
-  Obloha a světlo každé krajiny jsou v `data/skies.json`. Podklady: `scripts/build_camp.py`, `build_rocks.mjs` + `build_rocks_pad.py`, `build_plants.py` → `render_plants.py` → `pack_plants.py`, zvuky `build_sounds.py`, retuš `scripts/camp_retouch.json`.
+  Obloha a světlo každé krajiny jsou v `data/skies.json`. Podklady: `scripts/build_camp.py`, `build_rocks.mjs` + `build_rocks_pad.py`, `build_plants.py` a `build_flowers.py` (květiny) → `render_plants.py` → `pack_plants.py`, hory `scripts/horizon/`, retuš `scripts/camp_retouch.json`.
 - `media/camera/<id>.webp` = snímek osady (náhled v profilu, pozadí při načítání, náhrada bez WebGL). Po viditelné změně scény ho vyrob znovu (960×600).
-- **Zvuky** jen v osadě a jen po klepnutí, bez hudby: nahrávky National Park Service (volné dílo) a vlastní výpočet. Zvířata musí v dané krajině opravdu žít.
+- **Osady jsou úplně tiché** (přání majitele 27. 12. 2026: zvuky připomínaly výbuchy). Žádné zvuky zvířat, vody, větru ani ohně nevracet.
+- **Příroda má být bohatá, krásná a s hloubkou jako v Red Dead Redemption 2** (přání majitele 27. 12. 2026), nemusí být stoprocentně skutečná: hory na obzoru všude kromě Floridy, hustší stromy, keře a popředí.
+  Rostliny krajin jsou v `scripts/build_scenes.py` (`plants` + `MORE` hustý porost + `FORE` popředí + `MEADOW` květiny a barevné keře; `DYES` = jaká část stromů má podzimní listí, `VALLEY` = mlha v údolích). Aleuty jsou bez stromů, protože tam nerostly.
+- **Krajina má být pestrá jako v Red Dead Redemption 2** (přání majitele 27. 12. 2026): rozkvetlé louky v pruzích, zlaté osiky, rudé a oranžové javory, žluté keře v poušti, opar v údolích, teplé světlo. Květiny jen druhy, které v daném kraji rostou; u zimních osad žádné.
+- **Hory:** `scripts/horizon/fetch.py` stáhne výšky a družicové barvy 17 pohoří, `bake.py` je podle `lands.py` vykreslí dokola do `media/camera/far-<krajina>.webp` (2,6–42 km) a `near-<krajina>.webp` (40 m až 2,6 km)
+  a zapíše úhly do `data/horizon.json`; potom spusť `build_scenes.py`. `clean_sky.py` odstranil z fotek oblohy původní kopce (spouštět jen na původní snímky z gitu). Kamera stojí na místě, proto stačí obrázky a telefon to utáhne.
 - Moduly osad a `vendor/three` se načítají až při otevření. Jen místní soubory, do 12 MB na scénu. Nic se neukládá a nepoužívá se skutečná kamera.
 - Vždy označit rekonstrukci, místo, dobu a odhad v obou jazycích. Bez lidí, obřadních předmětů, hrobů, chrámů, kiv a erbovních sloupů; malby na týpí a průčelích nekreslit. Při skrytí pozastavit, při zavření uvolnit prostředky a obnovit mapu.
 - Ikony se ukážou **až po větším přiblížení** (`CAMPZ` v `js/map.js`, přání majitele 27. 12. 2026), na celé zeměkouli nejsou; 44 bodů pro prst, hustší skupiny se objeví postupně; v kvízu, příběhu a na časové ose skryté, vypínají se v nastavení mapy.

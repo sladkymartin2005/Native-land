@@ -5,8 +5,9 @@
 import sys, os, json, glob, numpy as np, cv2
 from PIL import Image
 S = sys.argv[1]; OUT = os.path.join(os.path.dirname(__file__), '../media/camera/'); only = sys.argv[2:]
-FLEX = {'saguaro': 0, 'opuntia': 0, 'agave': .01, 'yucca': .05, 'dead': 0, 'corn': .22, 'reeds': .30, 'fern': .08, 'rooi': .12, 'ocotillo': .15, 'palm': .55, 'sabal': .4, 'sh2': .12, 'lucida': .16}
-TONE = {'oak': (1.12, 1.40, 1.02), 'cotton': (1.22, 1.46, 1.08), 'aspen': (1.2, 1.5, 1.08), 'maple': (1.22, 1.25, 1.12), 'isl1': (1.08, 1.28, 1.02), 'fir': (1.2, 1.2, 1.15), 'pine': (1.3, 1.3, 1.2)}   # listí ze skenu ostrovního stromu je do hněda
+FLEX = {'saguaro': 0, 'opuntia': 0, 'agave': .01, 'yucca': .05, 'dead': 0, 'corn': .22, 'reeds': .30, 'fern': .08, 'rooi': .12, 'ocotillo': .15, 'palm': .55, 'sabal': .4, 'sh2': .12, 'lucida': .16, 'lupine': .10, 'paint': .08, 'balsam': .12, 'poppy': .12, 'aster': .14, 'rod': .16, 'fire': .18, 'yarrow': .10, 'tith': .16, 'pick': .08}
+TONE = {'fire': (.80, .98, .82), 'oak': (1.12, 1.40, 1.02), 'cotton': (1.22, 1.46, 1.08), 'aspen': (1.2, 1.5, 1.08), 'maple': (1.22, 1.25, 1.12), 'isl1': (1.08, 1.28, 1.02), 'fir_': (1.2, 1.2, 1.15), 'firs': (1.2, 1.2, 1.15), 'pine': (1.3, 1.3, 1.2)}   # listí ze skenu ostrovního stromu je do hněda
+FLOWERS = ('lupine', 'paint', 'balsam', 'poppy', 'aster', 'rod', 'fire', 'yarrow', 'tith', 'pick')
 path = OUT + 'plants.json'; book = json.load(open(path)) if os.path.exists(path) else {}
 def spread(c, a):
     acc, w = c * a, a.copy()
@@ -25,8 +26,8 @@ for f in sorted(glob.glob(S + '/*.npz')):
     rgb, q, al = R(rgb), R(q), R(a)
     al = np.clip(al * 1.06, 0, 1); out = np.zeros((size[1], size[0] * 2, 4), 'float32')
     out[:, :size[0], :3] = np.clip(rgb, 0, 1) ** (1 / 2.2); out[:, :size[0], 3:] = al; out[:, size[0]:, :3] = np.sqrt(q / 4); out[:, size[0]:, 3] = 1
-    Image.fromarray((np.clip(out, 0, 1) * 255 + .5).astype('uint8')).save(OUT + f'p-{n}.webp', quality=84, alpha_quality=88, method=6, exact=True)
-    x0, x1, y0, y1 = [round(float(v), 3) for v in z['size']]; sink = -.28 if n.startswith('fir') else -.05
+    Image.fromarray((np.clip(out, 0, 1) * 255 + .5).astype('uint8')).save(OUT + f'p-{n}.webp', quality=74 if n.split('_')[0] in FLOWERS else 84, alpha_quality=70 if n.split('_')[0] in FLOWERS else 88, method=6, exact=True)
+    x0, x1, y0, y1 = [round(float(v), 3) for v in z['size']]; sink = -.28 if n.startswith(('fir_', 'firs')) else -.05
     book[n] = [x0, x1, round(y0 + sink, 3), round(y1 + sink, 3), next((v for p, v in FLEX.items() if n.startswith(p)), .22)]
     print(n, out.shape, os.path.getsize(OUT + f'p-{n}.webp') // 1000, 'kB', book[n])
 json.dump(dict(sorted(book.items())), open(path, 'w'), separators=(',', ':'))
