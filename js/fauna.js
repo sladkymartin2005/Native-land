@@ -24,7 +24,9 @@ export async function choose(d, load, lite, still) {
   const weight = (e) => (e[2] ?? 1) * (dusk || dull ? e[3]?.dusk ?? 1 : 1) * (e[0] in BIRDS && BIRDS[e[0]].how === 'soar' && dull ? .4 : 1);
   const draw = (list, n) => { const l = list.map((e) => [e, weight(e)]), out = []; while (l.length && out.length < n) { let s = 0; for (const e of l) s += e[1]; let r = rnd() * s, i = 0; while ((r -= l[i][1]) > 0 && i < l.length - 1) i++; out.push(l.splice(i, 1)[0][0]); } return out; };
   const beasts = wild.filter((e) => e[0] in KIND), ground = wild.filter((e) => ['walk', 'swim', 'sit', 'bask'].includes(BIRDS[e[0]]?.how)), air = wild.filter((e) => ['soar', 'rove', 'skein'].includes(BIRDS[e[0]]?.how));
-  const picks = only ? only.map((n) => wild.find((e) => e[0] === n) ?? [n, [3, 4], 1]) : [...draw(beasts, still ? 1 : dusk || rnd() < .65 ? 2 : 1), ...draw(ground, lite ? 1 : rnd() < .5 ? 2 : 1), ...draw(air, lite ? 1 : 2)];
+  // vždycky přijde aspoň jedno stádo, které se pase a běhá; šelma nebo druhé stádo se k němu může přidat
+  const herd = draw(beasts.filter((e) => !KIND[e[0]].hunter && !KIND[e[0]].forage), 1), more = still && herd.length ? [] : draw(beasts.filter((e) => e !== herd[0]), dusk || rnd() < .65 || !herd.length ? 1 : 0);
+  const picks = only ? only.map((n) => wild.find((e) => e[0] === n) ?? [n, [3, 4], 1]) : [...herd, ...more, ...draw(ground, lite ? 1 : rnd() < .5 ? 2 : 1), ...draw(air, lite ? 1 : 2)];
   const book = picks.length ? await load.json('fauna.json') : {}, files = {};
   await Promise.all(picks.map(async ([n]) => { try { const [bin, map] = await Promise.all([load.bytes('f-' + n + '.bin'), book[n].ground ? load.texture('t-' + n + '.webp') : null]); files[n] = { bin, map }; } catch (e) { console.warn(e); } }));
   return { picks: picks.filter((e) => files[e[0]]), book, files };
@@ -37,19 +39,19 @@ export async function fauna(w, { picks, book, files }) {
   /* ---------- kde se dá chodit ---------- */
   const grid = new Map(), key = (x, z) => floor(x / 3) + ',' + floor(z / 3); for (const b of blocks) { const k = key(b[0], b[1]); grid.get(k)?.push(b) ?? grid.set(k, [b]); }
   const near = (x, z, m) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const [a, b, r] of grid.get(key(x + i * 3, z + j * 3)) ?? []) if (hypot(x - a, z - b) < r + m) return true; return false; };
-  const home = d.radius + (d.wildRoom ?? 15), free = (x, z, m = .5, wet = 1.2, off = 0, gap = 15) => { const r = hypot(x, z); return r > gap && r < 104 && bank(x, z) > wet && hypot(x - cx, z - cz) > home + off && clear(x, z, m + 1) && !near(x, z, m); };
+  const home = d.radius + (d.wildRoom ?? 30), free = (x, z, m = .5, wet = 1.2, off = 0, gap = 26) => { const r = hypot(x, z); return r > gap && r < 128 && bank(x, z) > wet && hypot(x - cx, z - cz) > home + off && clear(x, z, m + 1) && !near(x, z, m); };
   // je zvíře vidět? Výhled nesmí zakrýt dům, kopec ani keř: napřed se podle směru vyberou koruny v cestě, potom se zkouší terén
   const fans = Array.from({ length: 180 }, () => []); for (const [x, z, r] of leafy) { const e = hypot(x, z), a = atan2(x, z), q = Math.asin(min(.9, r / max(e, r))); for (let i = floor((a - q + TAU) / TAU * 180); i <= floor((a + q + TAU) / TAU * 180); i++) fans[i % 180].push([e, a, q]); }
   const eyeY = w.camera.position.y, seen = (x, z, tall = .8) => {
     const r = hypot(x, z), a = atan2(x, z), top = height(x, z) + tall; for (const [e, b, q] of fans[floor((a + TAU) / TAU * 180) % 180]) if (e < r - .5 && abs(wrap(a - b)) < q) return false;
     for (let t = 3; t < r - 1; t += t < 30 ? .9 : 2) { const u = x / r * t, v = z / r * t; if (!clear(u, v, .2) || height(u, v) > eyeY + (top - eyeY) * t / r) return false; } return true;
   };
-  const small = (x, z, m, wet, off) => free(x, z, m, wet, off, 6), world = { scene, height, bank, free: small, camera: w.camera, deep: null };
+  const small = (x, z, m, wet, off) => free(x, z, m, wet, off, 20), world = { scene, height, bank, free: small, camera: w.camera, deep: null };
 
   const material = tune(std({ side: T.FrontSide, envMapIntensity: 1.1 }), { ...FUR(), pars: FUR().pars + w.sky, uniforms: w.skyU, through: .34, end: FUR().rim + '{float dh=length(vW-cameraPosition);if(dh>50.){vec3 e=normalize(vW-cameraPosition);e.y=max(e.y,.015);outgoingLight=mix(outgoingLight,hazeAt(e),smoothstep(60.,420.,dh)*.42);}}' }); material.alphaToCoverage = true;
   let shells = lite ? 14 : 22;
   for (const [n] of picks) {
-    if (n in KIND) pack[n] = parse(files[n].bin, book[n]).map((g) => { const full = shelled(g, shells), bare = shelled(g, shells); bare.setDrawRange(0, g.userData.body); trash.push(full, bare); return [bare, full]; });
+    if (n in KIND) pack[n] = parse(files[n].bin, book[n], n).map((g) => { const full = shelled(g, shells), bare = shelled(g, shells); bare.setDrawRange(0, g.userData.body); trash.push(full, bare); return [bare, full]; });
     else pack[n] = hatch(n, book[n], files[n], { ...w, trash });
   }
 
@@ -60,8 +62,8 @@ export async function fauna(w, { picks, book, files }) {
     const look = (first) => {
     let best = null, score = -1e9, open = false;
     for (let i = 0; i < 900; i++) {
-      const o = first ? any(-lim, lim) : (rnd() < .5 ? 1 : -1) * any(lim * .8, 2.6), r = first ? any(20, 84) : any(17 + big * 2, 52), a = view.yaw + o, x = r * sin(a), z = -r * cos(a); if (!free(x, z, 1)) continue;
-      const bid = room(x, z) * .8 - (first ? max(0, r - 40) * .16 + abs(o) * 2 : abs(r - 26 - big * 3) * .12 + abs(o) * (taken.length ? 1.2 : 5)) - (taken.some((t) => hypot(t[0] - x, t[1] - z) < 20) ? 9 : 0) + rnd(); if (bid + 21 < score) continue;
+      const o = first ? any(-lim, lim) : (rnd() < .5 ? 1 : -1) * any(lim * .8, 2.6), r = first ? any(34, 118) : any(28 + big * 2, 86), a = view.yaw + o, x = r * sin(a), z = -r * cos(a); if (!free(x, z, 1)) continue;
+      const bid = room(x, z) * .8 - (first ? max(0, r - 62) * .12 + abs(o) * 2 : abs(r - 40 - big * 4) * .08 + abs(o) * (taken.length ? 1.2 : 5)) - (taken.some((t) => hypot(t[0] - x, t[1] - z) < 20) ? 9 : 0) + rnd(); if (bid + 21 < score) continue;
       const vis = seen(x, z, big * .7), c = z / r * 2.6, e = -x / r * 2.6, s = bid + (vis ? 12 : 0) + (seen(x + c, z + e, big * .7) ? 4.5 : 0) + (seen(x - c, z - e, big * .7) ? 4.5 : 0);
       if (s > score) { score = s; best = [x, z]; open = vis; }
     }
@@ -74,7 +76,7 @@ export async function fauna(w, { picks, book, files }) {
     if (!pack[n]) continue;
     if (!(n in KIND)) { flocks.push(new Flock(n, floor(any(a, b + .99)), pack[n], { ...w, world, free: small, seen, taken })); continue; }
     const k = KIND[n], count = floor(any(a, b + .99) * (b > 3 ? lite ? 1.3 : 1.7 : 1)), size = k.space * sqrt(count) * .5, at = field(max(1.5, size), book[n].scale, taken); if (!at) continue; taken.push(at);
-    const g = { sp: n, k, list: [], x: at[0], z: at[1], off: 0, until: any(15, 40), alarm: 0, dash: any(40, 110) }; herds.push(g);
+    const g = { sp: n, k, list: [], x: at[0], z: at[1], off: 0, until: any(15, 40), alarm: 0, dash: any(2, 9) }; herds.push(g);
     const lead = view.yaw + any(-.6, .6) + (rnd() < .5 ? PI / 2 : -PI / 2);
     for (let i = 0; i < count; i++) {
       let x, z, t = 0; do { const r = i ? size * sqrt(rnd()) * (1 + t * .03) : t * .05, q = any(0, TAU), e = hypot(at[0], at[1]), u = r * cos(q) * .75, v = r * sin(q) * 1.25; x = at[0] + (u * at[1] + v * at[0]) / e; z = at[1] + (v * at[1] - u * at[0]) / e; } while (++t < 60 && (!free(x, z, .7) || g.list.some((m) => hypot(m.x - x, m.z - z) < k.space * .8)));
@@ -118,7 +120,7 @@ export async function fauna(w, { picks, book, files }) {
     if (m.act === 'hunt' && m.until < .02 && !m.leap) { m.leap = 1e-4; m.crouch.to = 0; m.leapH = any(.45, .75); m.leapV = 2.1; }
     if (m.goal) { const dx = m.goal[0] - m.x, dz = m.goal[1] - m.z, r = hypot(dx, dz); head = atan2(dx, dz); want = m.pace * min(1, .25 + r / 1.4); if (r < .35 + m.v * .2) { m.goal = null; if (m.act === 'drink') { const a = atan2(m.x, m.z); let b = 9, q = a; for (let i = 0; i < 24; i++) { const c = i / 24 * TAU, v = bank(m.x + 1.2 * sin(c), m.z + 1.2 * cos(c)); if (v < b) { b = v; q = c; } } m.face = q; m.until = any(7, 14); } else if (m.act !== 'graze') m.until = min(m.until, 0); } }
     else if (m.act === 'drink' && m.face !== undefined) { head = m.face; if (abs(wrap(head - m.h)) < .1) m.face = undefined; }
-    if (m.act === 'flee') { want = m.pace; head = m.away; }
+    if (m.act === 'flee') { want = m.pace; head = m.away; const dx = m.x - cx, dz = m.z - cz, e = hypot(dx, dz) - home - 7; if (e < 0) { const out = atan2(dx, dz), q = wrap(head - out); if (abs(q) > 1.2) head = out + (q < 0 ? -1.2 : 1.2) * (1 + max(-1, e / 7)); m.away += clamp(wrap(head - m.away), -.6 * dt, .6 * dt); } }
     // rozestup a překážky
     let push = 0; for (const h of herds) for (const o of h.list) if (o !== m) { const dx = m.x - o.x, dz = m.z - o.z, r = hypot(dx, dz), s = (h === g ? k.space : 7) * .62; if (r < s && r > .01) { const a = atan2(dx, dz); if (want > .05) head += clamp(wrap(a - head), -1, 1) * (1 - r / s) * 1.1; else if (r < s * .6 && m.act !== 'rest' && !m.goal) { m.goal = [m.x + dx / r * 1.4, m.z + dz / r * 1.4]; m.pace = k.walk * .5; if (!free(...m.goal, .4, 1.2, g.off)) m.goal = null; } push++; } }
     if (want > .05) { let best = 0, cost = 1e9; for (const o of [0, .35, -.35, .8, -.8, 1.4, -1.4, 2.2, -2.2]) { const a = head + o; let c = abs(o) * 1.1; for (const r of [.9, 1.9, 3.2]) if (!free(m.x + r * sin(a), m.z + r * cos(a), .35, m.act === 'drink' ? .3 : .9, g.off)) c += 6 / r; if (c < cost) { cost = c; best = o; } } head += best; if (cost > 9) { want *= .3; if (rnd() < dt) { m.goal = null; m.until = 0; } } }
@@ -131,7 +133,7 @@ export async function fauna(w, { picks, book, files }) {
   function group(g, dt) {
     g.until -= dt; g.alarm -= dt; if (g.until < 0) { g.until = any(24, 60); const s = spotNear(g, g.x, g.z, 19, 1.4, 1); if (s && seen(...s)) { [g.x, g.z] = s; if (!g.k.hunter) for (const m of g.list) if (m.act !== 'rest' && rnd() < .7) m.until = min(m.until, any(0, 5)); } }
     // občas se celé stádo rozběhne a o kus dál se zase uklidní
-    if (!g.k.hunter && !g.k.forage && g.list.length > 1 && (g.dash -= dt) < 0) { g.dash = any(70, 170); let to = null; for (let i = 0; i < 40 && !to; i++) { const a = any(0, TAU), r = any(18, 34), x = g.x + r * cos(a), z = g.z + r * sin(a); if (free(x, z, 1.5, 1.2, 1) && free((x + g.x) / 2, (z + g.z) / 2, 1) && seen(x, z)) to = [x, z]; } if (to) { const a = atan2(to[0] - g.x, to[1] - g.z), t = hypot(to[0] - g.x, to[1] - g.z) / (g.k.run * .8); [g.x, g.z] = to; g.until = any(25, 50); for (const m of g.list) if (!m.lie.to) { m.away = a + any(-.12, .12); act(m, 'flee'); m.until = t * any(.85, 1.15); } } }
+    if (!g.k.forage && (g.dash -= dt) < 0) { g.dash = any(14, 34); let to = null; const wide = view.aspect < 1 ? .3 : .55; for (let i = 0; i < 190 && !to; i++) { const a = any(0, TAU), r = any(i < 150 ? 30 : 18, i < 120 ? 100 : 64), x = g.x + r * cos(a), z = g.z + r * sin(a); if (i < 120 && abs(wrap(atan2(x, -z) - view.yaw)) > wide) continue; if (free(x, z, 1.5, 1.2, 1) && [.25, .5, .75].every((q) => free(mix(g.x, x, q), mix(g.z, z, q), .8)) && (i > 160 || seen(x, z))) to = [x, z]; } if (to) { const a = atan2(to[0] - g.x, to[1] - g.z), t = hypot(to[0] - g.x, to[1] - g.z) / (g.k.run * .8); [g.x, g.z] = to; g.until = any(12, 30); for (const m of g.list) if (!m.lie.to || rnd() < .6) { m.lie.to = 0; m.away = a + any(-.12, .12); act(m, 'flee'); m.until = t * any(.85, 1.15); } } }
     if (rnd() < dt * .012 * g.k.shy) { g.alarm = any(1.5, 3); g.alarmAt = any(0, TAU); }
     // šelma v okolí: stádo zvedne hlavy, když se přiblíží, odběhne
     if (!g.k.hunter) for (const o of herds) if (o.k.hunter) for (const h of o.list) for (const m of g.list) { const dx = m.x - h.x, dz = m.z - h.z, r = hypot(dx, dz); if (r < 15) { g.alarm = max(g.alarm, 1); g.alarmAt = atan2(-dx, -dz); } if (r < 6.5 && m.act !== 'flee' && g.sp !== 'bison') { m.away = atan2(dx, dz); act(m, 'flee'); } }

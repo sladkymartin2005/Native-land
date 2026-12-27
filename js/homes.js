@@ -236,6 +236,12 @@ export function homes({ V, R, rand, height, tipi, lite }) {
   };
   /* ---------- věci kolem domů ---------- */
   const props = {
+    /* oloupaná žerď na vlajku: mírně křivá, dole obložená kameny, nahoře se třemi řemínky */
+    mast(x, z, h, r = .055) {
+      const f = frame(x, z, 0), a = R(0, TAU), at = (y) => f.at(cos(a) * .012 * h * sin(y / h * 2.6), y, sin(a) * .012 * h * sin(y / h * 2.6));
+      rod('bark', step(18).map((v) => at(mix(-.25, h, v))), r, r * .5, [1.05, .92, .74], 12, 1.2); rod('bark', [at(h - .01), at(h + .03)], r * .52, r * .2, [.9, .78, .6], 10); mark.push([x, z, .35, .35, 0]);
+      return { at, r: r * .55, tie: (y) => { const p = at(y); for (let i = 0; i < 4; i++) rod('bark', step(12).map((v) => V(p.x + cos(v * TAU) * r * .68, p.y + (i - 1.5) * .014 + .006 * sin(v * TAU), p.z + sin(v * TAU) * r * .68)), .0075, .0075, [.72, .56, .36], 5); rod('bark', [V(p.x + r * .5, p.y, p.z + r * .2), V(p.x + .94 * (r * .55 + .06), p.y - .006, p.z + .34 * (r * .55 + .06))], .006, .006, [.72, .56, .36], 5); } };
+    },
     fire(x, z) { const y = height(x, z); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; pole(V(x + .42 * cos(a), y + .02, z + .42 * sin(a)), V(x + .06 * cos(a + 2), y + .42, z + .06 * sin(a + 2)), .045, .03, .3); } this.wood(x + 2.1, z, 0); smoke.push([V(x, y + .6, z), .55]); },
     wood(x, z, t, n = 16) { const f = frame(x, z, t); for (let i = 0; i < n; i++) { const h = floor(i / 6), k = i % 6; pole(f.at(k * .13 + h * .06, .07 + h * .12, -.5 + R(-.1, .1)), f.at(k * .13 + h * .06 + R(-.05, .05), .07 + h * .12, .5 + R(-.1, .1)), R(.04, .065), .045, 1.25); } },
     /* sušák: maso, ryby nebo kukuřice */

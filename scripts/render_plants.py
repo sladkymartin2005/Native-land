@@ -23,7 +23,7 @@ x0,x1,z0,z1=X.min(),X.max(),max(Z.min(),-.15),Z.max(); m=.015*(z1-z0); x0-=m;x1+
 W=int(round(HP*(x1-x0)/(z1-z0)/4)*4)
 cam=bpy.data.objects.new('C',bpy.data.cameras.new('C'));sc.collection.objects.link(cam);sc.camera=cam
 cam.location=(0,-dist,base+e);cam.rotation_euler=(math.pi/2,0,0);cd=cam.data;cd.sensor_fit='HORIZONTAL';cd.sensor_width=36;cd.lens=36*dist/(x1-x0);cd.shift_x=((x0+x1)/2)/(x1-x0);cd.shift_y=((z0+z1)/2-e)/(x1-x0);cd.clip_start=.05
-sc.render.engine='CYCLES';cy=sc.cycles;cy.device='CPU';cy.samples=SP;cy.use_denoising=True;cy.denoiser='OPENIMAGEDENOISE';cy.use_adaptive_sampling=False;cy.max_bounces=6;cy.transparent_max_bounces=24;cy.transmission_bounces=4
+sc.render.engine='CYCLES';cy=sc.cycles;cy.device='CPU';cy.samples=SP;cy.use_denoising=True;cy.denoiser='OPENIMAGEDENOISE';cy.use_adaptive_sampling=True;cy.adaptive_threshold=.04;cy.adaptive_min_samples=3;cy.max_bounces=6;cy.transparent_max_bounces=18;cy.transmission_bounces=4
 r=sc.render;r.resolution_x=W;r.resolution_y=HP;r.resolution_percentage=100;r.film_transparent=True;r.image_settings.file_format='OPEN_EXR';r.image_settings.color_mode='RGBA';r.image_settings.color_depth='32';r.threads_mode='AUTO';r.use_persistent_data=True;r.use_compositing=False;r.use_sequencer=False
 wl=bpy.data.worlds.new('W');sc.world=wl;wl.use_nodes=True;nt=wl.node_tree;nt.nodes.clear();N=nt.nodes.new;L=nt.links.new
 g=N('ShaderNodeTexCoord');s=N('ShaderNodeSeparateXYZ');L(g.outputs['Generated'],s.inputs[0]);mr=N('ShaderNodeMapRange');L(s.outputs[2],mr.inputs[0]);mr.inputs[1].default_value=-.15;mr.inputs[2].default_value=.8;mr.inputs[3].default_value=.32;mr.inputs[4].default_value=1.25;bg=N('ShaderNodeBackground');L(mr.outputs[0],bg.inputs[0]);ow=N('ShaderNodeOutputWorld');L(bg.outputs[0],ow.inputs[0])

@@ -19,14 +19,15 @@ for f in sorted(glob.glob(S + '/*.npz')):
     if only and n not in only: continue
     z = np.load(f); A = z['a'].astype('float32'); L = z['s'].astype('float32'); a = np.clip(A[..., 3:], 0, 1); rgb = A[..., :3] / np.maximum(a, 1e-3) * (a > .004); s = L / np.maximum(a, 1e-3) * (a > .004)
     rgb = rgb * np.array(next((v for p, v in TONE.items() if n.startswith(p)), (1, 1, 1)), 'float32')
-    h, w = a.shape[:2]; k = min(1, 800 / h, 1000 / w)
+    h, w = a.shape[:2]; k = min(1, 1400 / h, 1700 / w)      # plné rozlišení i pro velký monitor; telefon si obrázek při načítání zmenší (js/camp.js)
     lum = rgb.mean(2, keepdims=True); q = np.clip(s / np.maximum(lum, .004), 0, 4)
     rgb, q = spread(np.clip(rgb, 0, 1.5), a), spread(q, a)
     size = (int(round(w * k / 4) * 4), int(round(h * k / 4) * 4)); R = lambda v: cv2.resize(v.astype('float32'), size, interpolation=cv2.INTER_AREA).reshape(size[1], size[0], -1)
     rgb, q, al = R(rgb), R(q), R(a)
+    sharp = lambda v: np.maximum(v + .7 * (v - cv2.GaussianBlur(v, (0, 0), 1.1)), v * .55); rgb = np.minimum(sharp(rgb), 1); q = np.clip(sharp(q), 0, 4)      # listy a žilky ostře
     al = np.clip(al * 1.06, 0, 1); out = np.zeros((size[1], size[0] * 2, 4), 'float32')
     out[:, :size[0], :3] = np.clip(rgb, 0, 1) ** (1 / 2.2); out[:, :size[0], 3:] = al; out[:, size[0]:, :3] = np.sqrt(q / 4); out[:, size[0]:, 3] = 1
-    Image.fromarray((np.clip(out, 0, 1) * 255 + .5).astype('uint8')).save(OUT + f'p-{n}.webp', quality=74 if n.split('_')[0] in FLOWERS else 84, alpha_quality=70 if n.split('_')[0] in FLOWERS else 88, method=6, exact=True)
+    Image.fromarray((np.clip(out, 0, 1) * 255 + .5).astype('uint8')).save(OUT + f'p-{n}.webp', quality=76 if n.split('_')[0] in FLOWERS else 78, alpha_quality=80, method=6, exact=True)
     x0, x1, y0, y1 = [round(float(v), 3) for v in z['size']]; sink = -.28 if n.startswith(('fir_', 'firs')) else -.05
     book[n] = [x0, x1, round(y0 + sink, 3), round(y1 + sink, 3), next((v for p, v in FLEX.items() if n.startswith(p)), .22)]
     print(n, out.shape, os.path.getsize(OUT + f'p-{n}.webp') // 1000, 'kB', book[n])

@@ -36,7 +36,7 @@ export class Bird {
   }
   kid(i, r) { const a = this.up[i]; this.q[i].copy(this.q[a]).multiply(r); this.p[i].copy(this.J[i]).sub(this.J[a]).multiplyScalar(this.s).applyQuaternion(this.q[a]).add(this.p[a]); }
   done(cam) {
-    const { info, D, s } = this, d = this.far = hypot(this.p[0].x, this.p[0].y - cam.position.y, this.p[0].z), i = this.meshes.length > 1 && d > 15 ? 1 : 0; this.shells = info.fur ? (d < 14 ? this.kit.fur : 4) : 1;
+    const { info, D, s } = this, d = this.far = hypot(this.p[0].x, this.p[0].y - cam.position.y, this.p[0].z), i = this.meshes.length > 1 && d * cam.fov / 50 > 18 ? 1 : 0; this.shells = info.fur ? (d * cam.fov / 50 < 18 ? this.kit.fur : 4) : 1;
     this.meshes.forEach((m, k) => { m.visible = k === i && !this.away; if (k !== i) return; m.boundingSphere.center.copy(this.p[0]); const l = m.geometry.userData; D[4] = l.s; D[5] = info.fur; D[6] = info.fur / l.s; D[7] = s; D[8] = l.c[0]; D[9] = l.c[1]; D[10] = l.c[2]; D[11] = (this.kit.fur - 1) / max(1, this.shells - 1); });
     this.p.forEach((p, k) => this.bones[k].matrixWorld.compose(p, this.q[k], ts.setScalar(s)));
   }

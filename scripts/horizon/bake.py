@@ -1,13 +1,13 @@
 """Hory a lesy v pozadí osad. Ze skutečných výšek a družicových barev (scripts/horizon/fetch.py) vykreslí celý obzor dokola,
    nasvícený sluncem a oblohou dané krajiny, a osází ho stejnými předem vykreslenými stromy, jaké stojí v osadě.
-   python scripts/horizon/bake.py <složka s podklady> <krajina …> [--fast] [--out složka]
+   python scripts/horizon/bake.py <složka s podklady> <krajina …> [--fast] [--out složka] [--time dawn|dusk] [--tmp složka na mezivýsledky]
    → media/camera/near-<krajina>.webp (kopce a les od 160 m), far-<krajina>.webp (pohoří) a data/horizon.json (rozsah výšek ve stupních)
    Obraz drží jas ve formátu c/(1+c) s gamou 2,2 jako fotografie oblohy; průhlednost je obrys proti nebi. Potřebuje numpy, numba, pillow, scipy."""
 import sys, os, json, math, time
 import numpy as np, numba as nb
 from numba import njit, prange
 from PIL import Image
-from scipy.ndimage import gaussian_filter
+from scipy.ndimage import gaussian_filter, maximum_filter, minimum_filter
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../'); CAM = ROOT + 'media/camera/'; TAU = 2 * math.pi
 R_WIDE, ST_WIDE, R_FINE, ST_FINE = 40000, 20, 4000, 8
 und = lambda c: (lambda q: q / (1 - q))(np.minimum(np.power(np.maximum(c, 0), 2.2), .976))
@@ -16,7 +16,7 @@ enc = lambda c: np.power(np.clip(c / (1 + c), 0, 1), 1 / 2.2)
 # ---------- vzorkování ----------
 @njit(fastmath=True, cache=True)
 def tap(A, R, st, x, y):
-    n = A.shape[0]; u = (x + R) / st - .5; v = (R - y) / st - .5; u = min(max(u, 0.), n - 1.001); v = min(max(v, 0.), n - 1.001); i = int(u); j = int(v); a = u - i; b = v - j
+    n = A.shape[0]; st = 2. * R / n; u = (x + R) / st - .5; v = (R - y) / st - .5; u = min(max(u, 0.), n - 1.001); v = min(max(v, 0.), n - 1.001); i = int(u); j = int(v); a = u - i; b = v - j
     return (A[j, i] * (1 - a) + A[j, i + 1] * a) * (1 - b) + (A[j + 1, i] * (1 - a) + A[j + 1, i + 1] * a) * b
 @njit(fastmath=True, cache=True)
 def wrap(N, x, y):                                                            # opakovatelný šum
@@ -25,22 +25,22 @@ def wrap(N, x, y):                                                            # 
 def noise(n=1024, beta=1.9, seed=1):
     g = np.random.default_rng(seed); f = np.fft.fft2(g.normal(size=(n, n))); k = np.hypot(*np.meshgrid(np.fft.fftfreq(n), np.fft.fftfreq(n))); k[0, 0] = 1; x = np.fft.ifft2(f / k ** (beta / 2)).real; x -= x.mean(); r = np.argsort(np.argsort(x.ravel())).reshape(n, n) / (n * n); return r.astype('f4')
 @njit(fastmath=True, cache=True)
-def ground(P, F, W, N, x, y):
+def ground(P, F, E, W, N, x, y):
     """výška nad vyhlídkou: blízko mírné zvlnění, dál skutečný terén"""
-    r = math.hypot(x, y); m = max(abs(x), abs(y)); w = min(max((m - 3300.) / 600., 0.), 1.)
-    h = tap(W, 40000, 20, x, y) if w >= 1 else tap(F, 4000, 8, x, y) * (1 - w) + (tap(W, 40000, 20, x, y) * w if w > 0 else 0.)
+    r = math.hypot(x, y); m = max(abs(x), abs(y)); w = min(max((m - 3300.) / 600., 0.), 1.); w2 = min(max((m - 18500.) / 1300., 0.), 1.)
+    h = tap(F, 4000, 4, x, y) if w <= 0 else tap(E, 20000, 10, x, y) if w >= 1 and w2 <= 0 else tap(W, 40000, 20, x, y) if w2 >= 1 else tap(F, 4000, 4, x, y) * (1 - w) + tap(E, 20000, 10, x, y) * w if w < 1 else tap(E, 20000, 10, x, y) * (1 - w2) + tap(W, 40000, 20, x, y) * w2
     t = min(max((r - P[0]) / (P[1] - P[0]), 0.), 1.); t = t * t * (3 - 2 * t); s = min(max((r - 60.) / 500., 0.), 1.)
     base = 1.2 + P[2] * s * (wrap(N, x / 1.1 + 70, y / 1.1 + 30) + .4 * wrap(N, x / .42 + 7, y / .42 + 3) - .62)
     if P[3] > 0: f = min(max((r - 420.) / 1500., 0.), 1.); base += P[3] * f * f * (3 - 2 * f) * max(0., wrap(N, x / 2.7 + 410, y / 2.7 + 222) - .25) * 1.35     # předhůří
     return base + (h - base) * t
 # ---------- viditelnost: v každém sloupci první bod, kterého se paprsek dotkne ----------
 @njit(parallel=True, fastmath=True, cache=True)
-def march(P, F, W, N, hdg, R, tans, eye):
+def march(P, F, E, W, N, hdg, R, tans, eye):
     nc = len(hdg); nr = len(tans); out = np.zeros((nr, nc), np.float32)
     for c in prange(nc):
         s = math.sin(hdg[c]); k = math.cos(hdg[c]); top = -9.; row = 0; pr = R[0]; pe = -9.
         for q in range(len(R)):
-            r = R[q]; e = (ground(P, F, W, N, r * s, r * k) - eye - r * r * 6.8e-8) / r
+            r = R[q]; e = (ground(P, F, E, W, N, r * s, r * k) - eye - r * r * 6.8e-8) / r
             if e > top:
                 while row < nr and tans[row] <= e:
                     out[row, c] = pr + (r - pr) * (min(max((tans[row] - pe) / (e - pe), 0.), 1.) if e > pe else 1.); row += 1
@@ -62,7 +62,7 @@ def shade_grid(H, R, st, sdx, sdy, tanel, reach):
     return O
 
 @njit(parallel=True, fastmath=True, cache=True)
-def paint_land(rh, hdg, P, F, W, N, N2, alb, shF, shW, svF, svW, L, light, amb, haze, K, M, near, tex, out, eye, tans):
+def paint_land(rh, hdg, P, F, E, W, N, N2, N3, alb, forest, shF, shW, svF, svW, cvF, cvE, L, light, amb, haze, K, M, near, tex, out, eye, tans):
     """barva dopadu: družicové barvy + kámen, sníh a jemná kresba, slunce, stín, vzdušný opar"""
     nr, nc = rh.shape
     for c in prange(nc):
@@ -70,25 +70,58 @@ def paint_land(rh, hdg, P, F, W, N, N2, alb, shF, shW, svF, svW, L, light, amb, 
         for q in range(nr):
             r = rh[q, c]
             if r <= 0: continue
-            x = r * s; y = r * k; e = max(5., r * .0016 + (4. if r < 3300 else 9.)); h = ground(P, F, W, N, x, y)
-            nx = ground(P, F, W, N, x - e, y) - ground(P, F, W, N, x + e, y); ny = ground(P, F, W, N, x, y - e) - ground(P, F, W, N, x, y + e); nz = 2 * e
+            x = r * s; y = r * k; e = max(4., r * .0007) if r < 3300 else max(9., r * .00075) if r < 19000 else max(18., r * .0008); h = ground(P, F, E, W, N, x, y)
+            nx = ground(P, F, E, W, N, x - e, y) - ground(P, F, E, W, N, x + e, y); ny = ground(P, F, E, W, N, x, y - e) - ground(P, F, E, W, N, x, y + e); nz = 2 * e; nx0 = nx; ny0 = ny; nz0 = nz
             inn = max(abs(x), abs(y)) < 3300
             sh = tap(shF, 4000, 8, x, y) if inn else tap(shW, 40000, 20, x, y); sv = tap(svF, 4000, 8, x, y) if inn else tap(svW, 40000, 20, x, y)
             rt = min(max((r - P[0]) / (P[1] - P[0]), 0.), 1.); sh = 1 - (1 - sh) * rt; sv = 1 - (1 - sv) * rt        # blízko je krajina přidaná, stíny velkých hor tam nepatří
-            fine = min(1., 5200. / r); steep = 1 - nz / math.sqrt(nx * nx + ny * ny + nz * nz)
+            cv = tap(cvF, 4000, 8, x, y) if inn else tap(cvE, 20000, 20, x, y) if max(abs(x), abs(y)) < 19500 else 1.; cv = 1 - (1 - cv) * rt
+            fine = 1.; steep = 1 - nz / math.sqrt(nx * nx + ny * ny + nz * nz)
             # jemné rýhy: na srázu svislé, na mírném svahu skvrnité
-            g1 = wrap(N2, x / 11., y / 11.); g2 = wrap(N2, (x + y) / 6. + 40, h / 14.); g3 = wrap(N, x / 38. + 9, y / 38.); g4 = wrap(N2, x / 2.3 + 9, y / 2.3); st_ = min(1., steep * 3.2); rough = (g1 * (1 - st_) + g2 * st_) - .5
-            nx += nz * rough * (.35 + 1.5 * st_) * fine * K[0]; ny += nz * (g3 - .5) * (.3 + 1.1 * st_) * fine * K[0]
+            g1 = wrap(N2, x / 11., y / 11.); g2 = wrap(N2, (x + y) / 6. + 40, h / 14.); g3 = wrap(N, x / 38. + 9, y / 38.); g4 = wrap(N2, x / 2.3 + 9, y / 2.3)
+            # kresba skály a suti v měřítku jednoho obrazového bodu, ať je povrch ostrý v každé vzdálenosti
+            lg = math.log2(max(r * .0011, .25)); l0 = math.floor(lg); fr = lg - l0; c0 = 2. ** l0; ax = abs(nx) / (abs(nx) + abs(ny) + 1e-6); s_ = min(1., steep * 3.4)
+            d0 = wrap(N2, x / c0, y / c0) * (1 - s_) + (wrap(N2, y / c0 + 77, h / (2.6 * c0)) * ax + wrap(N2, x / c0 + 11, h / (2.6 * c0)) * (1 - ax)) * s_; c1 = c0 * 2
+            d1 = wrap(N2, x / c1, y / c1) * (1 - s_) + (wrap(N2, y / c1 + 77, h / (2.6 * c1)) * ax + wrap(N2, x / c1 + 11, h / (2.6 * c1)) * (1 - ax)) * s_; det = d0 * (1 - fr) + d1 * fr - .5; axs = min(max((ax - .38) / .24, 0.), 1.)
+            e0_ = wrap(N3, x / c0, y / c0) * (1 - s_) + (wrap(N3, y / c0 + 7, h / (1.5 * c0)) * axs + wrap(N3, x / c0 + 3, h / (1.5 * c0)) * (1 - axs)) * s_; e1_ = wrap(N3, x / c1, y / c1) * (1 - s_) + (wrap(N3, y / c1 + 7, h / (1.5 * c1)) * axs + wrap(N3, x / c1 + 3, h / (1.5 * c1)) * (1 - axs)) * s_; det += (e0_ * (1 - fr) + e1_ * fr - .5) * .42
+            st_ = min(1., steep * 3.2); rough = (g1 * (1 - st_) + g2 * st_) - .5
+            rough = rough * min(1., 5200. / r) * .5 + det * 1.25; nx += nz * rough * (.35 + 1.5 * st_) * fine * K[0]; ny += nz * (g3 - .5) * (.3 + 1.1 * st_) * fine * K[0]
             l = 1 / math.sqrt(nx * nx + ny * ny + nz * nz); nx *= l; ny *= l; nz *= l
             rock = min(max((steep - K[1]) / .16, 0.), 1.) * K[2]; snow = 0.
-            if K[3] < 9000: snow = min(max((h - K[3] + 420 * (g3 - .5) + 260 * (ny * .7 - nx * .2)) / 260., 0.), 1.) * min(max((.52 - steep + .3 * (g1 - .5)) / .14, 0.), 1.)
-            v = min(max((nx * L[0] + ny * L[1] + nz * L[2]), 0.), 1.); lit = v * sh
+            if K[3] < 9000: snow = min(max((h - K[3] + 420 * (g3 - .5) + 300 * det - 330 * (cv - 1) + 260 * (ny * .7 - nx * .2)) / 260., 0.), 1.) * min(max((.52 - steep + .3 * (g1 - .5)) / .14, 0.), 1.)
+            if K[8] > 0: rock = max(rock, 0.)
+            v = min(max((nx * L[0] + ny * L[1] + nz * L[2]), 0.), 1.); sh = max(sh, K[9]); lit = v
             t = min(max((r - 900.) / 2600., 0.), 1.); mot = .3 + 1. * wrap(N, x / .5 + 5, y / .5)
+            # les na vzdálených svazích: tmavé koruny těsně vedle sebe, mezi nimi stín; vždy aspoň dva obrazové body široké
+            ar = tap(alb[0], 40000, 20, x, y); ag = tap(alb[1], 40000, 20, x, y); gr = ag / (ar + 1e-4); crown = 1.
+            wood = max(tap(forest, 40000, 20, x, y), min(max((gr - 1.0) / .2, 0.), 1.)) * min(max((K[10] - h + 420 * (g3 - .5) + 260 * (g1 - .5)) / 160., 0.), 1.) * min(max((.74 - steep) / .12, 0.), 1.) * min(max((r - 1100.) / 1300., 0.), 1.)
+            if wood > .02:
+                lg = math.log2(max(r * .00092, 5.)); l0 = math.floor(lg); fr = lg - l0; c0 = 2. ** l0; c1 = c0 * 2; hh = h + 9 * (g3 - .5)
+                w0 = wrap(N3, y / c0 + 31, hh / (1.8 * c0)) * axs + wrap(N3, x / c0 + 53, hh / (1.8 * c0)) * (1 - axs); w1 = wrap(N3, y / c1 + 31, hh / (1.8 * c1)) * axs + wrap(N3, x / c1 + 53, hh / (1.8 * c1)) * (1 - axs)
+                ch = c0 * .45; wh = wrap(N3, y / ch + 17, hh / (1.4 * ch)) * axs + wrap(N3, x / ch + 29, hh / (1.4 * ch)) * (1 - axs); cr = min(max((((w0 * (1 - fr) + w1 * fr) * .62 + wh * .38) - .34) / .30, 0.), 1.); crown = 1 - wood + wood * (.46 + 1.08 * cr); sh = max(sh, .24 * wood); det *= 1 - .7 * wood; rock *= 1 - wood; snow *= 1 - .8 * wood; gl = ar * .4 + ag * .6
+            fall = 0.
+            if K[11] > 0 and wood > .02: fall = wood * min(max((.50 * wrap(N, x / 34. + 3, y / 34.) + .24 * wrap(N2, x / 26. + 3, y / 26.) + .26 * w1 - .86 + K[11]) / .16, 0.), 1.)
+            # louka před kopci: řady trsů, které se při pohledu nad zemí překrývají (nejbližší zasažený trs vyhrává)
+            turf = 1.; tb = 0.; td = 0.
+            if K[13] > 0 and r < 1900 and steep < .25:
+                sl = (eye - h) / r - (nx0 * s + ny0 * k) / nz0; kr = math.floor(math.log(r / 30.) / .018)
+                for j in range(22, -1, -1):
+                    kk = kr - j; R = 30. * math.exp(.018 * kk); ra = (r - R) * sl
+                    if ra > K[13] or R < 25: continue
+                    u = hdg[c] * R; big = wrap(N3, u / 2.4 + kk * 3.7, kk * 1.31); 
+                    if big > K[12]: continue
+                    one = wrap(N3, u / .42 + kk * 5.1, kk * 2.7); hb = K[13] * (.30 + .75 * one) * (.42 + .62 * wrap(N3, u / max(.05, R * .0005) + kk * 9.7, kk * 1.9))
+                    if hb > ra: tb = min(1., max(ra, 0.) / hb); td = one; turf = (.50 + .72 * tb) * (.72 + .56 * wrap(N3, u / .16 + kk * 2.3, kk * 4.1)); break
+                tf = min(max((1900. - r) / 700., 0.), 1.); turf = 1 - tf + tf * turf
             for i in range(3):
                 a = tap(alb[i], 40000, 20, x, y); a0 = (near[0, i] * (1 - mot + .3) + near[1, i] * (mot - .3)) * (.62 + .5 * g1 + .26 * g4)
-                a = a0 * (1 - t) + a * t; lum = K[4 + i]; a = a * (1 - rock) + (a * .35 + lum * .65) * (.35 + 1.15 * g2) * rock; a *= 1 + (g1 - .5) * .75 * fine * K[7]
-                a = a * (1 - snow) + (.86 if i < 2 else .90) * snow
-                col = a * (light[i] / math.pi * lit + amb[i] * (.32 + .68 * sv) + light[i] * .035 * L[2] * (.4 + .6 * nz))
+                a = a0 * (1 - t) + a * t; lum = K[4 + i]
+                if wood > .02: a = a * (1 - .8 * wood) + (gl * .62 + .012) * (.80 if i == 0 else 1.06 if i == 1 else .52) * .8 * wood
+                if fall > 0: a = a * (1 - fall) + a * (1.75 if i == 0 else (.74 + .42 * w0) if i == 1 else .55) * fall
+                band = 1. if K[8] <= 0 else 1 + K[8] * (wrap(N2, h / 5.5 + .15 * g3 * 8, 3.) - .5) * (1.15 if i < 2 else .8); a = a * (1 - rock) + (a * .40 + lum * .60) * (.42 + 1.05 * (det + .5)) * band * rock; a *= max(.25, 1 + ((g1 - .5) * .45 * min(1., 5200. / r) + det * 1.15) * K[7]) * crown * turf
+                if tb > 0: a *= 1 + (.16 if i == 0 else .05 if i == 1 else -.16) * tb * (td * 2 - .8)
+                a = a * (1 - snow) + (.84 if i < 2 else .90) * (.90 + .20 * (det + .5)) * snow
+                col = a * (light[i] / math.pi * lit * sh * min(1.12, .5 + .5 * cv) + amb[i] * (.32 + .68 * sv) * cv + light[i] * .035 * L[2] * (.4 + .6 * nz))
                 he = max(h, 0.); mist = M[0] * r * ((1 - math.exp(-he / M[1])) / (he / M[1]) if he > 1 else 1.) * (.45 + 1.1 * wrap(N, x / 60. + 11, y / 60. + 2)) * min(1., r / 700.)
                 T = math.exp(-r / M[2] * M[4 + i] - mist); out[q, c, i] = col * T + haze[c, i] * (1 - T)
             out[q, c, 3] = 1.
@@ -144,7 +177,7 @@ def plant(C, rh, T, sp, info, box, hdg0, ppr, e0, haze, M, N, sunh):
                     C[j, i, 3] = al_ + C[j, i, 3] * (1 - al_)
 
 @njit(parallel=True, fastmath=True, cache=True)
-def stand(P, F, W, N, forest, shF, shW, X, Y, rnd, r0, r1, dens, lim):
+def stand(P, F, E, W, N, forest, shF, shW, X, Y, rnd, r0, r1, dens, lim):
     """kde strom roste: podle lesa na snímku, šumu, sklonu a hranice lesa"""
     n = len(X); keep = np.zeros(n, np.bool_); out = np.zeros((n, 5), np.float32)
     for q in prange(n):
@@ -153,15 +186,45 @@ def stand(P, F, W, N, forest, shF, shW, X, Y, rnd, r0, r1, dens, lim):
         t = min(max((r - 700.) / 1800., 0.), 1.); clump = wrap(N, x / 14. + 31, y / 14. + 17)
         far = tap(forest, 40000, 20, x, y); p = min(1., max(dens[0] + (clump - dens[1]) * dens[2], 0.)) * (1 - t) + min(1., far * dens[3] + dens[4] * max(0., clump - .45) * 2) * t
         if rnd[q, 0] > p: continue
-        e = 6.; sl = math.hypot(ground(P, F, W, N, x + e, y) - ground(P, F, W, N, x - e, y), ground(P, F, W, N, x, y + e) - ground(P, F, W, N, x, y - e)) / 12.
+        e = 6.; sl = math.hypot(ground(P, F, E, W, N, x + e, y) - ground(P, F, E, W, N, x - e, y), ground(P, F, E, W, N, x, y + e) - ground(P, F, E, W, N, x, y - e)) / 12.
         if sl > .95 + .3 * rnd[q, 1]: continue
-        h = ground(P, F, W, N, x, y)
+        h = ground(P, F, E, W, N, x, y)
         if h > lim * (.82 + .3 * clump): continue
         keep[q] = True; out[q, 0] = r; out[q, 1] = math.atan2(x, y); out[q, 2] = h; out[q, 3] = tap(shF, 4000, 8, x, y) if max(abs(x), abs(y)) < 3300 else tap(shW, 40000, 20, x, y); out[q, 3] = 1 - (1 - out[q, 3]) * min(max((r - P[0]) / (P[1] - P[0]), 0.), 1.); out[q, 4] = p
     return keep, out
 
+# ---------- eroze: rokle a hřebínky stékající po svahu, které výškový model (30 m) nezná ----------
+@njit(fastmath=True, cache=True)
+def hash2(i, j):
+    h = (i * 374761393 + j * 668265263) & 0x7fffffff; h = ((h ^ (h >> 13)) * 1274126177) & 0x7fffffff; h ^= h >> 16; return (h & 0xffff) / 65535., ((h >> 8) & 0xffff) / 65535.
+@njit(parallel=True, fastmath=True, cache=True)
+def erode(H, st, sizes, amp, sharp):
+    n = H.shape[0]; O = np.empty_like(H)
+    for j in prange(n):
+        j0 = max(j - 1, 0); j1 = min(j + 1, n - 1)
+        for i in range(n):
+            i0 = max(i - 1, 0); i1 = min(i + 1, n - 1); gx = (H[j, i1] - H[j, i0]) / ((i1 - i0) * st); gy = (H[j1, i] - H[j0, i]) / ((j1 - j0) * st); sl = math.sqrt(gx * gx + gy * gy)
+            if sl < .02: O[j, i] = H[j, i]; continue
+            dx = gx / sl; dy = gy / sl; add = 0.; a = amp * min(1., sl * 1.55); x = i * st; y = j * st
+            for q in range(len(sizes)):
+                sz = sizes[q]; px = x / sz; py = y / sz; ix = int(math.floor(px)); iy = int(math.floor(py)); c = 0.; s = 0.; w = 1e-6; ox = -dy; oy = dx
+                for b in range(-1, 3):
+                    for e in range(-1, 3):
+                        u, v = hash2(ix + e + q * 57, iy + b + q * 131); ex = px - (ix + e + (u - .5) * .8); ey = py - (iy + b + (v - .5) * .8); d2 = ex * ex + ey * ey
+                        if d2 > 2.1: continue
+                        k = math.exp(-2.1 * d2) - .012; t = (ex * ox + ey * oy) * 6.6; c += math.cos(t) * k; s += math.sin(t) * k; w += k
+                m = math.sqrt(c * c + s * s) + 1e-6; mg = min(1., m / w * 1.5); tri = 1 - 2 * math.acos(min(1., max(-1., c / m))) / math.pi; tri = tri * sharp + (c / m) * (1 - sharp)
+                add += a * sz * tri * mg; f = -s / m * mg * .62; dx += ox * f; dy += oy * f; l = 1 / math.sqrt(dx * dx + dy * dy); dx *= l; dy *= l; a *= .80
+            O[j, i] = H[j, i] + add
+    return O
+def refine(H, k):
+    from scipy.ndimage import zoom
+    return H if k == 1 else zoom(H, k, order=3, mode='nearest', grid_mode=True).astype('f4')
+def crisp(H, g, k): return np.clip(H + (H - gaussian_filter(H, g)) * k, minimum_filter(H, 5), maximum_filter(H, 5))                                   # zvýrazní hrany a hřebeny, které výškový model zaoblil
+
 # ---------- krajiny ----------
 from lands import LANDS
+import times
 @njit(parallel=True, fastmath=True, cache=True)
 def zoomed(L, n, k):
     O = np.zeros((n, n), np.float32); m = L.shape[0]
@@ -177,37 +240,60 @@ def terrain(src, spot, hero, ex, sky, q, at):
     rgb = D['rgb'].astype('f4') / 10000; rgb = rgb * ((math.sin(el) + .30) / (ci + .30))[..., None]; lum = rgb.mean(2)
     forest = np.clip((q.get('dark', .075) - lum) / .022, 0, 1) * np.clip((rgb[..., 1] / (rgb[..., 0] + 1e-4) - .92) / .18, 0, 1); water = np.clip((rgb[..., 2] / (rgb[..., 0] + 1e-4) - 1.25) / .3, 0, 1) * (lum < .055); forest = np.ascontiguousarray((forest * (1 - water)).astype('f4'))
     sat, gain = q.get('sat', 1.25), q.get('gain', 1.5); grey = lum[..., None]; alb = np.clip(grey + (rgb - grey) * sat, .004, 1) * gain * np.array(q.get('tone', [1, 1, 1])); fm = (forest * q.get('wood', .8))[..., None]; alb = alb * (1 - fm) + np.array(q.get('woodtone', [.036, .050, .024])) * (.6 + lum[..., None] * 9) * fm; alb = np.ascontiguousarray(np.clip(alb, 0, .62).astype('f4').transpose(2, 0, 1))
-    F, W = (F - h0) * ex, (W - h0) * ex; W = np.ascontiguousarray(gaussian_filter(W, .6)); F = np.ascontiguousarray(gaussian_filter(F, .7))
-    sh = hero + (sky['sun'] - at) * TAU; Ls = np.array([math.sin(sh) * math.cos(elev), math.cos(sh) * math.cos(elev), math.sin(elev)], 'f4')
-    shF, shW = [shade_grid(a, R, st, math.sin(sh), math.cos(sh), math.tan(elev), d) for a, R, st, d in ((F, R_FINE, ST_FINE, 2500), (W, R_WIDE, ST_WIDE, 14000))]
+    keep = f'{src}/ostre-{spot}-{ex}-{q.get("lift", 0)}-{int(bool(q.get("flat")))}-{q.get("gully", .085)}.npz'
+    if os.path.exists(keep): K_ = np.load(keep); F, E, W = K_['F'], K_['E'], K_['W']
+    else:
+        gu = q.get('gully', .085); hard = q.get('hard', .6); W = gaussian_filter((W - h0) * ex, .7); F = gaussian_filter((F - h0) * ex, .8); c = len(W) // 2; h_ = 20000 // ST_WIDE; W = crisp(W, 2.4, hard); E = refine(W[c - h_:c + h_, c - h_:c + h_], 2); F = refine(crisp(F, 2.6, hard * .6), 2)
+        z = np.array([430., 200, 96, 46, 24], 'f4'); W = erode(W, 20., z[:4], gu, .75); E = erode(E, 10., z, gu, .75); F = erode(F, 4., np.array([190., 92, 44, 21, 11], 'f4'), gu * .8, .6); F, E, W = [np.ascontiguousarray(a.astype('f4')) for a in (F, E, W)]; np.savez(keep + '.tmp.npz', F=F, E=E, W=W); os.replace(keep + '.tmp.npz', keep)
+    dl = (sky['sun'] - at + .5) % 1 - .5; dl = dl if sky.get('low') else max(-.265, min(.265, dl)); elev = elev if sky.get('low') else min(elev, math.radians(34)); sh = hero + dl * TAU          # odpoledne svítí na hory slunce ze strany, aby vynikly hřebeny a rokle
+    Ls = np.array([math.sin(sh) * math.cos(elev), math.cos(sh) * math.cos(elev), math.sin(elev)], 'f4')
+    shF, shW = [shade_grid(a, R, st, math.sin(sh), math.cos(sh), math.tan(elev), d) for a, R, st, d in ((F[::2, ::2].copy(), R_FINE, ST_FINE, 2500), (W, R_WIDE, ST_WIDE, 14000))]
     def wide(H, g):                                                             # široké rozostření přes zmenšeninu
         k = max(1, int(g / 3)); n = H.shape[0] // k * k; k = next(i for i in range(k, 0, -1) if H.shape[0] % i == 0); n = H.shape[0]; L = gaussian_filter(H.reshape(n // k, k, n // k, k).mean((1, 3)), g / k); return zoomed(L, n, k)
     def svf(H, st): v = np.zeros_like(H); [np.add(v, np.clip((wide(H, s / st) - H) / (s * .38), -.35, 1) * k, out=v) for s, k in ((60, .3), (220, .4), (700, .4))]; return np.ascontiguousarray(np.clip(1 - np.maximum(v, 0) * 1.35, .18, 1).astype('f4'))
-    return dict(F=F, W=W, alb=alb, forest=forest, shF=shF, shW=shW, svF=svf(F, ST_FINE), svW=svf(W, ST_WIDE), L=Ls, sh=sh, hdg0=hero - at * TAU)
+    def cave(H, st): b = gaussian_filter(H, 34 / st); c_ = gaussian_filter(H, 100 / st); return np.ascontiguousarray(np.clip(1 - np.maximum((b - H) / 15, 0) * .62 - np.maximum((c_ - H) / 42, 0) * .5 + np.maximum((H - b) / 15, 0) * .32, .34, 1.3).astype('f4'))      # rokle tmavší, hřbítky světlejší
+    return dict(E=E, cvF=cave(F[::2, ::2], ST_FINE), cvE=cave(E[::2, ::2], 20.), F=F, W=W, alb=alb, forest=forest, shF=shF, shW=shW, svF=svf(F[::2, ::2].copy(), ST_FINE), svW=svf(W, ST_WIDE), L=Ls, sh=sh, hdg0=hero - at * TAU)
 AT = (.24, .73)                                                                 # místa na obvodu, kam míří první a druhá vyhlídka; první záběr osad je kolem .24, slunce kolem .60
 def sink(im, side):
     """pohoří se na kraji své části obzoru svažuje k zemi: sloupce se posouvají dolů"""
     n = im.shape[1]; u = (np.arange(n) + .5) / n; a0, a1, w = -.13, .545, .075; d = np.minimum((u - a0) % 1, 1); v = np.clip(d / w, 0, 1) * np.clip(((a1 - u) % 1) / w, 0, 1) * (((u - a0) % 1) < (a1 - a0) % 1)
     if side: v = np.clip(1.25 - 1.25 * v, 0, 1)
     v = v * v * (3 - 2 * v); H = im.shape[0]; base = int(H / 17); y = np.arange(H)[:, None] + (1 - v)[None] * (H - base) * (np.arange(H)[:, None] >= base); im = np.concatenate([im, np.zeros((2, n, 4), 'f4')]); i = np.clip(np.floor(y), 0, H).astype(int); f = (y - i)[..., None].clip(0, 1); x = np.arange(n)[None]; out = im[i, x] * (1 - f) + im[i + 1, x] * f; return out.astype('f4')
-def bake(src, name, fast=False, out=CAM, only=None):
-    t0 = time.time(); q = LANDS[name]; only = q.get('only', only); sc = json.load(open(ROOT + 'data/scenes.json'))['lands'][q.get('land', name)]; sky = {**sc['sky'], **q.get('sky', {})}; book = json.load(open(CAM + 'plants.json')); air = np.array(sky.get('air', [0, 0, 0])); light = np.array(sky['light'], 'f4')
+def low_sun(name, u, day, out=CAM):
+    """místo, kde je hřeben hor poblíž zapadajícího slunce nejnižší, a výška slunce těsně nad ním"""
+    p = f'{out}/horizon.json'; J = json.load(open(p if os.path.exists(p) else ROOT + 'data/horizon.json')); us = np.linspace(u - .024, u + .024, 25); h = np.zeros(25)
+    for layer in ('far', 'near'):
+        v = J.get(name, {}).get(layer) or J.get(day, {}).get(layer)
+        if not v: continue
+        n_ = f'{layer}-{name if layer in J.get(name, {}) else day}.webp'; a = np.asarray(Image.open(f'{out}/{n_}' if os.path.exists(f'{out}/{n_}') else CAM + n_))[..., 3]; H, W = a.shape
+        for i, q in enumerate(us): c = a[:, np.arange(int((q - .004) * W), int((q + .004) * W)) % W]; r = np.argmax((c > 128).mean(1) > .3) if (c > 128).any() else H; h[i] = max(h[i], v[1] - r / H * (v[1] - v[0]))
+    i = int(np.argmin(h + 60 * abs(us - u))); return round(float(us[i]), 4), round(max(4.2, float(h[i]) + 1.3), 2)
+def bake(src, name, fast=False, out=CAM, only=None, when=None, tmp=None):
+    t0 = time.time(); q = LANDS[name]; only = q.get('only', only); sc = json.load(open(ROOT + 'data/scenes.json'))['lands'][q.get('land', name)]; sky = {**sc['sky'], **q.get('sky', {})}; tag = name + ('-' + when if when else ''); q = dict(q)
+    if when: sky.update(times.sky(q.get('land', name), when)); sky['low'] = 1; sky['sun'], sky['height'] = low_sun(name, sky['sun'], q.get('land', name), out); q.update(haze=[1, 1, 1], hazesat=1.15, hz=(1.5, 7), mist=max(q.get('mist', 0) * (1.5 if when == 'dawn' else 1.1), .22 if when == 'dawn' else .08)); print(tag, 'slunce', sky['sun'], sky['height'])
+    book = json.load(open(CAM + 'plants.json')); air = np.array(sky.get('air', [0, 0, 0])); light = np.array(sky['light'], 'f4')
     far = q['far'] or [(q['spot'], 0, 1)]; ground_ = [terrain(src, s, math.radians(h), e, sky, q, at) for (s, h, e), at in zip(far[:1 if only == 'near' else 2], AT)]
-    N, N2 = noise(1024, 3.4, 3), noise(1024, 1.5, 5); P0 = np.array([*q.get('blend', (900, 2600)), q.get('roll', 9), q.get('hills', 60)], 'f4'); P1 = np.array([1300, 5200, P0[2], P0[3] * .6], 'f4'); eye = 1.2 + 1.66
+    N, N2, N3 = noise(1024, 3.4, 3), noise(1024, 1.5, 5), np.random.default_rng(9).random((1024, 1024)).astype('f4'); P0 = np.array([*q.get('blend', (900, 2600)), q.get('roll', 9), q.get('hills', 60)], 'f4'); P1 = np.array([1300, 5200, P0[2], P0[3] * .6], 'f4'); eye = 1.2 + 1.66
     # obloha jako barva oparu
     dome, pan = [np.asarray(Image.open(f'{CAM}{n}-{sky["k"]}.webp').convert('RGB'), 'f4') / 255 for n in ('sky', 'pan')]; hz = q.get('hz', (2, 8))
-    rows = [int((.5 - e / 180) * dome.shape[0]) for e in np.linspace(*hz, 5)]; ring = und(dome[rows]).mean(0); ring = np.minimum(ring, np.median(ring, 0) * 4); g_ = ring.mean(1, keepdims=True); ring = g_ + (ring - g_) * q.get('hazesat', .75); ring = np.array([np.convolve(np.tile(ring[:, i], 3), np.hanning(121) / np.hanning(121).sum(), 'same')[len(ring):2 * len(ring)] for i in range(3)]).T + air * .8
-    K = np.array([q.get('rough', 1), q.get('cliff', .22), q.get('rock', .8), q.get('snow', 9999), *q.get('stone', [.20, .19, .18]), q.get('mottle', 1)], 'f4'); M = np.array([q.get('mist', 0) / 1000, q.get('misth', 90), q.get('clear', 26000), 0, *q.get('scatter', [.8, 1, 1.3])], 'f4'); hzc = np.array(q.get('haze', [1, 1, 1])); near = np.array([sc['ground']['f1'], sc['ground']['f2']], 'f4') * np.array(q.get('field', [1, 1, 1])); amb = np.array(sky['amb'], 'f4') * 1.0 + air * .8; print(name, 'příprava', round(time.time() - t0), flush=True)
-    res = {}
-    split = q.get('split', 2600)
-    for layer, (ra, rb, WD, e0, e1) in {'far': (split, 42000, 6144, -1., q.get('top', 16)), 'near': (40, split, 8192, -2.5, q.get('neartop', 15))}.items():
+    rows = [int((.5 - e / 180) * dome.shape[0]) for e in np.linspace(*hz, 5)]; ring = und(dome[rows]).mean(0); ring = ring.reshape(1024, -1, 3).mean(1); g_ = ring.mean(1, keepdims=True); ring = ring * np.minimum(1, np.median(g_) * 3.4 / g_); g_ = np.minimum(g_, np.median(g_) * 3.4)      # záře u slunce se ztlumí jako celek, aby nezměnila barvu
+    ring = np.maximum(g_ + (ring - g_) * q.get('hazesat', .75), g_ * .22); ring = np.array([np.convolve(np.tile(ring[:, i], 3), np.hanning(121) / np.hanning(121).sum(), 'same')[len(ring):2 * len(ring)] for i in range(3)]).T + air * .8
+    turf_ = sc.get('grass', {}); K = np.array([q.get('rough', 1), q.get('cliff', .22), q.get('rock', .8), q.get('snow', 9999), *q.get('stone', [.20, .19, .18]), q.get('mottle', 1), q.get('strata', 0), .10 if when else .40, q.get('treeline', q.get('snow', 9999) - 450), q.get('autumn', 0), 0 if q.get('nograss') else min(1, .25 + .75 * turf_.get('n', 1)) if turf_.get('n', 1) else 0, .72 * turf_.get('h', 1) * .62], 'f4'); M = np.array([q.get('mist', 0) / 1000 * (1 if when else .62), q.get('misth', 90), q.get('clear', 26000) * (1 if when else 1.7), 0, *q.get('scatter', [.8, 1, 1.3])], 'f4'); hzc = np.array(q.get('haze', [1, 1, 1])); near = np.array([sc['ground']['f1'], sc['ground']['f2']], 'f4') * np.array(q.get('field', [1, 1, 1])); amb = np.array(sky['amb'], 'f4') * 1.0 + air * .8; print(name, 'příprava', round(time.time() - t0), flush=True)
+    res = {'sun': [sky['sun'], sky['height']]} if when else {}
+    split = q.get('split', 2600); WF, WN = 12288, 16000
+    for layer, (ra, rb, WD, e0, e1) in {'far': (split, 42000, WF, -1., q.get('top', 16)), 'near': (40, split, WN, -2.5, q.get('neartop', 15))}.items():
         if only and layer != only or layer == 'far' and q.get('nofar'): continue
         t0 = time.time(); layers = []; WD = WD // 3 if fast else WD; ppr = WD / TAU; HT = int(math.ceil(math.radians(e1 - e0) * ppr / 4) * 4); ss = 1 if fast else 2; e0r = math.radians(e0)
         for side, G in enumerate(ground_[:2 if layer == 'far' else 1]):
-            P = P1 if side else P0; F, W, sh = G['F'], G['W'], G['sh']; hdg0 = G['hdg0']; hdg = hdg0 + (np.arange(WD * ss) + .5) / (WD * ss) * TAU; tans = np.tan(e0r + (np.arange(HT * ss) + .5) / (ppr * ss)); R = np.geomspace(260 if layer == 'far' else ra, rb,                              # vzdálená vrstva začíná blíž, aby u moře byly vidět i paty kopců
-                900 if fast else 2200)
+            P = P1 if side else P0; F, E, W, sh = G['F'], G['E'], G['W'], G['sh']; hdg0 = G['hdg0']; hdg = hdg0 + (np.arange(WD * ss) + .5) / (WD * ss) * TAU; tans = np.tan(e0r + (np.arange(HT * ss) + .5) / (ppr * ss)); R = np.geomspace(260 if layer == 'far' else ra, rb,                              # vzdálená vrstva začíná blíž, aby u moře byly vidět i paty kopců
+                900 if fast else 3400)
             haze = np.array([np.interp(((np.arange(WD * ss) + .5) / (WD * ss)) * len(ring), np.arange(len(ring)) + .5, ring[:, i], period=len(ring)) for i in range(3)]).T.astype('f4') * hzc.astype('f4')
-            rh = march(P, F, W, N, hdg, R, tans, eye); C = np.zeros((HT * ss, WD * ss, 4), 'f4'); paint_land(rh, hdg, P, F, W, N, N2, G['alb'], G['shF'], G['shW'], G['svF'], G['svW'], G['L'], light, amb, haze, K, M, near, None, C, eye, tans)
+            mem = f'{tmp}/{name}-{layer}-{side}.npy' if tmp else ''                      # průsečíky paprsků jsou pro všechny denní doby stejné
+            if mem and os.path.exists(mem): rh = np.load(mem)
+            else:
+                rh = march(P, F, E, W, N, hdg, R, tans, eye)
+                if mem: np.save(mem, rh)
+            print(' ', layer, 'paprsky', round(time.time() - t0, 1), flush=True); C = np.zeros((HT * ss, WD * ss, 4), 'f4'); paint_land(rh, hdg, P, F, E, W, N, N2, N3, G['alb'], G['forest'], G['shF'], G['shW'], G['svF'], G['svW'], G['cvF'], G['cvE'], G['L'], light, amb, haze, K, M, near, None, C, eye, tans)
             C = C.reshape(HT, ss, WD, ss, 4).mean((1, 3)); rh = np.ascontiguousarray(rh[::ss, ::ss]); haze = np.ascontiguousarray(haze[::ss]); print(' ', layer, 'terén', round(time.time() - t0, 1), flush=True)
             # stromy
             g = np.random.default_rng(q.get('seed', 11)); rows_ = []; kinds = []; sp = []; info = []; box = []
@@ -221,7 +307,7 @@ def bake(src, name, fast=False, out=CAM, only=None):
                     lo, hi = max(lo, a), min(hi, b)
                     if hi <= lo: continue
                     gap = grp['gap'] * (1 if hi <= 700 else 1.12 if hi <= 1600 else 1.4 if hi <= 3200 else 1.9); n = int(math.pi * (hi * hi - lo * lo) / gap ** 2); r = np.sqrt(g.uniform(lo * lo, hi * hi, n)); a_ = g.uniform(0, TAU, n); X, Y = r * np.sin(a_), r * np.cos(a_); rnd = g.random((n, 2)).astype('f4')
-                    kp, o = stand(P, F, W, N, G['forest'], G['shF'], G['shW'], X, Y, rnd, lo, hi, np.array([*grp['dens']], 'f4'), grp.get('line', 9999)); o = o[kp]
+                    kp, o = stand(P, F, E, W, N, G['forest'], G['shF'], G['shW'], X, Y, rnd, lo, hi, np.array([*grp['dens']], 'f4'), grp.get('line', 9999)); o = o[kp]
                     if grp['r'][1] > 1000:                                          # ve výhledu za osadou les ustoupí, aby byly vidět hory
                         d_ = abs(((o[:, 1] - hdg0) / TAU) % 1 - AT[0]); sm = lambda a, b, v: (lambda t: t * t * (3 - 2 * t))(np.clip((v - a) / (b - a), 0, 1)); o = o[g.random(len(o)) > q.get('veil', .86) * (1 - sm(.08, .15, d_)) * (1 - sm(500, 1100, o[:, 0]))]
                     m = len(o); s = g.uniform(*grp['s'], m) * (1 if hi <= 1600 else 1.12 if hi <= 3200 else 1.35)
@@ -234,14 +320,17 @@ def bake(src, name, fast=False, out=CAM, only=None):
         if len(layers) > 1: a, b = sink(layers[0], 0), sink(layers[1], 1); C = a + b * (1 - a[..., 3:])
         else: C = layers[0]
         A = np.clip(C[..., 3:], 0, 1); col = C[..., :3] / np.maximum(A, 1e-4); im = np.dstack([enc(col), A])
+        # doostření: drobná kresba o něco víc, velké tvary jen trochu; vážené krytím, aby obrys neměl lem
+        def soft(g): w_ = gaussian_filter(im[..., 3], g, mode=('nearest', 'wrap')) + 1e-4; return np.dstack([gaussian_filter(im[..., i] * im[..., 3], g, mode=('nearest', 'wrap')) / w_ for i in range(3)])
+        rgb_ = im[..., :3]; im[..., :3] = np.clip(rgb_ + (rgb_ - soft(1.2)) * .75 + (rgb_ - soft(16)) * (.12 if when else .30), rgb_ * .55, rgb_ * 1.5 + .02)
         # barva i za obrysem, aby na hraně nevznikl tmavý lem
         for _ in range(3):
             m = im[..., 3] > .02; up = np.roll(im[..., :3], 1, 0); im[..., :3] = np.where(m[..., None], im[..., :3], up)
         im = (np.clip(im[::-1], 0, 1) * 255 + .5).astype('u1'); top = int(np.argmax(im[..., 3].max(1) > 0)); top = max(0, top - 4); im = im[top:]; e1 = e0 + math.degrees(im.shape[0] / ppr)
-        f = f'{out}/{layer}-{name}.webp'; Image.fromarray(im).save(f, quality=q.get('q', 74 if layer == 'far' else 70), alpha_quality=80, method=4); res[layer] = [e0, round(e1, 4)]; print(' ', f, im.shape, os.path.getsize(f) // 1000, 'kB', round(time.time() - t0, 1), flush=True)
+        f = f'{out}/{layer}-{tag}.webp'; Image.fromarray(im).save(f, quality=q.get('q', 91 if layer == 'far' else 80), alpha_quality=90, method=4); res[layer] = [e0, round(e1, 4)]; print(' ', f, im.shape, os.path.getsize(f) // 1000, 'kB', round(time.time() - t0, 1), flush=True)
     return res
 if __name__ == '__main__':
-    a = sys.argv[1:]; fast = '--fast' in a; out = a[a.index('--out') + 1] if '--out' in a else CAM; only = a[a.index('--only') + 1] if '--only' in a else None; ls = [x for x in a[1:] if not x.startswith('--') and x not in (out, only)]
+    a = sys.argv[1:]; fast = '--fast' in a; out = a[a.index('--out') + 1] if '--out' in a else CAM; only = a[a.index('--only') + 1] if '--only' in a else None; when = a[a.index('--time') + 1] if '--time' in a else None; tmp = a[a.index('--tmp') + 1] if '--tmp' in a else None; os.makedirs(out, exist_ok=True); ls = [x for x in a[1:] if not x.startswith('--') and x not in (out, only, when, tmp)]
     p = f'{out}/horizon.json' if '--out' in a else ROOT + 'data/horizon.json'
     for n in ls:
-        r = bake(a[0], n, fast, out, only); J = json.load(open(p)) if os.path.exists(p) else {}; J[n] = {**J.get(n, {}), **r}; json.dump(J, open(p, 'w'), separators=(',', ':'))
+        r = bake(a[0], n, fast, out, only, when, tmp); J = json.load(open(p)) if os.path.exists(p) else {}; n += '-' + when if when else ''; J[n] = {**J.get(n, {}), **r}; json.dump(J, open(p, 'w'), separators=(',', ':'))

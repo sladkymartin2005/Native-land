@@ -1,12 +1,12 @@
 """Podklady pro 360° tábor (js/camp.js) ze skutečných fotografií a skenů Poly Haven (CC0).
 Použití: python3 scripts/build_camp.py <složka se staženými zdroji>
 Zdroje: rolling_hills (8k HDR), forrest_ground_01, grass_path_2, ganges_river_pebbles, bark_willow_02,
-leather_white (1k Diffuse/nor_gl/Displacement/AO), island_tree_02 (1k listy). Kameny dělá scripts/build_rocks.mjs."""
+leather_white (2k Diffuse/nor_gl/Displacement/AO), island_tree_02 (1k listy). Kameny dělá scripts/build_rocks.mjs."""
 import sys, json, os
 import numpy as np, cv2
 from PIL import Image
 
-S, OUT = sys.argv[1] + '/', os.path.join(os.path.dirname(__file__), '../media/camera/')
+S, OUT = sys.argv[1] + '/', os.environ.get('OUT', os.path.join(os.path.dirname(__file__), '../media/camera/'))
 rng = np.random.default_rng(1870)
 def rd(n):
     a = cv2.imread(S + n, cv2.IMREAD_UNCHANGED); a = a.astype('float32') / (65535 if a.dtype == 'uint16' else 255)
@@ -23,7 +23,7 @@ def noise(h, w, cx, cy, octv=4, seed=0):
         y, x = int(2 * h / gy), int(2 * w / gx); o += big[y:y + h, x:x + w] * .5 ** k; s += .5 ** k
     return o / s
 
-SKIES = {'plains': 'rolling8', 'forest': 'lilienstein', 'desert': 'goegap', 'mount': 'kiara8', 'coast': 'table_mountain_2_puresky', 'tropic': 'kloofendal_48d_partly_cloudy_puresky', 'hills': 'golden_gate_hills', 'north': 'wasteland_clouds_puresky'}
+SKIES = {'plains': 'rolling_hills', 'forest': 'lilienstein', 'desert': 'goegap', 'mount': 'kiara_7_late-afternoon', 'coast': 'table_mountain_2_puresky', 'tropic': 'kloofendal_48d_partly_cloudy_puresky', 'hills': 'golden_gate_hills', 'north': 'wasteland_clouds_puresky'}
 def panorama(keys=None):
     """obloha a obzor z HDR fotografie: sky-<klíč> (celá, malá), pan-<klíč> (pás −4° až 30°, ostrý) a údaje o slunci v data/skies.json"""
     path = os.path.join(os.path.dirname(__file__), '../data/skies.json'); info = json.load(open(path)) if os.path.exists(path) else {}
@@ -39,7 +39,7 @@ def panorama(keys=None):
         info[key] = {'light': [round(e, 3) for e in E], 'sun': round(cx / W, 4), 'height': round(90 - cy / H * 180, 2), 'amb': [round(v, 3) for v in sky]}
         print(key, json.dumps(info[key]))
         enc = lambda v: (v / (1 + v)) ** (1 / 2.2)
-        a = np.minimum(a, 40); save('sky-' + key, enc(cv2.resize(a, (1024, 512), interpolation=cv2.INTER_AREA)), 90)
+        a = np.minimum(a, 40); dome([key], a)
         t, b = int(H * (90 - 30) / 180), int(H * (90 + 4) / 180); p = enc(a[t:b]).astype('float32')
         spots = RETOUCH.get(key, [])
         if spots:                                            # retuš sloupů, drátů a domů; díly šířky a stupně výšky
@@ -54,28 +54,34 @@ def panorama(keys=None):
         save('pan-' + key, p, 93 if key == 'plains' else 90)
     json.dump(info, open(path, 'w'), indent=1)
 
+def dome(keys=None, a=None):
+    """celá obloha sky-<klíč> v rozlišení 4096 × 2048 (stačí 4k HDR); pod obzorem není nikdy vidět, proto je tam jen průměrná barva"""
+    for key in keys or SKIES:
+        v = np.minimum(cv2.imread(S + SKIES[key] + '.hdr', cv2.IMREAD_UNCHANGED)[:, :, ::-1] if a is None else a, 40); v = (v / (1 + v)) ** (1 / 2.2); v = v if v.shape[1] == 4096 else cv2.resize(v, (4096, 2048), interpolation=cv2.INTER_AREA)
+        v = v.copy(); v[1160:] = cv2.GaussianBlur(cv2.resize(v[1160:], (64, 14), interpolation=cv2.INTER_AREA), (0, 0), 1).repeat(64, 1).repeat(64, 0)[:888]; save('sky-' + key, v, 92)
+
 RETOUCH = json.loads(open(os.path.join(os.path.dirname(__file__), 'camp_retouch.json')).read())
 
 def ground():
-    def pack(name, out, tint, sat=1., gain=1., size=1024):
+    def pack(name, out, tint, sat=1., gain=1., size=2048):
         d, n, h, ao = rd(name + '_d.jpg'), rd(name + '_n.jpg'), rd(name + '_h.jpg'), rd(name + '_a.jpg')
         h = h if h.ndim == 2 else h[..., 0]; ao = ao if ao.ndim == 2 else ao[..., 0]
         g = d.mean(2, keepdims=True); d = (g + (d - g) * sat) * np.array(tint) * gain * (.45 + .55 * ao[..., None])
         h = (h - np.percentile(h, 1)) / (np.percentile(h, 99) - np.percentile(h, 1))
         n = np.dstack([n[..., 0], n[..., 1], np.clip(h, 0, 1)])
-        if size != 1024: d, n = [cv2.resize(v.astype('float32'), (size, size), interpolation=cv2.INTER_AREA) for v in (d, n)]
-        save(out, d, 84); save(out + '-n', n, 86)
+        if size != d.shape[0]: d, n = [cv2.resize(v.astype('float32'), (size, size), interpolation=cv2.INTER_AREA) for v in (d, n)]
+        save(out, d, 74); save(out + '-n', n, 50)
     pack('forrest_ground_01', 'turf', (1.12, .95, .72), .7, 1.0)
     pack('grass_path_2', 'soil', (1.06, .97, .84), .9, 1.05)
     pack('ganges_river_pebbles', 'pebbles', (1.03, 1, .94), .9, 1.05)
-    pack('bark_willow_02', 'bark', (1.04, .99, .92), .85, 1.05)
+    pack('bark_willow_02', 'bark', (1.04, .99, .92), .85, 1.05, 1536)
     pack('leafy_grass', 'green', (.95, 1.02, .8), .9, .95); pack('forest_leaves_03', 'litter', (1.12, 1, .86), 1, 1.35); pack('forest_leaves_02', 'moss', (.86, .98, .82), .8, .8)
     pack('aerial_grass_rock', 'tundra', (.98, .97, .95), .62, .8); pack('coast_sand_01', 'sand', (1.12, 1.06, .96), .9, 1.25); pack('gravelly_sand', 'desert', (1.1, 1.02, .92), .9, 1.1)
     pack('red_dirt_mud_01', 'reddirt', (1.02, 1, .95), .85, 1.05); pack('snow_02', 'snow', (1, 1, 1), .5, 1.12)
-    pack('riet_01', 'thatch', (1.18, 1.02, .76), 1, 1.2, 768); pack('weathered_planks', 'planks', (1.05, 1, .95), .55, 1.25, 768); pack('wood_trunk_wall', 'logs', (1.05, 1, .92), .8, 1.5, 768)
-    pack('sandstone_cracks', 'clay', (1, .98, .94), .75, .95, 768); pack('stacked_stone_wall', 'stones', (1.15, 1.12, 1.05), .6, 1.7, 768); pack('rock_face_03', 'cliff', (1.1, 1.02, .92), .9, 1.2, 1024)
-    pack('leather_white', 'skin', (1.04, 1.0, .98), .8, 1, 768)
-    pack('palm_tree_bark', 'birch', (1.1, 1.02, .9), 1, 1, 768); pack('pine_bark', 'slab', (.95, 1, 1.02), .6, .95, 768)
+    pack('riet_01', 'thatch', (1.18, 1.02, .76), 1, 1.2, 1536); pack('weathered_planks', 'planks', (1.05, 1, .95), .55, 1.25, 1536)
+    pack('sandstone_cracks', 'clay', (1, .98, .94), .75, .95, 1536); pack('stacked_stone_wall', 'stones', (1.15, 1.12, 1.05), .6, 1.7, 1536); pack('rock_face_03', 'cliff', (1.1, 1.02, .92), .9, 1.2)
+    pack('leather_white', 'skin', (1.04, 1.0, .98), .8, 1, 1536)
+    pack('palm_tree_bark', 'birch', (1.1, 1.02, .9), 1, 1, 1536); pack('pine_bark', 'slab', (.95, 1, 1.02), .6, .95, 1536)
 
 def paste(dst, src, cx, cy, ang, sc):
     """dst, src: RGBA premultiplikované"""

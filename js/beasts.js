@@ -30,7 +30,35 @@ export const KIND = {
 /* pružina: hodnota dojíždí k cíli se setrvačností, nikdy neskočí */
 class Spring { constructor(v = 0, k = 4) { this.v = this.to = v; this.d = 0; this.k = k; } go(dt, k = this.k) { const a = k * k * (this.to - this.v) - 2 * k * this.d; this.d += a * dt; this.v += this.d * dt; return this.v; } }
 
-export function parse(bin, info) {
+/* Oči: [barva duhovky, tvar zorničky (1 = vodorovná štěrbina kopytníků, 0 = kulatá), poloměr koule v metrech, světlý kroužek srsti kolem oka].
+   Oční koule se posune tak, aby z hlavy vyčnívala jen její vyklenutá část, a každý její bod dostane vlastní směr (osa k nosu, vzhůru a ven).
+   Podle něj shader kreslí víčka do tvaru mandle, řasy, duhovku, zorničku a vlhký okraj. Srst se u oka zkrátí. */
+const EYES = {
+  elk: [[92, 58, 34], 1, .0235, .25], whitetail: [[84, 52, 32], 1, .0195, .55], muledeer: [[88, 55, 33], 1, .021, .45], caribou: [[86, 58, 38], 1, .021, .15], pronghorn: [[66, 42, 29], 1, .023, .2],
+  bison: [[84, 52, 30], 1, .023, 0], brownbear: [[92, 56, 30], 0, .0155, 0], blackbear: [[88, 54, 30], 0, .0145, 0], wolf: [[196, 142, 62], 0, .0145, .35], coyote: [[204, 150, 66], 0, .0130, .3],
+};
+function openEyes(g, l, info, name) {
+  const [iris, slit, size, pale] = EYES[name] ?? EYES.elk, P = g.attributes.position, H = g.attributes.hair, C = g.attributes.coat, N = g.attributes.normal, S = g.attributes.shade, eye = (i) => C.getW(i) > .6;
+  const nose = info.tips.head, tip = V((nose[0] - l.c[0]) / l.s, (nose[1] - l.c[1]) / l.s, (nose[2] - l.c[2]) / l.s);
+  for (const side of [-1, 1]) {
+    let a = V(1e9, 1e9, 1e9), b = V(-1e9, -1e9, -1e9), n = 0; const p = V(), q = V(), at = (i) => p.set(P.getX(i), P.getY(i), P.getZ(i)); for (let i = 0; i < l.n; i++) if (eye(i) && (P.getX(i) * l.s + l.c[0]) * side > 0) { at(i); a.min(p); b.max(p); n++; }
+    if (!n) continue; const c = a.clone().add(b).multiplyScalar(.5), r = (b.x - a.x) / 2, R = size / (l.s * info.scale), out = V(), skin = []; for (let i = 0; i < l.n; i++) if (C.getW(i) < .08 && at(i).distanceTo(c) < max(r, R) * 3.2) { q.set(N.getX(i), N.getY(i), N.getZ(i)); if (q.x * side < .1) continue; out.add(q); skin.push(p.clone()); }
+    if (!skin.length) continue; out.normalize(); let top = 0, w = 0; for (const v of skin) { const d = v.clone().sub(c), up = d.dot(out), flat = d.addScaledVector(out, -up).length(), k = exp(-((flat / R) ** 2) * .7); top += up * k; w += k; } top /= w;
+    const m = c.clone().addScaledVector(out, top - R * .50), fore = tip.clone().sub(m).normalize().add(V(0, name === 'bison' ? .55 : 0, name === 'bison' ? 1.6 : .5)); fore.addScaledVector(out, -fore.dot(out)).normalize(); const up = out.clone().cross(fore).multiplyScalar(-side); if (up.y < 0) up.negate();
+    for (let i = 0; i < l.n; i++) {
+      if (eye(i)) {
+        if ((P.getX(i) * l.s + l.c[0]) * side < 0) continue; const d = at(i).sub(c).normalize().clone(); p.multiplyScalar(R).add(m); P.setXYZ(i, p.x, p.y, p.z); N.setXYZ(i, d.x, d.y, d.z);
+        H.setXYZW(i, d.dot(fore), d.dot(up), d.dot(out), 0); C.setXYZW(i, iris[0] / 255, iris[1] / 255, iris[2] / 255, 1); S.setX(i, slit);
+      } else if (C.getW(i) < .08) {
+        const e = at(i).distanceTo(m) / R; if (e > 6) continue; H.setW(i, min(H.getW(i) * smooth(.9, 4, e), max(0, e - 1.02) * size * .42 / (info.fur * info.scale)));
+        { const d = p.clone().sub(m), h = d.dot(out), f = d.clone().addScaledVector(out, -h).length(), lim = R * mix(.10, .52, smooth(.72, 1.12, f / R)); if (h > lim && h < R * 2 && f < R * 1.12) { p.addScaledVector(out, lim - h); P.setXYZ(i, p.x, p.y, p.z); } }      // důlek, ať kůže nikdy nepřekryje oko
+        const k = mix(.56, 1, smooth(1, 1.7, e)), y = pale * smooth(1.35, 1.8, e) * (1 - smooth(2.2, 3.4, e)), v = [C.getX(i), C.getY(i), C.getZ(i)]; C.setXYZ(i, ...v.map((x, j) => mix(x * k, [.80, .74, .64][j], y)));
+      }
+    }
+  }
+}
+
+export function parse(bin, info, name) {
   let o = 0; const u8 = new Uint8Array(bin);
   return info.lods.map((l) => {
     const g = new T.BufferGeometry();
@@ -39,6 +67,7 @@ export function parse(bin, info) {
       g.setAttribute(name, new T.BufferAttribute(new Type(out.buffer), size, norm));
     }
     { const a = new Uint8Array(l.n * 4); for (let i = 0; i < l.n; i++) a[i * 4] = u8[o + i * 28 + 6]; g.setAttribute('shade', new T.BufferAttribute(a, 4, true)); }
+    if (name) openEyes(g, l, info, name);
     o += l.n * 28; if (l.uv) { g.setAttribute('uv', new T.BufferAttribute(new Uint16Array(bin.slice(o, o + l.n * 4)), 2, true)); o += l.n * 4; }
     g.setIndex(new T.BufferAttribute(new Uint16Array(bin.slice(o, o + l.t * 2)), 1)); o += l.t * 2; if (l.t % 2) o += 2; g.userData = l; return g;
   });
@@ -62,31 +91,46 @@ export const FUR = (n = DATA) => ({
   pars: `float fSt=.5,fLen=0.;varying vec3 vR,vH,vM,vT;varying vec4 vC,vP;varying vec3 vF;varying float vLid;varying vec3 vTint;
     float fh(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
     float fn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(fh(i),fh(i+vec3(1,0,0)),f.x),mix(fh(i+vec3(0,1,0)),fh(i+vec3(1,1,0)),f.x),f.y),mix(mix(fh(i+vec3(0,0,1)),fh(i+vec3(1,0,1)),f.x),mix(fh(i+vec3(0,1,1)),fh(i+1.),f.x),f.y),f.z);}`,
-  color: `float hs=vF.x,wet_=0.,eye_=0.;if(hs>0.&&vF.y<.03)discard;float ds=length(vW-cameraPosition),fine=smoothstep(26.,7.,ds);
+  color: `float hs=vF.x,wet_=0.,eye_=0.;if(hs>0.&&vF.y<.03)discard;float ds=length(vW-cameraPosition),fine=smoothstep(.022,.0055,length(fwidth(vR)));
     vec3 k_=pow(vC.rgb,vec3(2.2));
     #ifdef USE_MAP
     if(vC.a<.08)k_=diffuseColor.rgb;
     #endif
     if(vC.a<.08){float px=max(length(fwidth(vR)),1e-5);vec3 H=vH/max(length(vH),.05);fLen=min(1.,vF.y*4.+.25);float shag=smoothstep(.02,.10,vF.y*vP.x);hs=clamp(hs+(fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))))-.5)*.06*step(.001,hs),0.,1.);
-      float L=log2(clamp(.60/px,14.,420.)),l0=floor(L),w1=smoothstep(.15,.85,L-l0),f0=exp2(l0),a0=0.,a1=0.;
+      float L=log2(clamp(.74/px,14.,520.)),l0=floor(L),w1=smoothstep(.15,.85,L-l0),f0=exp2(l0),a0=0.,a1=0.;
       for(int i=0;i<4;i++){float o=float(i)-1.5;a0+=fn((vR+H*o*1.5/f0)*f0+3.);if(w1>.01)a1+=fn((vR+H*o*.75/f0)*f0*2.+3.);}
       float s3=.5*(fn((vR+H*.012)*38.+3.)+fn((vR-H*.012)*38.+3.)),s4=fn(vR*8.+11.),st=clamp((mix(a0,a1,w1)*.25-.5)*2.3+.5,0.,1.);
-      if(hs>0.){float cut=hs*hs*.80+.10,w=mix(.20,.09,fine);diffuseColor.a=smoothstep(cut-w,cut+w,st*.88+mix(.08,.24,shag)*s3+.04);if(diffuseColor.a<.10)discard;}
+      if(hs>0.){float cut=hs*hs*.80+.10,w=mix(.15,.045,fine);diffuseColor.a=smoothstep(cut-w,cut+w,st*.88+mix(.08,.24,shag)*s3+.04);if(diffuseColor.a<.10)discard;}
       fSt=st;float tuft=.62*s3+.38*s4;k_=mix(vec3(dot(k_,vec3(.3,.6,.1))),k_,.86);
       if(vP.y!=0.){float fr=smoothstep(vP.y-.10,vP.z-.02,vM.z+.10*(s4-.5)),up=smoothstep(vP.w-.34,vP.w-.02,vM.y+.12*(s4-.5)),hd=smoothstep(vP.z+.16,vP.z+.34,vM.z);
         k_=mix(vec3(.060,.035,.021),mix(vec3(.024,.015,.011),vec3(.112,.067,.035),up*(1.-hd)),fr)*mix(1.,.45+1.1*tuft,.35+.65*fr);}
-      float tone=mix(.52,1.10,pow(hs,.8))*mix(.55,1.42,st)*mix(mix(.92,1.06,tuft),mix(.76,1.20,tuft),shag);k_=mix(k_,mix(vec3(dot(k_,vec3(.3,.6,.1))),k_,mix(1.25,.80,st*hs)),fLen);k_*=mix(1.,tone,fLen)*vTint;}
-    else if(vC.a>.6){float h=(vC.a*3.-2.);eye_=step(h,vLid);k_=mix(vec3(.16,.115,.08),k_,eye_);wet_=eye_;}
+      float tone=mix(.52,1.10,pow(hs,.8))*mix(.46,1.50,st)*mix(mix(.92,1.06,tuft),mix(.76,1.20,tuft),shag);k_=mix(k_,mix(vec3(dot(k_,vec3(.3,.6,.1))),k_,mix(1.25,.80,st*hs)),fLen);k_*=mix(1.,tone,fLen)*vTint;}
+    else if(vC.a>.6){vec3 e_=normalize(vH+vec3(0.,0.,1e-5));float px=max(length(fwidth(e_)),.004),x=e_.x-.03,w2=1.-x*x/.66,wu=max(w2,0.),shut=1.-vLid;
+      float hi=mix(.60*pow(wu,.62)+.05*x,-.20*wu,shut),lo=-.44*pow(wu,.85)-.06*x,in_=min(hi-e_.y,e_.y-lo);eye_=smoothstep(-px,px,in_)*smoothstep(-px,px,e_.z-.05);
+      vec2 c_=e_.xy-vec2(.02,.04);float d_=length(c_),R_=.60,an=atan(c_.y,c_.x);
+      float ray=fn(vec3(cos(an)*9.,sin(an)*9.,d_*3.))*.6+fn(vec3(cos(an)*23.,sin(an)*23.,d_*5.))*.4;
+      vec3 ir=k_*mix(.55,1.55,ray)*mix(1.05,.42,smoothstep(.15,R_,d_))*mix(.62,.30,vF.z);ir*=mix(1.,.16,smoothstep(R_-.13,R_-.01,d_));
+      float pu=mix(length(c_)/.185,length(c_*vec2(1./.33,1./.145)),vF.z);pu=smoothstep(1.+px*4.,1.-px*4.-.06,pu);ir=mix(ir,vec3(.004,.005,.009),pu*.97);
+      vec3 wh=mix(mix(vec3(.105,.080,.066),vec3(.060,.040,.032),vF.z),vec3(.050,.026,.021),smoothstep(.62,.80,abs(e_.x)));vec3 ball=mix(ir,wh,smoothstep(R_-px,R_+px+.02,d_));
+      ball*=mix(.30,1.,smoothstep(.0,.30,hi-e_.y))*mix(.55,1.,smoothstep(0.,.10,e_.y-lo));
+      float lash=smoothstep(.30,.0,hi-e_.y)*smoothstep(.45,.75,fn(vec3(e_.x*34.+e_.y*10.,2.,7.)))*.75;ball*=1.-lash;
+      float rim_=smoothstep(.16,.0,-in_);vec3 lid_=mix(vec3(.050,.034,.026),vec3(.016,.012,.011),rim_)*(.75+.5*fn(vH*17.));
+      k_=mix(lid_,ball,eye_);k_=mix(k_,vec3(.034,.024,.020),smoothstep(.42,.08,e_.z)*(1.-eye_));wet_=mix(.05+.40*rim_*rim_,1.,eye_);}
     else wet_=vC.a>.25?.5:.12;
-    diffuseColor.rgb=k_*mix(1.,vF.z,.92);`,
-  rough: 'roughnessFactor=mix(.88,.06,wet_);',
-  normal: `if(vC.a<.08){vec3 px_=dFdx(-vViewPosition),py_=dFdy(-vViewPosition);vec2 dh=vec2(dFdx(fSt),dFdy(fSt))*fLen*.34;vec3 X_=normalize(px_),Y_=normalize(py_),r1=cross(Y_,normal),r2=cross(normal,X_);float dt=dot(X_,r1);normal=normalize(abs(dt)*normal-sign(dt)*(dh.x*r1+dh.y*r2));}`,
+    diffuseColor.rgb=k_*(vC.a>.6?1.:mix(1.,vF.z,.92));`,
+  rough: 'roughnessFactor=mix(.88,.42,wet_);',
+  normal: `if(vC.a<.08){vec3 px_=dFdx(-vViewPosition)+vec3(1e-7,0.,0.),py_=dFdy(-vViewPosition)+vec3(0.,1e-7,0.);vec2 dh=vec2(dFdx(fSt),dFdy(fSt))*fLen*.34;vec3 X_=normalize(px_),Y_=normalize(py_),r1=cross(Y_,normal),r2=cross(normal,X_);float dt=dot(X_,r1);vec3 nn=abs(dt)*normal-sign(dt)*(dh.x*r1+dh.y*r2);float nl=dot(nn,nn);if(nl>1e-12&&nl<1e12)normal=nn/sqrt(nl);}`,
   rim: `{
     #if NUM_DIR_LIGHTS>0
-    vec3 t_=normalize(vT+normal*(fSt-.5)*.8),v_=normalize(vViewPosition),l_=directionalLights[0].direction,h_=normalize(l_+v_);float th=dot(t_,h_),sp=sqrt(max(1.-th*th,0.)),lit_=smoothstep(-.15,.5,dot(normal,l_));
+    vec3 t_=normalize(vT+normal*(fSt-.5)*.8+vec3(1e-5)),v_=normalize(vViewPosition),l_=directionalLights[0].direction,h_=normalize(l_+v_);float th=dot(t_,h_),sp=sqrt(max(1.-th*th,0.)),lit_=smoothstep(-.15,.5,dot(normal,l_));
     outgoingLight+=(1.-wet_)*fLen*lit_*directLight.color*(pow(sp,60.)*.10*mix(.2,1.8,fSt)+pow(sp,10.)*.030*mix(.4,1.5,fSt))*diffuseColor.rgb;
     #endif
-    }{float nv=max(dot(normal,normalize(vViewPosition)),0.);outgoingLight*=1.+(1.-wet_)*(.42*pow(1.-nv,3.)-.08);}`,
+    }{float nv=clamp(dot(normal,normalize(vViewPosition)),0.,1.);outgoingLight*=1.+(1.-wet_)*(.42*pow(1.-nv,3.)-.08);
+    if(vC.a>.6&&eye_>.02){vec3 q_=reflect(-normalize(vViewPosition),normal),u_=inverseTransformDirection(q_,viewMatrix);vec3 sk_=skyAt(normalize(vec3(u_.x,abs(u_.y)+.02,u_.z)));sk_=mix(vec3(dot(sk_,vec3(.3,.6,.1))),sk_,.45);outgoingLight+=eye_*sk_*(smoothstep(.30,.42,u_.y)*(1.-smoothstep(.62,.80,u_.y))*smoothstep(.95,.55,abs(vH.x-.25)*2.4)*.30+.012);
+      #if NUM_DIR_LIGHTS>0
+      outgoingLight+=directionalLights[0].color*pow(max(dot(q_,directionalLights[0].direction),0.),160.)*.9*eye_;
+      #endif
+    }}`,
 });
 
 export class Beast {
@@ -212,7 +256,7 @@ export class Beast {
 
   /* podle vzdálenosti: počet vrstev srsti a hrubost sítě, mimo záběr nic */
   show(eye, shells) {
-    const d = hypot(this.x - eye.x, this.z - eye.z), near = d * (this.world.camera?.fov ?? 50) / 50, i = near < 36 ? 0 : 1, D = this.D; this.far = d; this.shells = near < 14 ? shells : near < 26 ? max(7, shells - 6) : near < 46 ? 7 : 4;
+    const d = hypot(this.x - eye.x, this.z - eye.z), near = d * (this.world.camera?.fov ?? 50) / 50, i = near < 36 ? 0 : 1, D = this.D; this.far = d; this.shells = near < 18 ? shells : near < 32 ? max(8, shells - 5) : near < 60 ? 9 : 5;
     this.meshes.forEach((m, k) => { m.visible = k === i; if (k !== i) return; m.boundingSphere.center.copy(this.p[2]).lerp(this.p[0], .4); m.boundingSphere.radius = this.s * 1.15; const l = m.geometry.userData; D[4] = l.s; D[5] = this.fur; D[6] = this.fur * 1.25 / l.s; D[7] = this.s / (this.info.clump ?? 1); D[8] = l.c[0]; D[9] = l.c[1]; D[10] = l.c[2]; D[11] = (shells - 1) / (this.shells - 1); }); this.mesh = this.meshes[i];
   }
   remove() { for (const m of this.meshes) { this.world.scene.remove(m); m.skeleton.dispose(); } }

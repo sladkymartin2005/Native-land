@@ -1,10 +1,11 @@
 """Z fotografií oblohy odstraní kopce a stromy u obzoru; hory tam dodává scripts/horizon/bake.py.
-   python scripts/horizon/clean_sky.py <složka výstupu>   (čte pan-*.webp a sky-*.webp z media/camera, spouštět jen na původních snímcích)"""
+   python scripts/horizon/clean_sky.py <složka původních pan-*.webp a sky-*.webp> <složka výstupu> [krajina …]
+   Původní snímky vyrábí scripts/build_camp.py (panorama a dome); hotové už znovu nečistit."""
 import sys, os
 import numpy as np
 from PIL import Image
 from scipy.ndimage import gaussian_filter, gaussian_filter1d
-CAM = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../media/camera/')
+CAM = sys.argv[1] + '/'
 CUT = {                                                                          # po obvodu (0–1): výška ve stupních, pod kterou se obloha dopočítá
     'plains': '0 5.5 .2 5 .27 8.5 .36 10.5 .43 12.5 .5 10.5 .56 8.2 .6 6.9 .65 7.5 .7 10 .72 11.5 .77 11.5 .81 9 .88 6.5 1 5.5', 'forest': '.6 14 .625 13.5 .65 10 .75 6 .81 6.2 .84 10 .87 13.8 .94 12.5 .97 11 1 11',
     'desert': '0 12 .06 12.5 .12 10 .17 16 .205 22.5 .24 16 .28 11 .33 6 .36 5 .45 6 .5 12 .56 15.5 .59 18 .63 15.5 .68 11 .73 10.5 .78 7 .83 9 .9 13.5 .96 15 1 12',
@@ -23,6 +24,6 @@ def clean(k, dst):
     d = np.asarray(Image.open(f'{CAM}sky-{k}.webp').convert('RGB'), 'f4') / 255; h, w = d.shape[:2]; el = (.5 - (np.arange(h) + .5) / h) * 180; small = np.asarray(Image.fromarray((np.clip(out, 0, 1) * 255).astype('u1')).resize((w, H)), 'f4') / 255
     band = small[np.clip(((30 - el) / 34 * H).astype(int), 0, H - 1)]; a = np.clip((el + 4) / 1, 0, 1) * np.clip((29.5 - el) / 3, 0, 1); d2 = d * (1 - a)[:, None, None] + band * a[:, None, None]
     if k == 'forest': X = np.arange(w) / w; src = ((.6 + abs((X - .1) % 1 - .5) * .74) * w).astype(int) % w; v = (np.clip((66 - el) / 16, 0, 1) * (el > 26))[:, None, None]; d2 = d * (1 - v) + d[:, src] * v; d2 = d2 * (1 - a)[:, None, None] + band * a[:, None, None]
-    for n, i, q in ((f'pan-{k}', out, 84), (f'sky-{k}', d2, 86)): f = f'{dst}/{n}.webp'; Image.fromarray((np.clip(i, 0, 1) * 255 + .5).astype('u1')).save(f, quality=q, method=5); print(f, os.path.getsize(f) // 1000, 'kB')
+    for n, i, q in ((f'pan-{k}', out, 93), (f'sky-{k}', d2, 90)): f = f'{dst}/{n}.webp'; Image.fromarray((np.clip(i, 0, 1) * 255 + .5).astype('u1')).save(f, quality=q, method=5); print(f, os.path.getsize(f) // 1000, 'kB')
 if __name__ == '__main__':
-    for k in sys.argv[2:] or CUT: clean(k, sys.argv[1])
+    for k in sys.argv[3:] or CUT: clean(k, sys.argv[2])

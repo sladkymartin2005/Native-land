@@ -1,7 +1,7 @@
 /* Okno „Rekonstrukce osady“: pohled do krajiny, ovládání a uložení snímku. Scénu kreslí js/camp.js. Osady jsou tiché (přání majitele). */
 import { L, calm, V, esc } from 'nl/core';
 import { TextureLoader } from '../vendor/three/three.js';
-import { createCamp, compose } from 'nl/camp';
+import { createCamp, compose, TIMES } from 'nl/camp';
 import { NAME } from 'nl/fauna';
 
 const file = (n) => 'media/camera/' + n + '?v=' + V;
@@ -9,10 +9,19 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 const svg = (p) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">' + p + '</svg>';
 
+/* denní doby; volba platí, dokud je aplikace otevřená, nikam se neukládá */
+const DAY = {
+  dawn: [['Ráno', 'Morning'], '<path d="M3 18h18M7.5 18a4.5 4.5 0 0 1 9 0M12 3v6m-3-3 3-3 3 3M4.5 11.5l1.6 1.3M19.5 11.5l-1.6 1.3"/>', ['Východ slunce', 'Sunrise']],
+  day: [['Odpoledne', 'Afternoon'], '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7"/>', ['Odpoledne', 'Afternoon']],
+  dusk: [['Západ', 'Sunset'], '<path d="M3 18h18M7.5 18a4.5 4.5 0 0 1 9 0M12 3v6m-3-3 3 3 3-3M4.5 11.5l1.6 1.3M19.5 11.5l-1.6 1.3"/>', ['Západ slunce', 'Sunset']],
+  night: [['Noc', 'Night'], '<path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/>', ['Noc', 'Night']],
+};
+let time = 'day';
+
 export async function visit(id) {
   const root = document.createElement('dialog');
   root.className = 'lookout';
-  let finish, camp, scene, frame, closed = false;
+  let finish, camp, scene, frame, closed = false, all, turn = 0;
   const done = new Promise((r) => { finish = r; }), control = new AbortController();
   const listen = (target, type, fn) => target.addEventListener(type, fn, { signal: control.signal, capture: type === 'keydown' });
   const label = (a, b) => esc(L([a, b]));
@@ -22,10 +31,11 @@ export async function visit(id) {
   ${button('save', label('Uložit snímek', 'Save view'), svg('<path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/>'))}
   ${button('zoom', label('Přiblížení', 'Zoom'), '+')}
   ${button('exit', label('Zavřít', 'Close'), '×')}</div>
+  <div class="look-times" role="group" aria-label="${label('Denní doba', 'Time of day')}">${TIMES.map((t) => `<button type="button" data-time="${t}" aria-pressed="${t === time}" aria-label="${esc(L(DAY[t][2]))}" title="${esc(L(DAY[t][2]))}">${svg(DAY[t][1])}<span>${esc(L(DAY[t][0]))}</span></button>`).join('')}</div>
   <footer><small>${label('Načítám krajinu…', 'Loading landscape…')}</small></footer>`;
   root.style.backgroundImage = `url(${file(id + '.webp')})`;                          // než se scéna načte, je vidět její snímek
   document.body.append(root); root.showModal(); root.tabIndex = -1; root.focus();
-  const canvas = root.querySelector('canvas'), foot = root.querySelector('footer');
+  let canvas = root.querySelector('canvas'); const foot = root.querySelector('footer');
   function close() {
     if (closed) return;
     closed = true; control.abort(); cancelAnimationFrame(frame);
@@ -33,8 +43,8 @@ export async function visit(id) {
     root.close(); root.remove(); finish();
   }
   const small = Math.min(screen.width, screen.height) < 700 || matchMedia('(pointer:coarse)').matches;
-  let yaw = 0, pitch = -.045, az = 0, el = pitch, zoom = false, drag, quality = Math.min(devicePixelRatio, small ? 1.35 : 1.5), prev = 0, frames = 0, total = 0, aspect = 1, fov = 48;
-  const reduce = calm(), wide = () => (aspect < 1 ? 62 : 46) * (zoom ? .36 : 1);
+  let yaw = 0, pitch = -.045, az = 0, el = pitch, zoom = 1, drag, pinch = 0, peak = Math.min(devicePixelRatio, 3), quality = Math.min(peak, 2), lean = false, easy = 0, prev = 0, frames = 0, total = 0, aspect = 1, fov = 48;
+  const reduce = calm(), wide = () => 2 * Math.atan(Math.tan((aspect < 1 ? 62 : 46) * Math.PI / 360) / zoom) * 180 / Math.PI;
   function resize() {
     aspect = root.clientWidth / root.clientHeight; fov = wide();
     camp?.size(root.clientWidth, root.clientHeight, quality);
@@ -45,7 +55,8 @@ export async function visit(id) {
     total += dt; frames++;
     // když přístroj nestíhá, ubere se nejdřív na rozlišení, potom na odrazu a vzdálené trávě; plynulost má přednost
     if (frames >= 40) {
-      if (total > 40 / (small ? 31 : 45)) { if (quality > .95) quality *= .86; else if (!camp.lighten() && quality > .6) quality *= .88; resize(); }
+      if (total > 40 / (small ? 31 : 45)) { peak = quality * .9; if (quality > .95) quality *= .86; else if (!camp.lighten() && quality > .6) quality *= .88; easy = 0; resize(); }
+      else if (total < 40 / 56 && quality < peak - .01 && ++easy > 1) { quality = Math.min(peak, quality * 1.15); easy = 0; resize(); }          // když přístroj stíhá s rezervou, obraz se zostří až na plné rozlišení displeje
       total = frames = 0;
     }
     const f = reduce ? 1 : 1 - Math.exp(-dt * 13);
@@ -59,65 +70,93 @@ export async function visit(id) {
     if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); close(); return; }
     if (!e.key.startsWith('Arrow')) return;
     e.preventDefault(); e.stopPropagation();
-    az += { ArrowRight: .16, ArrowLeft: -.16 }[e.key] || 0;
-    el = clamp(el + ({ ArrowUp: .1, ArrowDown: -.1 }[e.key] || 0), -.9, 1.2);
+    const s = 1 / zoom; az += ({ ArrowRight: .16, ArrowLeft: -.16 }[e.key] || 0) * s;
+    el = clamp(el + ({ ArrowUp: .1, ArrowDown: -.1 }[e.key] || 0) * s, -.9, 1.2);
   });
-  listen(canvas, 'pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); drag = [e.clientX, e.clientY, az, el]; });
-  listen(canvas, 'lostpointercapture', () => { drag = null; });
-  listen(canvas, 'pointermove', (e) => {
-    if (!drag) return;
-    const k = fov * .018 / root.clientHeight;
-    az = drag[2] + (drag[0] - e.clientX) * k; el = clamp(drag[3] + (e.clientY - drag[1]) * k, -.9, 1.2);
-  });
+  /* přiblížení jako dalekohled: tlačítkem ve dvou stupních, dvěma prsty nebo kolečkem plynule */
+  function magnify(z) { zoom = clamp(z, 1, 6.5); fov = wide(); root.querySelector('[data-cam=zoom]').textContent = zoom < 5.5 ? '+' : '−'; }
+  const touch = new Map();
+  function hands() {
+    touch.clear(); const gap = () => { const [a, b] = [...touch.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
+    listen(canvas, 'wheel', (e) => { e.preventDefault(); magnify(zoom * Math.exp(-clamp(e.deltaY, -60, 60) * .006)); });
+    listen(canvas, 'pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); touch.set(e.pointerId, [e.clientX, e.clientY]); drag = touch.size === 1 ? [e.clientX, e.clientY, az, el] : null; if (touch.size === 2) pinch = gap() / zoom; });
+    listen(canvas, 'lostpointercapture', (e) => { touch.delete(e.pointerId); drag = null; });
+    listen(canvas, 'pointermove', (e) => {
+      if (touch.has(e.pointerId)) touch.set(e.pointerId, [e.clientX, e.clientY]); if (touch.size === 2) return magnify(gap() / pinch);
+      if (!drag) return;
+      const k = fov * .018 / root.clientHeight;
+      az = drag[2] + (drag[0] - e.clientX) * k; el = clamp(drag[3] + (e.clientY - drag[1]) * k, -.9, 1.2);
+    });
+    const mine = canvas; listen(canvas, 'webglcontextlost', () => { if (mine === canvas && !root.classList.contains('turning')) fallback('webglcontextlost'); });
+  }
+  hands();
   function save() {
     if (!camp) return;
-    camp.render(0, yaw, pitch, fov, aspect);
+    camp.size(root.clientWidth, root.clientHeight, Math.max(quality, Math.min(2, 2600 / root.clientWidth))); camp.render(0, yaw, pitch, fov, aspect);              // snímek vždy v plném rozlišení
     const shot = document.createElement('canvas'); shot.width = canvas.width; shot.height = canvas.height;
-    const ctx = shot.getContext('2d'), line = L(['Rekonstrukce', 'Reconstruction']) + ': ' + L(scene.title) + ', ' + L(scene.place); let size = clamp(shot.height / 26, 12, 40);
+    const ctx = shot.getContext('2d'), line = L(['Rekonstrukce', 'Reconstruction']) + ': ' + L(scene.title) + ', ' + L(scene.place) + (time === 'day' ? '' : ' · ' + L(DAY[time][2]).toLowerCase()); let size = clamp(shot.height / 26, 12, 40);
     ctx.font = 'bold ' + size + 'px sans-serif'; size *= Math.min(1, (shot.width - size * 2) / ctx.measureText(line).width);
-    ctx.drawImage(canvas, 0, 0); ctx.fillStyle = 'rgba(12,36,32,.84)'; ctx.fillRect(0, shot.height - size * 2.35, shot.width, size * 2.35);
+    ctx.drawImage(canvas, 0, 0); resize(); camp.render(0, yaw, pitch, fov, aspect); ctx.fillStyle = 'rgba(12,36,32,.84)'; ctx.fillRect(0, shot.height - size * 2.35, shot.width, size * 2.35);
     ctx.font = 'bold ' + size + 'px sans-serif'; ctx.fillStyle = '#ffe2a0'; ctx.fillText(line, size, shot.height - size * .83);
     shot.toBlob((blob) => {
       if (!blob || closed) return;
-      const a = document.createElement('a'); a.download = 'Native-Land-' + id + '.jpg'; a.href = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.download = 'Native-Land-' + id + (time === 'day' ? '' : '-' + time) + '.jpg'; a.href = URL.createObjectURL(blob);
       a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 30000);
     }, 'image/jpeg', .94);
   }
   listen(root, 'click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
-    ({ exit: close, save, zoom() { zoom = !zoom; b.textContent = zoom ? '−' : '+'; fov = wide(); } })[b.dataset.cam]?.();
+    if (b.dataset.time) return change(b.dataset.time);
+    ({ exit: close, save, zoom() { magnify(zoom < 2.4 ? 3 : zoom < 5.5 ? 6.5 : 1); } })[b.dataset.cam]?.();
   });
   listen(document, 'visibilitychange', () => {
     cancelAnimationFrame(frame);
     if (!document.hidden && camp) { prev = performance.now(); frame = requestAnimationFrame(tick); }
   });
+  const get = (u) => fetch(u, { signal: control.signal }).then((r) => { if (!r.ok) throw Error(u); return r; });
   async function load() {
-    const get = (u) => fetch(u, { signal: control.signal }).then((r) => { if (!r.ok) throw Error(u); return r; });
-    const all = await (await get('data/scenes.json?v=' + V)).json(); if (!all.camps[id]) return close();
-    scene = compose(all, id);
-    yaw = az = scene.yaw ?? 0;
-    foot.innerHTML = `<h2>${esc(L(scene.title))}</h2><b>${esc(L(scene.place))}</b><p>${esc(L(scene.note))} <small>${label('Hory, příroda a rozmístění domů jsou umělecký odhad.', 'The mountains, nature and layout of homes are an artistic estimate.')}</small></p>`;
+    all = await (await get('data/scenes.json?v=' + V)).json(); if (!all.camps[id]) return close();
+    scene = compose(all, id, time); yaw = az = scene.yaw ?? 0; await build();
+  }
+  async function build() {
+    const mine = turn; scene = compose(all, id, time);
+    const extra = time === 'night' ? label('Hvězdy a Mléčná dráha jsou skutečné a natočené podle zeměpisné šířky tohoto místa.', 'The stars and the Milky Way are real and tilted for the latitude of this place.') + ' ' : '';
+    foot.innerHTML = `<h2>${esc(L(scene.title))}</h2><b>${esc(L(scene.place))}</b><p>${esc(L(scene.note))}${scene.flag ? ' ' + esc(L(scene.flag.note)) : ''} <small>${extra}${label('Hory, příroda a rozmístění domů jsou umělecký odhad.', 'The mountains, nature and layout of homes are an artistic estimate.')}</small></p>`;
     const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
     if (!gl) throw Error('WebGL');
-    const loader = new TextureLoader(), made = await createCamp({ canvas, gl, scene, small, still: reduce, load: {
+    const loader = new TextureLoader(), made = await createCamp({ canvas, gl, scene, small, lean, still: reduce, load: {
       texture: (n) => loader.loadAsync(file(n)), json: (n) => get(file(n)).then((r) => r.json()), bytes: (n) => get(file(n)).then((r) => r.arrayBuffer()),
     } });
-    if (closed) { made.dispose(); return; }
+    if (closed || mine !== turn) { made.dispose(); return; }
     camp = made;
     const near = [...new Set((camp.life?.names ?? []).map((n) => L(NAME[n])))]; if (near.length) foot.querySelector('p').insertAdjacentHTML('beforeend', ` <small class="near">${label('Teď je tu', 'Here now')}: ${esc(near.join(', '))}. ${label('Příště to může být jiné.', 'Next time it may differ.')}</small>`);
     resize(); camp.render(0, yaw, pitch, fov, aspect);
-    root.classList.add('ready'); prev = performance.now(); frame = requestAnimationFrame(tick);
+    root.classList.remove('turning'); root.classList.add('ready'); prev = performance.now(); frames = total = 0; cancelAnimationFrame(frame); frame = requestAnimationFrame(tick);
+  }
+  /* jiná denní doba: poslední pohled zůstane na pozadí a nová scéna se přes něj rozsvítí; směr pohledu se nemění */
+  function change(t) {
+    if (t === time || canvas.hidden || !all) return;
+    time = t; turn++; for (const b of root.querySelectorAll('[data-time]')) b.setAttribute('aria-pressed', b.dataset.time === t);
+    again();
+  }
+  function again() {
+    cancelAnimationFrame(frame); drag = null;
+    if (camp) { camp.render(0, yaw, pitch, fov, aspect); const c = document.createElement('canvas'), k = Math.min(1, 1100 / canvas.width); c.width = canvas.width * k; c.height = canvas.height * k; c.getContext('2d').drawImage(canvas, 0, 0, c.width, c.height); root.style.backgroundImage = `url(${c.toDataURL('image/jpeg', .8)})`; }
+    root.classList.add('turning'); root.classList.remove('ready'); const old = camp, fresh = document.createElement('canvas'); camp = null; canvas.replaceWith(fresh); canvas = fresh; hands(); old?.dispose();
+    build().catch((e) => { if (e.name !== 'AbortError') fallback(e); });
   }
   // bez WebGL nebo když přístroji dojde grafická paměť: hotový snímek téže scény
   function fallback(e) {
     if (closed || canvas.hidden) return;
-    console.warn(e); cancelAnimationFrame(frame); camp?.dispose(); camp = null; root.classList.add('ready');
+    // nejdřív zkusit scénu s polovičními podklady; teprve když ani to nejde, zůstane snímek
+    if (!lean && String(e?.message ?? e) !== 'WebGL' && !(e instanceof TypeError)) { lean = true; peak = quality = Math.min(peak, 1.5); camp?.dispose(); camp = null; turn++; return again(); }
+    console.warn(e); cancelAnimationFrame(frame); camp?.dispose(); camp = null; root.classList.remove('turning'); root.classList.add('ready');
     canvas.hidden = true;
     root.querySelector('[data-cam=zoom]').hidden = true;
     root.querySelector('[data-cam=save]').hidden = true;
+    root.querySelector('.look-times').hidden = true;
     foot.insertAdjacentHTML('beforeend', `<small>${label('Statický pohled', 'Still view')}</small>`);
   }
   load().catch(fallback);
-  listen(canvas, 'webglcontextlost', () => fallback('webglcontextlost'));
   return done;
 }

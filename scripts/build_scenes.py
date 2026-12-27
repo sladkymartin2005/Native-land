@@ -38,13 +38,13 @@ LANDS = {
  'steppe': dict(sky=sky('mount', height=16, exposure=.66, gain=.62, air=[.14, .21, .29]), ground=gr('turf', 'soil', 'pebbles', [.75, .74, .66], [1, .93, .76], [.20, .17, .10], [.33, .27, .16]),
    plants=[P('cotton', 7, (26, 66), (1.5, 14), (.6, .95), gap=7, open=.42), P('willow', 8, (18, 62), (1.4, 9), (.5, .9), gap=4, open=.42), P('rooi_a', 90, (6, 65), (3, 99), (1, 2.2), tint=SAGE), P('rooi_b', 90, (6, 65), (3, 99), (1, 2.1), tint=SAGE), P('pine_b', 40, (85, 200), (3, 99), (.5, .8))]),
  'woods': dict(sky=sky('forest', gain=4.6, height=26, exposure=1.75, air=[.035, .045, .045]), ground=gr('litter', 'soil', 'pebbles', [.8, .82, .7], [1.05, 1, .86], [.08, .09, .035], [.12, .13, .05]), rise=9,
-   grass=dict(n=.42, h=.62, even=.15, dry=[.75, .9, .5], lush=[.55, .95, .4], green=.5, blade=[[.20, .30, .08], [.26, .32, .10], [.17, .26, .07]]),
+   grass=dict(n=.95, h=.86, even=.30, dry=[1.0, 1.05, .55], lush=[.80, 1.12, .42], green=.5, blade=[[.20, .30, .08], [.26, .32, .10], [.17, .26, .07]]),
    plants=[P('oak', 16, (18, 60), (3, 99), (.8, 1.2), gap=6, open=.5), P('maple', 18, (18, 60), (3, 99), (.8, 1.15), gap=5, open=.5), P('fir_b', 10, (24, 62), (3, 99), (.8, 1.2), gap=4, open=.5), P('oak', 120, (58, 150), (4, 99), (.8, 1.3), open=0), P('maple', 130, (58, 150), (4, 99), (.8, 1.3), open=0), P('fir_b', 60, (62, 170), (4, 99), (.9, 1.4), open=0), P('fern_b', 150, (4, 42), (3, 99), (.8, 1.8)), P('lucida_c', 34, (9, 55), (2.5, 99), (.6, 1.3))]),
  'boreal': dict(sky=sky('forest', gain=4.4, height=22, exposure=1.75, air=[.035, .045, .045]), ground=gr('moss', 'soil', 'pebbles', [.85, .86, .75], [1.05, 1, .86], [.055, .07, .035], [.10, .11, .05]), rise=7,
-   grass=dict(n=.4, h=.55, even=.12, dry=[1.0, .95, .6], lush=[.6, .95, .45], green=.35, blade=[[.24, .30, .10], [.32, .30, .12], [.2, .26, .08]]),
+   grass=dict(n=.85, h=.78, even=.28, dry=[1.15, 1.02, .6], lush=[.82, 1.08, .45], green=.35, blade=[[.24, .30, .10], [.32, .30, .12], [.2, .26, .08]]),
    plants=[P('fir_a', 16, (18, 60), (2.5, 99), (.6, 1), gap=4, open=.5), P('fir_c', 20, (16, 60), (2.5, 99), (.6, 1.05), gap=3.5, open=.5), P('aspen', 12, (18, 60), (2.5, 99), (.7, 1), gap=4, open=.5), P('firs_a', 18, (12, 55), (2.5, 99), (.45, 1), gap=3, open=.42), P('fir_a', 150, (58, 170), (3, 99), (.7, 1.1), open=0), P('fir_c', 150, (58, 170), (3, 99), (.7, 1.2), open=0), P('sh2_a', 50, (5, 50), (2, 99), (.6, 1.2)), P('dead', at=[[-7.5, -9, 1]])]),
  'south': dict(sky=sky('hills', height=34, exposure=1.15, air=[.07, .085, .075]), ground=gr('green', 'reddirt', 'pebbles', [.9, .92, .7], [1.05, 1, .75], [.10, .13, .035], [.17, .19, .06]), rise=6,
-   grass=dict(n=.8, h=.7, dry=[.95, 1.05, .6], lush=[.62, 1.05, .42], green=.45, blade=[[.24, .34, .09], [.32, .37, .12], [.2, .3, .08]]),
+   grass=dict(n=1, h=.85, dry=[1.05, 1.1, .6], lush=[.82, 1.14, .42], green=.45, blade=[[.24, .34, .09], [.32, .37, .12], [.2, .3, .08]]),
    plants=[P('oak', 13, (22, 60), (3, 99), (.8, 1.2), gap=7, open=.55), P('pine_a', 12, (24, 62), (3, 99), (.8, 1.15), gap=6, open=.55), P('maple', 10, (22, 60), (3, 99), (.8, 1.1), gap=6, open=.55), P('oak', 120, (62, 160), (4, 99), (.8, 1.3), open=0), P('pine_a', 80, (62, 170), (4, 99), (.9, 1.25), open=0), P('maple', 80, (62, 160), (4, 99), (.8, 1.2), open=0), P('lucida_c', 26, (12, 58), (3, 99), (.6, 1.2)), P('fern_b', 50, (9, 45), (3, 99), (.8, 1.5))]),
  'swamp': dict(sky=sky('tropic', height=33, exposure=.95, air=[.06, .075, .07]), ground=gr('green', 'soil', 'soil', [.8, .85, .6], [1, 1, .72], [.10, .13, .04], [.17, .20, .07]),
    grass=dict(n=1, h=.95, dry=[1.15, 1.12, .7], lush=[.62, 1.05, .42], green=.35, **{'from': .4}, blade=[[.28, .36, .10], [.4, .4, .16], [.2, .3, .08]]),
@@ -56,26 +56,26 @@ LANDS = {
    grass=dict(n=.2, h=.5, dry=[1.4, 1.22, .9], lush=[1, 1.1, .7], camp=2), rocks=dict(land=150, tint=[1.35, .98, .74]),
    plants=[P('burch_a', 18, (18, 80), s=(.6, 1), gap=6, open=.4, tint=[.8, .95, .8]), P('burch_b', 24, (14, 80), s=(.6, 1), gap=5, open=.4, tint=[.8, .95, .8]), P('yucca_a', 34, (6, 55), s=(.4, .75), gap=3), P('rooi_a', 120, (5, 70), s=(.8, 1.9), tint=SAGE), P('rooi_b', 120, (5, 70), s=(.8, 1.8), tint=SAGE), P('burch_b', 90, (80, 200), s=(.7, 1.1), open=0, tint=[.8, .95, .8])]),
  'basin': dict(sky=sky('mount', .21, height=16, exposure=.66, gain=.62, air=[.14, .21, .29]), ground=gr('tundra', 'soil', 'pebbles', [1, .95, .85], [1.15, 1.05, .92], [.24, .20, .13], [.34, .28, .19]),
-   grass=dict(n=.4, h=.6, dry=[1.4, 1.28, 1], lush=[1, 1.1, .75]), rocks=dict(land=90),
+   grass=dict(n=.65, h=.68, dry=[1.4, 1.28, 1], lush=[1, 1.1, .75]), rocks=dict(land=90),
    plants=[P('rooi_a', 210, (4, 75), (2, 99), (1.1, 2.4), tint=SAGE), P('rooi_b', 210, (4, 75), (2, 99), (1.1, 2.3), tint=SAGE), P('lucida_a', 20, (14, 70), (2, 99), (.6, 1.1)), P('pine_b', 6, (28, 62), (4, 99), (.4, .6), gap=8, open=.5), P('pine_b', 46, (85, 200), (4, 99), (.45, .75), open=0)]),
  'pines': dict(sky=sky('mount', .23, height=17, exposure=.7, gain=.62, air=[.14, .21, .29]), ground=gr('litter', 'soil', 'pebbles', [.85, .82, .68], [1.1, 1, .8], [.13, .12, .055], [.21, .18, .09]), rise=9,
-   grass=dict(n=.6, h=.7, dry=[1.25, 1.15, .8], lush=[.8, 1.05, .55], green=.15),
+   grass=dict(n=.9, h=.82, dry=[1.3, 1.18, .8], lush=[.88, 1.1, .55], green=.15),
    plants=[P('pine_a', 16, (20, 62), (3, 99), (.7, 1.1), gap=5, open=.5), P('pine_b', 18, (18, 62), (3, 99), (.7, 1.1), gap=5, open=.5), P('fir_c', 12, (22, 62), (3, 99), (.6, 1), gap=5, open=.5), P('pine_a', 130, (60, 170), (3, 99), (.8, 1.1), open=0), P('pine_b', 130, (60, 170), (3, 99), (.8, 1.2), open=0), P('aspen', 10, (24, 60), (3, 99), (.6, .9), gap=5, open=.5), P('lucida_c', 30, (8, 55), (2, 99), (.5, 1)), P('rooi_b', 60, (6, 55), (3, 99), (.8, 1.6), tint=[1.2, 1.25, 1.2])]),
  'oaks': dict(sky=sky('hills', height=31, exposure=1.15, air=[.07, .085, .075]), ground=gr('turf', 'soil', 'sand', [.9, .85, .6], [1.1, .98, .7], [.30, .24, .11], [.42, .33, .16]), rise=5,
    grass=dict(n=1, h=.75, dry=[1.4, 1.22, .85], lush=[.9, 1.1, .6]),
    plants=[P('isl3_a', 14, (20, 62), (3, 99), (1.8, 3), gap=8, open=.5), P('oak', 9, (24, 62), (3, 99), (.65, .95), gap=9, open=.5), P('isl3_a', 70, (64, 190), (3, 99), (2, 3.4), open=0), P('oak', 50, (66, 190), (3, 99), (.7, 1), open=0), P('lucida_a', 36, (9, 60), (2, 99), (.7, 1.3)), P('sh2_c', 40, (7, 55), (2, 99), (.7, 1.3))]),
  'rain': dict(sky=sky('coast', height=17, gain=2.4, exposure=1.55, air=[.05, .06, .06]), ground=gr('moss', 'soil', 'pebbles', [.8, .85, .72], [1, 1, .82], [.04, .06, .03], [.07, .09, .04], strand=[1.5, 7.5]), rise=26,
-   grass=dict(n=.5, h=.8, dry=[.8, .95, .5], lush=[.55, .95, .4], green=.6, **{'from': 6}, blade=[[.18, .30, .07], [.24, .32, .1]]), rocks=dict(edge=760, size=1.5, wide=1.5, tint=[.8, .82, .82]),
+   grass=dict(n=.8, h=.9, dry=[1.0, 1.05, .52], lush=[.76, 1.1, .4], green=.6, **{'from': 6}, blade=[[.18, .30, .07], [.24, .32, .1]]), rocks=dict(edge=760, size=1.5, wide=1.5, tint=[.8, .82, .82]),
    plants=[P('fir_a', 30, (28, 64), (12, 99), (1, 1.5), gap=4, open=.45), P('fir_b', 30, (28, 64), (12, 99), (1.1, 1.7), gap=4, open=.45), P('firs_a', 26, (18, 62), (10, 99), (.6, 1.2), gap=3, open=.4), P('fir_a', 230, (60, 190), (12, 99), (1.1, 1.7), open=0), P('fir_b', 200, (60, 190), (12, 99), (1.2, 2), open=0), P('fern_b', 90, (6, 50), (8, 99), (1, 2.2)), P('lucida_c', 40, (12, 55), (8, 99), (.7, 1.4), tint=[.75, .95, .7])]),
  'tundra': dict(sky=sky('north', height=13, light=[6.4, 5.2, 3.6], exposure=.78), ground=gr('tundra', 'soil', 'pebbles', [.72, .74, .6], [1, .95, .8], [.15, .14, .075], [.24, .20, .11]),
    grass=dict(n=1, h=.55, dry=[1.75, .95, .5], lush=[1.05, 1, .5], green=.2, blade=[[.4, .33, .12], [.3, .32, .11], [.45, .3, .12]]), rocks=dict(land=110, tint=[.95, .97, .95]),
    plants=[P('sh2_a', 70, (6, 70), (1.5, 99), (.35, .8)), P('sh2_c', 70, (6, 70), (1.5, 99), (.35, .7)), P('rooi_b', 60, (6, 60), (2, 99), (.5, 1))]),
  'ice': dict(sky=sky('north', height=13, light=[10.5, 8.2, 5.2], exposure=.62), ground=gr('snow', 'snow', 'snow', [1.6, 1.46, 1.3], [1.7, 1.54, 1.36], [1.12, 1.04, .97], [1.16, 1.09, 1.02], worn=.3), hill=1.6, grass=dict(n=0), plants=[], rocks=dict(land=40, big=1.9, tint=[.8, .84, .9], snow=.35)),
  'maize': dict(sky=sky('tropic', height=38, exposure=1.04, air=[.06, .075, .07]), ground=gr('green', 'reddirt', 'soil', [.85, .85, .62], [1.05, 1, .74], [.10, .13, .04], [.18, .20, .07]), rise=16,
-   grass=dict(n=.7, h=.6, dry=[1.05, 1.08, .65], lush=[.62, 1.05, .42], green=.35, camp=1.6, blade=[[.26, .36, .1], [.36, .38, .14], [.2, .3, .08]]),
+   grass=dict(n=.95, h=.78, dry=[1.1, 1.1, .65], lush=[.8, 1.12, .42], green=.35, camp=1.6, blade=[[.26, .36, .1], [.36, .38, .14], [.2, .3, .08]]),
    plants=[P('palm_a', 12, (18, 62), (3, 99), (.8, 1.2), gap=6, open=.4), P('isl1_a', 16, (20, 62), (3, 99), (1.4, 2.4), gap=6, open=.5), P('isl1_a', 190, (60, 170), (3, 99), (1.8, 3), open=0), P('palm_a', 60, (60, 160), (3, 99), (.9, 1.3), open=0), P('fern_b', 80, (6, 48), (3, 99), (1, 2.4)), P('lucida_c', 40, (10, 58), (3, 99), (.8, 1.5), tint=[.8, 1, .75])]),
  'agaves': dict(sky=sky('tropic', .24, height=36, exposure=1.03, air=[.06, .075, .07]), ground=gr('turf', 'reddirt', 'desert', [.95, .86, .66], [1.1, 1, .78], [.28, .21, .11], [.38, .29, .16]), rise=12,
-   grass=dict(n=.6, h=.55, dry=[1.35, 1.2, .8], lush=[.9, 1.1, .6], camp=1.6), rocks=dict(land=100, tint=[1.2, 1.05, .9]),
+   grass=dict(n=.8, h=.68, dry=[1.35, 1.2, .8], lush=[.9, 1.1, .6], camp=1.6), rocks=dict(land=100, tint=[1.2, 1.05, .9]),
    plants=[P('agave_a', 44, (6, 60), s=(.8, 1.5), gap=2.5), P('opuntia_a', 34, (8, 62), s=(.8, 1.5), gap=4), P('isl3_a', 10, (20, 62), s=(1.5, 2.4), gap=8, open=.5), P('burch_a', 16, (18, 66), s=(.7, 1.1), gap=6, open=.4), P('isl3_a', 70, (66, 180), s=(1.8, 3), open=0), P('burch_a', 70, (66, 180), s=(.9, 1.3), open=0), P('yucca_a', 16, (12, 60), s=(.7, 1.3), gap=4)]),
 }
 # hustší příroda: podrost, mladé stromky a skupiny stromů až k předem vykreslenému obzoru; clump = roste ve skupinách, veil = jaká část vysokých stromů zmizí ve výhledu za osadou
@@ -428,6 +428,18 @@ C['aleut']['yaw'] = -.35
 for k in ('aztec', 'purepecha'): C[k]['plants'] = C[k]['plants'] + MEADOW['maize']
 # popisek mluví o jaru nebo létu: listí zelené, zato víc květů
 for k in ('sioux', 'mikmaq', 'kiowa', 'arapaho', 'ute', 'nezperce', 'shoshone'): C[k].update(fall=0, bloom=1.5)
+# dnešní vlajky národů: jen ty, které jsou prokazatelně volné dílo a nemají úřední pečeť (přehled licencí v README); k = vzor v js/flag.js
+# Dnešní vlajky národů (přání majitele 27. 12. 2026): jen ty, které jsou prokazatelně volné dílo, nemají úřední pečeť a nikdo z národa se proti nim neohradil.
+# V době, kterou osada ukazuje, tu nevlály, a popisek to musí říct. Vzory jsou v js/flag.js, důvody a zdroje v README.md.
+FLAGS = {
+    'iroquois': (dict(k='iroquois', x=-3.4, z=-13.4, h=6, w=2.4, ratio=360 / 216),
+                 'Vlajka na stožáru je dnešní vlajka Irokézské konfederace. Vznikla až ve 20. století podle starého Hiawathova pásu, takže tehdy tu nevlála.', 'The flag on the pole is today’s flag of the Haudenosaunee (Iroquois) Confederacy. It was made in the 20th century after the old Hiawatha Belt, so it did not fly here then.'),
+    'cheyenne': (dict(k='cheyenne', x=-3.1, z=-16.2, h=6.8, w=2.4, ratio=360 / 216),
+                 'Vlajka na stožáru je dnešní vlajka Severních Šajenů s Jitřenkou z roku 1964, takže tehdy tu nevlála.', 'The flag on the pole is today’s Northern Cheyenne flag with the Morning Star. It dates from 1964, so it did not fly here then.'),
+    'arapaho': (dict(k='arapaho', x=-.6, z=-19.5, h=6.8, w=2.4, ratio=360 / 216),
+                'Vlajka na stožáru je dnešní vlajka Arapahů přijatá roku 1956, takže tehdy tu nevlála.', 'The flag on the pole is today’s Arapaho flag, adopted in 1956, so it did not fly here then.'),
+}
+for k, (f, cz, en) in FLAGS.items(): C[k]['flag'] = {**f, 'note': [cz, en]}
 order = {k: C[k] for k in names}
 # hory a lesy na obzoru vyrábí scripts/horizon/bake.py; severské tábory v tajze mají vlastní bližší pás se smrky
 HZ = json.load(open(D + 'horizon.json')) if os.path.exists(D + 'horizon.json') else {}
@@ -436,7 +448,17 @@ for k in LANDS:
 for k, belt in (('dene', 'taiga'), ('yupik', 'taiga'), ('gwichin', 'snowwood')):
     order[k]['more'] = TAIGA + (order[k].get('more') if isinstance(order[k].get('more'), list) else [])
     if belt in HZ: order[k]['horizon'] = {**LANDS[order[k]['land']].get('horizon', {}), 'near': [belt] + HZ[belt]['near']}
-json.dump({'lands': LANDS, 'camps': order}, open(D + 'scenes.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+# ráno a západ slunce: vlastní obloha, světlo a hory; noc má jen světlo, hvězdy a měsíc počítá aplikace (podle zeměpisné šířky lat)
+import sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'horizon')); import times
+def at(name, t, land, only=None):
+    v = HZ.get(f'{name}-{t}')
+    if not v: return None
+    s = {**times.sky(land, t), 'turn': LANDS[land]['sky']['turn']}; s['sun'], s['height'] = v['sun']; return {'sky': s, 'horizon': {q: [f'{name}-{t}'] + v[q] for q in ('far', 'near') if q in v and q != only}}
+for k in LANDS: LANDS[k]['times'] = {t: w for t in ('dawn', 'dusk') if (w := at(k, t, k))}
+for k, belt in (('dene', 'taiga'), ('yupik', 'taiga'), ('gwichin', 'snowwood')):
+    land = order[k]['land']; order[k]['times'] = {t: {'horizon': {**LANDS[land]['times'][t]['horizon'], **w['horizon']}} for t in ('dawn', 'dusk') if (w := at(belt, t, land)) and t in LANDS[land]['times']}
+for k in order: order[k]['lat'] = round(SPOT[k][1], 1)
+json.dump({'lands': LANDS, 'camps': order, 'night': times.NIGHT}, open(D + 'scenes.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 print(len(order), 'osad', os.path.getsize(D + 'scenes.json') // 1000, 'kB')
 # od jakého přiblížení mapy je ikona vidět: na celé zeměkouli jen několik daleko od sebe, zblízka všechny
 FIRST = 'sioux iroquois navajo haida inuit maya cherokee aztec cree nezperce pomo gwichin mikmaq seminole raramuri'.split()
