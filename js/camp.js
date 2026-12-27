@@ -4,6 +4,7 @@
 import * as T from '../vendor/three/three.js';
 import { homes } from 'nl/homes';
 import { flag } from 'nl/flag';
+import { hearth, SHIMMER } from 'nl/fire';
 import { choose, fauna, herdU, PUSH, FEET } from 'nl/fauna';
 
 const { sin, cos, hypot, PI, max, min, abs, exp, sqrt, atan2, floor, round } = Math, TAU = 2 * PI;
@@ -123,19 +124,27 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
   const dry = (x, z, need) => { for (let i = 0; W && i < 40 && bank(x, z) < need; i++) { if (river) z += z < mid(x) ? -.4 : .4; else { x -= ws * .4; z += wc * .4; } } return [x, z]; };
   for (const [k, x, z, s, face, warm, o] of d.homes) kit.build[k](...dry(x, z, (k === 'vault' || k === 'plank' || k === 'hall' ? s * .8 : s) + 2), s, face, warm ?? 0, o ?? {});
   for (const [k, x, z, ...a] of d.props ?? []) kit.props[k](...(typeof x === 'number' ? dry(x, z, k === 'boat' ? 1.1 : 2.8) : [x, z]), ...a);
-  d.fires = (d.fires ?? []).map(([x, z]) => dry(x, z, 3.2)); for (const f of d.fires) kit.props.fire(...f);
+  /* oheň hoří na volném místě: dost daleko od stěn, na suchu a tak, aby na něj bylo od kamery vidět */
+  const open = (x, z, m) => { for (const [a, b, w, l, t] of kit.mark) { const dx = x - a, dz = z - b, c = cos(t), s = sin(t); if (abs(dx * c - dz * s) < w + m && abs(dx * s + dz * c) < l + m) return false; } return true; };
+  const racks = (d.props ?? []).filter(([k, x]) => (k === 'rack' || k === 'shade') && typeof x === 'number').map(([, x, z]) => dry(x, z, 2.8));
+  const plain = (x, z, wide = .30) => { if (Math.hypot(x, z) < 11 || Math.hypot(x, z) > 31 || abs(((Math.atan2(x, -z) - (d.yaw ?? 0) + 3 * PI) % TAU) - PI) > wide || W && bank(x, z) < 2.6 || !open(x, z, 1.5) || racks.some(([a, b]) => Math.hypot(a - x, b - z) < 3.2)) return false; for (let k = .15; k < .97; k += .03) if (!open(x * k, z * k, .45)) return false; return true; };
+  d.fires = (d.fires ?? []).map(([x, z]) => { [x, z] = dry(x, z, 3.2); if (plain(x, z)) return [x, z]; for (const wide of [.30, .45, 1]) for (let q = .5; q < 14; q += .5) for (let i = 0; i < 32; i++) { const a = (i % 2 ? -1 : 1) * (i >> 1) * PI / 16, X = x + q * sin(a), Z = z + q * cos(a); if (plain(X, Z, wide)) return [X, Z]; } return [x, z]; });
+  for (const [x, z] of d.fires) kit.props.fire(x, z, open(x + 2.4, z, .5) ? 1 : -1);
   // vlajka jen tam, kde ji v té době a na tom místě doložil pramen
   const mast = d.flag && kit.props.mast(...dry(d.flag.x, d.flag.z, 2.2), d.flag.h); if (mast) for (const k of [.03, .5, .97]) mast.tie(d.flag.h - .12 - k * d.flag.w / d.flag.ratio);
-  const smokeFrom = kit.smoke, clear = (x, z, m = 0) => { for (const [a, b, w, l, t] of kit.mark) { const dx = x - a, dz = z - b, c = cos(t), s = sin(t); if (abs(dx * c - dz * s) < w + m && abs(dx * s + dz * c) < l + m) return false; } return true; };
+  const shades = (x, z, r, h) => d.fires.some(([a, b]) => { const l = Math.hypot(a, b), n = (x * a + z * b) / l; return n > 1 && n < l && h > 1.55 * (1 - n / l) && abs(x * b - z * a) / l < .5 + h * .35; });     // rostlina by zakryla oheň
+  const smokeFrom = kit.smoke, clear = (x, z, m = 0) => {
+    for (const [a, b] of d.fires) { const j = .45 * sin(x * 2.3 + z * 1.7) * sin(z * 2.9 - x * 1.1) + .2 * sin(x * 7.1 - z * 5.3); if (Math.hypot(x - a, z - b) < 1.6 + m + j) return false; }      // kolem ohně je ušlapáno a kytky ho nezakrývají
+    for (const [a, b, w, l, t] of kit.mark) { const dx = x - a, dz = z - b, c = cos(t), s = sin(t); if (abs(dx * c - dz * s) < w + m && abs(dx * s + dz * c) < l + m) return false; } return true; };
   // jak hluboko v půdorysu bod leží: u zdí je tma a sešlapaná zem
   const dim = (x, z) => { let v = 1; for (const [a, b, w, l, t] of kit.mark) { const dx = x - a, dz = z - b, c = cos(t), s = sin(t), q = max(abs(dx * c - dz * s) / w, abs(dx * s + dz * c) / l), e = max(0, q - 1) * min(w, l); if (e < 2) v *= 1 - .45 * exp(-((e * 1.5) ** 2)); } return v; };
 
   /* ---------- podklady ---------- */
-  const G = d.ground, kinds = [...new Set(d.plants.map((p) => p.p))], SKIN = { logs2: 'planks', straw: 'grass', dark: '', ice: '', flesh: '' }, surf = [...new Set([G.a, G.b, G.c, ...Object.keys(kit.bags).map((k) => SKIN[k] ?? k), ...(tents.p.length ? ['hide'] : [])])].filter((n) => n && n !== 'grass');
-  const far = d.horizon ?? {}, belts = ['far', 'near'].filter((k) => far[k]), names = [...belts.map((k) => k + '-' + far[k][0]), ...(night ? ['milkyway'] : ['pan-' + d.sky.k, 'sky-' + d.sky.k]), 'grass', 'rocks', ...surf, ...surf.map((n) => n + '-n'), ...kinds.map((k) => 'p-' + k)];
-  const herd = choose(d, load, lite, still), [bin, book, dots, ...pics] = await Promise.all([load.bytes('rocks.bin'), load.json('plants.json'), night && load.bytes('stars.bin'), ...names.map((n) => load.texture(n + '.webp'))]);
+  const G = d.ground, kinds = [...new Set(d.plants.map((p) => p.p))], SKIN = { logs2: 'planks', straw: 'grass', dark: '', ice: '', flesh: '', coal: 'bark', ware: 'clay' }, surf = [...new Set([G.a, G.b, G.c, ...Object.keys(kit.bags).map((k) => SKIN[k] ?? k), ...(tents.p.length ? ['hide'] : [])])].filter((n) => n && n !== 'grass');
+  const far = d.horizon ?? {}, belts = ['far', 'near'].filter((k) => far[k]), names = [...belts.map((k) => k + '-' + far[k][0]), ...(night ? ['milkyway'] : ['pan-' + d.sky.k, 'sky-' + d.sky.k]), 'grass', 'rocks', ...(d.fires.length ? ['flame'] : []), ...surf, ...surf.map((n) => n + '-n'), ...kinds.map((k) => 'p-' + k)];
+  const herd = choose(d, load, lite, still), [bin, book, dots, flames, ...pics] = await Promise.all([load.bytes('rocks.bin'), load.json('plants.json'), night && load.bytes('stars.bin'), d.fires.length ? load.json('flame.json') : null, ...names.map((n) => load.texture(n + '.webp'))]);
   const tex = Object.fromEntries(names.map((n, i) => [n, keep(pics[i])]));
-  for (const n of names) { const t = tex[n], one = /^(sky|p|pan|far|near)-|^grass$|^milkyway$/.test(n); t.colorSpace = /-n$|^(pan|sky|p|far|near)-|^milkyway$/.test(n) ? T.NoColorSpace : T.SRGBColorSpace; t.wrapS = t.wrapT = one ? T.ClampToEdgeWrapping : T.RepeatWrapping; if (/^(pan|sky|far|near)-|^milkyway$/.test(n)) t.wrapS = T.RepeatWrapping; t.anisotropy = lite ? 4 : 8; }
+  for (const n of names) { const t = tex[n], one = /^(sky|p|pan|far|near)-|^grass$|^milkyway$|^flame$/.test(n); t.colorSpace = /-n$|^(pan|sky|p|far|near)-|^milkyway$|^flame$/.test(n) ? T.NoColorSpace : T.SRGBColorSpace; t.wrapS = t.wrapT = one ? T.ClampToEdgeWrapping : T.RepeatWrapping; if (/^(pan|sky|far|near)-|^milkyway$/.test(n)) t.wrapS = T.RepeatWrapping; t.anisotropy = lite ? 4 : 8; }
   const renderer = new T.WebGLRenderer({ canvas, context: gl, antialias: false, powerPreference: 'high-performance' });
   renderer.info.autoReset = false;
   /* Podklady jedou v plném rozlišení. Na telefonu se zmenší jen to, co na malém displeji nejde poznat, a při nedostatku paměti (lean) všechno.
@@ -229,11 +238,17 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
           if(sea.z>0.)el+=sea.z*smoothstep(-.12,.34,dot(normalize(r.xz),sea.xy));
           ${foot ? `{float x=u*${foot.length}.-.5,i=floor(x),lo=mix(texelFetch(foot,ivec2(mod(i,${foot.length}.),0),0).r,texelFetch(foot,ivec2(mod(i+1.,${foot.length}.),0),0).r,x-i);el=lo+max(el,-.3)*(lim.y-lo)/lim.y;}` : ''}
           float h=(el-lim.x)/(lim.y-lim.x);if(h>1.)discard;vec2 px=1./vec2(textureSize(map,0)),at=vec2(u,max(h,.002));vec4 c=textureLod(map,at,0.);if(c.a<.004)discard;
-          if(c.a<.985){vec4 b=textureLod(map,at-vec2(0.,2.5*px.y),0.);if(b.a>c.a)c.rgb=b.rgb;}vec3 k=undo(c.rgb);          // hřeben bez tmavé linky: barvu má ze svahu pod sebou
+          if(c.a<.985){vec4 b=textureLod(map,at-vec2(0.,2.5*px.y),0.);if(b.a>c.a)c.rgb=b.rgb;}
+          float mg=1.-smoothstep(.45,1.15,length(dFdx(r))/6.2831853/px.x),fine=0.;          // při přiblížení dalekohledem: doostření a drobná kresba skály a porostu, kterou už obrázek nemá
+          if(mg>.01){vec3 a=(textureLod(map,at+vec2(px.x,0.),0.).rgb+textureLod(map,at-vec2(px.x,0.),0.).rgb+textureLod(map,at+vec2(0.,px.y),0.).rgb+textureLod(map,at-vec2(0.,px.y),0.).rgb)*.25;c.rgb=clamp(c.rgb+(c.rgb-a)*1.1*mg*step(.985,c.a),0.,1.);c.a=mix(c.a,smoothstep(.36,.64,c.a),mg);
+            vec2 t=vec2(u,h)/px;t+=1.6*vec2(vnoise(t*.35),vnoise(t*.35+8.));float n1=abs(2.*vnoise(t*vec2(.75,.30))-1.),n2=abs(2.*vnoise(t*vec2(1.7,.75)+5.)-1.),n3=abs(2.*vnoise(t*vec2(3.6,1.9)+9.)-1.);
+            fine=.75-(n1*.75+n2*.60+n3*.45);}
+          vec3 k=undo(c.rgb);          // hřeben bez tmavé linky: barvu má ze svahu pod sebou
           ${d.time === 'dusk' || d.time === 'dawn' ? `{vec3 m=vec3(0.);float w=0.;for(int i=0;i<8;i++){float a=float(i)*.785+.3;vec4 t=textureLod(map,at+vec2(cos(a),sin(a)*.8-.25)*px*(i%2==0?20.:9.),0.);t.a*=step(.98,t.a);m+=undo(t.rgb)*t.a;w+=t.a;}
           if(w>.5){m/=w;float l=dot(m,vec3(.3,.6,.1)),q=dot(k,vec3(.3,.6,.1));k*=clamp(1.+${k === 'far' ? '1.4' : '.7'}*(q-l)/(l+.02),.45,1.8);}k*=${k === 'far' ? 'vec3(.74,.72,.77)' : 'vec3(.9)'};
           float back=smoothstep(.45,.97,dot(normalize(r.xz),normalize(vec2(${L.x.toFixed(4)},${L.z.toFixed(4)}))));          // proti slunci je hora tmavší než obloha za ní
-          k*=mix(1.,${k === 'far' ? '.60' : '.72'},back);k=mix(k,vec3(dot(k,vec3(.3,.6,.1)))*vec3(1.16,.94,.92),.35*back);}` : ''}${night ? 'k=mix(k,vec3(dot(k,vec3(.32,.55,.13))),.80);' : ''}k*=tone;float e0=degrees(asin(clamp(r.y,-1.,1.)));
+          k*=mix(1.,${k === 'far' ? '.60' : '.72'},back);k=mix(k,vec3(dot(k,vec3(.3,.6,.1)))*vec3(1.16,.94,.92),.35*back);}` : ''}k*=1.+mg*${d.time === 'dusk' || d.time === 'dawn' ? '.30' : '.62'}*fine;${night ? 'k=mix(k,vec3(dot(k,vec3(.32,.55,.13))),.80);' : ''}float e0=degrees(asin(clamp(r.y,-1.,1.)));${k === 'far' && far[k][0].startsWith('tundra') ? 'k=mix(k*min(1.,.15/max(dot(k,vec3(.3,.6,.1)),.001))*vec3(1.05,1.,.80),k,smoothstep(2.4,4.6,e0+1.6*(fbm(vec2(u*90.,e0*1.3))-.5)));' : ''}k*=tone;          // nízké kopce v létě bez sněhu
+          
           vec2 q=vec2(u*${k === 'far' ? '34.' : '22.'}-clock*${k === 'far' ? '.010' : '.022'},el*${k === 'far' ? '.42' : '.8'});k*=1.-(.12+.30*cover)*smoothstep(.45,.72,.66*vnoise(q)+.34*vnoise(q*2.7+4.));
           float fog_=${(d.valley ?? .4).toFixed(2)}*smoothstep(${k === 'far' ? '3.4' : '2.3'},-.2,e0)*(.30+.9*vnoise(vec2(u*${k === 'far' ? '16.' : '24.'}-clock*.008,e0*.9+clock*.006)));k=mix(k,hazeAt(normalize(vec3(r.x,max(r.y,.03),r.z))),min(fog_,.85));
           gl_FragColor=vec4(k,c.a);}` }));
@@ -244,8 +259,8 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
   Object.assign(sun.shadow.camera, { left: -SPAN / 2, right: SPAN / 2, top: 34, bottom: -34, near: 1, far: DEEP + 1 });
   const crisp = lean ? 2048 : lite || most < 16384 ? 4096 : 8192; sun.shadow.mapSize.set(crisp, crisp / 2); sun.shadow.bias = -.0004; sun.shadow.normalBias = .03; sun.shadow.autoUpdate = false; sun.shadow.needsUpdate = true;
   /* za šera a v noci svítí na okolí i oheň: skutečné bodové světlo, které poblikává; rostliny si ho počítají samy */
-  const ember = { night: 15, dusk: 9, dawn: 4 }[d.time] ?? 0, blaze = { at: { value: [V(0, -99, 0), V(0, -99, 0)] }, warm: { value: V(0, 0, 0) } }, lamps = [];
-  if (ember) d.fires.slice(0, 2).forEach(([x, z], i) => { const y = height(x, z) + .75, l = new T.PointLight(new T.Color(1, .40, .11), ember, 34, 2); l.position.set(x, y, z); blaze.at.value[i].set(x, y, z); scene.add(l); lamps.push(l); });
+  const ember = { night: 16, dusk: 46, dawn: 26 }[d.time] ?? 0, blaze = { at: { value: [V(0, -99, 0), V(0, -99, 0)] }, warm: { value: V(0, 0, 0) } }, lamps = [];
+  if (ember) d.fires.slice(0, 2).forEach(([x, z], i) => { const y = height(x, z) + .95, l = new T.PointLight(new T.Color(1, .40, .11), ember, 34, 2); l.position.set(x, y, z); blaze.at.value[i].set(x, y, z); scene.add(l); lamps.push(l); });
   scene.add(sun, sun.target); renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap;
 
   /* úprava běžného materiálu: hodiny pro stín, vítr a prosvítání proti slunci */
@@ -378,7 +393,7 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
     const l = []; if (s.at) for (const [x, z, k = 1] of s.at) l.push([x, z, k * R(.95, 1.05)]);
     if (s.field) { const [x, z, w, h, t = 0, gap = 1.1] = s.field, c = cos(t), n = sin(t); for (let a = -w / 2; a <= w / 2; a += gap) for (let b = -h / 2; b <= h / 2; b += gap) { const u = a + R(-.18, .18), v = b + R(-.18, .18), X = x + u * c + v * n, Z = z - u * n + v * c; if (hypot(X, Z) > 2.2) l.push([X, Z, R(.82, 1.12)]); } }
     if (s.n) { const [r0, r1] = s.r, [b0, b1] = s.b ?? [2, 999], [s0, s1] = s.s ?? [.8, 1.2], open = s.open ?? .34, gap = s.gap ?? 0, n = floor(s.n * (lite && r0 >= 50 ? .7 : 1) * (s.drift ? d.bloom ?? 1 : 1));
-      for (let i = 0; i < n * 14 && l.length < n; i++) { const r = sqrt(mix(r0 * r0, r1 * r1, rand() ** (s.even ?? 1.25))), a = s.arc ? R(...s.arc) : R(0, TAU), x = r * sin(a), z = -r * cos(a), b = bank(x, z), da = abs(((a - seat + 3 * PI) % TAU) - PI); if (b < b0 || b > b1 || r < 78 && book[s.p][3] * s1 > 5 && cos(a - sunFace) > .93 || r < seatR + d.radius * .9 && da < open || camp(x, z) > (s.camp ?? .25) || !clear(x, z, s.room ?? 1.5)) continue; if (s.clump && patch(x, z) < .18 + rand() * .62) continue; if (s.drift && patch(x * 2.6 + s.drift * 37, z * 2.6 - s.drift * 23) < .52 + rand() * .3) continue; if (book[s.p][3] * s1 > 6 && r > 40 && min(da, abs(((a - front + 3 * PI) % TAU) - PI)) < .46 && rand() < (s.veil ?? d.veil ?? .72)) continue; if (gap && l.some((q) => hypot(q[0] - x, q[1] - z) < gap)) continue; l.push([x, z, R(s0, s1)]); } }
+      for (let i = 0; i < n * 14 && l.length < n; i++) { const r = sqrt(mix(r0 * r0, r1 * r1, rand() ** (s.even ?? 1.25))), a = s.arc ? R(...s.arc) : R(0, TAU), x = r * sin(a), z = -r * cos(a), b = bank(x, z), da = abs(((a - seat + 3 * PI) % TAU) - PI); if (b < b0 || b > b1 || r < 78 && book[s.p][3] * s1 > 5 && cos(a - sunFace) > .93 || r < seatR + d.radius * .9 && da < open || shades(x, z, r, book[s.p][3] * s1) || camp(x, z) > (s.camp ?? .25) || !clear(x, z, s.room ?? 1.5)) continue; if (s.clump && patch(x, z) < .18 + rand() * .62) continue; if (s.drift && patch(x * 2.6 + s.drift * 37, z * 2.6 - s.drift * 23) < .52 + rand() * .3) continue; if (book[s.p][3] * s1 > 6 && r > 40 && min(da, abs(((a - front + 3 * PI) % TAU) - PI)) < .46 && rand() < (s.veil ?? d.veil ?? .72)) continue; if (gap && l.some((q) => hypot(q[0] - x, q[1] - z) < gap)) continue; l.push([x, z, R(s0, s1)]); } }
     plant(s.p, l, { ...s, dye: d.dyes?.[s.p] });
   }
 
@@ -505,15 +520,17 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
   }
   /* povrchy domů: díly ze stejné látky se kreslí najednou */
   {
-    const warmth = { bark: 'diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.33))),diffuseColor.rgb,.8)*1.25;', snow: 'diffuseColor.rgb*=vec3(1.50,1.55,1.62);' };
-    const look = { snow: { roughness: .75 }, planks: { roughness: .82 }, birch: { roughness: .7 }, skin: { roughness: .85 } }, bumpy = { slab: 1.7, thatch: 1.8, clay: .8, birch: .8, skin: 1.2, snow: .7, cliff: 1.6, stones: 1.7 };
+    const warmth = { ware: 'diffuseColor.rgb=mix(diffuseColor.rgb,vColor*vec3(.40,.33,.26),.80);diffuseColor.rgb*=mix(1.,.40,smoothstep(.50,.74,fbm(vec2(vW.x*7.+vW.z*5.,vW.y*8.))));', bark: 'diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.33))),diffuseColor.rgb,.8)*1.25;', snow: 'diffuseColor.rgb*=vec3(1.50,1.55,1.62);' };
+    const look = { snow: { roughness: .75 }, planks: { roughness: .82 }, birch: { roughness: .7 }, ware: { roughness: .58 }, skin: { roughness: .85 } }, bumpy = { ware: .22, slab: 1.7, thatch: 1.8, clay: .8, birch: .8, skin: 1.2, snow: .7, cliff: 1.6, stones: 1.7 };
     for (const [k, b] of Object.entries(kit.bags)) {
+      if (k === 'coal') continue;                                            // ohniště kreslí js/fire.js
       const g = geo({ position: [b.p, 3], normal: [b.n, 3], uv: [b.u, 2], color: [b.c, 3] }, b.i);
       const pale = night ? 'diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1)))*vec3(1.04,1.,.93),diffuseColor.rgb,.34);' : '';   // v měsíčním světle oko barvy skoro nevidí
       // okénko z čirého ledu: namodralé, lesklé, zevnitř slabě prosvítá tuková lampa
-      if (k === 'ice') { add(g, tune(std({ map: tex.snow, side: T.DoubleSide, roughness: .16, color: new T.Color(...(night ? [.62, .66, .60] : [1.35, 1.75, 2.05])), emissive: new T.Color(...(night ? [.15, .062, .014] : d.time ? [.17, .075, .022] : [.035, .018, .006])) }), { pars: NOISE, color: 'diffuseColor.rgb*=.72+.5*fbm(vW.xy*7.+vW.z*5.);' })); continue; }
+      if (k === 'ice') { add(g, tune(std({ map: tex.snow, side: T.DoubleSide, roughness: .16, color: new T.Color(...(night ? [.62, .66, .60] : [1.35, 1.75, 2.05])), emissive: new T.Color(...(night ? [.15, .062, .014] : d.time !== 'day' ? [.17, .075, .022] : [.035, .018, .006])) }), { pars: NOISE, color: 'diffuseColor.rgb*=.72+.5*fbm(vW.xy*7.+vW.z*5.);' })); continue; }
       if (k === 'dark') { const m = keep(new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { clock }, vertexShader: 'attribute vec3 color;varying vec3 c;varying float s;void main(){c=color;s=position.x+position.z;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 c;varying float s;uniform float clock;void main(){float f=.8+.2*sin(clock*9.1+s*3.)*sin(clock*5.3+2.);gl_FragColor=vec4(c*mix(1.,f*2.2,smoothstep(.02,.2,c.r))' + (night ? '*vec3(.75,.62,.5)' : '') + ',1.);}' })); add(g, m, false, false); continue; }
-      if (k === 'flesh') { add(g, tune(std({ vertexColors: true, side: T.DoubleSide, roughness: .7 }), { through: d.time ? .10 : .26 })); continue; }
+      if (k === 'flesh') { // sušené maso a ryby: vlákna, světlé žilky tuku, tmavší zaschlé okraje
+        add(g, tune(std({ vertexColors: true, side: T.DoubleSide, roughness: .62 }), { through: d.time !== 'day' ? .10 : .22, vertex: 'varying vec2 vM;', begin: 'vM=uv;', pars: NOISE + 'varying vec2 vM;', color: `if(vM.y>150.){diffuseColor.rgb*=.6+.7*fbm(vec2(vM.x*40.,vM.y*.4));}else if(vM.y>90.){vec2 g=vec2(vM.x*12.,vM.y*1.25+.5*mod(floor(vM.x*12.),2.)),f=fract(g)-.5;diffuseColor.rgb*=(1.18-2.3*dot(f,f))*(.80+.40*h21(floor(g)));}else{float w=vM.x*9.+1.8*fbm(vM*vec2(2.,5.)),fi=fbm(vec2(w*3.,vM.y*3.)),fat=smoothstep(.60,.74,fbm(vec2(w*1.1+4.,vM.y*2.2))),e=abs(fract(vM.x)-.5)*2.;diffuseColor.rgb*=(.45+1.05*fi)*mix(1.,.42,smoothstep(.55,1.,e+.35*(fi-.5)));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.46,.30,.20)*(.6+.7*fi),fat*.55);}` + pale })); continue; }
       if (k === 'straw') { const m = tune(std({ map: tex.grass, vertexColors: true, side: T.DoubleSide, alphaTest: .34, roughness: .95 }), { flat: true, through: .12, pars: NOISE, color: 'diffuseColor.rgb*=.78+.5*fbm(vW.xz*1.3+vW.y*2.);' + pale }); m.alphaToCoverage = true; const o = add(g, m, true); o.castShadow = !lite; continue; }
       const f = SKIN[k] ?? k, n = (bumpy[k] ?? 1.3).toFixed(2);
       add(g, tune(std({ map: tex[f], normalMap: tex[f + '-n'], vertexColors: true, side: T.DoubleSide, ...look[k] }), { pars: NOISE, color: (warmth[k] ?? '') + `{float a=fbm(vW.xz*.9+vW.y*1.7),b=vnoise(vec2(vW.x+vW.z,vW.y*.35)*5.);diffuseColor.rgb*=(.80+.38*a)*(.92+.16*b);}` + pale,
@@ -586,17 +603,13 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
   const quads = (n, seedCount, even = 0) => { const g = new T.InstancedBufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([-.5, -.5, 0, .5, -.5, 0, -.5, .5, 0, .5, .5, 0], 3)); g.setIndex([0, 1, 2, 2, 1, 3]); g.instanceCount = n; const s = new Float32Array(n * 4), o = new Float32Array(n * 4); for (let i = 0; i < n; i++) { s.set([even ? (i % even + .5 * rand()) / even : rand(), rand(), rand(), rand()], i * 4); o.set(seedCount(i), i * 4); } g.setAttribute('seed', new T.InstancedBufferAttribute(s, 4)); g.setAttribute('from', new T.InstancedBufferAttribute(o, 4)); return g; };
   const fx = (g, blending, vertexShader, fragmentShader) => { const o = new T.Mesh(g, keep(new T.ShaderMaterial({ transparent: true, depthWrite: false, blending, premultipliedAlpha: blending === T.NormalBlending, side: T.DoubleSide, uniforms: { clock, L: { value: L }, amb: { value: V(...d.sky.amb).add(V(...(d.sky.air ?? [0, 0, 0]))) }, light: { value: new T.Color(...d.sky.light) } }, vertexShader, fragmentShader }))); o.frustumCulled = false; o.renderOrder = 5; scene.add(o); return o; };
   const face = 'vec3 rx=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),ry=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);', per = lite ? 26 : 40;
-  if (smokeFrom.length) fx(quads(smokeFrom.length * per, (i) => { const [p, k] = smokeFrom[floor(i / per)]; return [p.x, p.y, p.z, k]; }, per), T.NormalBlending,
-    `attribute vec4 seed,from;uniform float clock;varying vec2 q;varying float t,k;varying float s;${WIND}void main(){t=fract(clock*.062+seed.x);k=from.w;q=position.xy;s=seed.y*9.;float z=.3+t*3.4;
+  if (smokeFrom.length) fx(quads(smokeFrom.length * per, (i) => { const [p, k, open] = smokeFrom[floor(i / per)]; return [p.x, p.y, p.z, k + (open ? 10 : 0)]; }, per), T.NormalBlending,
+    `attribute vec4 seed,from;uniform float clock;varying vec2 q;varying float t,k,lit;varying float s;${WIND}void main(){t=fract(clock*.062+seed.x);lit=step(9.,from.w);k=from.w-10.*lit;q=position.xy;s=seed.y*9.;float z=.3+t*3.4;
       float g=gust(from.xz+vec2(t*9.,t*3.));vec3 c=from.xyz+vec3(5.5*pow(t,1.35)*(.55+.85*g),7.5*pow(t,.86)*(1.12-.22*g),1.6*t*t*(.4+1.1*g))+vec3(sin(t*7.+clock*.5),0.,cos(t*6.+clock*.4))*.32*t+(seed.yzw-.5)*vec3(.7,.3,.7)*t;
       float a=seed.z*6.3+t*1.3;mat2 m=mat2(cos(a),-sin(a),sin(a),cos(a));vec2 e=m*position.xy*z;${face}gl_Position=projectionMatrix*viewMatrix*vec4(c+rx*e.x+ry*e.y,1.);}`,
-    `varying vec2 q;varying float t,k,s;uniform vec3 light,amb;${NOISE}void main(){float r=length(q)*2.,d=smoothstep(1.,.1,r+.55*(fbm(q*3.2+s)-.45));float a=d*k*(.10+.13*exp(-t*7.))*smoothstep(0.,.05,t)*pow(max(1.-t,0.),1.3);vec3 c=amb*1.15+light*.052*(.6+.6*fbm(q*4.+s+3.));gl_FragColor=vec4(c*a,a);}`);
-  const hearths = (d.fires ?? []).map(([x, z]) => [x, height(x, z), z]), nf = hearths.length;
-  if (nf) fx(quads(14 * nf, (i) => [...hearths[floor(i / 14)], 1]), T.AdditiveBlending,
-    `attribute vec4 seed,from;uniform float clock;varying vec2 q;varying float s;void main(){q=position.xy+.5;s=seed.x*17.;vec3 c=from.xyz+vec3((seed.y-.5)*.5,.12,(seed.z-.5)*.5);vec2 e=vec2(position.x*(.42+.2*seed.w),q.y*(.55+.75*seed.w));${face}gl_Position=projectionMatrix*viewMatrix*vec4(c+rx*e.x+vec3(0.,e.y,0.),1.);}`,
-    `varying vec2 q;varying float s;uniform float clock;${NOISE}void main(){float t=clock*1.9+s;vec2 p=q;p.x+=(fbm(vec2(q.x*2.+s,q.y*2.2-t))-.47)*.9*q.y;float w=.34*(1.-q.y)*smoothstep(0.,.13,q.y)+.02;float f=smoothstep(w,w*.15,abs(p.x-.5))*smoothstep(1.,.45,q.y+.6*(fbm(vec2(q.x*4.+s,q.y*3.-t*1.4))-.3));gl_FragColor=vec4(mix(vec3(5.,1.1,.12),vec3(9.,4.2,1.1),f*(1.-q.y))*f*${night ? '.30' : '.55'},1.);}`);
-  const glint = `varying vec2 q;varying float a;varying vec3 c;void main(){float r=length(q)*2.;gl_FragColor=vec4(c*a*smoothstep(1.,.2,r),1.);}`;
-  if (nf) fx(quads(16 * nf, (i) => { const [x, y, z] = hearths[floor(i / 16)]; return [x, y + .4, z, 1]; }), T.AdditiveBlending, `attribute vec4 seed,from;uniform float clock;varying vec2 q;varying float a;varying vec3 c;void main(){float t=fract(clock*(.22+.2*seed.y)+seed.x);q=position.xy;a=(1.-t)*smoothstep(0.,.05,t);c=vec3(7.,2.1,.35)${night ? '*.5' : ''};vec3 o=from.xyz+vec3(1.5*t*t+(seed.z-.5)*.5*t+.12*sin(t*19.+seed.w*9.),2.7*t,(seed.w-.5)*.6*t);${face}vec2 e=q*vec2(.012,.02);gl_Position=projectionMatrix*viewMatrix*vec4(o+rx*e.x+ry*e.y,1.);}`, glint);
+    `varying vec2 q;varying float t,k,s,lit;uniform float clock;uniform vec3 light,amb;${NOISE}void main(){float r=length(q)*2.,d=smoothstep(1.,.1,r+.55*(fbm(q*3.2+s)-.45));float a=d*k*(.10+.13*exp(-t*7.))*smoothstep(0.,.05,t)*pow(max(1.-t,0.),1.3);vec3 c=amb*1.15+light*.052*(.6+.6*fbm(q*4.+s+3.));${ember ? `c+=vec3(1.,.36,.10)*lit*${(ember * .05).toFixed(3)}*exp(-t*13.)*(.85+.15*sin(clock*9.));` : ''}gl_FragColor=vec4(c*a,a);}`);
+  const hearths = (d.fires ?? []).map(([x, z]) => [x, height(x, z), z]);
+  const fire = hearths.length ? hearth(T, { scene, add, tune, std, keep, geo, coal: kit.bags.coal, spots: hearths, sheet: tex.flame, book: flames, skin: { map: tex.bark, normal: tex['bark-n'] }, NOISE, WIND, clock, thin, night, low: d.time !== 'day', lite }) : null;
 
   /* ---------- dokončení obrazu: zastínění v koutech (SSAO), sluneční paprsky, záře (bloom), film ---------- */
   const rich = !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));
@@ -624,13 +637,14 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
     vec3 g(vec2 o){vec3 c=min(texture2D(map,uv_+o*texel).rgb,vec3(60.));if(first>.5){float m=max(c.r,max(c.g,c.b));c*=max(m-1.9,0.)/max(m,.001);}return c;}
     void main(){gl_FragColor=vec4((g(vec2(-1.,-1.))+g(vec2(1.,-1.))+g(vec2(-1.,1.))+g(vec2(1.,1.)))*.125+(g(vec2(-2.,0.))+g(vec2(2.,0.))+g(vec2(0.,-2.))+g(vec2(0.,2.)))*.0625+g(vec2(0.))*.25,1.);}`);
   const upward = pass({ map: { value: null }, texel: { value: new T.Vector2() } }, `uniform sampler2D map;uniform vec2 texel;void main(){vec3 s=vec3(0.);for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)s+=texture2D(map,uv_+vec2(x,y)*texel*1.2).rgb*float((2-abs(x))*(2-abs(y)));gl_FragColor=vec4(s/16.*.9,1.);}`); upward.blending = T.AdditiveBlending; upward.transparent = true;
-  const film = pass({ map: { value: null }, soft: { value: null }, glow: { value: null }, half_: { value: new T.Vector2() }, inv: { value: inv }, unproj: { value: camera.projectionMatrixInverse }, L: { value: L }, light: waterU.light, clock, expo: { value: d.sky.exposure }, dot_: { value: new T.Vector2() } }, `
-    uniform sampler2D map,soft,glow;uniform vec2 half_,dot_;uniform mat4 inv,unproj;uniform vec3 L,light;uniform float clock,expo;
+  const film = pass({ map: { value: null }, soft: { value: null }, glow: { value: null }, half_: { value: new T.Vector2() }, inv: { value: inv }, unproj: { value: camera.projectionMatrixInverse }, L: { value: L }, light: waterU.light, clock, expo: { value: d.sky.exposure }, dot_: { value: new T.Vector2() }, ...(fire ? { hot: { value: fire.hot } } : {}) }, `
+    uniform sampler2D map,soft,glow;uniform vec2 half_,dot_;uniform mat4 inv,unproj;uniform vec3 L,light;uniform float clock,expo;${fire ? NOISE + SHIMMER(hearths.length) : ''}
     vec3 aces(vec3 c){c=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777)*c;c=(c*(c+.0245786)-.000090537)/(c*(.983729*c+.4329510)+.238081);return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*c,0.,1.);}
     void main(){
-      vec3 c=min(texture2D(map,uv_).rgb,vec3(40.));
+      vec2 u_=uv_${fire ? '+shimmer(uv_,dot_.y/dot_.x,texture2D(soft,uv_).z)' : ''};
+      vec3 c=min(texture2D(map,u_).rgb,vec3(40.));
       /* doostření podle okolí: listí, tráva a srst jsou kreslené do posledního bodu, hladké plochy a hrany se nemění */
-      {vec3 top=vec3(40.),a=min(texture2D(map,uv_+vec2(dot_.x,0.)).rgb,top),b=min(texture2D(map,uv_-vec2(dot_.x,0.)).rgb,top),d=min(texture2D(map,uv_+vec2(0.,dot_.y)).rgb,top),e=min(texture2D(map,uv_-vec2(0.,dot_.y)).rgb,top),lo=min(c,min(min(a,b),min(d,e))),hi=max(c,max(max(a,b),max(d,e)));
+      {vec3 top=vec3(40.),a=min(texture2D(map,u_+vec2(dot_.x,0.)).rgb,top),b=min(texture2D(map,u_-vec2(dot_.x,0.)).rgb,top),d=min(texture2D(map,u_+vec2(0.,dot_.y)).rgb,top),e=min(texture2D(map,u_-vec2(0.,dot_.y)).rgb,top),lo=min(c,min(min(a,b),min(d,e))),hi=max(c,max(max(a,b),max(d,e)));
         float g=dot(hi,vec3(.33)),k=sqrt(clamp(min(dot(lo,vec3(.33)),2.-min(g,2.))/max(g,1e-4),0.,1.));c=max(c+(c-(a+b+d+e)*.25)*(.30+.75*k),lo*.72);c=clamp(c,vec3(0.),min(hi*1.18,vec3(40.)));}
       vec4 m=texture2D(soft,uv_);vec2 s=vec2(0.);float w=0.;
       for(int x=-1;x<=2;x++)for(int y=-1;y<=2;y++){vec3 q=texture2D(soft,uv_+(vec2(x,y)-.5)*half_).rgb;float k=exp(-abs(q.z-m.z)/(.04*m.z+.05))+.001;s+=q.xy*k;w+=k;}s/=w;
@@ -668,7 +682,8 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
     renderer.toneMapping = T.NoToneMapping; renderer.info.reset();
     const key = [yaw.toFixed(3), pitch.toFixed(3), fov].join(); if (water) water.visible = false;
     life?.update(dt, camera); banner?.update(dt); meteors(dt);
-    if (lamps.length) { const t = clock.value; lamps.forEach((l, i) => { l.intensity = ember * (.82 + .10 * sin(t * 9.1 + i * 3) * sin(t * 5.3 + 2) + .08 * sin(t * 14.7 + i)); }); blaze.warm.value.set(1, .40, .11).multiplyScalar(lamps[0].intensity / PI); }
+    fire?.haze(camera);
+    if (lamps.length) { const t = clock.value; lamps.forEach((l, i) => { const q = fire.flicker(i); l.intensity = ember * q; l.position.set(d.fires[i][0] + .10 * sin(t * 7.1 + i), blaze.at.value[i].y + .22 * (q - 1), d.fires[i][1] + .10 * sin(t * 5.7 + i * 2)); }); blaze.warm.value.set(1, .40, .11).multiplyScalar(lamps[0].intensity / PI); }
     if (!sun.shadow.map || water && (key !== last || tick++ % (thrift ? 7 : 4) === 0)) { last = key; under.copy(camera, false); under.layers.set(0); under.position.set(0, -eye, 0); under.rotation.set(-pitch, -yaw, 0, 'YXZ'); above(under); renderer.setRenderTarget(mirror); renderer.render(scene, under); }
     if (water) water.visible = true; waterU.shade.value = sun.shadow.map.texture;
     if (!rich) { renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = d.sky.exposure; renderer.setRenderTarget(null); renderer.render(scene, camera); return; }
@@ -683,5 +698,5 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
     scene.traverse((o) => { o.geometry?.dispose(); if (o.isInstancedMesh) o.dispose(); }); skyMat.dispose(); sheet.geometry.dispose(); main?.depthTexture?.dispose(); sun.shadow.map?.dispose();
     plantGeos.forEach((g) => g.dispose()); trash.forEach((t) => t.dispose()); renderer.dispose(); renderer.forceContextLoss();
   }
-  return { size, render, dispose, lighten, life, banner, eye, info: renderer.info };
+  return { size, render, dispose, lighten, life, banner, fire, eye, info: renderer.info };
 }
