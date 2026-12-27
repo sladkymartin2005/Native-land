@@ -39,7 +39,7 @@ const LINKS = {
 
 const DOC = {
   privacy: { name: ['Ochrana osobních údajů', 'Privacy policy'], short: ['Kdo a co o tobě vidí', 'Who sees what about you'], html: [() => `
-    <p>Rekonstrukce nepoužívá fotoaparát ani mikrofon. Snímek se na přání stáhne do zařízení. Nikam ho neposíláme. Zvuk se vytváří místně.</p>
+    <p>Rekonstrukce osad nepoužívají fotoaparát ani mikrofon. Snímek se na přání stáhne do zařízení. Nikam ho neposíláme. Zvuky přírody jsou součástí aplikace a hrají, až když je pustíš.</p>
     <p class="lead">Aplikace nemá účty, reklamy, formuláře ani měření návštěvnosti. Deník, oblíbené a nastavení včetně vzhledu mapy zůstávají v tvém zařízení a provozovatel je nevidí.</p>
     <h3>Provozovatel</h3>${contact()}
     <h3>Jaké údaje se zpracovávají</h3>
@@ -60,7 +60,7 @@ const DOC = {
     <p>Máš právo na přístup k údajům, na jejich opravu, výmaz a omezení zpracování a právo vznést námitku proti zpracování. Provozovatel sám žádné údaje o tobě nemá. Co je v zařízení, smažeš na stránce ${go('storage', 'Cookies a úložiště')}. Se záznamy serverů se můžeš obrátit i přímo na GitHub a AWS.</p>
     <p>Když máš za to, že se s tvými údaji zachází špatně, můžeš podat stížnost u ${a(LINKS.uoou, 'Úřadu pro ochranu osobních údajů')}, Pplk. Sochora 27, 170 00 Praha 7.</p>
     <h3>Změny</h3><p>Když se změní, co aplikace s údaji dělá, změní se i tato stránka a datum nahoře.</p>`, () => `
-    <p>The reconstruction uses neither your camera nor your microphone. An optional snapshot downloads to your device and is never uploaded. Sound is generated locally.</p>
+    <p>The settlement reconstructions use neither your camera nor your microphone. An optional snapshot downloads to your device and is never uploaded. Nature sounds are part of the app and play only when you turn them on.</p>
     <p class="lead">The app has no accounts, ads, forms or visitor statistics. Your journal, favorites and settings, including the map style, stay on your device and the operator cannot see them.</p>
     <h3>Operator</h3>${contact()}
     <h3>What data is processed</h3>
@@ -83,7 +83,7 @@ const DOC = {
     <h3>Changes</h3><p>If what the app does with data changes, this page and the date at the top will change too.</p>`] },
 
   storage: { name: ['Cookies a úložiště', 'Cookies and storage'], short: ['Co je uložené v prohlížeči a jak to smazat', 'What your browser stores and how to delete it'], html: [() => `
-    <p>Rekonstrukce nepoužívá fotoaparát ani mikrofon. Snímek se na přání stáhne do zařízení. Nikam ho neposíláme. Zvuk se vytváří místně.</p>
+    <p>Rekonstrukce osad nepoužívají fotoaparát ani mikrofon. Snímek se na přání stáhne do zařízení. Nikam ho neposíláme. Zvuky přírody jsou součástí aplikace a hrají, až když je pustíš.</p>
     <p class="lead">Aplikace nepoužívá žádné cookies. Do prohlížeče si ukládá jen údaje z tohoto seznamu, aby fungoval deník a tvoje nastavení.</p>
     <p>Nic z toho neslouží ke sledování a nikam se to neposílá. Proto se aplikace na souhlas neptá. Dokud nic neotevřeš ani nenastavíš, neukládá se nic.</p>
     <h3>Co se ukládá</h3>${table()}
@@ -91,7 +91,7 @@ const DOC = {
     <h3>Smazat uložená data</h3>${eraser()}
     <p>Aplikace přidaná na plochu iPhonu nebo do Docku může mít vlastní úložiště, oddělené od Safari. Data je pak potřeba smazat na obou místech.</p>
     <p>Prohlížeč si navíc sám nechává stažené soubory, aby se aplikace příště otevřela rychleji. Ty smažeš v nastavení prohlížeče. Některé prohlížeče naopak uložená data smažou samy, když web dlouho neotevřeš.</p>`, () => `
-    <p>The reconstruction uses neither your camera nor your microphone. An optional snapshot downloads to your device and is never uploaded. Sound is generated locally.</p>
+    <p>The settlement reconstructions use neither your camera nor your microphone. An optional snapshot downloads to your device and is never uploaded. Nature sounds are part of the app and play only when you turn them on.</p>
     <p class="lead">The app uses no cookies. It stores only the items in this list in your browser, so that the journal and your settings work.</p>
     <p>None of it is used for tracking and none of it is sent anywhere, which is why the app does not ask for consent. Until you open or set something, nothing is stored.</p>
     <h3>What is stored</h3>${table()}
@@ -171,13 +171,15 @@ const CC = { by2: ['CC BY 2.0', 'https://creativecommons.org/licenses/by/2.0/'],
 const PD = ['volné dílo', 'public domain'];
 /* [co], autor, licence, zdroj, [poznámka] */
 const CREDITS = [
-  [['Rekonstrukce osady', 'Camp reconstruction'], [
-    [['3D zobrazení', '3D rendering'], 'Three.js Authors r160', ['MIT','MIT'], 'https://github.com/mrdoob/three.js/tree/r160'],
-    [['Obloha, kopce a sluneční světlo (fotografie z jižní Afriky, retušovaná)', 'Sky, hills and sunlight (photograph from southern Africa, retouched)'], 'Dimitrios Savva, Jarod Guest · Poly Haven', 'cc0', 'https://polyhaven.com/a/rolling_hills'],
-    [['Povrchy, kůra, listy, usně a kameny (fotografie a skeny, upravené)', 'Surfaces, bark, leaves, leather and rocks (photographs and scans, adapted)'], 'Poly Haven', 'cc0', 'https://polyhaven.com/license'],
-    [['Modely obydlí a stromů, tráva, voda a zvuk', 'Models of dwellings and trees, grass, water and sound'], 'Native Land', ['vlastní tvorba','original work'], 'https://github.com/sladkymartin2005/Native-land/tree/main/media/camera'],
-    [['Tábor a týpí', 'Camp and tipis'], 'Aktá Lakota Museum', ['podklad','reference'], 'https://aktalakota.stjo.org/lakota-tipi/'],
-    [['Porost údolí', 'Valley vegetation'], 'National Park Service', ['podklad','reference'], 'https://irma.nps.gov/DataStore/FileSource/Get/2190511?filename=1+libirpt.pdf']
+  [['Rekonstrukce osad', 'Settlement reconstructions'], [
+    [['3D zobrazení', '3D rendering'], 'Three.js Authors r160', ['MIT', 'MIT'], 'https://github.com/mrdoob/three.js/tree/r160'],
+    [['Obloha, kopce a sluneční světlo (skutečné fotografie z jiných míst světa)', 'Sky, hills and sunlight (real photographs from other parts of the world)'], 'Greg Zaal, Dimitrios Savva, Jarod Guest, Andreas Mischok, Sergej Majboroda, Poly Haven', 'cc0', 'https://polyhaven.com/hdris', ['retušováno', 'retouched']],
+    [['Skeny stromů, keřů a kamenů', 'Scans of trees, shrubs and rocks'], 'Rob Tuytel, Rico Cilliers, James Ray Cock, Jenelle van Heerden, Kless Gyzen, Poly Haven', 'cc0', 'https://polyhaven.com/models', ['upraveno', 'adapted']],
+    [['Povrchy země, dřeva, kamene a usně (fotografie a skeny)', 'Ground, wood, stone and leather surfaces (photographs and scans)'], 'Rob Tuytel, Dario Barresi, Dimitrios Savva, Amal Kumar, Charlotte Baglioni, Rico Cilliers, Poly Haven', 'cc0', 'https://polyhaven.com/textures', ['upraveno', 'adapted']],
+    [['Hlasy zvířat, potok, moře, cvrčci a žáby', 'Animal calls, stream, sea, crickets and frogs'], 'National Park Service', PD, 'https://www.nps.gov/subjects/sound/gallery.htm', ['zkráceno a zbaveno šumu', 'shortened, noise reduced']],
+    [['Obydlí, část rostlin, tráva, voda, vítr, oheň a hmyz v tropech', 'Dwellings, some of the plants, grass, water, wind, fire and tropical insects'], 'Native Land', ['vlastní tvorba', 'original work'], 'https://github.com/sladkymartin2005/Native-land'],
+    [['Tábor a týpí Lakotů', 'Lakota camp and tipis'], 'Aktá Lakota Museum', ['podklad', 'reference'], 'https://aktalakota.stjo.org/lakota-tipi/'],
+    [['Porost v údolí Little Bighornu', 'Vegetation of the Little Bighorn Valley'], 'National Park Service', ['podklad', 'reference'], 'https://irma.nps.gov/DataStore/FileSource/Get/2190511?filename=1+libirpt.pdf'],
   ]],
   [['Mapa', 'Map'], [
     [['Pevnina, jezera, řeky, hranice', 'Land, lakes, rivers, borders'], 'Natural Earth', PD, 'https://www.naturalearthdata.com'],

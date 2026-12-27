@@ -17,11 +17,11 @@
   <meta name="apple-mobile-web-app-title" content="Native Land">
   <!-- Verze: číslo z version.json (bez mezipaměti) se přidá za adresy stylů a skriptů, aby se změny projevily hned po nahrání. -->
   <script>
-    window.APP_V = '52';
+    window.APP_V = '53';
     try { var vx = new XMLHttpRequest(); vx.open('GET', 'version.json?t=' + Date.now(), false); vx.send(); if (vx.status === 200) window.APP_V = String(JSON.parse(vx.responseText).v || window.APP_V); } catch (e) { /* bez připojení – výchozí verze */ }
     (function (v) {
       var im = { imports: { 'nl/maplibre': './vendor/maplibre/maplibre-gl.js?v=' + v } };
-      ['strings', 'core', 'art', 'scene', 'ink', 'map', 'panel', 'views', 'time', 'story', 'quiz', 'eagle', 'shapes', 'legal', 'intro', 'camera', 'camp'].forEach(function (m) { im.imports['nl/' + m] = './js/' + m + '.js?v=' + v; });
+      ['strings', 'core', 'art', 'scene', 'ink', 'map', 'panel', 'views', 'time', 'story', 'quiz', 'eagle', 'shapes', 'legal', 'intro', 'camera', 'camp', 'homes'].forEach(function (m) { im.imports['nl/' + m] = './js/' + m + '.js?v=' + v; });
       document.write(['vendor/fonts/fonts.css', 'vendor/maplibre/maplibre-gl.css', 'css/style.css'].map(function (h) { return '<link rel="stylesheet" href="' + h + '?v=' + v + '">'; }).join('') +
         '<script type="importmap">' + JSON.stringify(im) + '<\/script><script type="module" src="js/main.js?v=' + v + '"><\/script>');
     })(window.APP_V);

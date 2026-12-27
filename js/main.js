@@ -65,7 +65,7 @@ addView('mapset', () => ({ title: t('mapH'), html: `<div class="body top">
   <div class="map-options">${swRow('l:d3', t('l3d'), map.layerOn('d3'))}${swRow('l:large', t('labelSize'), map.layerOn('large'))}</div>
   <section class="sec"><h3>${esc(t('colorH'))}</h3><div class="seg wide">${[['region', 'cRegion'], ['family', 'cFamily'], ['eco', 'cEco']].map(([k, l]) => `<button type="button" data-color="${k}" aria-pressed="${S.colorBy === k}">${esc(t(l))}</button>`).join('')}</div>
   <div class="lg">${S.colorBy === 'region' ? Object.values(D.regions).map((r) => `<span><i style="background:${map.mute(PIGMENT[r.id].c)}"></i>${esc(L(r.name))}</span>`).join('') : S.colorBy === 'family' ? Object.values(D.families).map((f) => `<span><i style="background:${map.mute(f.color)}"></i>${esc(L(f.name))}</span>`).join('') : ECO.map((e) => `<span><i style="background:${map.mute(ECOLOR[e])}"></i>${esc(t('eco_' + e))}</span>`).join('')}</div></section>
-  <section class="sec"><h3>${esc(t('showH'))}</h3>${[['names', 'lNames'], ['own', 'lOwn'], ['events', 'lEvents'], ['ancient', 'lAncient'], ['places', 'lPlaces'], ['cities', 'lCities'], ['fauna', 'lFauna'], ['borders', 'lBorders'], ['resus', 'lResUs'], ['resca', 'lResCa'], ['geo', 'lGeo'], ['relief', 'lRelief']].map(([k, l]) => swRow('l:' + k, t(l), k === 'own' ? S.ownNames : k === 'ancient' ? S.ancient : map.layerOn(k))).join('')}</section></div>` }));
+  <section class="sec"><h3>${esc(t('showH'))}</h3>${[['names', 'lNames'], ['own', 'lOwn'], ['events', 'lEvents'], ['ancient', 'lAncient'], ['camps', 'lCamps'], ['places', 'lPlaces'], ['cities', 'lCities'], ['fauna', 'lFauna'], ['borders', 'lBorders'], ['resus', 'lResUs'], ['resca', 'lResCa'], ['geo', 'lGeo'], ['relief', 'lRelief']].map(([k, l]) => swRow('l:' + k, t(l), k === 'own' ? S.ownNames : k === 'ancient' ? S.ancient : map.layerOn(k))).join('')}</section></div>` }));
 
 /* ---------- klepnutí ---------- */
 function openNation(id, o = {}) {
@@ -225,6 +225,7 @@ on('pick', (T, hits) => { const same = S.sel === T.n.id; S.compare = null; openN
 on('place', (p) => { if (S.sel && detent() !== 'closed') return close(); route('place', p.map((x) => +x.toFixed(3))); });
 on('spot', (id) => route('spot', id)); on('town', (n, p) => route('place', [+p[0].toFixed(3), +p[1].toFixed(3), n]));
 on('animal', (id) => route('animal', id, true));
+on('camp', (id) => { location.hash = '#camera/' + id; });
 on('event', (i) => route('event', i)); on('eventfocus', (e) => { map.fly(e.p, 4.4, { duration: 1100 }); map.pin(e.p); });
 on('quizclick', clickMap);
 on('reservation', (p, layer) => toast(`${layer === 'resus-f' ? p.name : p.n || p.name}. ${t(layer === 'resus-f' ? 'resUs' : p.t === 'c' ? 'claimCa' : 'resCa')}`, 5200));
@@ -251,7 +252,8 @@ let own = '';
 on('route', (c) => { const h = c && c.name === 'nation' ? c.arg : c && ['story', 'region', 'family', 'compare', 'legal'].includes(c.name) ? c.name + '/' + c.arg : ''; own = '#' + h; history.replaceState(null, '', h ? own : location.pathname + location.search); });
 on('closed', () => { own = '#'; history.replaceState(null, '', location.pathname + location.search); });
 let visiting = false;
-async function visitCamp(previous) {
+const campOf = (h) => (/^#camera\/([a-z]+)$/.exec(h) || [])[1];
+async function visitCamp(id, previous) {
   if (visiting) return;
   visiting = true;
   const atlas = $('atlas'), prior = document.activeElement;
@@ -259,18 +261,18 @@ async function visitCamp(previous) {
   atlas.inert = true;
   try {
     const { visit } = await import('./camera.js?v=' + V);
-    await visit('sioux');
+    await visit(id);
   } catch { toast(t('loadFail'), 4000); }
   finally {
     atlas.inert = false;
     visiting = false;
-    if (location.hash === '#camera/sioux') history.replaceState(null,'',previous);
+    if (campOf(location.hash)) history.replaceState(null,'',previous);
     prior?.focus({preventScroll:true});
   }
 }
 function fromHash(from = location.hash) {
-  if (from === '#camera/sioux') { visitCamp(location.pathname + location.search + (own || '')); return true; }
- const h = decodeURIComponent(from.slice(1)); if (!h) return false; const i = h.indexOf('/'), name = i < 0 ? 'nation' : h.slice(0, i), arg = i < 0 ? h : h.slice(i + 1); if (name === 'nation' ? nation(arg) : name === 'story' ? D.stories.some((s) => s.id === arg) : name === 'compare' ? arg.split('/').every((x) => nation(x)) : name === 'legal' ? DOCS.includes(arg) : (D[name === 'region' ? 'regions' : 'families'] || {})[arg]) { route(name, arg); return true; } return false; }
+  if (campOf(from)) { visitCamp(campOf(from), location.pathname + location.search + (own || '')); return true; }
+  const h = decodeURIComponent(from.slice(1)); if (!h) return false; const i = h.indexOf('/'), name = i < 0 ? 'nation' : h.slice(0, i), arg = i < 0 ? h : h.slice(i + 1); if (name === 'nation' ? nation(arg) : name === 'story' ? D.stories.some((s) => s.id === arg) : name === 'compare' ? arg.split('/').every((x) => nation(x)) : name === 'legal' ? DOCS.includes(arg) : (D[name === 'region' ? 'regions' : 'families'] || {})[arg]) { route(name, arg); return true; } return false; }
 addEventListener('hashchange', () => { if (!visiting && location.hash !== own) fromHash(); });
 
 /* ---------- aktualizace: version.json hlídá i aplikace na ploše a sama se přenačte ---------- */
@@ -291,9 +293,9 @@ document.addEventListener('visibilitychange', checkUpdate); addEventListener('pa
   if (!$('atlas')) return;
   const resumed = ss && ss.getItem('nl-update'); if (resumed) ss.removeItem('nl-update');
   const start = location.hash, deep = start.length > 1, withIntro = !resumed && !deep && store.get('intro', true);
-  if (start === '#camera/sioux') {
+  if (campOf(start)) {
     skipIntro();
-    await visitCamp(location.pathname + location.search);
+    await visitCamp(campOf(start), location.pathname + location.search);
   }
   if (withIntro) showIntro(() => layout()); else skipIntro();
   try { await loadData(); } catch (e) { $('intro-sub').textContent = t('loadFail'); toast(t('loadFail'), 60000); throw e; }
@@ -302,7 +304,7 @@ document.addEventListener('visibilitychange', checkUpdate); addEventListener('pa
   layout(false); document.body.classList.add('ready');
   const extra = Promise.all([loadExtra(), loadShapes()]);
   await map.initMap(); map.goHome(true);
-  extra.then(() => { map.redraw(); map.drawFauna(); const c = current(); if (c && ['explore', 'journal', 'nation', 'quiz'].includes(c.name)) rerender(); });
-  if (deep && start !== '#camera/sioux') fromHash(start);
+  extra.then(() => { map.redraw(); map.drawFauna(); map.drawCamps(); const c = current(); if (c && ['explore', 'journal', 'nation', 'quiz'].includes(c.name)) rerender(); });
+  if (deep && !campOf(start)) fromHash(start);
   if (resumed) toast(t('updated'), 3000);
 })();

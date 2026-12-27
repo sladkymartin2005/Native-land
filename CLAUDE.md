@@ -29,7 +29,7 @@ Interaktivní mapa domovin původních národů USA, Kanady a Mexika: 72 národ�
 - `js/views.js` – obrazovky v panelu. `js/time.js` – časová osa. `js/story.js` – přehrávač příběhů. `js/quiz.js` – kvíz.
 - `js/art.js` – barevné obrázky obydlí, ikony, znak orla `eagleMark()` (SVG v kódu, barvy `--eb` a `--ew`) a barvy oblastí `PIGMENT`.
 - `js/scene.js` – kreslené krajiny 11 oblastí s obydlími (SVG kódem): `landPic`, `bandPic` (pruh v Národech), `nationPic`, `storyPic`. Denní dobu příběhu určuje `TIME`, Kolumbus má vlastní moře `carib`.
-- `js/ink.js` – značky na mapě: siluety zvířat (`beast`), města, místa (`placeIcon`) a směrovka s orlem.
+- `js/ink.js` – značky na mapě: siluety zvířat (`beast`), města, místa (`placeIcon`), ikona osady a směrovka s orlem.
 - `js/eagle.js` – orel shora: mávání (`pose`), průvodce příběhem (`guide`), let k náhodnému objevu (`flight`).
 - `js/shapes.js` – malé mapky v panelu ve stejnoplochém zobrazení: tvar domoviny (`homeland`), srovnání rozlohy s Českem, anglicky s ostrovem Irsko (`scalePair`), dvě domoviny v porovnání (`twoLands`),
   trasa příběhu (`routeMark`) a mapa objevů v Deníku (`discovery`). Kreslí se jen z dat aplikace.
@@ -66,7 +66,7 @@ Interaktivní mapa domovin původních národů USA, Kanady a Mexika: 72 národ�
   Nadpisy Grenze, text BC Sans. Žádné přechodové tapety, emoji ani cizí ikony.
 - **Úvod:** fotka skal Smith Rock ve večerním světle (Oregon, Patrick Bösiger, CC0; `media/smith-wide*.webp` na šířku a `smith-tall*.webp` na výšku vyrábí `scripts/build_intro.py`) s nápisem za vrcholky, Vstoupit, přelet orla (na výšku zdola nahoru), který odkrývá mapu. Klepnutím se dá přeskočit,
   v Nastavení vypnout. Orel letí i při „Omezit pohyb“. Fotku Smith Rocku si vybral majitel 26. 12. 2026; na fotce nechce sníh a má rád večerní světlo.
-- **Hudba:** žádná, aplikace je tichá (jen hlas dravce v úvodu, dá se vypnout). Žádná hudba chráněná autorským právem ani s licencí „jen nekomerčně“.
+- **Hudba:** žádná, aplikace je tichá (jen hlas dravce v úvodu, dá se vypnout, a přírodní zvuky v osadě po klepnutí). Žádná hudba chráněná autorským právem ani s licencí „jen nekomerčně“.
 - **Věcná správnost:** jen ověřené údaje a přesné názvy míst; odhady označit; zdroje v „O datech a zdrojích“.
 - **Úcta:** nekreslit ani nezveřejňovat obřadní předměty, masky, kačiny, pískové malby a lidské ostatky.
 - **Právní opatrnost:** žádné vlajky ani pečeti národů (jen odkaz), žádné fotky dnešních soukromých osob, žádná novodobá umělecká díla bez doložené licence.
@@ -101,9 +101,17 @@ Zkoušej 375×667 (iPhone SE na výšku), 667×375 (na šířku), 1440×900 (Mac
 „Kdo tu žil?“, příběh, kvíz, porovnání, časovou osu, angličtinu. Konzole bez chyb.
 
 ## Rekonstrukce osad
-- Zatím jen #camera/sioux a odkaz v profilu. Další šest až po schválení, potom další skupiny a ikony schválených scén (44 bodů, bez kolizí, skrýt v kvízu a čase).
-- `js/camera.js` = okno, ovládání a zvuk; `js/camp.js` = scéna a dokončení obrazu (terén s displacementem, fraktální stromy, tráva s alpha maskou, stíny PCSS, SSAO, rovinný odraz, flow mapa, částice, sluneční paprsky, bloom).
-  Majitel chce co nejrealističtější vzhled, nic kresleného: povrchy z fotografií a skenů CC0 (Poly Haven), obloha a světlo z HDR fotografie. Podklady vyrábí `scripts/build_camp.py` a `scripts/build_rocks.mjs`, retuš moderních prvků je v `scripts/camp_retouch.json`.
-- js/camera.js, js/camp.js a vendor/three až při otevření. data/scenes.json určuje období, místo, obydlí a jedinečné uspořádání. Jen místní soubory, do 12 MB na scénu. Žádné ukládání ani přístup ke skutečné kameře.
-- Vždy označit rekonstrukci, odhady a zdroje v obou jazycích. Ověřit profil, obydlí, vegetaci a období. Bez lidí, obřadních předmětů, hrobů a posvátných míst. Jen zde lze po klepnutí přehrávat přírodní zvuky bez hudby. Při skrytí pozastavit, při zavření uvolnit prostředky a obnovit mapu.
+- Každý ze 72 národů má osadu `#camera/<id>`: ikona ohně na mapě (vrstva `camps`), karta se snímkem v profilu. Majitel ji schválil a rozšířil na všechny národy 27. 12. 2026.
+- **Skutečný vzhled, nic kresleného:** povrchy, stromy, keře a kameny ze skenů a fotografií CC0 (Poly Haven), obloha, kopce a světlo z HDR fotografií. Stromy jsou předem vykreslené pohledy na 3D skeny
+  (kamera stojí na místě, takže se od modelu neliší, a telefon je utáhne); neměnit je na kreslené ani na hrubé modely.
+- `js/camera.js` = okno, ovládání, zvuky a uložení snímku; `js/camp.js` = scéna a dokončení obrazu (terén s displacementem, vítr v poryvech, stíny mraků, stíny PCSS, SSAO, odraz, flow mapa, lom světla, kouř, paprsky, bloom);
+  `js/homes.js` = stavby (týpí, wigwam, dlouhý dům, hliněný dům, pueblo, hogan, iglú, prkenný dům…) a drobné věci kolem nich.
+- `scripts/build_scenes.py` → `data/scenes.json` (16 krajin `lands` a 72 osad `camps`) a `data/camps.json` (kde ikona leží, od jakého přiblížení je vidět, název místa). Scény neupravovat ručně v JSON.
+  Obloha a světlo každé krajiny jsou v `data/skies.json`. Podklady: `scripts/build_camp.py`, `build_rocks.mjs`, `build_plants.py` → `render_plants.py` → `pack_plants.py`, zvuky `build_sounds.py`, retuš `scripts/camp_retouch.json`.
+- `media/camera/<id>.webp` = snímek osady (náhled v profilu, pozadí při načítání, náhrada bez WebGL). Po viditelné změně scény ho vyrob znovu (960×600).
+- **Zvuky** jen v osadě a jen po klepnutí, bez hudby: nahrávky National Park Service (volné dílo) a vlastní výpočet. Zvířata musí v dané krajině opravdu žít.
+- Moduly osad a `vendor/three` se načítají až při otevření. Jen místní soubory, do 12 MB na scénu. Nic se neukládá a nepoužívá se skutečná kamera.
+- Vždy označit rekonstrukci, místo, dobu a odhad v obou jazycích. Bez lidí, obřadních předmětů, hrobů, chrámů, kiv a erbovních sloupů; malby na týpí a průčelích nekreslit. Při skrytí pozastavit, při zavření uvolnit prostředky a obnovit mapu.
+- Ikony se ukážou **až po větším přiblížení** (`CAMPZ` v `js/map.js`, přání majitele 27. 12. 2026), na celé zeměkouli nejsou; 44 bodů pro prst, hustší skupiny se objeví postupně; v kvízu, příběhu a na časové ose skryté, vypínají se v nastavení mapy.
+- Plynulost má přednost: `tick()` v `js/camera.js` při pomalém přístroji sníží rozlišení a potom `lighten()` odraz a vzdálenou trávu. Cíl je 30 snímků za sekundu na iPhonu SE 2020.
 - Kontrolovat čtyři směry, pohyb vody a větví, snížený pohyb, statickou náhradu a obě orientace telefonu.

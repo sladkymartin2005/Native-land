@@ -86,6 +86,7 @@ export const STR = {
   placeWeb: ['Víc o místě', 'More about this place'], nearPlaces: ['Blízko odsud', 'Close by'], secPlaces: ['Místa na mapě', 'Places on the map'], showThere: ['Ukázat na mapě', 'Show on map'],
   animal: ['Zvíře', 'Animal'], animalsH: ['Další zvířata na mapě', 'Other animals on the map'],
   animalNations: ['Národy, které s ním žily', 'Nations that lived with it'], silhouette: ['Silueta', 'Silhouette'], secAnimals: ['Zvířata', 'Animals'], pickTown: ['město', 'town'],
+  visitCamp: ['Podívat se do osady', 'Look around the settlement'], campTip: ['Rekonstrukce osady', 'Reconstructed settlement'], lCamps: ['Rekonstrukce osad', 'Reconstructed settlements'],
   lFauna: ['Zvířata', 'Animals'], lPlaces: ['Místa k objevení', 'Places to discover'],
   /* kvíz */
   quizH: ['Kvíz', 'Quiz'], quizP: ['Osm otázek pokaždé jinak. Po každé odpovědi se dozvíš něco navíc.', 'Eight questions, different every time. You learn something after each answer.'],

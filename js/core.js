@@ -50,8 +50,8 @@ export async function loadProfiles() {
 const nb = (s) => (s ? s.replace(/(^|[\s(„])([ksvzouaiKSVZOUAI]) (?=\S)/g, '$1$2\u00a0').replace(/(\d) (?=\d{3}(?!\d)|tisíc|mili|km|%|př\. n)/g, '$1\u00a0') : s);
 /* druhá vlna: místa, zvířata a lem území, na které se s prvním zobrazením nečeká */
 export async function loadExtra() {
-  const [pl, fa, gl] = await Promise.all([getJson('data/places.json').catch(() => []), getJson('data/fauna.json').catch(() => ({ list: [] })), getJson('data/base/glow.geojson').catch(() => ({ features: [] }))]);
-  D.places = pl; D.fauna = fa.list; D.eagle = fa.eagle; D.glow = gl.features;
+  const [pl, fa, gl, camps] = await Promise.all([getJson('data/places.json').catch(() => []), getJson('data/fauna.json').catch(() => ({ list: [] })), getJson('data/base/glow.geojson').catch(() => ({ features: [] })), getJson('data/camps.json').catch(() => ({}))]);
+  D.places = pl; D.fauna = fa.list; D.eagle = fa.eagle; D.glow = gl.features; D.camps = camps;
   for (const c of D.cities) if (c.cs !== c.en) D.exo[c.en] = c.cs;
 }
 export async function loadData() {

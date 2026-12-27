@@ -10,11 +10,12 @@ export let map = null;
 export const pad = { top: 0, bottom: 0, left: 0, right: 0 };             // místo zakryté panelem a lištami
 const FC = (f = []) => ({ type: 'FeatureCollection', features: f });
 const INK = '#1c2a28', HALO = 'rgba(240,240,230,.82)';
+const CAMPZ = 4.6;                                                                                         // osady se ukážou až po větším přiblížení (přání majitele)
 const ROSE = [-140, 33];                                                                                  // směrovka v Tichém oceánu
 const zi = (...a) => ['interpolate', ['linear'], ['zoom'], ...a];
-const KEEP = ['large', 'names', 'geo', 'events', 'borders', 'cities', 'places', 'fauna', 'relief'];                                    // volby, které si aplikace pamatuje
+const KEEP = ['large', 'names', 'geo', 'events', 'borders', 'cities', 'places', 'fauna', 'camps', 'relief'];                                    // volby, které si aplikace pamatuje
 const noRelief = new URLSearchParams(location.search).has('norelief');
-const layersOn = { large: false, names: true, geo: true, events: false, borders: false, cities: true, places: true, resus: false, resca: false, relief: true, fauna: true, d3: false, ...store.get('layers', {}) };
+const layersOn = { large: false, names: true, geo: true, events: false, borders: false, cities: true, places: true, resus: false, resca: false, relief: true, fauna: true, camps: true, d3: false, ...store.get('layers', {}) };
 
 /* Barvy podkladu jsou nezávislé na filtru, výběru i době. Při změně
    přenastavíme pouze kresbu. Mapa, kamera i načtené dlaždice zůstanou stejné. */
@@ -134,7 +135,7 @@ function style() {
       dem: { type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, maxzoom: 10 },
       land: { type: 'geojson', data: 'data/base/land.geojson?v=' + V }, ocean: { type: 'geojson', data: 'data/base/ocean.geojson?v=' + V }, lakes: { type: 'geojson', data: 'data/base/lakes.geojson?v=' + V }, rivers: { type: 'geojson', data: 'data/base/rivers.geojson?v=' + V },
       paint: { type: 'image', url: 'data/base/biomes.webp?v=' + V, coordinates: [[-180, 84], [-10, 84], [-10, -6], [-180, -6]] }, sea: { type: 'geojson', data: 'data/base/sea.geojson?v=' + V }, deep: { type: 'image', url: 'data/base/ocean.webp?v=' + V, coordinates: [[-180, 84], [-10, 84], [-10, -6], [-180, -6]] },
-      fauna: { type: 'geojson', data: FC(), promoteId: 'i' }, rose: { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: ROSE } } },
+      camps: { type: 'geojson', data: FC() }, fauna: { type: 'geojson', data: FC(), promoteId: 'i' }, rose: { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: ROSE } } },
       borders: { type: 'geojson', data: FC() }, resus: { type: 'geojson', data: FC() }, resca: { type: 'geojson', data: FC() },
       terr: { type: 'geojson', data: FC(), promoteId: 'k' }, pts: { type: 'geojson', data: FC(), promoteId: 'k' }, names: { type: 'geojson', data: FC() }, cities: { type: 'geojson', data: FC(), buffer: 64 }, places: { type: 'geojson', data: FC() }, glow: { type: 'geojson', data: FC(), promoteId: 'k' },
       measure: { type: 'geojson', data: FC() },
@@ -174,6 +175,7 @@ function style() {
       { id: 'city', type: 'symbol', source: 'cities', minzoom: 3.6, filter: ['<=', ['get', 'z'], ['zoom']], layout: { 'icon-image': ['step', ['get', 'p'], 'town0', 2e4, 'town1', 3e5, 'town2'], 'text-field': ['get', 'n'], 'text-font': ['BC Sans Map'], 'text-size': ['interpolate', ['linear'], ['zoom'], 4, ['step', ['get', 'p'], 10.5, 2e4, 11, 3e5, 12], 8, ['step', ['get', 'p'], 11.5, 2e4, 13, 3e5, 16]], 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 0.55, 'text-padding': 3, 'icon-padding': 1, 'text-max-width': 9, 'symbol-sort-key': ['-', 0, ['get', 'p']] }, paint: { 'text-color': '#3a372b', 'text-halo-color': 'rgba(243,240,222,.92)', 'text-halo-width': 1.3, 'text-opacity': zi(3.6, 0, 4, 1), 'icon-opacity': zi(3.6, 0, 4, 1) } },
       { id: 'place', type: 'symbol', source: 'places', minzoom: 3.2, filter: ['<=', ['get', 'z'], ['zoom']], layout: { 'icon-image': ['concat', 'p-', ['get', 'k']], 'icon-size': zi(3.4, 0.66, 6, 0.92, 10, 1.15), 'icon-padding': 1, 'text-field': ['step', ['zoom'], '', 5.4, ['get', 'n']], 'text-font': ['BC Sans Map'], 'text-size': zi(5, 11, 9, 13.5), 'text-anchor': 'top', 'text-offset': [0, 0.75], 'text-max-width': 9, 'text-line-height': 1.1, 'text-optional': true, 'text-padding': 2 }, paint: { 'text-color': ['get', 'c'], 'text-halo-color': 'rgba(244,242,230,.9)', 'text-halo-width': 1.3, 'icon-opacity': zi(3.2, 0, 3.6, 1) } },
       { id: 'label', type: 'symbol', source: 'pts', filter: ['==', ['get', 'k'], ''], layout: { 'text-field': ['get', 'n'], 'text-font': ['BC Sans Bold'], 'text-size': labelScale(), 'text-letter-spacing': 0.03, 'text-max-width': 8, 'text-line-height': 1.12, 'text-padding': 4, 'symbol-sort-key': ['get', 'r'], 'text-variable-anchor': ['center', 'top', 'bottom'], 'text-radial-offset': 0.4 }, paint: { 'text-color': INK, 'text-halo-color': HALO, 'text-halo-width': 1.2, 'text-halo-blur': 0.4 } },
+      { id: 'camp', type: 'symbol', source: 'camps', minzoom: CAMPZ, filter: ['==', ['get', 'id'], ''], layout: { 'icon-image': 'camp', 'icon-size': zi(CAMPZ, 0.8, 7, 1.08), 'icon-padding': 0, 'symbol-sort-key': ['get', 'z'] } },                 // rekonstrukce osad (js/camera.js)
       { id: 'ev-d', type: 'circle', source: 'events', layout: { visibility: 'none' }, paint: { 'circle-radius': zi(2, 5, 6, 8), 'circle-color': '#fffbe8', 'circle-stroke-color': ['get', 'c'], 'circle-stroke-width': zi(2, 2.6, 6, 4) } },
       { id: 'ev-n', type: 'symbol', source: 'events', minzoom: 4, layout: { visibility: 'none', 'text-field': ['get', 'y'], 'text-font': ['BC Sans Bold'], 'text-size': 11.5, 'text-offset': [0, 1.1], 'text-anchor': 'top' }, paint: { 'text-color': INK, 'text-halo-color': HALO, 'text-halo-width': 1.5 } },
       { id: 'stop-d', type: 'circle', source: 'stops', paint: { 'circle-radius': ['match', ['get', 'on'], 1, 9, 5], 'circle-color': ['match', ['get', 'on'], 1, '#f2b632', '#fffbe8'], 'circle-stroke-color': INK, 'circle-stroke-width': 2 } },
@@ -236,17 +238,21 @@ const twin = (T) => T.n.terr.some((x) => x !== T && x.area > T.area && onMap(x) 
 export const setQuiz = (hide, ids = null) => { quizHide = hide; only = ids; refresh(); };
 export function refresh() {
   if (!map || !map._nlReady) return;
-  const act = [];
+  const act = [], home = new Set();
   for (const T of D.terr) {
     const show = quizHide ? !!(only && only.includes(T.k)) : onMap(T), dim = (S.sel && S.sel !== T.n.id) || (S.compare && !S.compare.includes(T.n.id)) || (S.story && !S.story.includes(T.n.id));
     const late = S.sel === T.n.id && S.mode !== 'time' && S.terr != null && S.terr !== T.i;
     const to = !show ? 0 : dim ? 0.22 : late ? 0.5 : 1, o = vis.get(T.k) || { v: 0 };
     o.to = to; vis.set(T.k, o);
     if (show && !quizHide && !twin(T)) act.push(T.k);
+    if (show) home.add(T.n.id);
   }
   animate();
   map.setFilter('label', ['in', ['get', 'k'], ['literal', layersOn.names ? act : []]]);
   map.setPaintProperty('label', 'text-opacity', S.story ? ['case', ['in', ['get', 'id'], ['literal', S.story]], 1, 0.3] : S.sel ? ['case', ['==', ['get', 'id'], S.sel], 1, 0.35] : 1);
+  map.setFilter('camp', ['all', ['in', ['get', 'id'], ['literal', [...home]]], ['any', ['<=', ['get', 'z'], ['zoom']], ['==', ['get', 'id'], S.sel || '']]]);
+  map.setLayoutProperty('camp', 'symbol-sort-key', S.sel ? ['case', ['==', ['get', 'id'], S.sel], 0, ['get', 'z']] : ['get', 'z']);
+  map.setPaintProperty('camp', 'icon-opacity', zi(CAMPZ, 0, CAMPZ + 0.25, S.sel ? ['case', ['==', ['get', 'id'], S.sel], 1, 0.4] : 1));
   map.setFilter('terr-s', ['==', ['get', 'id'], S.sel || '']);
   drawMoves(); quiet();
   emit('mapcount', new Set(D.terr.filter((T) => onMap(T)).map((T) => T.n.id)).size);
@@ -291,6 +297,10 @@ export function drawFauna() {
   addFauna(map, D.fauna);
   map.getSource('fauna').setData(FC(D.fauna.flatMap((a, i) => a.p.map((p, j) => ({ type: 'Feature', properties: { i: i * 10 + j, f: 'f-' + a.id, id: a.id, z: j ? 2.6 : 0 }, geometry: { type: 'Point', coordinates: p } })))));
 }
+export function drawCamps() {
+  if (!map || !map._nlReady || !D.camps) return;
+  map.getSource('camps').setData(FC(Object.entries(D.camps).map(([id, c]) => ({ type: 'Feature', properties: { id, z: c.z }, geometry: { type: 'Point', coordinates: c.p } }))));
+}
 export function drawPlaces() {
   if (!map || !map._nlReady) return;
   map.getSource('places').setData(FC(D.places.map((x) => ({ type: 'Feature', properties: { id: x.id, k: x.k, n: L(x.n), c: PLCOL[x.k], z: Math.max(3.2, x.z) }, geometry: { type: 'Point', coordinates: x.p } }))));
@@ -322,13 +332,13 @@ async function loadTowns() {
 /* při kvízu nic nenapovídá, v příběhu a na časové ose nic neruší */
 function quiet() {
   const off = quizHide || S.mode === 'time', o = (id, v) => map.setLayoutProperty(id, 'visibility', v ? 'visible' : 'none');
-  o('place', layersOn.places && !off && !S.story); o('fauna', layersOn.fauna && !off && !S.story); o('city', layersOn.cities && !off);
+  o('place', layersOn.places && !off && !S.story); o('fauna', layersOn.fauna && !off && !S.story); o('city', layersOn.cities && !off); o('camp', layersOn.camps && !off && !S.story);
 }
 
 /* ---------- vrstvy ---------- */
 const lazy = {};
 async function need(src, url, conv) { if (lazy[src]) return true; try { const d = await getJson(url); map.getSource(src).setData(conv ? conv(d) : d); lazy[src] = 1; return true; } catch (e) { emit('toast', t('layerFail')); return false; } }
-const GROUP = { large: [], names: [], geo: ['n-sea', 'n-land'], events: ['ev-d', 'ev-n'], borders: ['borders'], cities: ['city'], places: ['place'], resus: ['resus-f', 'resus-l'], resca: ['resca-f', 'resca-l'], relief: ['relief', 'hills'], fauna: ['fauna'] };
+const GROUP = { large: [], names: [], geo: ['n-sea', 'n-land'], events: ['ev-d', 'ev-n'], borders: ['borders'], cities: ['city'], places: ['place'], camps: ['camp'], resus: ['resus-f', 'resus-l'], resca: ['resca-f', 'resca-l'], relief: ['relief', 'hills'], fauna: ['fauna'] };
 export const layerOn = (k) => layersOn[k];
 export async function setLayer(k, v) {
   layersOn[k] = v; if (KEEP.includes(k)) store.set('layers', Object.fromEntries(KEEP.filter((x) => x !== 'relief' || !noRelief).map((x) => [x, layersOn[x]])));
@@ -398,13 +408,15 @@ export async function initMap() {
   map.on('error', (e) => { if (e && e.sourceId === 'dem' && !demErr && !navigator.onLine) { demErr = true; emit('toast', t('offline')); } });
   await new Promise((ok) => { let d = false; const f = () => { if (!d) { d = true; ok(); } }; map.once('style.load', f); setTimeout(f, 8000); });
   map._nlReady = true;
-  addIcons(map); redraw(); drawFauna();
+  addIcons(map); redraw(); drawFauna(); drawCamps();
   for (const k of KEEP) if (!layersOn[k] && k !== 'names') GROUP[k].forEach((id) => map.setLayoutProperty(id, 'visibility', 'none'));
   if (layersOn.events) setLayer('events', true); if (layersOn.borders) setLayer('borders', true);
   map.on('moveend', loadTowns);
 
   const terrAt = (pt) => { const p = isPhone() ? 6 : 1; const q = map.queryRenderedFeatures([[pt.x - p, pt.y - p], [pt.x + p, pt.y + p]], { layers: ['dots', 'terr-f'] }); const ks = [...new Set(q.map((f) => f.properties.k))].filter((k) => (vis.get(k) || {}).to > 0); return ks.map((k) => D.terr.find((T) => T.k === k)); };
-  const spotAt = (pt) => { const p = isPhone() ? 9 : 2, ls = ['place', 'fauna', 'city'].filter((k) => map.getLayoutProperty(k, 'visibility') !== 'none'); return ls.length ? map.queryRenderedFeatures([[pt.x - p, pt.y - p], [pt.x + p, pt.y + p]], { layers: ls }).sort((a, b) => ls.indexOf(a.layer.id) - ls.indexOf(b.layer.id))[0] : null; };
+  // osada má dotykovou plochu 44 bodů, a když je jich pod prstem víc, platí nejbližší
+  const campAt = (pt) => { if (map.getLayoutProperty('camp', 'visibility') === 'none') return null; const p = matchMedia('(pointer: coarse)').matches ? 13 : 1, far = (f) => map.project(f.geometry.coordinates).dist(pt); return map.queryRenderedFeatures([[pt.x - p, pt.y - p], [pt.x + p, pt.y + p]], { layers: ['camp'] }).sort((a, b) => far(a) - far(b))[0] || null; };
+  const spotAt = (pt) => { const c = campAt(pt); if (c) return c; const p = isPhone() ? 9 : 2, ls = ['place', 'fauna', 'city'].filter((k) => map.getLayoutProperty(k, 'visibility') !== 'none'); return ls.length ? map.queryRenderedFeatures([[pt.x - p, pt.y - p], [pt.x + p, pt.y + p]], { layers: ls }).sort((a, b) => ls.indexOf(a.layer.id) - ls.indexOf(b.layer.id))[0] : null; };
   let hov = null; const tip = document.getElementById('tip');
   const setHov = (k) => { if (hov === k) return; for (const source of ['terr', 'glow']) { if (hov) map.setFeatureState({ source, id: hov }, { h: false }); if (k) map.setFeatureState({ source, id: k }, { h: true }); } hov = k; };
   if (matchMedia('(hover: hover)').matches) {
@@ -414,7 +426,7 @@ export async function initMap() {
       const x0 = ev ? null : spotAt(e.point), T = ev || x0 ? null : terrAt(e.point).sort((a, b) => a.area - b.area)[0];
       setHov(T ? T.k : null); map.getCanvas().style.cursor = T || ev || x0 ? 'pointer' : '';
       tip.hidden = !(T || ev || x0);
-      if (x0) { const q = x0.properties, k = x0.layer.id; tip.innerHTML = k === 'place' ? `<b>${esc(q.n)}</b><span>${esc(t('pl_' + q.k))}</span>` : k === 'fauna' ? `<b>${esc(L(D.fauna.find((f) => f.id === q.id).n))}</b><span>${esc(t('animal'))}</span>` : `<b>${esc(q.n)}</b><span>${esc(t('whoH'))}</span>`; }
+      if (x0) { const q = x0.properties, k = x0.layer.id; tip.innerHTML = k === 'camp' ? `<b>${esc(L(nation(q.id).name))}</b><span>${esc(t('campTip'))}</span>` : k === 'place' ? `<b>${esc(q.n)}</b><span>${esc(t('pl_' + q.k))}</span>` : k === 'fauna' ? `<b>${esc(L(D.fauna.find((f) => f.id === q.id).n))}</b><span>${esc(t('animal'))}</span>` : `<b>${esc(q.n)}</b><span>${esc(t('whoH'))}</span>`; }
       if (T) tip.innerHTML = `<b>${esc(L(T.n.name))}</b><span>${esc(L(T.label))}</span>`;
       if (ev) { const x = D.events[ev.properties.i]; tip.innerHTML = `<b>${x.y}</b><span>${esc(L(x.t))}</span>`; }
       if (T || ev || x0) tip.style.transform = `translate(${Math.min(e.point.x + 16, innerWidth - 230)}px, ${Math.max(8, e.point.y - 14)}px)`;
@@ -432,7 +444,7 @@ export async function initMap() {
     if (quizHide) { emit('quizclick', p); return; }
     if (layersOn.events) { const f = map.queryRenderedFeatures([[e.point.x - 8, e.point.y - 8], [e.point.x + 8, e.point.y + 8]], { layers: ['ev-d'] })[0]; if (f) { emit('event', f.properties.i); return; } }
     const sp = spotAt(e.point);
-    if (sp) { const k = sp.layer.id; if (k === 'city') emit('town', sp.properties.n, sp.geometry.coordinates); else emit(k === 'place' ? 'spot' : 'animal', sp.properties.id); return; }
+    if (sp) { const k = sp.layer.id; if (k === 'camp') emit('camp', sp.properties.id); else if (k === 'city') emit('town', sp.properties.n, sp.geometry.coordinates); else emit(k === 'place' ? 'spot' : 'animal', sp.properties.id); return; }
     const hits = terrAt(e.point).sort((a, b) => a.area - b.area);
     if (hits.length) { const cur = hits.findIndex((T) => T.n.id === S.sel), T = cur >= 0 && hits.length > 1 ? hits[(cur + 1) % hits.length] : hits[0]; emit('pick', T, hits, p); return; }
     const res = ['resus-f', 'resca-f'].filter((id) => layersOn[id.split('-')[0]]); const r = res.length && map.queryRenderedFeatures(e.point, { layers: res })[0];

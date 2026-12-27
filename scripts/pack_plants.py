@@ -1,0 +1,32 @@
+"""Zabalí vykreslené rostliny (scripts/build_plants.py) pro aplikaci.
+   python scripts/pack_plants.py <složka s .npz>
+   Obrázek má dvě poloviny: vlevo barva v okolním světle s průhledností, vpravo sluneční jas ze tří stran (R zezadu, G zprava, B zleva)
+   jako odmocnina poměru k okolnímu světlu (4 = plná hodnota). Rozměry v metrech a ohebnost jsou v plants.json."""
+import sys, os, json, glob, numpy as np, cv2
+from PIL import Image
+S = sys.argv[1]; OUT = os.path.join(os.path.dirname(__file__), '../media/camera/'); only = sys.argv[2:]
+FLEX = {'saguaro': 0, 'opuntia': 0, 'agave': .01, 'yucca': .05, 'dead': 0, 'corn': .22, 'reeds': .30, 'fern': .08, 'rooi': .12, 'ocotillo': .15, 'palm': .55, 'sabal': .4, 'sh2': .12, 'lucida': .16}
+TONE = {'oak': (1.12, 1.40, 1.02), 'cotton': (1.22, 1.46, 1.08), 'aspen': (1.2, 1.5, 1.08), 'maple': (1.22, 1.25, 1.12), 'isl1': (1.08, 1.28, 1.02), 'fir': (1.2, 1.2, 1.15), 'pine': (1.3, 1.3, 1.2)}   # listí ze skenu ostrovního stromu je do hněda
+path = OUT + 'plants.json'; book = json.load(open(path)) if os.path.exists(path) else {}
+def spread(c, a):
+    acc, w = c * a, a.copy()
+    for k in (2, 6, 18, 54):
+        acc = acc + cv2.GaussianBlur(c * a, (0, 0), k).reshape(c.shape) * .02; w = w + cv2.GaussianBlur(a, (0, 0), k).reshape(a.shape) * .02
+    return acc / np.maximum(w, 1e-4)
+for f in sorted(glob.glob(S + '/*.npz')):
+    n = os.path.basename(f)[:-4]
+    if only and n not in only: continue
+    z = np.load(f); A = z['a'].astype('float32'); L = z['s'].astype('float32'); a = np.clip(A[..., 3:], 0, 1); rgb = A[..., :3] / np.maximum(a, 1e-3) * (a > .004); s = L / np.maximum(a, 1e-3) * (a > .004)
+    rgb = rgb * np.array(next((v for p, v in TONE.items() if n.startswith(p)), (1, 1, 1)), 'float32')
+    h, w = a.shape[:2]; k = min(1, 800 / h, 1000 / w)
+    lum = rgb.mean(2, keepdims=True); q = np.clip(s / np.maximum(lum, .004), 0, 4)
+    rgb, q = spread(np.clip(rgb, 0, 1.5), a), spread(q, a)
+    size = (int(round(w * k / 4) * 4), int(round(h * k / 4) * 4)); R = lambda v: cv2.resize(v.astype('float32'), size, interpolation=cv2.INTER_AREA).reshape(size[1], size[0], -1)
+    rgb, q, al = R(rgb), R(q), R(a)
+    al = np.clip(al * 1.06, 0, 1); out = np.zeros((size[1], size[0] * 2, 4), 'float32')
+    out[:, :size[0], :3] = np.clip(rgb, 0, 1) ** (1 / 2.2); out[:, :size[0], 3:] = al; out[:, size[0]:, :3] = np.sqrt(q / 4); out[:, size[0]:, 3] = 1
+    Image.fromarray((np.clip(out, 0, 1) * 255 + .5).astype('uint8')).save(OUT + f'p-{n}.webp', quality=84, alpha_quality=88, method=6, exact=True)
+    x0, x1, y0, y1 = [round(float(v), 3) for v in z['size']]; sink = -.28 if n.startswith('fir') else -.05
+    book[n] = [x0, x1, round(y0 + sink, 3), round(y1 + sink, 3), next((v for p, v in FLEX.items() if n.startswith(p)), .22)]
+    print(n, out.shape, os.path.getsize(OUT + f'p-{n}.webp') // 1000, 'kB', book[n])
+json.dump(dict(sorted(book.items())), open(path, 'w'), separators=(',', ':'))

@@ -23,43 +23,59 @@ def noise(h, w, cx, cy, octv=4, seed=0):
         y, x = int(2 * h / gy), int(2 * w / gx); o += big[y:y + h, x:x + w] * .5 ** k; s += .5 ** k
     return o / s
 
-def panorama():
-    a = cv2.imread(S + 'rolling8.hdr', cv2.IMREAD_UNCHANGED)[:, :, ::-1]
-    H, W = a.shape[:2]; a = np.minimum(a, 1e6)
-    # slunce: ozáření ze skutečných jasů
-    y, x = np.mgrid[0:H, 0:W]; el = (0.5 - (y + .5) / H) * np.pi
-    lum = a.sum(2) / 3; hot = lum > 60; dw = (np.pi / H) * (2 * np.pi / W) * np.cos(el)
-    E = [(float((a[:, :, c] * dw)[hot].sum())) for c in range(3)]
-    cy, cx = [float((v[hot] * lum[hot]).sum() / lum[hot].sum()) for v in (y, x)]
-    sun = {'color': [round(e, 3) for e in E], 'u': round(cx / W, 4), 'el': round(90 - cy / H * 180, 2)}
-    print(json.dumps(sun))
-    enc = lambda v: (v / (1 + v)) ** (1 / 2.2)
-    a = np.minimum(a, 40)
-    sky = cv2.resize(a, (1024, 512), interpolation=cv2.INTER_AREA); save('sky', enc(sky), 90)
-    t, b = int(H * (90 - 30) / 180), int(H * (90 + 4) / 180)
-    p = enc(a[t:b]).astype('float32')
-    # retuš sloupů, drátů a domů; souřadnice v dílech šířky a ve stupních výšky
-    img = (np.clip(p, 0, 1) * 255).astype('uint8'); m = np.zeros(img.shape[:2], 'uint8')
-    for u0, u1, e0, e1 in RETOUCH:
-        m[max(0, int(H * (90 - e1) / 180) - t):max(0, int(H * (90 - e0) / 180) - t), int(u0 * W):int(u1 * W)] = 255
-    r = cv2.inpaint(img, m, 5, cv2.INPAINT_TELEA).astype('float32') / 255
-    k = cv2.GaussianBlur(m, (0, 0), 2)[..., None] / 255.
-    grain = cv2.GaussianBlur(rng.normal(0, 1, p.shape[:2]).astype('float32'), (0, 0), .8)[..., None] * .012
-    save('panorama', p * (1 - k) + (r + grain) * k, 93)
+SKIES = {'plains': 'rolling8', 'forest': 'lilienstein', 'desert': 'goegap', 'mount': 'kiara8', 'coast': 'table_mountain_2_puresky', 'tropic': 'kloofendal_48d_partly_cloudy_puresky', 'hills': 'golden_gate_hills', 'north': 'wasteland_clouds_puresky'}
+def panorama(keys=None):
+    """obloha a obzor z HDR fotografie: sky-<klíč> (celá, malá), pan-<klíč> (pás −4° až 30°, ostrý) a údaje o slunci v data/skies.json"""
+    path = os.path.join(os.path.dirname(__file__), '../data/skies.json'); info = json.load(open(path)) if os.path.exists(path) else {}
+    for key in keys or SKIES:
+        a = cv2.imread(S + SKIES[key] + '.hdr', cv2.IMREAD_UNCHANGED)[:, :, ::-1]
+        H, W = a.shape[:2]; a = np.minimum(a, 1e6)
+        y, x = np.mgrid[0:H, 0:W]; el = (0.5 - (y + .5) / H) * np.pi; lum = a.sum(2) / 3
+        hot = (lum > 60) & (el > 0); dw = (np.pi / H) * (2 * np.pi / W) * np.cos(el)
+        if hot.sum() < 4: hot = (lum >= np.sort(lum[el > 0])[-400]) & (el > 0)
+        E = [(float((a[:, :, c] * dw)[hot].sum())) for c in range(3)]; up = (el > 0) & ~hot
+        sky = [float((a[:, :, c] * dw * np.sin(np.maximum(el, 0)))[up].sum() / np.pi) for c in range(3)]
+        cy, cx = [float((v[hot] * lum[hot]).sum() / lum[hot].sum()) for v in (y, x)]
+        info[key] = {'light': [round(e, 3) for e in E], 'sun': round(cx / W, 4), 'height': round(90 - cy / H * 180, 2), 'amb': [round(v, 3) for v in sky]}
+        print(key, json.dumps(info[key]))
+        enc = lambda v: (v / (1 + v)) ** (1 / 2.2)
+        a = np.minimum(a, 40); save('sky-' + key, enc(cv2.resize(a, (1024, 512), interpolation=cv2.INTER_AREA)), 90)
+        t, b = int(H * (90 - 30) / 180), int(H * (90 + 4) / 180); p = enc(a[t:b]).astype('float32')
+        spots = RETOUCH.get(key, [])
+        if spots:                                            # retuš sloupů, drátů a domů; díly šířky a stupně výšky
+            img = (np.clip(p, 0, 1) * 255).astype('uint8'); m = np.zeros(img.shape[:2], 'uint8')
+            for u0, u1, e0, e1 in spots:
+                m[max(0, int(H * (90 - e1) / 180) - t):max(0, int(H * (90 - e0) / 180) - t), int(u0 * W):int(u1 * W)] = 255
+            r = cv2.inpaint(img, m, 5, cv2.INPAINT_TELEA).astype('float32') / 255; k = cv2.GaussianBlur(m, (0, 0), 2)[..., None] / 255.
+            grain = cv2.GaussianBlur(rng.normal(0, 1, p.shape[:2]).astype('float32'), (0, 0), .8)[..., None] * .012; p = p * (1 - k) + (r + grain) * k
+        if key == 'desert':                                  # chaty vlevo od skal překryje zrcadlově otočený kus svahu
+            c, n = int(.9655 * W), int(.1 * W); src = p[:, [(c - i) % W for i in range(n)]]; f = np.clip((n - np.arange(n)) / (.012 * W), 0, 1)[None, :, None] * np.clip(np.arange(n) / 6, 0, 1)[None, :, None]
+            ix = [(c + i) % W for i in range(n)]; p[:, ix] = p[:, ix] * (1 - f) + src * f
+        save('pan-' + key, p, 93 if key == 'plains' else 90)
+    json.dump(info, open(path, 'w'), indent=1)
 
 RETOUCH = json.loads(open(os.path.join(os.path.dirname(__file__), 'camp_retouch.json')).read())
 
 def ground():
-    def pack(name, out, tint, sat=1., gain=1.):
+    def pack(name, out, tint, sat=1., gain=1., size=1024):
         d, n, h, ao = rd(name + '_d.jpg'), rd(name + '_n.jpg'), rd(name + '_h.jpg'), rd(name + '_a.jpg')
         h = h if h.ndim == 2 else h[..., 0]; ao = ao if ao.ndim == 2 else ao[..., 0]
         g = d.mean(2, keepdims=True); d = (g + (d - g) * sat) * np.array(tint) * gain * (.45 + .55 * ao[..., None])
         h = (h - np.percentile(h, 1)) / (np.percentile(h, 99) - np.percentile(h, 1))
-        save(out, d); save(out + '-n', np.dstack([n[..., 0], n[..., 1], np.clip(h, 0, 1)]), 88)
+        n = np.dstack([n[..., 0], n[..., 1], np.clip(h, 0, 1)])
+        if size != 1024: d, n = [cv2.resize(v.astype('float32'), (size, size), interpolation=cv2.INTER_AREA) for v in (d, n)]
+        save(out, d, 84); save(out + '-n', n, 86)
     pack('forrest_ground_01', 'turf', (1.12, .95, .72), .7, 1.0)
     pack('grass_path_2', 'soil', (1.06, .97, .84), .9, 1.05)
     pack('ganges_river_pebbles', 'pebbles', (1.03, 1, .94), .9, 1.05)
     pack('bark_willow_02', 'bark', (1.04, .99, .92), .85, 1.05)
+    pack('leafy_grass', 'green', (.95, 1.02, .8), .9, .95); pack('forest_leaves_03', 'litter', (1.12, 1, .86), 1, 1.35); pack('forest_leaves_02', 'moss', (.86, .98, .82), .8, .8)
+    pack('aerial_grass_rock', 'tundra', (.98, .97, .95), .62, .8); pack('coast_sand_01', 'sand', (1.12, 1.06, .96), .9, 1.25); pack('gravelly_sand', 'desert', (1.1, 1.02, .92), .9, 1.1)
+    pack('red_dirt_mud_01', 'reddirt', (1.02, 1, .95), .85, 1.05); pack('snow_02', 'snow', (1, 1, 1), .5, 1.12)
+    pack('riet_01', 'thatch', (1.18, 1.02, .76), 1, 1.2, 768); pack('weathered_planks', 'planks', (1.05, 1, .95), .55, 1.25, 768); pack('wood_trunk_wall', 'logs', (1.05, 1, .92), .8, 1.5, 768)
+    pack('sandstone_cracks', 'clay', (1, .98, .94), .75, .95, 768); pack('stacked_stone_wall', 'stones', (1.15, 1.12, 1.05), .6, 1.7, 768); pack('rock_face_03', 'cliff', (1.1, 1.02, .92), .9, 1.2, 1024)
+    pack('leather_white', 'skin', (1.04, 1.0, .98), .8, 1, 768)
+    pack('palm_tree_bark', 'birch', (1.1, 1.02, .9), 1, 1, 768); pack('pine_bark', 'slab', (.95, 1, 1.02), .6, .95, 768)
 
 def paste(dst, src, cx, cy, ang, sc):
     """dst, src: RGBA premultiplikované"""
@@ -106,6 +122,15 @@ def leaves():
             lf[..., :3] *= tone; paste(c, lf, p[0] + rng.normal(0, 24), p[1] + rng.normal(0, 24), rng.uniform(-150, 150), rng.uniform(.17, .29))
         atlas[q // 2 * N:(q // 2 + 1) * N, q % 2 * N:(q % 2 + 1) * N] = c
     save('leaves', finish(cv2.resize(atlas, (1024, 1024), interpolation=cv2.INTER_AREA)), 86)
+
+def mats():
+    """rohož tkaná z orobince: ploché stonky, osnova po 12 cm"""
+    N = 768; y, x = np.mgrid[0:N, 0:N].astype('float32'); r = np.random.default_rng(4); n = 48; row = (y / N * n).astype(int) % n; f = y / N * n % 1
+    tone = r.uniform(.72, 1.12, n)[row]; warm = r.uniform(-.05, .05, n)[row]; k = 8; over = np.cos((x / N * k + (row % 2) * .5) * 2 * np.pi)
+    h = np.sqrt(np.clip(1 - (2 * f - 1) ** 2, 0, 1)) * (.62 + .38 * (over * .5 + .5)); fib = noise(N, N, 6, 192, 2, 5) - .5; h = h + .10 * fib
+    c = np.stack([.60 + warm, .47 + 0 * warm, .27 - warm], 2) * (tone * (.62 + .46 * h) * (1 + .7 * fib) * (.85 + .3 * noise(N, N, 3, 3, 3, 9)))[..., None]
+    save('mat', c ** (1 / 1.6), 84); g = cv2.GaussianBlur(h.astype('float32'), (0, 0), 1); dx, dy = np.roll(g, 1, 1) - np.roll(g, -1, 1), np.roll(g, -1, 0) - np.roll(g, 1, 0)
+    save('mat-n', np.dstack([.5 + dx * 1.6, .5 + dy * 1.6, np.clip(g, 0, 1)]), 84)
 
 def grass():
     """trsy suché prérijní trávy: tenká ohnutá stébla a klásky; dole pelyněk"""
@@ -174,5 +199,6 @@ def hide():
     n = np.dstack([-gx * 1.7, gy * 1.7, np.ones_like(gx)]); n /= np.linalg.norm(n, axis=2, keepdims=True)
     save('hide', col, 86); save('hide-n', np.dstack([n[..., 0] * .5 + .5, n[..., 1] * .5 + .5, np.clip(1 - seam, 0, 1)]), 88)
 
-only = sys.argv[2:] or ['panorama', 'ground', 'leaves', 'grass', 'hide']
-for f in only: globals()[f]()
+only = sys.argv[2:] or ['panorama', 'ground', 'grass', 'hide']
+for f in only:                                              # např. panorama:forest,desert
+    f, _, k = f.partition(':'); globals()[f](k.split(',')) if k else globals()[f]()

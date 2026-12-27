@@ -175,7 +175,7 @@ addView('nation', (id) => {
     title: nName(n), tab: 'nations', hero: true, pig,
     html: `<header class="hero" data-mini>${nationPic(n)}<div class="hero-t"><h2>${esc(nName(n)).replace(' /', '\u00a0/')}</h2><p>${esc(n.own)}</p></div></header>
       <div data-mini class="under">${stepper(n)}${ov.length ? `<div class="hs over"><span>${esc(t('overlap'))}:</span>${ov.map((x) => `<button type="button" class="chip" ${go('nation', x)}>${esc(nName(nation(x)))}</button>`).join('')}</div>` : ''}</div>
-      ${id === 'sioux' ? '<a class="visit" href="#camera/sioux">' + L(['Podívat se do osady','View the camp']) + '</a>' : ''}
+      ${D.camps && D.camps[id] ? `<a class="visit" href="#camera/${id}"><img src="media/camera/${id}.webp?v=${V}" width="960" height="600" alt="" decoding="async"><span><b>${esc(t('visitCamp'))}</b><small>${esc(L(D.camps[id].n))}</small></span>${icon('next')}</a>` : ''}
       <div class="acts">${btn(`act${favs().includes(id) ? ' on' : ''}`, `data-act="fav" data-arg="${id}" aria-pressed="${favs().includes(id)}"`, 'heart', t(favs().includes(id) ? 'faved' : 'fav'))}${btn('act', go('pick', id), 'compare', t('compare'))}${btn('act', 'data-act="share"', 'share', t('share'))}</div>
       <nav class="hs snav" aria-label="${esc(t('sect'))}">${nav.map(([k, l]) => `<button type="button" data-jump="s-${k}">${esc(t(l))}</button>`).join('')}</nav>
       <div class="body"><p class="lead">${esc(L(n.text))}</p>
