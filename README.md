@@ -93,3 +93,5 @@ Lakota, Little Bighorn valley, summer c. 1870. Illustrative camp, fictional loca
 - [Three.js Authors r160](https://github.com/mrdoob/three.js/tree/r160) – MIT, vendor/three/LICENSE.
 - [Sergej Majboroda, Quarry 01, Poly Haven](https://polyhaven.com/a/quarry_01) – CC0. Horní polokoule / upper hemisphere, RGBE 512×128, [HDR source](https://github.com/mrdoob/three.js/blob/dev/examples/textures/equirectangular/quarry_01_1k.hdr).
 - Native Land · vlastní tvorba / original project assets in js/camera.js and media/camera. Procedural models and Web Audio. Landscape, plant and surface artwork created with OpenAI ImageGen. No camera, microphone, tracking or new storage.
+
+Reconstruction textures · Native Land, original AI-assisted artwork (OpenAI ImageGen). `grove.webp` contains cottonwoods and prairie plants, `hide.webp` simulates sewn hides. Reflections, smoke and individual grass blades are rendered locally.

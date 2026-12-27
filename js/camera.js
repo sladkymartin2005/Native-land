@@ -35,7 +35,8 @@ export function valley(scene,d,images,sky,time) {
   sun.position.set(-.86,Math.tan(slope),.51);
   scene.add(ambient,sun);
   scene.fog=new T.FogExp2(0xe5d6b7,.006);
-  const [pano,surface,plant]=images;
+  const [pano,surface,plant,hide]=images;
+  plant.anisotropy=2;
   pano.minFilter=T.LinearFilter;pano.generateMipmaps=false;
   for(const t of images)t.colorSpace=T.SRGBColorSpace;
   const dome=mesh(new T.SphereGeometry(220,96,48),new T.ShaderMaterial({
@@ -59,8 +60,11 @@ export function valley(scene,d,images,sky,time) {
   }),0,eye,0);
   dome.material.uniforms.hdr.value.needsUpdate=true;
   const shadows=[];
+  const smoke=[];
+  hide.wrapS=T.RepeatWrapping;
+  hide.anisotropy=4;
   const tex=(x,y)=>{const a=surface.clone();a.offset.set(x+.005,y+.005);a.repeat.set(.49,.49);a.needsUpdate=true;return a};
-  const hide=tex(0,.5),bark=tex(0,0),gravel=tex(.5,0);
+  const bark=tex(0,0),gravel=tex(.5,0);
   const wood=new T.MeshLambertMaterial({map:bark,color:0xbba68c});
   const up=vec(0,1,0);
   function pole(a,b,r){
@@ -73,14 +77,16 @@ export function valley(scene,d,images,sky,time) {
     const x=d.camp[0]+rad*cos(angle),z=d.camp[1]+rad*sin(angle),y=height(x,z);
     const r=2.1+rand()*.78,h=r*(1.46+rand()*.25),turn=(rand()-.5)*.33;
     shadows.push([x,z,r*1.25]);
+    if(i===2||i===5)smoke.push(vec(x,y+h-.2,z-.38));
     const g=new T.CylinderGeometry(.24,r,h+.38,64,16,true),v=g.attributes.position;
     for(let j=0;j<v.count;j++){
       const a=Math.atan2(v.getX(j),v.getZ(j)),k=v.getY(j)/(h+.38)+.5;
-      const scale=1+.026*cos(a*13)+.009*sin(a*37+k*2);
+      const scale=1+.018*cos(a*13)+.008*sin(a*37+k*2)+.005*sin(65*a+k*7);
+      g.attributes.uv.setX(j,g.attributes.uv.getX(j)*2+i*.213);
       v.setXYZ(j,v.getX(j)*scale,v.getY(j),v.getZ(j)*scale-.41*k);
     }
     g.computeVertexNormals();
-    const m=new T.MeshLambertMaterial({map:hide,side:T.DoubleSide,color:new T.Color().setScalar(.65+rand()*.6)});
+    const m=new T.MeshLambertMaterial({map:hide,side:T.DoubleSide,color:new T.Color().setScalar(.76+rand()*.52)});
     mesh(g,m,x,y+h/2-.19,z).rotation.y=turn;
     for(let j=0;j<13;j++){
       const a=j*tau/13+turn,extra=.14+rand()*.32;
@@ -96,8 +102,13 @@ export function valley(scene,d,images,sky,time) {
     doorShape.moveTo(-.87,-1);doorShape.lineTo(-.71,.42);
     doorShape.quadraticCurveTo(-.24,1.35,.61,.58);
     doorShape.lineTo(.91,-1);doorShape.closePath();
+    // Hide door covers hang at slightly different heights.
     const door=mesh(new T.ShapeGeometry(doorShape),new T.MeshLambertMaterial({color:i%3===0?0x704932:0x241a13,side:T.DoubleSide}),x+(r-.34)*sin(turn),y+.51,z+(r-.34)*cos(turn));
-    door.rotation.order='YXZ';door.rotation.y=turn;door.rotation.x=-Math.atan((r+.17)/h);door.scale.set(.48,.84,1);
+    door.rotation.order='YXZ';door.rotation.y=turn;door.rotation.x=-Math.atan((r+.17)/h);door.scale.set(.47,.84,1);
+    const cover=mesh(new T.PlaneGeometry(.69,1.14,6,6),m);
+    cover.rotation.copy(door.rotation);
+    cover.position.copy(door.position).add(vec((i%3)*.18,.19+.05*(i%4),.065));
+    cover.rotation.z=.1*(i%4)-.14;
     // Lacing pins along the overlap above the entrance.
     for(let j=0;j<9;j++){
       const high=1.38+j*.205,front=r-(r+.17)*(high+.34)/(h+.38)+.08;
@@ -124,10 +135,28 @@ export function valley(scene,d,images,sky,time) {
     p.geometry.dispose();scene.remove(p);return ids;
   }));
   mesh(merged,wood);
+  // Soft plumes drift in the same direction as the grass.
+  for(const start of smoke){
+    const puff=mesh(new T.PlaneGeometry(10,9),new T.ShaderMaterial({
+      transparent:true,depthWrite:false,side:T.DoubleSide,
+      uniforms:{clock:time,phase:{value:start.x}},
+      vertexShader:`varying vec2 st;
+      void main(){st=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      fragmentShader:`varying vec2 st;uniform float clock,phase;
+      void main(){
+        float y=st.y,t=y*15.-clock*1.32+phase;
+        float x=st.x-.18-.62*y*y-.065*y*sin(t)-.028*y*cos(2.4*t);
+        float w=.007+y*(.13+.042*sin(t*1.7));
+        float a=exp(-x*x/(w*w))*(1.-smoothstep(.0,.97,y))*(.21+.068*cos(t*2.3));
+        gl_FragColor=vec4(.83,.79,.70,a);
+        #include <colorspace_fragment>
+      }`
+    }),start.x+3.2,start.y+4.5,start.z);
+  }
   const foliage=[],coords=[],colors=[],motion=[],indices=[];
   function tuft(x,z,w,h,type){
-    const dist=hypot(x,z),dx=-z/dist*w/2,dz=x/dist*w/2,y=height(x,z)-(type<2?.36:.075);
-    const [l,b,r,t]=[[0,.542,.628,1],[.644,.54,1,1],[0,.02,.536,.44],[.54,.02,1,.442]][type];
+    const dist=hypot(x,z),dx=-z/dist*w/2,dz=x/dist*w/2,y=height(x,z)-(type>=4?.74:type<2?.36:.075);
+    const [l,b,r,t]=[[0,.271,.628,.5],[.644,.27,1,.5],[0,.01,.536,.22],[.54,.01,1,.221],[0,.505,.499,1],[.501,.505,1,1]][type];
     const k=foliage.length/3,flip=rand()<.5,phase=rand()*6,shade=(type===3?.34:.64)+rand()*.44;
     for(let i=0;i<4;i++){
       const side=i%2?1:-1,a=i>>1;
@@ -140,13 +169,18 @@ export function valley(scene,d,images,sky,time) {
   }
   for(let [x,z] of d.trees){
     const h=7+rand()*8;
-    tuft(x,z,h*(.68+rand()*.56),h,x===21||x===-8||x===28?1:0); shadows.push([x,z,3]);
-    for(let i=0;i<4;i++)tuft(x+rand()*6-3,z+rand()*2,2+rand()*3,4+rand()*6,1);
+    tuft(x,z,h*(.68+rand()*.56),h,[4,5,0,1][Math.abs(x+z)%4]); shadows.push([x,z,3]);
+    for(let i=0;i<3;i++)tuft(x+rand()*7-3,z+rand()*2,2+rand()*4,3+rand()*5,[5,1,4,0][Math.floor(rand()*4)]);
   }
-  for(let i=0;i<10800;i++){
+  for(let i=0;i<86;i++){
+    const a=rand()*tau,r=68+rand()*21;
+    tuft(r*cos(a),r*sin(a),4+rand()*6,3+rand()*6,rand()<.5?4:5);
+  }
+  for(let i=0;i<13600;i++){
     const a=rand()*tau,r=1.35+rand()**1.5*53,x=r*cos(a),z=r*sin(a);
     if(bank(x,z)<.57||hypot(x-d.camp[0],z-d.camp[1])<17)continue;
     const bush=rand()<.024&&r>4,h=(bush?.72:.27)*(.45+rand()*1.55)*(.84+.34*sin(x*1.52+sin(z*1.61)));
+    if(r<8&&!bush)continue;
     tuft(x,z,h*(.41+rand()*1.15),h,bush?2:3);
   }
   const leaves=new T.BufferGeometry();
@@ -162,13 +196,42 @@ export function valley(scene,d,images,sky,time) {
     transformed.z+=wind.y*.41*sin(clock*1.5+wind.x);`);
   };
   mesh(leaves,leaf);
+  // Individual bent blades at the camera and along the near bank.
+  const blades=[],tints=[],flex=[],faces=[];
+  for(let i=0;i<5200;i++){
+    const a=rand()*tau,r=1+rand()*13,X=r*cos(a),Z=r*sin(a);
+    if(bank(X,Z)<.24)continue;
+    const patch=.72+.27*sin(X*2+cos(Z*2))+.17*cos(Z*3);
+    const h=(.19+rand()*.48)*patch;
+    const tone=.48+rand()*.63;
+    for(let j=0;j<8;j++){
+      const x=X+rand()*.23,z=Z+rand()*.23,y=height(x,z)-.069;
+      const k=blades.length/3,lean=(rand()-.41)*h,bend=rand()*.19;
+      const w=.009+rand()*.009,H=h*(.55+rand()*.63);
+      blades.push(x-w,y,z,x+w,y,z,x+lean*.28-w*.63,y+H*.61,z+bend*.31,
+        x+lean*.28+w*.63,y+H*.61,z+bend*.31,x+lean,y+H,z+bend);
+      faces.push(k,k+1,k+2,k+2,k+1,k+3,k+2,k+3,k+4);
+      for(const f of [.13,.13,.61,.61,1]){
+        tints.push(tone*f*.63,tone*f*.47,.11*f);
+        flex.push(a*4,f*f*H*.33);
+      }
+    }
+  }
+  const grass=new T.BufferGeometry();
+  grass.setAttribute('position',new T.Float32BufferAttribute(blades,3));
+  grass.setAttribute('wind',new T.Float32BufferAttribute(flex,2));
+  grass.setAttribute('color',new T.Float32BufferAttribute(tints,3));grass.setIndex(faces);
+  const bladeMat=new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true});
+  bladeMat.onBeforeCompile=leaf.onBeforeCompile;
+  mesh(grass,bladeMat);
   const land=new T.PlaneGeometry(240,240,350,350).rotateX(-PI/2),pos=land.attributes.position,tones=[];
   for(let i=0;i<pos.count;i++){
     const x=pos.getX(i),z=pos.getZ(i);pos.setY(i,height(x,z));
     let light=1.06+.1*sin(x*.62+cos(z))+.08*sin(z*1.7);
     for(const [a,b,r] of shadows){
       let dx=x-a,dz=z-b;
-      light*=1-.56*Math.exp(-((dx*.53+dz*.85)**2+((dx*.85-dz*.53)-r)**2*.23)/(r*r));
+      light*=1-.36*Math.exp(-(dx*dx+dz*dz)/(r*r*.74));
+      light*=1-.72*Math.exp(-((dx*.53+dz*.85)**2+((dx*.85-dz*.53)-r)**2*.23)/(r*r));
     }
     tones.push(light,light,light);
   }
@@ -194,11 +257,11 @@ export function valley(scene,d,images,sky,time) {
   const river=new T.PlaneGeometry(200,14,140,1).rotateX(-PI/2);
   const rp=river.attributes.position;
   for(let i=0;i<rp.count;i++)rp.setZ(i,rp.getZ(i)+channel(rp.getX(i)));
-  mesh(river,new T.ShaderMaterial({
-    transparent:true,depthWrite:false,uniforms:{clock:time,p:{value:pano},stones:{value:foam}},
+  const water=mesh(river,new T.ShaderMaterial({
+    transparent:true,depthWrite:false,uniforms:{clock:time,mirror:{value:null},resolution:{value:new T.Vector2()},p:{value:pano},stones:{value:foam}},
     vertexShader:`varying vec3 q;void main(){q=position;gl_Position=projectionMatrix*viewMatrix*vec4(q,1.);}`,
     fragmentShader:`
-    varying vec3 q; uniform float clock; uniform sampler2D p; uniform vec3 stones[12];
+    varying vec3 q; uniform sampler2D mirror; uniform vec2 resolution; uniform float clock; uniform sampler2D p; uniform vec3 stones[12];
     float hash(vec2 p){return fract(sin(dot(mod(p,512.),vec2(23.61,81.97)))*4375.24);}
     float noise(vec2 p){
       vec2 f=fract(p),i=floor(p);f=f*f*(3.-2.*f);
@@ -211,8 +274,12 @@ export function valley(scene,d,images,sky,time) {
       vec3 view=normalize(q-cameraPosition);
       vec3 r=reflect(view,normalize(vec3(.085*n,1.,n*.21)));
       vec3 env=texture2D(p,vec2(.5+atan(r.x,-r.z)/6.283,.50+.73*abs(r.y))).rgb;
+      vec2 uv=gl_FragCoord.xy/resolution;
+      vec2 ripple=vec2(.014*n,.047*n+.007*noise(u*24.));
+      vec3 reflected=texture2D(mirror,vec2(uv.x,1.-uv.y)+ripple).rgb;
+      env=mix(env,reflected,.85);
       float edge=5.+.43*sin(.7*q.x)+.18*cos(1.7*q.x+q.z)-abs(y);
-      vec3 c=mix(vec3(.038,.106,.091),env,.17+.67*pow(1.+view.y,4.));
+      vec3 c=mix(vec3(.027,.085,.068),env,.23+.69*pow(1.+view.y,4.));
       float foam=0.;
       for(int i=0;i<12;i++){
         vec2 delta=q.xz-stones[i].xy;
@@ -224,6 +291,7 @@ export function valley(scene,d,images,sky,time) {
       #include <colorspace_fragment>
     }`
   }));
+  scene.userData.water=water;
   return eye;
 }
 
@@ -244,7 +312,7 @@ function atmosphere(){
 export async function visit(id){
   const root=document.createElement('dialog');
   root.className='lookout';
-  let finish,engine,audio,frame,closed=false,sound=false;
+  let mirror,finish,engine,audio,frame,closed=false,sound=false;
   const done=new Promise(r=>finish=r),control=new AbortController();
   const listen=(target,type,fn)=>target.addEventListener(type,fn,{signal:control.signal,capture:type==='keydown'});
   const label=(a,b)=>esc(L([a,b]));
@@ -269,7 +337,7 @@ export async function visit(id){
       if(o.material?.uniforms?.hdr)textures.add(o.material.uniforms.hdr.value);
       o.material?.dispose();
     });
-    textures.forEach(t=>t.dispose());engine?.dispose();engine?.forceContextLoss();
+    mirror?.dispose();textures.forEach(t=>t.dispose());engine?.dispose();engine?.forceContextLoss();
     root.close();root.remove();finish();
   }
   let yaw=0,pitch=-.105,az=0,el=pitch,zoom=false,drag,quality=Math.min(devicePixelRatio,1.65),prev=0,frames=0,total=0;
@@ -279,6 +347,26 @@ export async function visit(id){
     camera.fov=(camera.aspect<1?68:48)*(zoom?.64:1);
     camera.updateProjectionMatrix();
     engine?.setPixelRatio(quality);engine?.setSize(root.clientWidth,root.clientHeight,false);
+  }
+  // The viewpoint is fixed. Refresh the reflected view only on rotation or resize.
+  const reflectedCamera=new T.PerspectiveCamera();
+  let lastView='';
+  function reflectBanks(){
+    const water=scene.userData.water;
+    const key=[yaw.toFixed(3),pitch.toFixed(3),camera.fov,canvas.width,canvas.height].join('/');
+    if(key===lastView)return;
+    lastView=key;
+    mirror??=new T.WebGLRenderTarget(640,384);
+    reflectedCamera.copy(camera);
+    reflectedCamera.position.y*=-1;
+    reflectedCamera.rotation.set(-pitch,-yaw,0,'YXZ');
+    water.visible=false;
+    engine.setRenderTarget(mirror);
+    engine.render(scene,reflectedCamera);
+    engine.setRenderTarget(null);
+    water.visible=true;
+    water.material.uniforms.mirror.value=mirror.texture;
+    water.material.uniforms.resolution.value.set(canvas.width,canvas.height);
   }
   function tick(now){
     if(closed||document.hidden)return;
@@ -292,7 +380,7 @@ export async function visit(id){
     const f=reduce?1:1-Math.exp(-dt*13);
     yaw+=(az-yaw)*f;pitch+=(el-pitch)*f;
     camera.rotation.set(pitch,-yaw,0,'YXZ');
-    engine.render(scene,camera);frame=requestAnimationFrame(tick);
+    reflectBanks();engine.render(scene,camera);frame=requestAnimationFrame(tick);
   }
   listen(window,'resize',resize);
   listen(window,'hashchange',close);
@@ -350,7 +438,7 @@ export async function visit(id){
     const loader=new T.TextureLoader();
     const [sky,...images]=await Promise.all([
       fetch(file('sky.rgbe'),{signal:control.signal}).then(r=>r.arrayBuffer()),
-      ...[d.panorama,'surfaces','plants'].map(async n=>{
+      ...[d.panorama,'surfaces','grove','hide'].map(async n=>{
         const t=await loader.loadAsync(file(n+'.webp'));textures.add(t);return t;
       })
     ]);

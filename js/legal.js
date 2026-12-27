@@ -174,7 +174,7 @@ const CREDITS = [
   [['Rekonstrukce osady', 'Camp reconstruction'], [
     [['3D zobrazení', '3D rendering'], 'Three.js Authors r160', ['MIT','MIT'], 'https://github.com/mrdoob/three.js/tree/r160'],
     [['Světlo a obloha', 'Lighting and sky'], 'Sergej Majboroda · Poly Haven', 'cc0', 'https://polyhaven.com/a/quarry_01'],
-    [['Modely, zvuk, výtvarné podklady s AI', 'Models, sound and AI-assisted artwork'], 'Native Land', ['vlastní tvorba','original work'], 'https://github.com/sladkymartin2005/Native-land/tree/main/media/camera'],
+    [['Modely, zvuk, krajina, kůže a porost s OpenAI ImageGen', 'Models, sound, landscape, hides and vegetation with OpenAI ImageGen'], 'Native Land', ['vlastní tvorba','original work'], 'https://github.com/sladkymartin2005/Native-land/tree/main/media/camera'],
     [['Tábor a týpí', 'Camp and tipis'], 'Aktá Lakota Museum', ['podklad','reference'], 'https://aktalakota.stjo.org/lakota-tipi/'],
     [['Porost údolí', 'Valley vegetation'], 'National Park Service', ['podklad','reference'], 'https://irma.nps.gov/DataStore/FileSource/Get/2190511?filename=1+libirpt.pdf']
   ]],
