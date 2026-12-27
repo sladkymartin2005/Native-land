@@ -69,7 +69,8 @@ Interaktivní mapa domovin původních národů USA, Kanady a Mexika: 72 národ�
 - **Hudba:** žádná, aplikace je tichá (jen hlas dravce v úvodu, dá se vypnout; osady jsou bez zvuku). Žádná hudba chráněná autorským právem ani s licencí „jen nekomerčně“.
 - **Věcná správnost:** jen ověřené údaje a přesné názvy míst; odhady označit; zdroje v „O datech a zdrojích“.
 - **Úcta:** nekreslit ani nezveřejňovat obřadní předměty, masky, kačiny, pískové malby a lidské ostatky.
-- **Právní opatrnost:** žádné vlajky ani pečeti národů (jen odkaz), žádné fotky dnešních soukromých osob, žádná novodobá umělecká díla bez doložené licence.
+- **Vlajky v osadách** (přání majitele 27. 12. 2026): vlajka na žerdi jen tam, kde ji v té době a na tom místě doložil pramen (`FLAGS` v `scripts/build_scenes.py`, zatím nezperce, cheyenne, chickasaw); co nejpodrobnější látka v `js/flag.js`. Dnešní vlajky národů do historických osad nedávat.
+- **Právní opatrnost:** žádné dnešní vlajky ani pečeti národů (jen odkaz), žádné fotky dnešních soukromých osob, žádná novodobá umělecká díla bez doložené licence.
 - **Barevné domečky (obydlí) u národů zůstávají**: v seznamu, v hlavičce profilu, na kartách, v porovnání i kvízu. Majitel je má rád.
 - **Kreslené krajiny s obydlími** (`js/scene.js`) patří k příběhům, oblastem a národům; majitel si je 26. 12. 2026 výslovně vyžádal zpět místo fotek. Obrázek je nahoře, název v barevném pruhu pod ním, aby nezakrýval obydlí.
   Skutečné fotky krajin jsou jen v úvodu, v záhlaví Objevuj a v textu stránky oblasti. Texty bez reklamních frází, vykřičníků a uvítacích nadpisů.
@@ -105,7 +106,7 @@ Zkoušej 375×667 (iPhone SE na výšku), 667×375 (na šířku), 1440×900 (Mac
 - **Skutečný vzhled, nic kresleného:** povrchy, stromy, keře a kameny ze skenů a fotografií CC0 (Poly Haven), obloha a světlo z HDR fotografií, hory na obzoru ze skutečných výšek a družicových barev. Stromy jsou předem vykreslené pohledy na 3D skeny
   (kamera stojí na místě, takže se od modelu neliší, a telefon je utáhne); neměnit je na kreslené ani na hrubé modely.
 - `js/camera.js` = okno, ovládání a uložení snímku; `js/camp.js` = scéna a dokončení obrazu (terén s displacementem, vítr v poryvech, stíny mraků, stíny PCSS, SSAO, odraz, flow mapa, lom světla, kouř, paprsky, bloom);
-  `js/homes.js` = stavby (týpí, wigwam, dlouhý dům, hliněný dům, pueblo, hogan, iglú, prkenný dům…) a drobné věci kolem nich.
+  `js/flag.js` = vlajka (látka počítaná po bodech, vzor ušitý kódem); `js/homes.js` = stavby (týpí, wigwam, dlouhý dům, hliněný dům, pueblo, hogan, iglú, prkenný dům…) a drobné věci kolem nich.
 - **Divoká zvířata** (přání majitele 27. 12. 2026): `js/beasts.js` = savci (kostra, chůze s nohama na terénu, dýchání, mrkání, srst), `js/birds.js` = ptáci a aligátor, `js/fauna.js` = náhodný výběr, stáda, chování,
   stíny a ústup trávy. Které druhy kde žijí, určuje `WILD` v `scripts/build_scenes.py` (`'druh min-max váha~'`, `~` = spíš za šera):
   **jen druhy, které v dané krajině a době opravdu žily.** Podklady `media/camera/f-*.bin`, `t-*.webp`, `fauna.json` vyrábí `scripts/wildlife/` (návod v jeho README). **Zvířata se drží nejméně 15 m od domů** (`wildRoom`, přání majitele 27. 12. 2026). První stádo se umisťuje do prvního záběru, a když je celý zakrytý domy, vedle něj (`field` ve `js/fauna.js`); `seen` hlídá, aby ho nezakryl dům, kopec ani koruna stromu. Kolem zvířat ani ve vzduchu žádná světélka, prach ani kruhy na vodě. Druh bez dost dobrého volného modelu se vynechá,

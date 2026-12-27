@@ -426,6 +426,16 @@ C['sioux']['title'] = ['Siouxové · Lakotové', 'Sioux · Lakota']
 for k in ('tlingit', 'haida', 'kwakwakawakw', 'coastsalish', 'chinook'): C[k]['yaw'] = .5
 C['aleut']['yaw'] = -.35
 for k in ('aztec', 'purepecha'): C[k]['plants'] = C[k]['plants'] + MEADOW['maize']
+# vlajky na žerdi: jen tam, kde je v té době a na tom místě doložil pramen; byly to dary spojenců, vlastní vlajky přijaly národy později
+#   nezperce: deníky Lewise a Clarka 10. 5. 1806 (vlajka na žerdi u domu Tunnachemootoolta), počet hvězd podle vlajky platné 1795–1818
+#   cheyenne: National Park Service, „Why a 33 Star Flag?“ (Černý kotlík, 1860) · chickasaw: Bienvillova zpráva z tažení 1736 (britská vlajka nad vesnicí u dnešního Tupela)
+RATIO = {'us15': 1.45, 'us33': 1.62, 'gb1707': 1.6}
+FLAGS = {
+    'nezperce': (dict(k='us15', x=3.4, z=-19.6, h=6.6, w=2.1), 'Americkou vlajku tu na žerdi u domu náčelníka Tunnachemootoolta viděli roku 1806 Lewis a Clark, kteří mu ji předtím darovali.', 'In 1806 Lewis and Clark saw the American flag they had given Chief Tunnachemootoolt flying here on a staff by his lodge.'),
+    'cheyenne': (dict(k='us33', x=-3.1, z=-16.5, h=7, w=2.4), 'Americkou vlajku dostal kolem roku 1860 náčelník Černý kotlík na znamení míru a vyvěšoval ji na tyči od týpí.', 'Chief Black Kettle received the American flag around 1860 as a sign of peace and flew it from a lodge pole.'),
+    'chickasaw': (dict(k='gb1707', x=1, z=-17.5, h=7.2, w=2.3), 'Britskou vlajku viděli nad zdejší vesnicí Francouzi, když na ni roku 1736 zaútočili. Čikasavové byli spojenci Britů.', 'French troops saw a British flag over a village here when they attacked in 1736. The Chickasaw were allied with the British.'),
+}
+for k, (f, cz, en) in FLAGS.items(): C[k]['flag'] = {**f, 'ratio': RATIO[f['k']]}; C[k]['note'] = [C[k]['note'][0] + ' ' + cz, C[k]['note'][1] + ' ' + en]
 # popisek mluví o jaru nebo létu: listí zelené, zato víc květů
 for k in ('sioux', 'mikmaq', 'kiowa', 'arapaho', 'ute', 'nezperce', 'shoshone'): C[k].update(fall=0, bloom=1.5)
 order = {k: C[k] for k in names}

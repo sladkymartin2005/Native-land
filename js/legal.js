@@ -137,13 +137,13 @@ const DOC = {
   licences: { name: ['Autorská práva a licence', 'Copyright and licenses'], short: ['Čí jsou mapy, fotografie, zvuk a písma', 'Who made the maps, photographs, sound and fonts'], html: [() => `
     <p class="lead">Aplikace používá jen díla, která jsou volná nebo mají licenci dovolující další použití. U každé fotografie je v aplikaci napsaný autor a licence.</p>${credits()}
     <h3>Upravená díla</h3><p>Fotografie orla a lodi i nahrávka káně jsou upravené. Upravené verze mají stejnou licenci jako jejich předlohy, takže je smíš dál používat za stejných podmínek.</p>
-    <h3>Vlajky a pečeti národů</h3><p>V aplikaci nejsou, protože u většiny není jasné, kdo k nim má práva. V profilu je na vlajku jen odkaz.</p>
+    <h3>Vlajky a pečeti národů</h3><p>V aplikaci nejsou, protože u většiny není jasné, kdo k nim má práva. V profilu je na vlajku jen odkaz. Výjimkou jsou tři osady, kde vlaje historická americká nebo britská vlajka, protože ji tam zaznamenaly dobové prameny.</p>
     <h3>Co vzniklo pro tuto aplikaci</h3><p>Texty, kresby krajin a obydlí, ikony rozhraní, zjednodušené tvary území a program aplikace. Licence k jejich dalšímu použití zatím udělená není.</p>
     <h3>Patří něco z toho tobě?</h3><p>Když najdeš dílo, které tu být nemá, nebo chybu v uvedení autora, napiš. Po ověření se opraví nebo odstraní.</p>${contact()}
     <p>${go('about', 'Úplný seznam zdrojů a všech fotografií')}</p>`, () => `
     <p class="lead">The app uses only works that are in the public domain or under a license that allows reuse. The author and license are shown with every photograph in the app.</p>${credits()}
     <h3>Modified works</h3><p>The photographs of the eagle and the ship and the hawk recording have been modified. The modified versions carry the same license as the originals, so you may reuse them under the same terms.</p>
-    <h3>Flags and seals of the nations</h3><p>They are not in the app because for most of them it is unclear who holds the rights. A profile only links to the flag.</p>
+    <h3>Flags and seals of the nations</h3><p>They are not in the app because for most of them it is unclear who holds the rights. A profile only links to the flag. The exceptions are three settlements that fly a historical American or British flag, because period sources recorded it there.</p>
     <h3>Made for this app</h3><p>The texts, drawings of landscapes and dwellings, interface icons, simplified land shapes and the program itself. No license for reusing them has been granted yet.</p>
     <h3>Is something here yours?</h3><p>If you find a work that should not be here, or a mistake in a credit, please write. Once checked, it will be corrected or removed.</p>${contact()}
     <p>${go('about', 'Full list of sources and all photographs')}</p>`] },
@@ -153,13 +153,13 @@ const DOC = {
     <h3>Národy žijí dnes</h3><p>Nejsou jen kapitolou v dějepisu. Mají své vlády, školy, jazyky a umělce. Proto má každý profil část o dnešku a u většiny národů i odkaz na jejich vlastní stránky nebo kulturní centrum.</p>
     <h3>Křivdy mají jméno</h3><p>Vysídlení, násilí a porušené smlouvy tu nepopisujeme zjemněle. Stejný prostor mají i odpor, návraty a to, co národy dokázaly.</p>
     <h3>Jména</h3><p>Česká jména národů jsou zavedená, ale některá vznikla jako cizí přezdívky. U každého národa je proto i jeho vlastní jméno a v nastavení mapy jde zapnout pro celou mapu.</p>
-    <h3>Co záměrně neukazujeme</h3><p>Obřadní předměty, masky, kačiny, pískové malby a lidské ostatky. Také vlajky a pečeti, protože patří národům. Posvátná místa na mapě jsou jen ta, která jsou veřejně známá.</p>
+    <h3>Co záměrně neukazujeme</h3><p>Obřadní předměty, masky, kačiny, pískové malby a lidské ostatky. Také dnešní vlajky a pečeti národů, protože patří jim. Posvátná místa na mapě jsou jen ta, která jsou veřejně známá.</p>
     <h3>Chyba nebo nevhodný obsah</h3><p>Uveď prosím, u kterého národa, místa nebo příběhu to je, co je špatně, a pokud můžeš, i zdroj. Nejvíc platí slovo lidí, kterých se obsah týká. Oprávněné výhrady vedou k opravě nebo odstranění.</p>${contact()}`, () => `
     <p class="lead">This app was made out of respect for the Indigenous nations of North America, their history, languages and land.</p>
     <h3>The nations are here today</h3><p>They are not just a chapter in a history book. They have governments, schools, languages and artists. That is why every profile has a section on the present and, for most nations, a link to their own website or cultural center.</p>
     <h3>Injustice has a name</h3><p>Removal, violence and broken treaties are not softened here. Resistance, returns and what the nations achieved have the same space.</p>
     <h3>Names</h3><p>The common names of nations are established, but some began as nicknames given by outsiders. Every nation’s own name is shown too, and you can turn own names on for the whole map in the map settings.</p>
-    <h3>What we choose not to show</h3><p>Ceremonial objects, masks, katsina figures, sand paintings and human remains. Flags and seals are left out as well, because they belong to the nations. The sacred places on the map are only those that are publicly known.</p>
+    <h3>What we choose not to show</h3><p>Ceremonial objects, masks, katsina figures, sand paintings and human remains. The nations’ present-day flags and seals are left out as well, because they belong to them. The sacred places on the map are only those that are publicly known.</p>
     <h3>A mistake or unsuitable content</h3><p>Please say which nation, place or story it concerns, what is wrong and, if you can, a source. The word of the people the content is about counts most. Justified objections lead to a correction or removal.</p>${contact()}`] },
 };
 export const DOCS = Object.keys(DOC);
@@ -193,7 +193,7 @@ const CREDITS = [
     [['Sken ptáka: labuť', 'Tundra swan scan'], 'Carnegie Museum of Natural History, Sketchfab', 'by4', 'https://sketchfab.com/3d-models/648649dd1f6045b09e00153a06cf8826', ['upraveno', 'adapted']],
     [['Sken ptáka: vrána', 'American crow scan'], 'Carnegie Museum of Natural History, Sketchfab', 'by4', 'https://sketchfab.com/3d-models/56e3d41fcab24b6699abf536419b7c47', ['upraveno', 'adapted']],
     [['Sken ptáka: sovice sněžní', 'Snowy owl scan'], 'Carnegie Museum of Natural History, Sketchfab', 'by4', 'https://sketchfab.com/3d-models/e63aacf6b63a41f6bf9b302aad460835', ['upraveno', 'adapted']],
-    [['Obydlí, květiny, část rostlin, tráva, voda, vítr, oheň, parohy, rohy, srst a pohyb zvířat', 'Dwellings, flowers, some of the plants, grass, water, wind, fire, and the animals’ antlers, horns, fur and movement'], 'Native Land', ['vlastní tvorba', 'original work'], 'https://github.com/sladkymartin2005/Native-land'],
+    [['Obydlí, vlajky, květiny, část rostlin, tráva, voda, vítr, oheň, parohy, rohy, srst a pohyb zvířat', 'Dwellings, flags, flowers, some of the plants, grass, water, wind, fire, and the animals’ antlers, horns, fur and movement'], 'Native Land', ['vlastní tvorba', 'original work'], 'https://github.com/sladkymartin2005/Native-land'],
     [['Tábor a týpí Lakotů', 'Lakota camp and tipis'], 'Aktá Lakota Museum', ['podklad', 'reference'], 'https://aktalakota.stjo.org/lakota-tipi/'],
     [['Porost v údolí Little Bighornu', 'Vegetation of the Little Bighorn Valley'], 'National Park Service', ['podklad', 'reference'], 'https://irma.nps.gov/DataStore/FileSource/Get/2190511?filename=1+libirpt.pdf'],
   ]],

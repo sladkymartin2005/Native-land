@@ -3,6 +3,7 @@
    stromy a keře jsou předem vykreslené skeny skutečných rostlin (scripts/build_plants.py), domy skládá js/homes.js. */
 import * as T from '../vendor/three/three.js';
 import { homes } from 'nl/homes';
+import { flag } from 'nl/flag';
 import { choose, fauna, herdU, PUSH, FEET } from 'nl/fauna';
 
 const { sin, cos, hypot, PI, max, min, abs, exp, sqrt, atan2, floor } = Math, TAU = 2 * PI;
@@ -113,6 +114,8 @@ export async function createCamp({ canvas, gl, scene: d, load, small, still }) {
   for (const [k, x, z, s, face, warm, o] of d.homes) kit.build[k](...dry(x, z, (k === 'vault' || k === 'plank' || k === 'hall' ? s * .8 : s) + 2), s, face, warm ?? 0, o ?? {});
   for (const [k, x, z, ...a] of d.props ?? []) kit.props[k](...(typeof x === 'number' ? dry(x, z, k === 'boat' ? 1.1 : 2.8) : [x, z]), ...a);
   d.fires = (d.fires ?? []).map(([x, z]) => dry(x, z, 3.2)); for (const f of d.fires) kit.props.fire(...f);
+  // vlajka jen tam, kde ji v té době a na tom místě doložil pramen
+  const mast = d.flag && kit.props.mast(...dry(d.flag.x, d.flag.z, 2.2), d.flag.h); if (mast) for (const k of [.03, .5, .97]) mast.tie(d.flag.h - .12 - k * d.flag.w / d.flag.ratio);
   const smokeFrom = kit.smoke, clear = (x, z, m = 0) => { for (const [a, b, w, l, t] of kit.mark) { const dx = x - a, dz = z - b, c = cos(t), s = sin(t); if (abs(dx * c - dz * s) < w + m && abs(dx * s + dz * c) < l + m) return false; } return true; };
   // jak hluboko v půdorysu bod leží: u zdí je tma a sešlapaná zem
   const dim = (x, z) => { let v = 1; for (const [a, b, w, l, t] of kit.mark) { const dx = x - a, dz = z - b, c = cos(t), s = sin(t), q = max(abs(dx * c - dz * s) / w, abs(dx * s + dz * c) / l), e = max(0, q - 1) * min(w, l); if (e < 2) v *= 1 - .45 * exp(-((e * 1.5) ** 2)); } return v; };
@@ -516,6 +519,8 @@ export async function createCamp({ canvas, gl, scene: d, load, small, still }) {
   /* ---------- divoká zvířata ---------- */
   const life = await fauna({ scene, camera, d, lite, still, height, bank, clear, blocks, leafy, stones, U, renderer, sun, span: { w: SPAN, h: 68, deep: DEEP }, tune, std, sky: SKY, skyU, view: { yaw: d.yaw ?? 0, aspect: canvas.clientWidth / max(1, canvas.clientHeight) } }, await herd).catch((e) => { console.warn(e); return null; });
 
+  const banner = mast && flag(T, { spec: d.flag, mast, add, std, tune, keep, rand: random(d.seed + 5), lite, still, aniso: renderer.capabilities.getMaxAnisotropy() });
+
   const under = new T.PerspectiveCamera(); let tick = 0, last = '', thrift = 0;
   /* úspornější stupeň: 1 = menší a řidší odraz, 2 = polovina vyhlazování hran, 3 = méně vzdálené trávy; false = už není z čeho ubrat */
   function lighten() { if (thrift > 2) return false; thrift++; life?.lighten(); if (thrift === 3) scene.traverse((o) => { if (o.userData.lawn) o.count = floor(o.count * .62); }); return true; }
@@ -538,7 +543,7 @@ export async function createCamp({ canvas, gl, scene: d, load, small, still }) {
     clock.value += dt * (still ? .06 : 1); camera.fov = fov; camera.aspect = aspect; camera.updateProjectionMatrix(); camera.rotation.set(pitch, -yaw, 0, 'YXZ'); camera.updateMatrixWorld(); inv.copy(camera.matrixWorld);
     renderer.toneMapping = T.NoToneMapping; renderer.info.reset();
     const key = [yaw.toFixed(3), pitch.toFixed(3), fov].join(); if (water) water.visible = false;
-    life?.update(dt, camera);
+    life?.update(dt, camera); banner?.update(dt);
     if (!sun.shadow.map || water && (key !== last || tick++ % (thrift ? 7 : 4) === 0)) { last = key; under.copy(camera, false); under.layers.set(0); under.position.set(0, -eye, 0); under.rotation.set(-pitch, -yaw, 0, 'YXZ'); above(under); renderer.setRenderTarget(mirror); renderer.render(scene, under); }
     if (water) water.visible = true; waterU.shade.value = sun.shadow.map.texture;
     if (!rich) { renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = d.sky.exposure; renderer.setRenderTarget(null); renderer.render(scene, camera); return; }
@@ -553,5 +558,5 @@ export async function createCamp({ canvas, gl, scene: d, load, small, still }) {
     scene.traverse((o) => { o.geometry?.dispose(); if (o.isInstancedMesh) o.dispose(); }); skyMat.dispose(); sheet.geometry.dispose(); main?.depthTexture?.dispose(); sun.shadow.map?.dispose();
     plantGeos.forEach((g) => g.dispose()); trash.forEach((t) => t.dispose()); renderer.dispose(); renderer.forceContextLoss();
   }
-  return { size, render, dispose, lighten, life, eye, info: renderer.info };
+  return { size, render, dispose, lighten, life, banner, eye, info: renderer.info };
 }
