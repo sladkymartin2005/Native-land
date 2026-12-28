@@ -145,6 +145,8 @@ export function search(q) {
   return D.nations.filter(matches).map((n) => [n, score(n)]).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1] || byName(a[0], b[0])).map((x) => x[0]);
 }
 export const people = () => D.nations.flatMap((n) => ((profile(n.id) || {}).people || []).map((p) => ({ n, p })));
+/* obrazovka pro odkaz, který nikam nevede */
+export const gone = () => ({ title: t('goneH'), html: `<div class="body top"><h2 class="big">${esc(t('goneH'))}</h2><p class="lead">${esc(t('goneP'))}</p><p><button type="button" class="btn" data-go="nations">${esc(t('goneB'))}</button></p></div>` });
 /* rozmezí let se nikdy nezalomí; mezi dvěma čísly je pomlčka bez mezer, vedle slov s mezerami */
 const range = (a, b) => (a != null && b != null ? `${a}–${b}` : `${a ?? t('before')} – ${b ?? t('now')}`.replace(/ /g, '\u00a0'));
 export const span = (T) => range(T.from, T.to);

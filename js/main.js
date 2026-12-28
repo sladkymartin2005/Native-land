@@ -1,5 +1,5 @@
 /* Start aplikace, ovládací prvky nad mapou a automatická aktualizace. */
-import { S, D, L, $, t, esc, calm, on, emit, store, loadData, loadExtra, loadProfiles, nation, nName, toggleFav, favs, seen, isPhone, anyFilter, V, search } from 'nl/core';
+import { gone, S, D, L, $, t, esc, calm, on, emit, store, loadData, loadExtra, loadProfiles, nation, nName, toggleFav, favs, seen, isPhone, anyFilter, V, search } from 'nl/core';
 import { nationPic, early } from 'nl/scene';
 import { icon, eagleMark, PIGMENT } from 'nl/art';
 import { ECO, ECOLOR } from 'nl/strings';
@@ -54,6 +54,7 @@ export function toast(m, ms = 4200) { const el = $('toast'); el.textContent = m;
 on('toast', toast);
 
 /* ---------- nastavení mapy (v panelu, aby byla mapa vidět) ---------- */
+addView('gone', gone);
 addView('mapset', () => ({ title: t('mapH'), html: `<div class="body top">
   <h2 class="big">${esc(t('mapH'))}</h2>
   <div class="papers" role="group" aria-label="${esc(t('baseMap'))}">${map.papers.map(id =>
@@ -253,7 +254,7 @@ async function visitCamp(id, previous, indoors) {
 }
 function fromHash(from = location.hash) {
   if (campOf(from)) { visitCamp(campOf(from), location.pathname + location.search + (own || ''), from.endsWith('/inside')); return true; }
-  const h = decodeURIComponent(from.slice(1)); if (!h) return false; const i = h.indexOf('/'), name = i < 0 ? 'nation' : h.slice(0, i), arg = i < 0 ? h : h.slice(i + 1); if (name === 'nation' ? nation(arg) : name === 'story' ? D.stories.some((s) => s.id === arg) : name === 'compare' ? arg.split('/').every((x) => nation(x)) : name === 'legal' ? DOCS.includes(arg) : name === 'name' ? D.means.some((x) => x.id === arg) : name === 'trip' ? /^([A-Z]{2}-[A-Z]{2,3}|[a-z]+)$/.test(arg) : (D[name === 'region' ? 'regions' : 'families'] || {})[arg]) { route(name, arg); return true; } return false; }
+  const h = decodeURIComponent(from.slice(1)); if (!h) return false; const i = h.indexOf('/'), name = i < 0 ? 'nation' : h.slice(0, i), arg = i < 0 ? h : h.slice(i + 1); if (name === 'nation' ? nation(arg) : name === 'story' ? D.stories.some((s) => s.id === arg) : name === 'compare' ? arg.split('/').every((x) => nation(x)) : name === 'legal' ? DOCS.includes(arg) : name === 'name' ? D.means.some((x) => x.id === arg) : name === 'trip' ? /^([A-Z]{2}-[A-Z]{2,3}|[a-z]+)$/.test(arg) : (D[name === 'region' ? 'regions' : 'families'] || {})[arg]) { route(name, arg); return true; } open('gone', null, { root: true }); return true; }
 addEventListener('hashchange', () => { if (!visiting && location.hash !== own) fromHash(); });
 
 /* ---------- aktualizace: version.json hlídá i aplikace na ploše a sama se přenačte ---------- */

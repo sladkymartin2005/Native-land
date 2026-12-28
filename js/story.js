@@ -1,5 +1,5 @@
 /* Přehrávač příběhů: krok za krokem po mapě s trasou, která se postupně kreslí. */
-import { S, D, L, t, esc, nation, nName, store, calm, isPhone, emit } from 'nl/core';
+import { S, D, L, t, esc, gone, nation, nName, store, calm, isPhone, emit } from 'nl/core';
 import { storyPic } from 'nl/scene';
 import { icon, PIGMENT } from 'nl/art';
 import { addView, open, setDetent } from 'nl/panel';
@@ -18,7 +18,7 @@ function curve(p, n = 14) {
 const idx = (i) => { const s = cur.steps[i]; return cur.route ? Math.min(path.length - 1, (s.r ?? i) * 14) : 0; };
 export function endStory() { if (!cur) return; cancelAnimationFrame(raf); cur = null; S.story = null; emit('changed'); if (head) { head.remove(); head = null; } bird = null; last = null; map.clearRoute(); map.pin(null); }
 addView('story', (id) => {
-  const s = D.stories.find((x) => x.id === id); if (!s) return { title: '', html: '' };
+  const s = D.stories.find((x) => x.id === id); if (!s) return gone();
   if (!cur || cur.id !== id) { endStory(); cur = s; at = -1; S.story = s.nations || []; path = s.route ? curve(s.route) : []; shown = 0; if (S.mode !== 'home') setMode('home'); }
   const r = s.region || nation(s.nations[0]).region, pig = PIGMENT[r];
   if (at < 0) return {

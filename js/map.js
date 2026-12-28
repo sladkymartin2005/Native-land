@@ -388,7 +388,9 @@ export function homeView() {
   const r = Math.min(w / 1.22, h / 1.48);
   return { center: [-98, 44.5], zoom: Math.max(1.1, Math.log2((r * 2 * Math.PI) / 512)), bearing: 0, pitch: layersOn.d3 ? 40 : 0, padding: { ...pad } };
 }
-export function goHome(jump) { if (!map) return; const v = homeView(); if (jump || calm()) map.jumpTo(v); else map.flyTo({ ...v, duration: 1400, essential: true }); }
+/* kam kamera právě letí: když se uprostřed letu změní místo zakryté panelem, let se zopakuje s novým okrajem, jinak by ho posun okraje zrušil */
+let flight = null; const flying = (again, ms) => { flight = { again, end: performance.now() + ms }; };
+export function goHome(jump) { if (!map) return; const v = homeView(); if (jump || calm()) return void map.jumpTo(v); flying(goHome, 1400); map.flyTo({ ...v, duration: 1400, essential: true }); }
 export function fit(boxes, o = {}) {
   if (!map || !boxes.length) return;
   const b = boxes.reduce((a, x) => [Math.min(a[0], x[0]), Math.min(a[1], x[1]), Math.max(a[2], x[2]), Math.max(a[3], x[3])], [999, 999, -999, -999]);
@@ -396,15 +398,16 @@ export function fit(boxes, o = {}) {
   const lat = (b[1] + b[3]) / 2, cos = Math.max(0.2, Math.cos(lat * Math.PI / 180));
   const span = Math.max((b[2] - b[0]) / Math.max(80, w - 2 * m), (b[3] - b[1]) / cos / Math.max(80, h - 2 * m));   // stupňů na pixel
   const v = { center: [(b[0] + b[2]) / 2, lat], zoom: Math.min(o.maxZoom || 6.2, Math.max(1.2, Math.log2(360 / 512 / span))), pitch: layersOn.d3 ? TILT : 0, bearing: 0, padding: { ...pad } };
-  if (calm()) map.jumpTo(v); else map.flyTo({ ...v, duration: o.duration || 1500, curve: 1.3, essential: true });
+  if (calm()) return void map.jumpTo(v);
+  flying(() => fit(boxes, o), o.duration || 1500); map.flyTo({ ...v, duration: o.duration || 1500, curve: 1.3, essential: true });
 }
 export const showNation = (n, i = null) => {
   if (i != null) return fit([n.terr[i].box]);
   const m = S.mode === 'today' ? n.terr.filter((T) => T.to == null) : n.main.map((k) => n.terr[k]);
   fit((m.length ? m : n.terr).map((T) => T.box));
 };
-export function fly(center, zoom, o = {}) { if (!map) return; const v = { center, zoom, pitch: o.pitch ?? (layersOn.d3 ? TILT : 0), bearing: o.bearing || 0, padding: { ...pad } }; if (calm()) map.jumpTo(v); else map.flyTo({ ...v, duration: o.duration || 1700, essential: true }); }
-export function setPad(p, move) { const same = Object.keys(p).every((k) => pad[k] === p[k]); Object.assign(pad, p); if (map && move && !same) map.easeTo({ padding: { ...pad }, duration: calm() ? 0 : 380 }); }
+export function fly(center, zoom, o = {}) { if (!map) return; const v = { center, zoom, pitch: o.pitch ?? (layersOn.d3 ? TILT : 0), bearing: o.bearing || 0, padding: { ...pad } }; if (calm()) return void map.jumpTo(v); flying(() => fly(center, zoom, o), o.duration || 1700); map.flyTo({ ...v, duration: o.duration || 1700, essential: true }); }
+export function setPad(p, move) { const same = Object.keys(p).every((k) => pad[k] === p[k]); Object.assign(pad, p); if (!map || !move || same) return; if (flight && performance.now() < flight.end && map.isMoving()) return flight.again(); flight = null; map.easeTo({ padding: { ...pad }, duration: calm() ? 0 : 380 }); }
 export const zoomBy = (d) => map && map.easeTo({ zoom: map.getZoom() + d, duration: 260 });
 
 /* ---------- značky a trasa ---------- */
@@ -435,6 +438,7 @@ export async function initMap() {
   map.on('error', (e) => { if (!e.sourceId) console.error(e.error); });       // výpadek dlaždice se obejde: ukáže se hrubší
   await new Promise((ok) => { let d = false; const f = () => { if (!d) { d = true; ok(); } }; map.once('style.load', f); setTimeout(f, 8000); });
   map._nlReady = true;
+  map.on('movestart', (e) => { if (e.originalEvent) flight = null; });       // jakmile mapu vezme do ruky člověk, žádný let se už neopakuje
   map.on('zoom', nearShore); nearShore();
   const ruler = () => document.body.classList.toggle('far', map.getZoom() < 3.4); map.on('zoom', ruler); ruler();   // na celé zeměkouli měřítko v jednom místě nic neříká
   addIcons(map); redraw(); drawFauna(); drawCamps();

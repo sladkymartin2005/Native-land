@@ -27,7 +27,7 @@ export const STR = {
   /* seznam a filtry */
   nationsH: ['Národy', 'Nations'], filters: ['Filtry', 'Filters'], clear: ['Zrušit filtry', 'Clear filters'], showMap: ['Ukázat na mapě', 'Show on map'],
   fRegion: ['Kulturní oblast', 'Culture area'], fFamily: ['Jazyková rodina', 'Language family'], fEco: ['Obživa', 'Way of life'], fHouse: ['Obydlí', 'Dwelling'], fEra: ['Období', 'Period'], any: ['Vše', 'All'],
-  nothing: ['Nic jsme nenašli. Zkus kratší slovo nebo zruš filtry.', 'Nothing found. Try a shorter word or clear the filters.'], cities: ['Města', 'Cities'], persons: ['Osobnosti', 'People'], nationsS: ['Národy', 'Nations'],
+  nothing: ['Nic takového tu není. Zkus kratší slovo nebo zruš filtry.', 'Nothing like that here. Try a shorter word or clear the filters.'], nothingQ: ['Nic takového tu není. Zkus kratší slovo, stačí začátek jména.', 'Nothing like that here. Try a shorter word, the first few letters are enough.'], goneH: ['Tady nic není', 'Nothing here'], goneP: ['Odkaz je nejspíš starý nebo neúplný.', 'The link is probably old or incomplete.'], goneB: ['Otevřít seznam národů', 'Open the list of nations'], cities: ['Města', 'Cities'], persons: ['Osobnosti', 'People'], nationsS: ['Národy', 'Nations'],
   era_living: ['Žijící národy', 'Living nations'], era_gone: ['Zaniklé národy', 'Nations no longer extant'], era_ancient: ['Dávné kultury', 'Ancient cultures'],
   eco_farm: ['Zemědělství', 'Farming'], eco_bison: ['Lov bizonů', 'Bison hunting'], eco_forest: ['Lov zvěře', 'Game hunting'], eco_fish: ['Rybolov', 'Fishing'], eco_sea: ['Lov na moři', 'Sea hunting'], eco_gather: ['Sběr plodin', 'Gathering'], eco_herd: ['Pastevectví', 'Herding'], eco_city: ['Města a státy', 'Cities and states'],
   /* detail */

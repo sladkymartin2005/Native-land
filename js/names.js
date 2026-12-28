@@ -1,5 +1,5 @@
 /* Co znamenají jména na mapě: seznam, karta jména a pruh, kterým se významy na mapě vypnou. Data: content/names.txt → data/placenames.json. */
-import { S, D, L, $, t, esc, nation, norm, dist, num, isPhone, on } from 'nl/core';
+import { gone, S, D, L, $, t, esc, nation, norm, dist, num, isPhone, on } from 'nl/core';
 import { addView, setDetent, current } from 'nl/panel';
 import { icon } from 'nl/art';
 import * as map from 'nl/map';
@@ -30,7 +30,7 @@ addView('names', (k) => ({
     <p class="note">${esc(t('nmSrc'))}</p></div>`,
 }));
 addView('name', (id) => {
-  const x = D.means.find((q) => q.id === id); if (!x) return { title: '', html: `<p class="empty">${esc(t('nothing'))}</p>` };
+  const x = D.means.find((q) => q.id === id); if (!x) return gone();
   const ns = x.nations.map(nation).filter(Boolean), near = D.means.filter((q) => q !== x).map((q) => ({ q, d: dist(q.p, x.p) })).sort((a, b) => a.d - b.d).slice(0, 4);
   return { title: L(x.n), tab: 'explore', html: `<div class="body top" data-mini><p class="evk">${esc(t('nmk_' + x.k))}</p><h2 class="big">${esc(L(x.n))}</h2><p class="mean">${esc(quote(x))}</p></div>
     <div class="body"><dl class="kv">${x.o ? `<div><dt>${esc(t('nmOrig'))}</dt><dd lang="und">${esc(x.o)}</dd></div>` : ''}${x.l ? `<div><dt>${esc(t('nmLang'))}</dt><dd>${esc(L(x.l))}</dd></div>` : ''}<div><dt>${esc(t('nmSure'))}</dt><dd>${esc(t('nms_' + x.c))}</dd></div></dl>

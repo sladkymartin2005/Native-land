@@ -1,6 +1,6 @@
 /* Plán skutečné cesty: stát nebo krajina → trasa po muzeích a místech, kam se dá přijet.
    Data vyrábí scripts/build_trips.py z content/visits.txt a silnic Natural Earth. Počítá se v telefonu, nic se nikam neposílá. */
-import { S, D, L, $, t, esc, num, store, V, isPhone, on, emit } from 'nl/core';
+import { gone, S, D, L, $, t, esc, num, store, V, isPhone, on, emit } from 'nl/core';
 import { addView, setDetent, rerender, current } from 'nl/panel';
 import { icon } from 'nl/art';
 import { placeIcon } from 'nl/ink';
@@ -83,7 +83,7 @@ addView('trips', () => {
 });
 addView('trip', (a) => {
   if (!T) { load(); return busy(); }
-  if (!areaName(a)) return { title: t('tpH'), html: `<p class="empty">${esc(t('nothing'))}</p>` };
+  if (!areaName(a)) return gone();
   if (!now || now.a !== a) { now = start(a); shown = false; }
   const s = now.s, legs = s.slice(1).map((b, i) => leg(s[i], b)), km = legs.reduce((x, l) => x + l.km, 0), name = L(areaName(a)), state = a.includes('-');
   const mine = inArea(a), left = mine.filter((i) => road(i) && !s.includes(i)), near = s.length ? around(s, [...s, ...left], 4, 5) : [], fly = mine.filter((i) => !road(i)), not = Object.entries(T.not).filter(([, v]) => v[state ? 1 : 2] === a);
