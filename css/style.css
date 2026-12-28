@@ -3,7 +3,7 @@
    Barva oblasti (--pig) přichází z js/art.js a patří jen národům a krajinám. */
 :root {
   --s950: #0b1c1f; --s900: #10282b; --s800: #17383b; --s700: #21494b; --s600: #35605f;
-  --fog: #f1f4ef; --fog2: #e6ebe3; --fog3: #d5ddd2; --ink: #12231f; --ink2: #4a5d56; --maize: #f2b632; --maize2: #d99a12; --red: #b3213d; --ok: #21704b; --ember: #ad461c;
+  --fog: #f1f4ef; --fog2: #e6ebe3; --fog3: #d5ddd2; --ink: #12231f; --ink2: #4a5d56; --maize: #f2b632; --maize2: #d99a12; --red: #b3213d; --ok: #21704b;
   --disp: "Grenze", "Iowan Old Style", Georgia, serif; --text: "BC Sans", -apple-system, "Noto Sans", sans-serif;
   --ease: cubic-bezier(.32, .72, 0, 1); --r: 12px;
   --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); --sal: env(safe-area-inset-left, 0px); --sar: env(safe-area-inset-right, 0px);
@@ -155,11 +155,10 @@ h4, h3.sm { font-size: 21px; margin: 18px 0 8px; }
 
 /* seznam */
 .field { display: flex; align-items: center; gap: 10px; height: 50px; margin-right: 52px; padding: 0 14px; border-radius: 12px; background: var(--fog2); }
-.has-back .field { margin-left: 52px; }
 .field input { flex: 1; min-width: 0; border: 0; background: none; font-size: 17px; height: 100%; }
 .field input::placeholder { color: var(--ink2); opacity: 1; }
 .field:focus-within { box-shadow: 0 0 0 2px var(--s600); }
-.field input:focus-visible { outline: none; }
+.field input:focus-visible, #view .field input:focus-visible { outline: none; box-shadow: none; }
 .sels { margin-top: 12px; }
 .sel { position: relative; display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 5px 10px 5px 14px; border-radius: 12px; background: var(--fog2); }
 .sel span, .sel b { display: block; line-height: 1.2; }
@@ -186,7 +185,7 @@ h4, h3.sm { font-size: 21px; margin: 18px 0 8px; }
 .tile.plain { background: var(--fog2); }
 /* domeček národa u hlavičky, národa dne a na kartách */
 .hero-t.of { display: flex; align-items: center; gap: 14px; } .hero-t.of .tile, .day-t .tile { width: 60px; height: 60px; border-radius: 12px; } .hero-t.of .tile svg:not(.i), .day-t .tile svg:not(.i) { width: 62px; height: 40px; margin: 0; }
-.npic { display: block; position: relative; } .npic .tile { position: absolute; left: 6px; bottom: 6px; width: 44px; height: 44px; border-radius: 10px; } .npic .tile svg:not(.i) { width: 52px; height: 32px; }
+
 .nm { flex: 1; min-width: 0; }
 .nm b { display: block; font-size: 16px; line-height: 1.25; }
 .nm small { display: block; font-size: 14px; line-height: 1.35; color: var(--ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -223,8 +222,7 @@ h4, h3.sm { font-size: 21px; margin: 18px 0 8px; }
 .facts dd { margin: 0; line-height: 1.35; }
 .facts dd small { color: var(--ink2); font-size: 13px; }
 .facts button { color: #1c5f63; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; min-height: 28px; }
-.facts .wide, .facts .f-house { grid-column: 1 / -1; }
-.f-house dd { display: flex; align-items: center; gap: 12px; font-size: 19px; } .f-house svg { width: 72px; height: 54px; color: var(--pig-deep); }
+.facts .wide { grid-column: 1 / -1; }
 .ecol { display: flex; flex-wrap: wrap; gap: 4px 16px; }
 .ecol button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; text-decoration: none; color: var(--ink); } .ecol .i { color: var(--k); width: 21px; height: 21px; }
 .sec { margin-top: 34px; }
@@ -571,17 +569,17 @@ body.ready.phone #panel.drag { transition: none; }
   #modes button { padding-inline: 12px; }
 }
 @media (min-height: 501px) and (max-width: 835px), (max-height: 500px) and (orientation: landscape) {
-  body:not(.phone) #focus-map { top: auto; bottom: calc(114px + var(--sab)); right: calc(8px + var(--sar)); width: 46px; height: 46px; }
+  body:not(.phone) #focus-map { top: auto; bottom: calc(160px + var(--sab)); right: calc(8px + var(--sar)); width: 46px; height: 46px; }
   body:not(.phone):not([data-det="closed"]) #modes button { padding-inline: 7px; font-size: 13px; }
   body:not(.phone):not([data-det="closed"]) #top { gap: 5px; }
 }
-@media (min-height: 501px) and (max-width: 835px) { body:not(.phone) #focus-map { bottom: 270px; right: 16px; } }
+@media (min-height: 501px) and (max-width: 835px) { body:not(.phone) #focus-map { bottom: 316px; right: 16px; } }
 @media (max-width: 630px) and (orientation: landscape) {
   body:not([data-det="closed"]):not(.map-only) #focus-map,
   body:not([data-det="closed"]) #searchbtn { display: none; }
   body:not([data-det="closed"]) #modes button { padding-inline: 4px; font-size: 12px; }
 }
-.phone:not(.map-only) #focus-map { width: 46px; height: 46px; right: 10px; top: calc(220px + var(--sat)); }
+.phone:not(.map-only) #focus-map { width: 46px; height: 46px; right: 10px; top: calc(266px + var(--sat)); }
 .phone #tabs { padding: 2px 6px var(--sab); box-shadow: 0 -1px 0 #ffffff1a, 0 -2px 14px #04151817; }
 .phone #tabs button { gap: 2px; height: 54px; }
 .phone #tabs button[aria-current="page"]::before { width: 28px; height: 3px; border-radius: 0 0 4px 4px; top: -2px; left: calc(50% - 14px); }
@@ -658,6 +656,11 @@ body.ready.phone #panel.drag { transition: none; }
 .vista::after { content: ""; position: absolute; inset: 52% 0 0; background: linear-gradient(to top, var(--s900) 4%, #10282b00); }
 .vista .big { position: absolute; left: 0; right: 0; top: 9.3cqw; margin: 0; padding: 0; text-align: center; font-size: 17.4cqw; line-height: .92; letter-spacing: -.03em; color: var(--s900); }
 .vista .vf { z-index: 1; } .vista::after { z-index: 2; }
+/* tablet na výšku: hora se posune nahoru, aby byla vidět, a velký obrázek kvízu nezabere celou obrazovku */
+@container (min-width: 520px) {
+  .vista { height: 330px; } .vista .vp { top: -56px; } .vista .big { top: calc(9.3cqw - 56px); }
+  .v-quiz .qk .q-mix .scene { height: 260px; }
+}
 
 .has-hero:not(.solid).v-explore #p-bar button { background: rgba(11, 28, 31, .72); }
 
@@ -1053,10 +1056,51 @@ body.nogl:not(.phone) #map { padding-left: 36vw; }
 
 /* Stránka zvětšená v prohlížeči na dvojnásobek: místo pro text mají přednost před obrázky. */
 @media (max-width: 300px) {
-  .row .hl-s, .visit img, .fig-s { display: none; }
+  .row .hl-s, .visit img { display: none; }
   #view .big, #view h2 { font-size: 21px; padding-left: 0; padding-right: 0; margin-left: 0; margin-right: 0; } #view div:not(.hero) > .big { font-size: 15px; line-height: 44px; }
   .row .nm b, .btn, .cside b { overflow-wrap: anywhere; hyphens: auto; } .seg button { padding: 0 4px; } .seg .i, .seg small { display: none; }
-  .ctop, .rband { flex-wrap: wrap; } .ctop { display: grid; grid-template-columns: 1fr; }
+  .ctop { display: grid; grid-template-columns: 1fr; }
   .phone #tabs button { font-size: 0; }
   #searchbtn span { overflow: hidden; }
 }
+
+/* ---------- velikost písma v panelu (Nastavení) ---------- */
+:root[data-size="1"] #view { zoom: 1.14; } :root[data-size="2"] #view { zoom: 1.3; }
+:root[data-size="2"] .seg button { padding: 0 4px; font-size: 14px; } :root:is([data-size="1"],[data-size="2"]) .row .nm small { display: block; white-space: normal; overflow: visible; }
+.v-mapset .papers { margin-top: 16px; }
+.sizes button:nth-child(2) { font-size: 17px; } .sizes button:nth-child(3) { font-size: 19px; }
+
+/* ---------- cestovní deník: zápisky jako stopa cesty ---------- */
+.log { list-style: none; margin: 6px 0 0; padding: 0; position: relative; }
+.log::before { content: ""; position: absolute; left: 5px; top: 14px; bottom: 22px; border-left: 2px dotted #8ea39a; }
+.log li { position: relative; padding: 0 0 4px 26px; }
+.log li::before { content: ""; position: absolute; left: 0; top: 27px; width: 12px; height: 12px; border-radius: 50%; background: var(--pig, var(--ink2)); border: 2px solid var(--fog); }
+.log .jl-d { padding-left: 26px; } .log .jl-d::before { display: none; }
+.log h4 { margin: 14px 0 4px; font: 650 17px/1.3 var(--disp); color: var(--ink2); }
+.jl { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 66px; padding: 5px 0; text-align: left; color: inherit; text-decoration: none; }
+.jl-p { flex: none; width: 84px; height: 56px; border-radius: 10px; overflow: hidden; } .jl-p > * { width: 100%; height: 100%; object-fit: cover; display: block; }
+.jl-i { display: grid !important; place-items: center; background: var(--fog2); } .jl-i > * { width: 28px; height: 28px; }
+.jl-t b { display: block; font: 650 19px/1.15 var(--disp); text-wrap: balance; } .jl-t small { display: block; margin-top: 2px; font-size: 14px; color: var(--ink2); line-height: 1.35; }
+.jl-n { margin: 2px 0 12px; padding: 2px 0 2px 14px; border-left: 2px solid var(--maize); font-style: italic; font-size: 16px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+.log .chip.more { margin: 6px 0 0 26px; }
+.jot { margin: 26px 0 8px; border-radius: 12px; background: var(--fog2); }
+.jot summary { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 16px; cursor: pointer; list-style: none; } .jot summary::-webkit-details-marker { display: none; }
+.jot summary .i { width: 20px; height: 20px; } .jot summary .i:last-child { margin-left: auto; transition: transform .2s; } .jot[open] summary .i:last-child { transform: rotate(180deg); }
+.jot textarea { display: block; width: calc(100% - 24px); margin: 0 12px; padding: 12px 14px; border: 1px solid #6c8078; border-radius: 10px; background: #fff; color: var(--ink); font: 400 16px/1.5 var(--text); min-height: 120px; resize: vertical; }
+.jot > small { display: block; padding: 8px 16px 14px; font-size: 14px; line-height: 1.4; color: var(--ink2); }
+.btn.here { margin: 4px 0 14px; }
+
+/* ---------- tisk: list pro výuku nebo čistý text obrazovky ---------- */
+#sheet { display: none; }
+@media print {
+  html, body { height: auto !important; overflow: visible !important; position: static !important; background: #fff !important; }
+  body > :not(#sheet) { display: none !important; }
+  #sheet { display: block; color: #111; font: 400 14px/1.45 var(--text, 'BC Sans', sans-serif); }
+  #sheet h1, #sheet h2, #sheet h3 { font-family: var(--disp); color: #111; break-after: avoid; } #sheet h1 { font-size: 30px; line-height: 1.1; margin: 0; } #sheet h2 { font-size: 17px; margin: 12px 0 3px; }
+  #sheet p, #sheet ul, #sheet ol { margin: 0 0 6px; orphans: 3; widows: 3; } #sheet header p { font-size: 16px; } #sheet ul, #sheet ol { padding-left: 20px; }
+  #sheet .sh-top { display: grid; grid-template-columns: 1fr 220px; gap: 24px; margin: 10px 0; } #sheet dl { margin: 0; } #sheet dl div { display: grid; grid-template-columns: 150px 1fr; padding: 3px 0; border-bottom: 1px solid #ccc; } #sheet dt { color: #444; } #sheet dd { margin: 0; }
+  #sheet figure { margin: 0; } #sheet figcaption { font-size: 12px; color: #444; text-align: center; } #sheet .disc { width: 100%; } #sheet .disc path { fill: none; stroke: none; } #sheet .disc .land { fill: #eee; stroke: #777; stroke-width: 1; } #sheet .disc .on { fill: #555; stroke: #111; stroke-width: 1; print-color-adjust: exact; -webkit-print-color-adjust: exact; } #sheet .disc .land { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  #sheet .sh-lead { font-size: 15px; } #sheet .sh-q { break-inside: avoid; } #sheet .sh-q li { margin-bottom: 8px; } #sheet .sh-q i { display: block; height: 24px; border-bottom: 1px solid #999; }
+  #sheet button { all: unset; } #sheet a { color: inherit; text-decoration: none; } #sheet img { max-width: 240px; height: auto; } #sheet footer, #sheet .sh-src { margin-top: 12px; font-size: 12px; color: #444; }
+}
+.in-door + small { display: block; margin-top: 10px; font-size: 14px; }

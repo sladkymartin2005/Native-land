@@ -1,7 +1,7 @@
 # Landfarer – pravidla projektu
 
 Interaktivní mapa domovin původních národů USA, Kanady a Mexika: 72 národů a kultur, tisíce měst, 173 míst, zvířata, příběhy s orlem, události, kvíz.
-Čeština a angličtina.
+Čeština a angličtina. Poprvé se otevře podle jazyka zařízení (čeština a slovenština česky, jinak anglicky).
 
 - Běží jako statický web na **GitHub Pages**: https://sladkymartin2005.github.io/Native-land/
   (stará adresa martinsladky2005.github.io už nefunguje).
@@ -32,6 +32,7 @@ Interaktivní mapa domovin původních národů USA, Kanady a Mexika: 72 národ�
 - `js/scene.js` – malované obrázky národů a příběhů (`nationPic`, `storyPic`; druhý parametr `true` = velký do záhlaví) a skutečné fotky krajin (`landPic`, `bandPic` = pruh v Národech).
   Fotky: originály → `scripts/grade_lands.py` (společný výřez a barvy → `data/land/<oblast>.webp`) → `scripts/build_lands.py` (náhledy `data/land/s`, pruhy `data/land/b`), popis a autoři v `data/land.json`.
   Malované soubory jsou v `media/art` (1000 bodů) a `media/art/s` (560). Jejich předlohou jsou naše 3D osady: `scripts/art/jobs.json` (která osada, denní doba, natočení) → `scripts/art/shot.cjs` (záběry) → `scripts/build_art.py` (překreslení na kvaš). `fine` v jobs.json zjemní tahy, když je v obrázku něco malého. Po viditelné změně osady obrázek vyrob znovu.
+- `js/journal.js` – Deník: zápisky s datem (`jot(druh, id)` v `js/core.js`, uložené v `nl2:log`), vlastní poznámky (`noteBox`, `nl2:notes`) a mapa objevů. `js/sheet.js` – tisk: profil národa jako list pro výuku, jinak čistý text obrazovky.
 - `js/names.js` + `content/names.txt` – co znamenají jména na mapě (`scripts/build_names.py` → `data/placenames.json`).
 - `js/trip.js` + `content/visits.txt` – plán cesty po muzeích a místech (`scripts/build_trips.py` → `data/trips.json`: silnice Natural Earth, otevřenost a oficiální odkazy ověřené v prosinci 2026). **Místo uzavřené veřejnosti se nenabízí a otevírací doba se nepíše**, jen odkaz.
 - `js/offline.js`, `sw.js` – použití bez internetu (Cache Storage `nl-offline`). Seznamy souborů osad vyrábí `scripts/offline/camps.cjs`; spusť ho po změně scén, zvuků nebo pohledů dovnitř. Nová verze se stáhne celá a teprve potom vymění starou.
@@ -72,7 +73,7 @@ Interaktivní mapa domovin původních národů USA, Kanady a Mexika: 72 národ�
 - **Obrazový atlas v panelu:** Objevuj začíná horou z úvodu s nápisem za štítem (`media/smith-head*.webp`), oblasti v Národech mají pruh ze skutečné fotky krajiny, každý národ domeček a tvar domoviny,
   příběhy jsou malované karty se skutečnou trasou, kvíz má obrázky z dat aplikace a Deník mapu objevů, která se vybarvuje, a fotky krajin.
 - **Orel je symbol aplikace:** znak v liště, ikona, růžice na mapě, průvodce příběhy, řádek dole. **Na konci příběhu dosedne do posledního místa a zůstane sedět** (přání majitele 28. 12. 2026; `sit` v `js/eagle.js`, obrázek `media/eagle-perch.webp` ze `scripts/eagle_perch.py`). Nikdy ne orlí pera jako odměna ani ozdoba.
-- **Vzhled:** tmavý smrk s vrstevnicemi v záhlaví, šedozelená mlha, akcent kukuřičná žlutá; ohnivá `--ember` jen pro ikonu; jinak má barvu jen národ a krajina.
+- **Vzhled:** tmavý smrk s vrstevnicemi v záhlaví, šedozelená mlha, akcent kukuřičná žlutá; ohnivá barva je jen v ikoně; jinak má barvu jen národ a krajina.
   Nadpisy Grenze, text BC Sans. Žádné přechodové tapety, emoji ani cizí ikony. Žádné prostrkané nadpisky velkými písmeny ani vlajky u jazyků. Číslice jsou všude v plné výšce (`lining-nums`). **Velikosti písma jen 12, 13, 14, 15, 16, 17, 19, 21, 24, 27, 30, 34, 38 a 42 bodů** (popisky lišty na šířku 11), **zaoblení jen 4, 10, 12, 16 a 20** a kruhy.
 - **Úvod:** fotka skal Smith Rock ve večerním světle (Oregon, Patrick Bösiger, CC0; `media/smith-wide*.webp` na šířku a `smith-tall*.webp` na výšku vyrábí `scripts/build_intro.py`) s nápisem za vrcholky, Vstoupit, přelet orla (na výšku zdola nahoru), který odkrývá mapu. Klepnutím se dá přeskočit,
   v Nastavení vypnout. Orel letí i při „Omezit pohyb“. Fotku Smith Rocku si vybral majitel 26. 12. 2026; na fotce nechce sníh a má rád večerní světlo.
@@ -97,6 +98,8 @@ Interaktivní mapa domovin původních národů USA, Kanady a Mexika: 72 národ�
 - **Při každé nové funkci, která něco ukládá nebo volá cizí server, uprav `js/legal.js`**: seznam `KEYS`, texty Soukromí a Úložiště
   v obou jazycích a datum `VALID`. Totéž při změně zdrojů a licencí (`CREDITS`). Texty jen podle toho, co aplikace opravdu dělá.
 - Současný stav: žádné cookies, analytika, účty ani formuláře. Ukládá se jen `localStorage` s předponou `nl2:`, na okamžik `nl-update` v `sessionStorage` a na výslovné přání soubory k použití bez internetu (`nl-offline` a `sw.js`).
+  Poloha („Kde právě jsem“, `ACT.here` v `js/main.js`) se zjišťuje jen na klepnutí, zaokrouhlí se na setiny stupně a **nikdy se neukládá, neposílá ani nepíše do adresy**. Mapa se přitom nepřiblíží přes 5,4, aby se nevolal server s výškami.
+  Které servery smí aplikace volat, hlídá i prohlížeč: značka Content-Security-Policy v `index.html`. Nový server se musí přidat tam i do `js/legal.js`.
   Cizí servery: GitHub Pages (hosting) a `s3.amazonaws.com` (podrobné výšky, jen při velkém přiblížení mapy). Dokud člověk nic neotevře, neukládá se nic.
 - **Lišta se souhlasem není potřeba**, dokud se ukládá jen to, co je nutné pro funkci. **Kdyby se přidala analytika, reklama, vložené video
   nebo jiné měření, musí být předem souhlas** a nic se nesmí načíst, dokud ho člověk nedá.

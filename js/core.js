@@ -10,18 +10,21 @@ export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 export const getJson = async (url) => { const r = await fetch(url + '?v=' + V); if (!r.ok) throw new Error(url + ' ' + r.status); return r.json(); };
 
 /* ---------- ukládání v zařízení (v soukromém režimu nemusí jít) ---------- */
+const mem = {};   // úložiště je plné nebo zakázané: zápis platí aspoň do zavření aplikace
 export const store = {
-  get(k, d = null) { try { const v = localStorage.getItem('nl2:' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem('nl2:' + k, JSON.stringify(v)); } catch (e) { /* nic */ } },
+  get(k, d = null) { if (k in mem) return mem[k]; try { const v = localStorage.getItem('nl2:' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('nl2:' + k, JSON.stringify(v)); delete mem[k]; } catch (e) { mem[k] = v; } },
 };
 // odznaky a sbírání zvířat v aplikaci už nejsou, jejich starý zápis se uklidí
 try { ['badges', 'fauna'].forEach((k) => localStorage.removeItem('nl2:' + k)); } catch (e) { /* nic */ }
 // jazyk zvolený ve staré verzi aplikace platí dál
-let old = null; try { old = localStorage.getItem('lang'); } catch (e) { /* nic */ }
+let old = null, known = false; try { old = localStorage.getItem('lang'); known = Object.keys(localStorage).some((k) => k.startsWith('nl2:')); } catch (e) { /* nic */ }
+/* první otevření: podle jazyka telefonu nebo počítače. Kdo už aplikaci používal a jazyk nepřepínal, má dál češtinu. */
+const first = old === 'en' ? 'en' : old || known || /^(cs|sk)\b/i.test(navigator.languages?.[0] || navigator.language || '') ? 'cs' : 'en';
 
 /* ---------- stav ---------- */
 export const S = {
-  lang: store.get('lang', old === 'en' ? 'en' : 'cs'),
+  lang: store.get('lang', first) === 'en' ? 'en' : 'cs',
   mode: 'home',                                   // home = domoviny, today = dnes, time = v čase
   year: 1600,
   colorBy: store.get('colorBy', 'region'),        // region | family | eco
@@ -149,6 +152,12 @@ export function search(q) {
   const score = (n) => { let s = 0; for (const [i, x] of [n.name[S.lang === 'en' ? 1 : 0], n.name[S.lang === 'en' ? 0 : 1], ...n.endonym, ...n.aka].entries()) { const v = norm(x), p = v.indexOf(k); if (p === 0) s = Math.max(s, 10 - i * 0.5); else if (p > 0) s = Math.max(s, (/[\s/(-]/.test(v[p - 1]) ? 7 : 3) - i * 0.3); } return s; };
   return D.nations.filter(matches).map((n) => [n, score(n)]).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1] || byName(a[0], b[0])).map((x) => x[0]);
 }
+/* překlep: národy, jejichž jméno se od napsaného slova liší nejvýš o dvě písmena („cherakee“, „iriquois“) */
+function apart(a, b) { let r = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const q = [i]; for (let j = 1; j <= b.length; j++) q[j] = Math.min(r[j] + 1, q[j - 1] + 1, r[j - 1] + (a[i - 1] !== b[j - 1])); r = q; } return r[b.length]; }
+export function similar(q) {
+  const k = norm(q.trim()); if (k.length < 4) return []; const l = D.nations.filter(matches).map((n) => [n, Math.min(...[...n.name, ...n.endonym, ...n.aka].flatMap((x) => norm(x).split(/[\s/(),-]+/)).filter((w) => w.length > 3).map((w) => Math.min(apart(k, w), apart(k, w.slice(0, k.length)))))]), best = Math.min(...l.map((x) => x[1]));
+  return best > (k.length < 5 ? 1 : 2) ? [] : l.filter((x) => x[1] === best).map((x) => x[0]).sort(byName).slice(0, 5);
+}
 export const people = () => D.nations.flatMap((n) => ((profile(n.id) || {}).people || []).map((p) => ({ n, p })));
 /* obrazovka pro odkaz, který nikam nevede */
 export const gone = () => ({ title: t('goneH'), html: `<div class="body top"><h2 class="big">${esc(t('goneH'))}</h2><p class="lead">${esc(t('goneP'))}</p><p><button type="button" class="btn" data-go="nations">${esc(t('goneB'))}</button></p></div>` });
@@ -165,9 +174,11 @@ export const seen = () => store.get('seen', []);
 export const today = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
 export const streak = () => { const d = store.get('daily', null); return d && d.d >= today() - 1 ? d.run : 0; };
 export const favs = () => store.get('favs', []);
-export const markSeen = (id) => { const s = seen(); if (!s.includes(id)) { s.push(id); store.set('seen', s); emit('journal'); } };
+/* zápis do deníku: den a co člověk poprvé otevřel; n = národ, s = příběh, p = místo, c = osada */
+export const jot = (k, id) => { const l = store.get('log', []); if (l.some((x) => x[1] === k && x[2] === id)) return; l.push([today(), k, id]); store.set('log', l); };
+export const markSeen = (id) => { jot('n', id); const s = seen(); if (!s.includes(id)) { s.push(id); store.set('seen', s); emit('journal'); } };
 export const toggleFav = (id) => { const f = favs(), i = f.indexOf(id); if (i < 0) f.push(id); else f.splice(i, 1); store.set('favs', f); emit('journal'); return i < 0; };
 
 /* ---------- fotky ----------
    Skutečné fotky krajin popisuje data/land.json. Kreslené krajiny jsou v js/scene.js. */
-export const headPic = (x = '') => `<img class="vp${x ? ' vf' : ''}" src="media/smith-head${x}.webp?v=${V}" alt="" width="900" height="535">`;                  // hora z úvodu v záhlaví Objevuj
+export const headPic = (x = '') => `<img class="vp${x ? ' vf' : ''}" src="media/smith-head${x}.webp?v=${V}" alt="" width="1190" height="708">`;                  // hora z úvodu v záhlaví Objevuj

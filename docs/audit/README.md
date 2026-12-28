@@ -10,3 +10,5 @@ Co se nepodařilo potvrdit u zdroje, je označené **neověřeno**. Text není p
 | 2. Právní rizika | [02-pravni-rizika.md](02-pravni-rizika.md), soupis děl [02a-licence.md](02a-licence.md) |
 | 3. Právní stránky | [03-pravni-stranky.md](03-pravni-stranky.md) |
 | 4. Fakta a úcta | [04-fakta.md](04-fakta.md) |
+| 5. Chyby a bezpečnost | [05-chyby-bezpecnost.md](05-chyby-bezpecnost.md) |
+| 6. Funkce a přehlednost | [06-funkce.md](06-funkce.md) |

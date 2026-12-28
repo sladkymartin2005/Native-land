@@ -7,7 +7,7 @@ const P = () => $('panel'), B = () => $('view');
 let det = 'closed', y = 0, pos = 0, sections = [], highlighted = null;
 function highlightSection() {
   if (!sections.length) return;
-  const edge = B().getBoundingClientRect().top + 136;
+  const edge = B().getBoundingClientRect().top + 136 * big();
   const active = sections.filter(([section]) => section.getBoundingClientRect().top <= edge).at(-1)?.[1];
   if (active === highlighted) return;
   highlighted?.removeAttribute('aria-current');
@@ -30,7 +30,8 @@ const room = () => M ??= { h: innerHeight, tabs: isPhone() ? $('tabs').offsetHei
 export const remeasure = () => { M = null; };
 const tabsH = () => room().tabs;
 const fullH = () => room().h - room().tabs - room().top - 2;
-function miniH() { const v = B(); let h = 0; for (const el of v.querySelectorAll(':scope > [data-mini]')) h += el.offsetHeight; return Math.min(Math.max(150, h), room().h * 0.6); }
+const big = () => [1, 1.14, 1.3][document.documentElement.dataset.size] || 1;                 // zvětšené písmo v panelu, stejná čísla jsou ve style.css
+function miniH() { const v = B(); let h = 0; for (const el of v.querySelectorAll(':scope > [data-mini]')) h += el.offsetHeight * big(); return Math.min(Math.max(150, h), room().h * 0.6); }
 const visible = (d) => (d === 'closed' ? 0 : d === 'mini' ? miniH() : d === 'half' ? Math.round(room().h * 0.52) : fullH());
 export function layout(move = true) {
   const phone = isPhone(), p = P(), root = document.documentElement;

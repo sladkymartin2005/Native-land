@@ -1,5 +1,5 @@
 /* Přehrávač příběhů: krok za krokem po mapě s trasou, která se postupně kreslí. */
-import { S, D, L, t, esc, gone, nation, nName, store, calm, isPhone, emit } from 'nl/core';
+import { S, D, L, t, esc, gone, nation, nName, store, calm, isPhone, emit, jot } from 'nl/core';
 import { storyPic } from 'nl/scene';
 import { icon, PIGMENT } from 'nl/art';
 import { addView, open, setDetent } from 'nl/panel';
@@ -40,7 +40,7 @@ addView('story', (id) => {
 function box(s) { const p = (s.route || []).concat(s.steps.map((x) => x.p)); return [Math.min(...p.map((q) => q[0])), Math.min(...p.map((q) => q[1])), Math.max(...p.map((q) => q[0])), Math.max(...p.map((q) => q[1]))]; }
 export function gotoStep(v) {
   if (!cur) return;
-  if (v === 'end') { const r = store.get('read', []); if (!r.includes(cur.id)) { r.push(cur.id); store.set('read', r); } endStory(); open('stories'); map.goHome(); return; }
+  if (v === 'end') { jot('s', cur.id); const r = store.get('read', []); if (!r.includes(cur.id)) { r.push(cur.id); store.set('read', r); } endStory(); open('stories'); map.goHome(); return; }
   at = Math.max(-1, Math.min(cur.steps.length - 1, +v));
   open('story', cur.id, { replace: true, det: isPhone() ? (at < 0 ? 'half' : 'mini') : 'full' });
   if (at < 0) {

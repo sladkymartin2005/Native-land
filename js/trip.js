@@ -60,7 +60,7 @@ function choose(ids) {
 }
 const inArea = (a) => Object.keys(T.visits).filter((i) => (a.includes('-') ? T.visits[i].s : T.visits[i].r) === a);
 const around = (ids, skip, n, max) => Object.keys(T.visits).filter((i) => road(i) && !skip.includes(i)).map((i) => ({ i, d: Math.min(...ids.map((x) => hours(x, i))) })).filter((x) => x.d <= max).sort((a, b) => a.d - b.d).slice(0, n).map((x) => x.i);
-const areaName = (a) => (a.includes('-') ? T.states[a] : D.regions[a]?.name);
+const areaName = (a) => (a.includes('-') ? T.states[a] : Object.hasOwn(D.regions, a) ? D.regions[a].name : null);
 function start(a) {
   const all = inArea(a).filter(road), kept = store.get('trip', null); let ids = choose(all);
   if (kept && kept.a === a && kept.s.length && kept.s.every((i) => T.visits[i] && road(i))) return { a, s: kept.s, own: true };

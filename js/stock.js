@@ -19,7 +19,7 @@ const able = (async () => {
   } catch (e) { return false; }
 })();
 
-const path = (n, light) => (light && P['m/' + n] ? file('m/' + n) : file(n)), ok = (r) => { if (!r.ok) throw Error(r.url); return r; };
+export const path = (n, light) => (light && P['m/' + n] ? file('m/' + n) : file(n)), ok = (r) => { if (!r.ok) throw Error(r.url); return r; };
 const soon = new Map();                    // co se začalo stahovat předem
 /* stáhne předem, co osada potřebuje nejdřív; count = jen prvních pár souborů (dotyk, který může být jen posouvání stránky) */
 export async function ahead(id, count = 99) {

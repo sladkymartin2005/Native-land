@@ -43,4 +43,4 @@ def save(kind, y0, y1, x0, x1, w):
     rgba = np.concatenate([o * (q > 0), q * 255], -1); r = lambda n, md: Image.fromarray(np.clip(n, 0, 255).astype(np.uint8), md).resize((w, h), Image.LANCZOS)
     r(b, 'RGB').save(f'{R}/media/smith-{kind}.webp', quality=74, method=6); r(rgba, 'RGBA').save(f'{R}/media/smith-{kind}-front.webp', quality=78, method=6, alpha_quality=88)
     print(f'{kind}: [{w}, {h}, {round((px - x0) * k)}, {round((py + E - y0) * k)}]', [os.path.getsize(f'{R}/media/smith-{kind}{n}.webp') // 1000 for n in ('', '-front')], 'kB')
-save('wide', E, E + H, 0, W, W); save('tall', 0, E + H, px - 700, px + 700, 1400); save('head', E + py - 271, E + py + 437, px - 595, px + 595, 900)
+save('wide', E, E + H, 0, W, W); save('tall', 0, E + H, px - 700, px + 700, 1400); save('head', E + py - 271, E + py + 437, px - 595, px + 595, 1190)

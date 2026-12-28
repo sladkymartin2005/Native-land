@@ -1,11 +1,11 @@
 /* Start aplikace, ovládací prvky nad mapou a automatická aktualizace. */
-import { gone, S, D, L, $, t, esc, calm, on, emit, store, loadData, loadExtra, loadProfiles, nation, nName, toggleFav, favs, seen, isPhone, anyFilter, V, search } from 'nl/core';
+import { gone, S, D, L, $, t, esc, calm, on, emit, store, loadData, loadExtra, loadProfiles, nation, nName, toggleFav, favs, seen, isPhone, anyFilter, V, search, jot, distTo } from 'nl/core';
 import { nationPic, early } from 'nl/scene';
 import { icon, eagleMark, PIGMENT } from 'nl/art';
 import { ECO, ECOLOR } from 'nl/strings';
 import * as map from 'nl/map';
 import { initPanel, remeasure, open, close, back, rerender, current, setDetent, detent, layout, stack, addView } from 'nl/panel';
-import { credit, dayNation, frameFilter, swRow } from 'nl/views';
+import { credit, dayNation, frameFilter, swRow, AWAY } from 'nl/views';
 import { setMode, renderTime, setYear } from 'nl/time';
 import { gotoStep, endStory } from 'nl/story';
 import { startQuiz, answer, answerDay, clickMap, nextQ, endQuiz, quizOn } from 'nl/quiz';
@@ -13,6 +13,8 @@ import { DOCS, wipe } from 'nl/legal';
 import { setMeans } from 'nl/names';
 import { tripTap } from 'nl/trip';
 import { drop, renew, saved } from 'nl/offline';
+import { openNote } from 'nl/journal';
+import { sheet } from 'nl/sheet';
 import { ahead } from 'nl/stock';
 import { showIntro, skipIntro } from 'nl/intro';
 import { loadShapes, warm } from 'nl/shapes';
@@ -32,12 +34,12 @@ if (!$('atlas')) {
 
 /* ---------- pevné prvky ---------- */
 function chrome() {
-  document.documentElement.lang = S.lang; document.title = t('docTitle');
+  document.documentElement.lang = S.lang; document.title = t('docTitle'); $('map').setAttribute('aria-label', t('mapA'));
   $('tabs').innerHTML = `<span class="mark">${eagleMark()}</span>` + [['explore', 'tabExplore'], ['nations', 'tabNations'], ['stories', 'tabStories'], ['quiz', 'tabQuiz'], ['journal', 'tabJournal']].map(([k, l]) => `<button type="button" data-tab="${k}" aria-current="false">${icon(k)}<span>${esc(t(l))}</span></button>`).join('') + `<button type="button" class="tset" data-go="settings">${icon('settings')}<span>${esc(t('menu'))}</span></button>`;
   $('searchbtn').setAttribute('aria-label', t('searchPh'));
   $('searchbtn').innerHTML = `${icon('search')}<span>${esc(t('searchPh'))}</span><kbd aria-hidden="true">/</kbd>`;
   $('modes').innerHTML = [['home', 'modeHome', 'modeHomeTip'], ['today', 'modeToday', 'modeTodayTip'], ['time', 'modeTime', 'modeTime']].map(([k, l, tip]) => `<button type="button" data-mode="${k}" aria-pressed="${S.mode === k}" title="${esc(t(tip))}">${esc(t(l))}</button>`).join('');
-  $('tools').innerHTML = [['mapset', 'layers', 'mapH'], ['measure', 'ruler', 'measure'], ['whole', 'home', 'whole'], ['in', 'plus', 'zoomIn'], ['out', 'minus', 'zoomOut']].map(([a, i, l]) => `<button type="button" data-tool="${a}" title="${esc(t(l))}" aria-label="${esc(t(l))}">${icon(i)}</button>`).join('');
+  $('tools').innerHTML = [['mapset', 'layers', 'mapH'], ['measure', 'ruler', 'measure'], ['here', 'locate', 'hereBtn'], ['whole', 'home', 'whole'], ['in', 'plus', 'zoomIn'], ['out', 'minus', 'zoomOut']].map(([a, i, l]) => `<button type="button" data-tool="${a}" title="${esc(t(l))}" aria-label="${esc(t(l))}">${icon(i)}</button>`).join('');
   $('setbtn').innerHTML = icon('settings'); $('setbtn').setAttribute('aria-label', t('settingsH'));
   $('attr').textContent = t('attr'); $('p-back').setAttribute('aria-label', t('back')); $('p-close').setAttribute('aria-label', t('close')); $('p-close').title = t('close'); $('p-back').title = t('back');
   $('intro-go').disabled = false;
@@ -66,7 +68,7 @@ addView('mapset', () => ({ title: t('mapH'), html: `<div class="body top">
   <div class="map-options">${swRow('l:d3', t('l3d'), map.layerOn('d3'))}${swRow('l:large', t('labelSize'), map.layerOn('large'))}</div>
   <section class="sec"><h3>${esc(t('colorH'))}</h3><div class="seg wide">${[['region', 'cRegion'], ['family', 'cFamily'], ['eco', 'cEco']].map(([k, l]) => `<button type="button" data-color="${k}" aria-pressed="${S.colorBy === k}">${esc(t(l))}</button>`).join('')}</div>
   <div class="lg">${S.colorBy === 'region' ? Object.values(D.regions).map((r) => `<span><i style="background:${map.mute(PIGMENT[r.id].c)}"></i>${esc(L(r.name))}</span>`).join('') : S.colorBy === 'family' ? Object.values(D.families).map((f) => `<span><i style="background:${map.mute(f.color)}"></i>${esc(L(f.name))}</span>`).join('') : ECO.map((e) => `<span><i style="background:${map.mute(ECOLOR[e])}"></i>${esc(t('eco_' + e))}</span>`).join('')}</div></section>
-  <section class="sec"><h3>${esc(t('showH'))}</h3>${[['names', 'lNames'], ['own', 'lOwn'], ['events', 'lEvents'], ['ancient', 'lAncient'], ['camps', 'lCamps'], ['places', 'lPlaces'], ['means', 'lMeans'], ['cities', 'lCities'], ['fauna', 'lFauna'], ['borders', 'lBorders'], ['resus', 'lResUs'], ['resca', 'lResCa'], ['geo', 'lGeo'], ['relief', 'lRelief']].map(([k, l]) => swRow('l:' + k, t(l), k === 'own' ? S.ownNames : k === 'ancient' ? S.ancient : map.layerOn(k))).join('')}</section></div>` }));
+  <section class="sec"><h3>${esc(t('showH'))}</h3>${[['names', 'lNames'], ['own', 'lOwn'], ['events', 'lEvents'], ['ancient', 'lAncient'], ['camps', 'lCamps'], ['places', 'lPlaces'], ['means', 'lMeans'], ['cities', 'lCities'], ['fauna', 'lFauna'], ['borders', 'lBorders'], ['resus', 'lRes'], ['geo', 'lGeo'], ['relief', 'lRelief']].map(([k, l]) => swRow('l:' + k, t(l), k === 'own' ? S.ownNames : k === 'ancient' ? S.ancient : map.layerOn(k))).join('')}</section></div>` }));
 
 /* ---------- klepnutí ---------- */
 function openNation(id, o = {}) {
@@ -87,6 +89,7 @@ function route(name, arg, fromMap) {
   if (name === 'nation') return openNation(arg);
   if (name === 'place') {
     if (typeof arg === 'string' && arg.includes(',')) { const [x, y, ...n] = arg.split(','); arg = [+x, +y, n.join(',')]; }
+    if (arg[2] === '@' && !D.terr.some((T) => T.n.main.includes(T.i) && distTo(arg, T) < AWAY)) { open('place', arg); map.goHome(); return; }          // mimo Severní Ameriku: mapa zůstane u domovin
     const p = Array.isArray(arg) ? arg.slice(0, 2) : D.cities[+arg].p, z = map.map ? map.map.getZoom() : 4; open('place', arg); map.pin(p); map.fly(p, Array.isArray(arg) && arg[2] ? Math.max(5, Math.min(9, z)) : Math.max(4, Math.min(5.4, z))); return;
   }
   if (name === 'spot') { const x = D.places.find((q) => q.id === arg); if (!x) return; lend('places'); open('spot', arg, { replace: current() && current().name === 'spot' }); map.pin(x.p); map.fly(x.p, Math.max(5.6, Math.min(8, map.map ? map.map.getZoom() : 5.6))); return; }
@@ -103,8 +106,14 @@ const ACT = {
   fav(id) { const onN = toggleFav(id); rerender(); return onN; },
   async share() { const url = location.href.split('?')[0], n = nation(S.sel); try { if (navigator.share && matchMedia('(hover: none)').matches) await navigator.share({ title: n ? nName(n) + ' · ' + t('app') : t('app'), url }); else { await navigator.clipboard.writeText(url); toast(t('copied')); } } catch (e) { /* zrušeno */ } },
   showmap() { frameFilter(); if (isPhone()) setDetent('closed'); }, clear() { for (const k of ['region', 'family', 'eco', 'house', 'era']) S.filter[k] = null; rerender(); emit('changed'); map.goHome(); },
+  /* kdo žil tam, kde člověk právě stojí: polohu zjistí telefon jen na klepnutí, zaokrouhlí se asi na kilometr a nikam se neposílá ani neukládá */
+  here() {
+    if (!navigator.geolocation) return toast(t('hereNo')); toast(t('hereWait'), 13000);
+    navigator.geolocation.getCurrentPosition(({ coords: c }) => { $('toast').hidden = true; route('place', [+c.longitude.toFixed(2), +c.latitude.toFixed(2), '@']); }, (e) => toast(t(e.code === 1 ? 'hereDenied' : 'hereNo'), 7000), { timeout: 12000, maximumAge: 6e5 });
+  },
+  jot: openNote, print() { window.print(); },
   means() { setMeans(true); }, unmean() { setMeans(false); }, nextq: nextQ, intro() { close(); showIntro(() => layout()); },
-  reset() { if (confirm(t('resetQ'))) { for (const k of ['seen', 'favs', 'read', 'spots']) store.set(k, []); store.set('best', null); store.set('daily', null); rerender(); } },
+  reset() { if (confirm(t('resetQ'))) { for (const k of ['seen', 'favs', 'read', 'spots', 'log']) store.set(k, []); store.set('notes', {}); store.set('best', null); store.set('daily', null); rerender(); } },
   /* smaže všechno, co aplikace v tomto prohlížeči uložila, a otevře ji znovu jako poprvé */
   wipe() { if (!confirm(t('wipeQ'))) return; drop(); const ok = wipe(); toast(t(ok ? 'wiped' : 'wipeFail'), 4000); if (ok) setTimeout(() => { wipe(); location.replace(location.pathname); }, 1500); },
 };
@@ -121,14 +130,15 @@ document.addEventListener('click', (e) => {
   if (d.act) return ACT[d.act](d.arg);
   if (d.tab) { const c = current(); if (c && c.name === d.tab && isPhone()) return close(); if (d.tab === 'nations') S.filter.q = ''; endQuiz(); endStory(); map.pin(null); S.sel = null; S.overlap = null; if (S.compare) { S.compare = null; map.redraw(); } return open(d.tab, null, { root: true }); }
   if (d.mode) { if (quizOn()) { endQuiz(); close(); } setMode(d.mode); if (d.mode === 'time' && isPhone()) close(); if (d.mode === 'today') { map.setLayer('resus', true); map.setLayer('resca', true); } else if (d.mode === 'home') { map.setLayer('resus', false); map.setLayer('resca', false); } if (S.sel) map.showNation(nation(S.sel)); return; }
-  if (d.tool) { if (d.tool === 'measure') return startMeasure(); if (d.tool === 'mapset') return current() && current().name === 'mapset' ? back() : route('mapset'); if (d.tool === 'whole') return map.goHome(); return map.zoomBy(d.tool === 'in' ? 0.8 : -0.8); }
+  if (d.tool) { if (d.tool === 'measure') return startMeasure(); if (d.tool === 'here') return ACT.here(); if (d.tool === 'mapset') return current() && current().name === 'mapset' ? back() : route('mapset'); if (d.tool === 'whole') return map.goHome(); return map.zoomBy(d.tool === 'in' ? 0.8 : -0.8); }
   if (d.filter) { setFilter(d.filter, d.v); route('nations'); frameFilter(); return; }
   if (d.only) { setFilter(d.only, d.v); frameFilter(); emit('changed'); if (isPhone()) setDetent('mini'); toast(t('nN', D.nations.filter((n) => n[d.only] === d.v).length)); return; }
   if (d.step) { const n = nation(S.sel); return terr((S.terr ?? n.main[n.main.length - 1]) + +d.step); }
   if (d.terr != null) return terr(+d.terr);
-  if (d.jump) { const el = document.getElementById(d.jump), v = $('view'); if (el) { if (isPhone()) setDetent('full'); v.scrollTo({ top: el.getBoundingClientRect().top - v.getBoundingClientRect().top + v.scrollTop - 126, behavior: calm() ? 'instant' : 'smooth' }); } return; }
+  if (d.jump) { const el = document.getElementById(d.jump), v = $('view'); if (el) { if (isPhone()) setDetent('full'); let y = v.contains(el.offsetParent) ? 0 : -v.offsetTop; for (let e = el; e && e !== v && (e === el || v.contains(e)); e = e.offsetParent) y += e.offsetTop; v.scrollTo({ top: y - 126, behavior: calm() ? 'instant' : 'smooth' }); } return; }
   if (d.photo) return photo(d.photo);
   if (d.lang) return setLang(d.lang);
+  if (d.size) { store.set('size', +d.size); textSize(); for (const x of b.parentElement.children) x.setAttribute('aria-pressed', x === b); return; }
   if (d.paper) {
     map.changePaper(d.paper);
     for (const choice of b.parentElement.children) choice.setAttribute('aria-pressed', choice === b);
@@ -149,7 +159,7 @@ document.addEventListener('change', (e) => {
   const k = e.target.dataset && e.target.dataset.sw; if (!k) return; const v = e.target.checked;
   if (k === 'intro' || k === 'sound') store.set(k, v);
   else if (k === 'l:own') { S.ownNames = v; store.set('ownNames', v); map.redraw(); } else if (k === 'l:ancient') { S.ancient = v; emit('changed'); }
-  else { lent.delete(k.slice(2)); map.setLayer(k.slice(2), v); }
+  else { lent.delete(k.slice(2)); map.setLayer(k.slice(2), v); if (k === 'l:resus') map.setLayer('resca', v); }                  // rezervace v USA a v Kanadě mají jeden přepínač
 });
 $('searchbtn').addEventListener('click', () => { endStory(); S.filter.q = ''; open('nations', true, { root: true, det: 'full' }); });
 
@@ -246,7 +256,7 @@ let visiting = false;
 const ready = (id, n) => { if (visiting || !('WebGL2RenderingContext' in window)) return; if (id) ahead(id, n); import('./camera.js?v=' + V).then((m) => m.warm()).catch(() => {}); };
 on('route', (c) => { if (c?.name === 'nation' && D.camps?.[c.arg]) setTimeout(ready, 900); }); on('nearcamps', () => ready());
 for (const g of ['pointerdown', 'pointerover']) document.addEventListener(g, (e) => { const a = e.target.closest?.('a[href^="#camera/"]'); if (a) ready(campOf(a.hash), 9); }, { passive: true });
-const campOf = (h) => (/^#camera\/([a-z]+)(\/inside)?$/.exec(h) || [])[1];
+const campOf = (h) => { const id = (/^#camera\/([a-z]+)(\/inside)?$/.exec(h) || [])[1]; return !D.byId.size || nation(id) ? id : undefined; };
 async function visitCamp(id, previous, indoors) {
   if (visiting) return;
   visiting = true;
@@ -255,7 +265,7 @@ async function visitCamp(id, previous, indoors) {
   atlas.inert = true;
   try {
     const { visit } = await import('./camera.js?v=' + V);
-    await visit(id, indoors);
+    jot('c', id); await visit(id, indoors);
   } catch { toast(t('loadFail'), 4000); }
   finally {
     atlas.inert = false;
@@ -268,8 +278,10 @@ async function visitCamp(id, previous, indoors) {
   }
 }
 function fromHash(from = location.hash) {
+  if (!D.byId.size && !campOf(from)) return false;
   if (campOf(from)) { visitCamp(campOf(from), location.pathname + location.search + (own || ''), from.endsWith('/inside')); return true; }
-  const h = decodeURIComponent(from.slice(1)); if (!h) return false; const i = h.indexOf('/'), name = i < 0 ? 'nation' : h.slice(0, i), arg = i < 0 ? h : h.slice(i + 1); if (name === 'nation' ? nation(arg) : name === 'story' ? D.stories.some((s) => s.id === arg) : name === 'compare' ? arg.split('/').every((x) => nation(x)) : name === 'legal' ? DOCS.includes(arg) : name === 'name' ? D.means.some((x) => x.id === arg) : name === 'trip' ? /^([A-Z]{2}-[A-Z]{2,3}|[a-z]+)$/.test(arg) : (D[name === 'region' ? 'regions' : 'families'] || {})[arg]) { route(name, arg); return true; } open('gone', null, { root: true }); return true; }
+  let h = from.slice(1); if (!h) return false; try { h = decodeURIComponent(h); } catch (e) { /* poškozená adresa → „Tady nic není“ */ }
+  const has = (o) => o && Object.hasOwn(o, arg), i = h.indexOf('/'), name = i < 0 ? 'nation' : h.slice(0, i), arg = i < 0 ? h : h.slice(i + 1); if (name === 'nation' ? nation(arg) : name === 'story' ? D.stories.some((s) => s.id === arg) : name === 'compare' ? /^[^/]+(\/[^/]+)?$/.test(arg) && arg.split('/').every(nation) : name === 'legal' ? DOCS.includes(arg) : name === 'name' ? D.means.some((x) => x.id === arg) : name === 'trip' ? /^([A-Z]{2}-[A-Z]{2,3}|[a-z]+)$/.test(arg) : has({ region: D.regions, family: D.families }[name])) { route(name, arg); return true; } open('gone', null, { root: true }); return true; }
 addEventListener('hashchange', () => { if (!visiting && location.hash !== own) fromHash(); });
 
 /* ---------- aktualizace: version.json hlídá i aplikace na ploše a sama se přenačte ---------- */
@@ -284,6 +296,11 @@ function checkUpdate() {
   }).catch(() => {});
 }
 document.addEventListener('visibilitychange', checkUpdate); addEventListener('pageshow', checkUpdate); setInterval(checkUpdate, 15000);
+
+/* velikost písma v panelu */
+const textSize = () => { document.documentElement.dataset.size = store.get('size', 0) || 0; }; textSize();
+/* tisk: list pro výuku nebo text otevřené obrazovky se sestaví těsně před tiskem */
+addEventListener('beforeprint', sheet);
 
 /* ---------- start ---------- */
 (async () => {
@@ -304,7 +321,7 @@ document.addEventListener('visibilitychange', checkUpdate); addEventListener('pa
   const extra = Promise.all([loadExtra(), loadShapes()]);
   await map.initMap(); map.goHome(true);
   extra.then(() => { map.redraw(); map.drawFauna(); map.drawCamps(); const c = current(); if (c && ['explore', 'journal', 'nation', 'quiz'].includes(c.name)) rerender(); warm(); });
-  if (deep && !campOf(start)) fromHash(start);
+  const at = campOf(start) ? location.hash : start; if (deep && at.length > 1 && !campOf(at)) fromHash(at);                    // během první osady mohla přijít adresa jiné stránky
   if (resumed) toast(t('updated'), 3000);
   saved(); setTimeout(renew, 6000);                                                      // stažená aplikace se na pozadí vymění za novou verzi
 })();

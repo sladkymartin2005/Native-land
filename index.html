@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="cs">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -19,6 +19,8 @@
   <meta property="og:locale:alternate" content="cs_CZ">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="referrer" content="same-origin">
+  <!-- Aplikace smí načítat jen vlastní soubory a podrobné výšky hor; nic jiného prohlížeč nepustí. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://s3.amazonaws.com; connect-src 'self' data: blob: https://s3.amazonaws.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="theme-color" content="#10282b">
   <link rel="icon" type="image/svg+xml" href="media/icon.svg">
   <link rel="icon" type="image/png" href="media/favicon.png">
@@ -30,11 +32,11 @@
   <meta name="apple-mobile-web-app-title" content="Landfarer">
   <!-- Verze: číslo z version.json (bez mezipaměti) se přidá za adresy stylů a skriptů, aby se změny projevily hned po nahrání. -->
   <script>
-    window.APP_V = '70';
-    try { var vx = new XMLHttpRequest(); vx.open('GET', 'version.json?t=' + Date.now(), false); vx.send(); if (vx.status === 200) window.APP_V = String(JSON.parse(vx.responseText).v || window.APP_V); } catch (e) { /* bez připojení – výchozí verze */ }
+    window.APP_V = '71';
+    try { var vx = new XMLHttpRequest(); vx.open('GET', 'version.json?t=' + Date.now(), false); vx.send(); if (vx.status === 200) window.APP_V = String(JSON.parse(vx.responseText).v || window.APP_V).replace(/[^\w.-]/g, ''); } catch (e) { /* bez připojení – výchozí verze */ }
     (function (v) {
       var im = { imports: { 'nl/maplibre': './vendor/maplibre/maplibre-gl.js?v=' + v } };
-      ['strings', 'core', 'art', 'scene', 'ink', 'base', 'map', 'panel', 'views', 'names', 'trip', 'time', 'story', 'quiz', 'offline', 'eagle', 'shapes', 'legal', 'intro', 'camera', 'stock', 'inside', 'sound', 'camp', 'flag', 'fire', 'homes', 'beasts', 'birds', 'fauna'].forEach(function (m) { im.imports['nl/' + m] = './js/' + m + '.js?v=' + v; });
+      ['strings', 'core', 'art', 'scene', 'ink', 'base', 'map', 'panel', 'views', 'names', 'journal', 'sheet', 'trip', 'time', 'story', 'quiz', 'offline', 'eagle', 'shapes', 'legal', 'intro', 'camera', 'stock', 'inside', 'sound', 'camp', 'flag', 'fire', 'homes', 'beasts', 'birds', 'fauna'].forEach(function (m) { im.imports['nl/' + m] = './js/' + m + '.js?v=' + v; });
       document.write(['vendor/fonts/fonts.css', 'vendor/maplibre/maplibre-gl.css', 'css/style.css'].map(function (h) { return '<link rel="stylesheet" href="' + h + '?v=' + v + '">'; }).join('') +
         '<script type="importmap">' + JSON.stringify(im) + '<\/script><script type="module" src="js/main.js?v=' + v + '"><\/script>');
     })(window.APP_V);
@@ -44,7 +46,7 @@
 <body>
   <main id="atlas" inert>
     <nav id="tabs"></nav>
-    <div id="map" aria-label="Mapa"></div>
+    <div id="map" aria-label="Map"></div>
     <div id="tip" hidden></div>
 
     <div id="top">
@@ -70,6 +72,8 @@
     <dialog id="zoom"></dialog>
 
   </main>
+
+  <noscript><p style="padding:24px;font:17px/1.5 system-ui">Landfarer is an interactive map of the homelands of 72 Native nations and cultures of the United States, Canada and Mexico. It needs JavaScript to run; please turn it on in your browser settings. · Aplikace potřebuje JavaScript, zapni ho prosím v nastavení prohlížeče.</p></noscript>
 
   <!-- Úvod: nápis je mezi oblohou a horami, takže vrcholky zakrývají jeho spodní část. Prohlížeče pustí zvuk až po klepnutí. -->
   <div id="intro">

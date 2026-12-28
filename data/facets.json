@@ -46,7 +46,7 @@
 "chumash":{"eco":["sea","gather"],"house":"domed","main":[0],"era":"living"},
 "pomo":{"eco":["gather","fish"],"house":"domed","main":[0],"era":"living"},
 "tlingit":{"eco":["fish","sea"],"house":"totemhouse","main":[0],"era":"living"},
-"haida":{"eco":["sea","fish"],"house":"totemhouse","main":[0,1],"era":"living"},
+"haida":{"eco":["sea","fish"],"house":"totemhouse","main": [1, 0],"era":"living"},
 "kwakwakawakw":{"eco":["fish","sea"],"house":"totemhouse","main":[0],"era":"living"},
 "coastsalish":{"eco":["fish"],"house":"plankhouse","main":[0],"era":"living"},
 "chinook":{"eco":["fish"],"house":"plankhouse","main":[0],"era":"living"},

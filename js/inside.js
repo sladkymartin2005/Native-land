@@ -1,7 +1,7 @@
 /* Pohled dovnitř obydlí: rozhlížecí obraz vypočítaný předem v Blenderu (scripts/inside) ve dvou vrstvách, denní světlo zvenku a světlo ohně.
    Tady se vrstvy sečtou podle denní doby, oheň mihotá, plameny a kouř se přehrávají ze stejné simulace jako venku. Popisky ukazují, kde se spalo, vařilo a kudy odcházel kouř. */
 import { L, calm, V, esc, tidy } from 'nl/core';
-import { file } from 'nl/stock';
+import { file, path, phone } from 'nl/stock';
 
 const { sin, cos, atan2, hypot, PI, min, max, exp, tan } = Math, clamp = (v, a, b) => max(a, min(b, v));
 
@@ -112,10 +112,10 @@ export async function inside(host, kind, time, { small, progress }) {
   canvas.className = 'in-view'; marks.className = 'in-marks';
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, powerPreference: 'high-performance' }); if (!gl) throw Error('WebGL');
   const most = min(gl.getParameter(gl.MAX_TEXTURE_SIZE), small ? 5120 : 8192), get = (u) => fetch(u, { signal }).then((r) => { if (!r.ok) throw Error(u); return r; });
-  const data = (await (await get('data/inside.json?v=' + V)).json())[kind], book = data.fire && await (await get(file('flame.json'))).json(); let got = 0;
+  const light = phone(), data = (await (await get('data/inside.json?v=' + V)).json())[kind], book = data.fire && await (await get(file('flame.json'))).json(); let got = 0;
   const names = ['', '-day', '-fire', ...(book ? ['-front'] : [])].map((k) => 'in-' + kind + k + '.webp').concat(book ? ['flame.webp', 'smoke.webp'] : []);
   const pics = await Promise.all(names.map(async (n) => {
-    const i = new Image(); i.src = URL.createObjectURL(await (await get(file(n))).blob()); await i.decode(); URL.revokeObjectURL(i.src); progress?.(++got / names.length);
+    const i = new Image(); i.src = URL.createObjectURL(await (await get(path(n, light))).blob()); await i.decode(); URL.revokeObjectURL(i.src); progress?.(++got / names.length);
     if (i.width <= most) return i; const c = document.createElement('canvas'); c.width = most; c.height = i.height * most / i.width | 0; const q = c.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(i, 0, 0, c.width, c.height); return c;          // telefonu stačí méně bodů, než má předloha
   }));
   if (signal.aborted) throw Error('stale');

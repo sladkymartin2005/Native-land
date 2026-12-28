@@ -15,7 +15,9 @@ const KEYS = [
   [['intro', 'sound'], ['Úvod s orlem a jeho zvuk', 'Eagle intro and its sound'], ['Pamatuje si, jestli je máš zapnuté.', 'Remembers whether you have them on.']],
   [['nature'], ['Zvuky v osadách', 'Settlement sounds'], ['Pamatuje si, jestli je máš zapnuté.', 'Remembers whether you have them on.']],
   [['layers', 'paper', 'colorBy', 'ownNames'], ['Vzhled mapy', 'Map appearance'], ['Podklad, velikost názvů, zapnuté vrstvy, barvení území a vlastní jména národů.', 'Base map, label size, active layers, how lands are colored, and nations’ own names.']],
-  [['seen', 'read', 'spots'], ['Deník', 'Journal'], ['Které národy, příběhy a místa už máš za sebou.', 'Which nations, stories and places you have visited.']],
+  [['size'], ['Velikost písma', 'Text size'], ['Aby text zůstal tak velký, jak sis ho nastavil.', 'So text stays the size you chose.']],
+  [['seen', 'read', 'spots', 'log'], ['Deník', 'Journal'], ['Které národy, příběhy, místa a osady máš za sebou a který den to bylo.', 'Which nations, stories, places and settlements you have opened, and on which day.']],
+  [['notes'], ['Poznámky', 'Notes'], ['Text, který si k národu nebo místu napíšeš. Čteš ho jen ty.', 'Text you write about a nation or a place. Only you can read it.']],
   [['trip'], ['Plán cesty', 'Trip plan'], ['Naposledy vybraná oblast a zastávky.', 'The area and stops you chose last.']],
   [['favs'], ['Oblíbené', 'Favorites'], ['Národy, které si označíš srdcem.', 'Nations you mark with a heart.']],
   [['best', 'daily'], ['Kvíz a otázka dne', 'Quiz and daily question'], ['Nejlepší výsledek, dnešní odpověď a počet dnů v řadě.', 'Best score, today’s answer and your run of days.']],
@@ -42,12 +44,12 @@ const LINKS = {
 
 const DOC = {
   privacy: { name: ['Ochrana osobních údajů', 'Privacy policy'], short: ['Kdo a co o tobě vidí', 'Who sees what about you'], html: [() => `
-    <p class="lead">Aplikace nemá účty, reklamy, formuláře ani měření návštěvnosti. Deník, oblíbené a nastavení včetně vzhledu mapy zůstávají v tvém zařízení a provozovatel je nevidí.</p>
+    <p class="lead">Aplikace nemá účty, reklamy, formuláře ani měření návštěvnosti. Deník, poznámky, oblíbené a nastavení zůstávají v tvém zařízení a provozovatel je nevidí.</p>
     <h3>Provozovatel</h3>${contact()}
     <h3>Jaké údaje se zpracovávají</h3>
     <ul><li><strong>Adresa IP a technické údaje o požadavku</strong>, například čas, stažený soubor a typ prohlížeče. Prohlížeč je posílá při načtení každého webu. Vidí je servery, ze kterých se aplikace stahuje. Provozovatel k jejich záznamům nemá přístup.</li>
-    <li><strong>Deník, oblíbené, výsledky a nastavení.</strong> Jsou uložené jen v tvém prohlížeči a nikam se neposílají. Přehled je na stránce ${go('storage', 'Cookies a úložiště')}.</li></ul>
-    <p>Aplikace nezjišťuje tvou polohu. Když klepneš do mapy, aby ukázala, kdo na tom místě žil, výpočet proběhne v tvém zařízení. Osady nepoužívají fotoaparát ani mikrofon a snímek osady se na přání uloží jen k tobě. Žádné rozhodnutí se o tobě nedělá automaticky a nikdo ti nesestavuje profil.</p>
+    <li><strong>Deník, poznámky, oblíbené, výsledky a nastavení.</strong> Jsou uložené jen v tvém prohlížeči a nikam se neposílají. Přehled je na stránce ${go('storage', 'Cookies a úložiště')}.</li></ul>
+    <p>Polohu aplikace použije, jen když klepneš na „Kde právě jsem“ a telefon nebo prohlížeč to povolíš. Zaokrouhlí ji asi na kilometr, v zařízení podle ní najde domoviny a hned ji zapomene: neukládá ji, nikam ji neposílá a provozovatel se ji nedozví. Mapa se přitom posune do tvého kraje a stáhne si pro něj z GitHubu obrázky, takže jeho servery poznají nanejvýš širší oblast. Stejně to funguje, když klepneš do mapy sám. Osady nepoužívají fotoaparát ani mikrofon a snímek osady se na přání uloží jen k tobě. Žádné rozhodnutí se o tobě nedělá automaticky a nikdo ti nesestavuje profil.</p>
     <h3>Proč a na jakém základě</h3>
     <p>Bez adresy IP by server neměl kam aplikaci poslat. Právním základem je oprávněný zájem na tom, aby aplikace šla otevřít a byla v bezpečí (článek 6 odst. 1 písm. f) GDPR). Údaje nikomu poskytovat nemusíš, bez spojení se serverem se ale aplikace nenačte.</p>
     <h3>Kdo údaje dostává</h3>
@@ -62,16 +64,16 @@ const DOC = {
     <p>Máš právo na přístup k údajům, na jejich opravu, výmaz a omezení zpracování a právo vznést námitku proti zpracování. Provozovatel sám žádné údaje o tobě nemá. Co je v zařízení, smažeš na stránce ${go('storage', 'Cookies a úložiště')}. Se záznamy serverů se můžeš obrátit i přímo na GitHub a AWS.</p>
     <p>Když máš za to, že se s tvými údaji zachází špatně, můžeš podat stížnost u ${a(LINKS.uoou, 'Úřadu pro ochranu osobních údajů')}, Pplk. Sochora 27, 170 00 Praha 7.</p>
     <h3>Děti</h3>
-    <p>Aplikace je určená všem, není zaměřená na děti do 13 let. Od nikoho, ani od dětí, nechce jméno, věk, e-mail, fotografii ani polohu a nemá místo, kam by je šlo napsat. Neobsahuje reklamy, chat ani nákupy.</p>
+    <p>Aplikace je určená všem, není zaměřená na děti do 13 let. Od nikoho, ani od dětí, nechce jméno, věk, e-mail ani fotografii. Poznámky v Deníku a poloha zůstávají v zařízení a provozovatel je nedostane. Neobsahuje reklamy, chat ani nákupy.</p>
     <h3>Návštěvníci z Kalifornie</h3>
     <p>Provozovatel osobní údaje neprodává, nesdílí je pro reklamu a sám je nesbírá. Protože aplikace nikoho nesleduje, chová se stejně, ať máš v prohlížeči zapnutou volbu „Do Not Track“ nebo „Global Privacy Control“, nebo ne.</p>
     <h3>Změny</h3><p>Když se změní, co aplikace s údaji dělá, změní se i tato stránka a datum nahoře.</p>`, () => `
-    <p class="lead">The app has no accounts, ads, forms or visitor statistics. Your journal, favorites and settings, including the map style, stay on your device and the operator cannot see them.</p>
+    <p class="lead">The app has no accounts, ads, forms or visitor statistics. Your journal, notes, favorites and settings stay on your device and the operator cannot see them.</p>
     <h3>Operator</h3>${contact()}
     <h3>What data is processed</h3>
     <ul><li><strong>IP address and technical details of the request</strong>, such as the time, the file downloaded and the type of browser. A browser sends these whenever it loads any website. The servers the app is downloaded from can see them. The operator has no access to their logs.</li>
-    <li><strong>Journal, favorites, results and settings.</strong> They are stored only in your browser and are not sent anywhere. See ${go('storage', 'Cookies and storage')} for the list.</li></ul>
-    <p>The app does not ask for your location. When you tap the map to see who lived there, the answer is worked out on your device. The settlements use neither your camera nor your microphone, and a snapshot you take is saved only to your device. No automated decisions are made about you and no one builds a profile of you.</p>
+    <li><strong>Journal, notes, favorites, results and settings.</strong> They are stored only in your browser and are not sent anywhere. See ${go('storage', 'Cookies and storage')} for the list.</li></ul>
+    <p>The app uses your location only if you tap “Where I am now” and allow it on your phone or in your browser. It rounds the position to about half a mile, finds the homelands on your device and forgets it right away. It is not stored or sent anywhere, and the operator never learns it. The map does move to your area and downloads pictures for it from GitHub, so GitHub’s servers can tell the wider region at most. The same happens when you tap the map yourself. The settlements use neither your camera nor your microphone, and a snapshot you take is saved only to your device. No automated decisions are made about you and no one builds a profile of you.</p>
     <h3>Why, and on what legal basis</h3>
     <p>Without an IP address a server would not know where to send the app. The legal basis is the legitimate interest in making the app available and keeping it secure (Article 6(1)(f) GDPR). You are not obliged to provide any data, but the app cannot load without contacting the server.</p>
     <h3>Who receives the data</h3>
@@ -86,7 +88,7 @@ const DOC = {
     <p>You have the right to access your data, to have it corrected or erased, to restrict its processing, and to object to it. The operator holds no data about you. What is on your device you can delete under ${go('storage', 'Cookies and storage')}. For server logs you can also contact GitHub and AWS directly.</p>
     <p>If you believe your data is being handled wrongly, you can file a complaint with the Czech ${a(LINKS.uoou, 'Office for Personal Data Protection')}, Pplk. Sochora 27, 170 00 Prague 7, Czech Republic, or with the authority in your own country.</p>
     <h3>Children</h3>
-    <p>The app is for a general audience and is not directed to children under 13. It asks no one, children included, for a name, age, email address, photo or location, and has nowhere to enter them. It has no ads, chat or purchases.</p>
+    <p>The app is for a general audience and is not directed to children under 13. It asks no one, children included, for a name, age, email address or photo. Journal notes and location stay on the device and never reach the operator. It has no ads, chat or purchases.</p>
     <h3>Visitors from California</h3>
     <p>The operator does not sell personal information, does not share it for advertising and does not collect it. Because the app tracks no one, it behaves the same whether or not your browser sends a “Do Not Track” or “Global Privacy Control” signal.</p>
     <h3>Changes</h3><p>If what the app does with data changes, this page and the date at the top will change too.</p>`] },
