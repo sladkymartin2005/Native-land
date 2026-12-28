@@ -470,10 +470,10 @@
   {"from": null, "to": null, "kind": "home", "label": "Údolí Rio Grande", "poly": [[36.6,-106.3],[36.6,-105.4],[35.0,-105.8],[34.2,-106.5],[34.7,-107.8],[35.3,-107.5],[35.9,-106.8]]}
  ]},
 
-{"id": "tohono", "name": "Papagové", "en": "Tohono O'odham", "endonym": "Tohono O'odham („lidé pouště“)", "region": "southwest", "family": "utoaztecan", "lang": "uto-aztécká rodina", "countries": "USA (Arizona), Mexiko (Sonora)", "lifeway": "pouštní zemědělci a sběrači plodů kaktusu saguaro",
+{"id": "tohono", "name": "Tohono O'odhamové", "en": "Tohono O'odham", "endonym": "Tohono O'odham („lidé pouště“)", "aka": ["Papagové", "Papago"], "region": "southwest", "family": "utoaztecan", "lang": "uto-aztécká rodina", "countries": "USA (Arizona), Mexiko (Sonora)", "lifeway": "pouštní zemědělci a sběrači plodů kaktusu saguaro",
  "wikiEn": "Tohono Oʼodham", "wikiCs": null,
  "flag": null,
- "text": "Lid Sonorské pouště, dědicové kultury Hohokam. Gadsdenova koupě roku 1853 rozdělila jejich zemi státní hranicí mezi USA a Mexiko; dodnes se potýkají s tím, že hranice vede středem jejich území.",
+ "text": "Lid Sonorské pouště, dědicové kultury Hohokam. Gadsdenova koupě roku 1853 rozdělila jejich zemi státní hranicí mezi USA a Mexiko; dodnes se potýkají s tím, že hranice vede středem jejich území. Cizinci jim říkali Papagové, od roku 1986 používají i úředně vlastní jméno.",
  "population": [{"year": 1680, "value": 6000, "note": "odhad (Mooney)"}, {"year": 2020, "value": 30000}],
  "events": [{"year": 1687, "text": "Jezuita Eusebio Kino zakládá první misie."}, {"year": 1853, "text": "Gadsdenova koupě rozděluje území hranicí."}, {"year": 1916, "text": "Zřízení hlavní rezervace."}],
  "territories": [
@@ -808,7 +808,7 @@
 {"id": "hohokam", "name": "Kultura Hohokam", "en": "Hohokam", "endonym": "", "region": "southwest", "family": "other", "lang": "neznámý (snad předchůdce jazyka O'odham)", "countries": "USA (Arizona)", "lifeway": "pouštní zemědělci s rozsáhlou sítí zavlažovacích kanálů",
  "wikiEn": "Hohokam", "wikiCs": null,
  "flag": {"note": "Archeologická kultura – vlajku neměla."},
- "text": "Zemědělci z údolí řek Salt a Gila, kteří vybudovali stovky kilometrů zavlažovacích kanálů – největší v předkolumbovské Severní Americe; část jejich tras dnes kopírují kanály města Phoenix. Za jejich potomky se považují O'odhamové (Papagové a Pimové).",
+ "text": "Zemědělci z údolí řek Salt a Gila, kteří vybudovali stovky kilometrů zavlažovacích kanálů – největší v předkolumbovské Severní Americe; část jejich tras dnes kopírují kanály města Phoenix. Za jejich potomky se považují O'odhamové (Tohono O'odhamové a Pimové).",
  "population": [{"year": 1300, "value": 40000, "note": "hrubý odhad (údolí Salt a Gila)"}],
  "events": [{"year": "~1100", "text": "Vrchol kanálové sítě a míčových hřišť."}, {"year": "~1350", "text": "Stavba „Velkého domu“ v Casa Grande."}, {"year": "~1450", "text": "Zánik kultury po povodních a suchu."}],
  "territories": [

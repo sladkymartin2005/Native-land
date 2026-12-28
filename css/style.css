@@ -320,7 +320,7 @@ body[data-mode="time"] #attr, body[data-mode="time"] .maplibregl-ctrl-bottom-rig
 .tb-top { display: flex; align-items: center; gap: 8px; } .tb-top button { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; } #tplay { background: var(--maize); color: #2a1d02; } .tb-top .rnd, #tspeed { background: var(--s700); } #tspeed { font-weight: 700; font-size: 15px; }
 #tyear { font: 650 36px/1 var(--disp); min-width: 76px; text-align: center; font-variant-numeric: lining-nums tabular-nums !important; } .tb-y { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; } .tb-top p { min-width: 0; line-height: 1.25; } .tb-top p b { display: block; font-size: 15px; } .tb-top p small { font-size: 13px; color: #b9cbc3; }
 .tb-line { position: relative; height: 44px; margin-top: 4px; } .tb-eras { position: absolute; left: 0; right: 0; top: 12px; height: 8px; border-radius: 4px; overflow: hidden; } .tb-eras i { position: absolute; top: 0; bottom: 0; border-right: 2px solid var(--s900); }
-#trange { position: absolute; left: -12px; right: -12px; width: calc(100% + 24px); top: 0; height: 32px; margin: 0; -webkit-appearance: none; appearance: none; background: none; cursor: pointer; touch-action: none; }
+#trange { position: absolute; left: -12px; right: -12px; width: calc(100% + 24px); top: -6px; height: 44px; margin: 0; -webkit-appearance: none; appearance: none; background: none; cursor: pointer; touch-action: none; }
 #trange::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%; background: var(--fog); border: 5px solid var(--maize); } #trange::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--fog); border: 5px solid var(--maize); }
 .tb-ticks span { position: absolute; top: 27px; transform: translateX(-50%); font-size: 12px; color: #b9cbc3; } .tb-ticks span:first-child { transform: none; }
 .tb-ev { position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); padding: 9px 14px; border-radius: 13px; background: var(--s900); font-size: 14px; line-height: 1.35; animation: rise .35s var(--ease); } .tb-ev b { font: 650 18px/1 var(--disp); color: var(--maize); margin-right: 4px; }
@@ -1009,7 +1009,7 @@ dialog.lookout:focus { outline: 0; }
 .tp-sum { margin: 2px 0 0; font-size: 1rem; }
 .tp-act { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 18px; }
 .tp { list-style: none; margin: 0 0 18px; padding: 0; }
-.tp-stop { display: grid; grid-template-columns: 30px 1fr 44px; gap: 0 12px; align-items: start; position: relative; }
+.tp-stop { display: grid; grid-template-columns: 30px 1fr 44px; gap: 0 12px; align-items: start; position: relative; } .tp-stop > .ic { height: 44px; margin-top: -7px; }
 .tp-stop > div { padding-bottom: 2px; min-width: 0; } .tp-stop:not(:last-child)::before { content: ""; position: absolute; left: 14px; top: 42px; bottom: 0; border-left: 2px dotted var(--s600); opacity: .7; }
 .tp-n { width: 30px; height: 30px; border-radius: 50%; background: var(--s800); color: #fff; font: 700 15px/30px var(--text); text-align: center; margin-top: 7px; }
 .tp-t { display: block; width: 100%; min-height: 44px; padding: 5px 0; text-align: left; background: none; border: 0; color: inherit; font: inherit; }

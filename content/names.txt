@@ -12,7 +12,7 @@ Tak se jmenoval národ, po něm řeka a po řece stát. | It was the name of a p
 == alaska | state | -152.5,65.2 | 2.4 | Aljaška | Alaska | alaxsxaq | jazyk Aleutů | Aleut | aleut | ok | Alaska
 pevnina, o kterou se tříští moře | mainland that the sea breaks against
 Doslova „to, k čemu směřuje pohyb moře“. Aleuti tak ze svých ostrovů mluvili o pevnině. | Literally “the object towards which the action of the sea is directed”, said of the mainland from the Aleutian Islands.
-== arizona | state | -111.9,34.4 | 3.2 | Arizona | Arizona | alĭ ṣonak | jazyk Papagů (O’odham) | O’odham | tohono | sporne | Arizona
+== arizona | state | -111.9,34.4 | 3.2 | Arizona | Arizona | alĭ ṣonak | jazyk O’odham | O’odham | tohono | sporne | Arizona
 malý pramen | small spring
 Nejspíš přes španělské Arizonac, jméno kraje kolem stříbrných dolů v Sonoře. Druhý výklad hledá původ v baskičtině: haritz ona, dobrý dub. | Probably through Spanish Arizonac, an area near silver mines in Sonora. Another theory looks to Basque: haritz ona, “good oak”.
 == arkansas | state | -92.6,34.8 | 3.6 | Arkansas | Arkansas | akakaze | jazyk Miamiů a Illinoisů | Miami-Illinois | miami | ok | List of state and territory name etymologies of the United States
@@ -236,7 +236,7 @@ podle národa Kahokiů | after the Cahokia people
 Ti tu žili až v 17. století. Jak městu říkali jeho stavitelé, se neví. | They lived here only in the 1600s. What its builders called the city is not known.
 == taos | site | -105.55,36.42 | 5.2 | Taos | Taos | | jazyk Taos (tiwa) | Taos | pueblo | ok | Taos, New Mexico
 místo červených vrb | place of red willows
-== tucson | city | -110.95,32.2 | 4.6 | Tucson | Tucson | Cuk Ṣon | jazyk Papagů (O’odham) | O’odham | tohono | ok | Tucson, Arizona
+== tucson | city | -110.95,32.2 | 4.6 | Tucson | Tucson | Cuk Ṣon | jazyk O’odham | O’odham | tohono | ok | Tucson, Arizona
 úpatí hory je černé | the base of the hill is black
 Myslí se čedičový kopec Sentinel Peak na západ od středu města. | This is Sentinel Peak, the basalt hill west of downtown.
 == sitka | city | -135.33,57.05 | 4.8 | Sitka | Sitka | Sheetʼká | jazyk Tlingitů | Tlingit | tlingit | ok | Sitka, Alaska
