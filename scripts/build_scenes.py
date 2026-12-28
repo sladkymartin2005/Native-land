@@ -311,15 +311,15 @@ camp('tlingit', 'rain', ('Souostroví Alexandera, Aljaška · kolem roku 1790', 
 camp('haida', 'rain', ('Haida Gwaii, Britská Kolumbie · kolem roku 1800', 'Haida Gwaii, British Columbia · around 1800'), ('Domy z cedrových trámů stojí čelem k moři. Vztyčené sloupy s erby patří rodinám, a proto tu chybějí.', 'Houses of cedar beams face the sea. Raised poles with crests belong to families, so they are left out here.'),
   rada([11.5, 12, 11, 10], -31, -33, 3.4, .1, 1.05, h=2.5), at=(-7, -31), radius=18, water=shore('sea', 2.6, 6.5, rough=.75, body=[.02, .05, .055]), props=[['boat', 11.6, -9.4, .95, 'sea', 1.1], ['boat', 12.6, -14.6, .85, 'sea', .9], ['boat', 18.5, -18, .8, 'sea', .8], ['rack', 5.4, -19.5, .1, 'fish'], ['wood', -1.5, -17, .4]], fires=[[3, -21.5]], plants_add=[P('dead', at=[[-11, -8.6, 1.2], [11, -11, .9]])], sky={'turn': .27})
 camp('kwakwakawakw', 'rain', ('Ostrov Vancouver a zálivy naproti, Britská Kolumbie · kolem roku 1850', 'Vancouver Island and nearby inlets, British Columbia · around 1850'), ('Velké domy z cedrových prken nad klidnou zátokou. Malby na průčelí patřily rodinám, proto zůstávají stěny prázdné.', 'Great houses of cedar planks above a quiet bay. Painted fronts belonged to families, so the walls are left bare.'),
-  rada([12, 11.5, 12.5], -29, -30, 4, .15, 1, h=2.8, round=False), at=(-8, -29), radius=17, water=shore('sea', 2.35, 7.5, rough=.25, body=[.02, .045, .04], far=95), props=[['boat', 11.2, -9.4, .9, 'sea'], ['rack', 10, -18.5, 0, 'fish'], ['wood', -1, -20, .4]], fires=[[4.4, -20]], sky={'turn': .2})
+  rada([12, 11.5, 12.5], -29, -30, 4, .15, 1, h=2.8, round=False), at=(-8, -29), radius=17, water=shore('sea', 2.35, 7.5, rough=.25, body=[.02, .045, .04]), props=[['boat', 11.2, -9.4, .9, 'sea'], ['rack', 10, -18.5, 0, 'fish'], ['wood', -1, -20, .4]], fires=[[4.4, -20]], sky={'turn': .2})
 camp('coastsalish', 'rain', ('Puget Sound, Washington · kolem roku 1800', 'Puget Sound, Washington · around 1800'), ('Prkenný dům s pultovou střechou se dal prodlužovat podle počtu rodin. Prkna na stěnách leží vodorovně.', 'A plank house with a shed roof could be lengthened as families joined. The wall planks run horizontally.'),
-  [H('plank', -13, -25, 9, 1.45, .85, L=30, h=2.5, H=3.9, shed=True, up=False, posts=False, round=False), H('plank', 11, -30, 8.5, 1.2, .3, L=13, h=2.5, H=3.8, shed=True, up=False, posts=False, round=False)], at=(-4, -27), radius=17, water=shore('sea', 2.4, 7, rough=.2, body=[.025, .05, .045], far=150), props=[['boat', 9.6, -8, .9, 'sea', .8], ['boat', 12.6, -11.6, .8, 'dugout'], ['rack', 1.4, -17.4, .1, 'fish'], ['rack', 5.2, -17.6, 0, 'fish'], ['basket', -1.6, -13, 1.3]], fires=[[-1.4, -17]], sky={'turn': .3})
+  [H('plank', -13, -25, 9, 1.45, .85, L=30, h=2.5, H=3.9, shed=True, up=False, posts=False, round=False), H('plank', 11, -30, 8.5, 1.2, .3, L=13, h=2.5, H=3.8, shed=True, up=False, posts=False, round=False)], at=(-4, -27), radius=17, water=shore('sea', 2.4, 7, rough=.2, body=[.025, .05, .045]), props=[['boat', 9.6, -8, .9, 'sea', .8], ['boat', 12.6, -11.6, .8, 'dugout'], ['rack', 1.4, -17.4, .1, 'fish'], ['rack', 5.2, -17.6, 0, 'fish'], ['basket', -1.6, -13, 1.3]], fires=[[-1.4, -17]], sky={'turn': .3})
 C['coastsalish']['homes'][0][4] = 1.9; C['coastsalish']['homes'][1][4] = 1.95
 camp('chinook', 'rain', ('Ústí řeky Columbia, Oregon a Washington · kolem roku 1805', 'Mouth of the Columbia River, Oregon and Washington · around 1805'), ('Domy z cedrových prken jsou zčásti zapuštěné do země. Do osady připlouvali obchodníci z celého pobřeží i vnitrozemí.', 'Cedar-plank houses are partly sunk into the ground. Traders came here from the whole coast and the interior.'),
-  [H('plank', -9, -24, 7, .5, .85, L=12, h=1.7, sunk=.2, posts=False, H=3.7), H('plank', 2, -29, 7, .3, .3, L=11, h=1.7, sunk=.2, posts=False, H=3.7), H('plank', -21, -31, 7, .6, .4, L=11, h=1.7, sunk=.2, posts=False, H=3.7), H('plank', 13, -34, 7, .1, .8, L=12, h=1.7, sunk=.2, posts=False, H=3.7)], at=(-3, -28), radius=15, water=shore('lake', 2.4, 7.5, rough=.35, body=[.03, .05, .045], far=260), ground={'c': 'sand', 'strand': [2, 9]}, rocks=dict(edge=260, tint=[.85, .86, .85]), props=[['boat', 10.4, -8.6, .9, 'sea', .85], ['rack', -1.4, -15.6, .1, 'fish'], ['rack', 2.8, -17.4, .1, 'fish'], ['basket', -3.6, -12, 1.2]], fires=[[-1, -19.5]])
+  [H('plank', -9, -24, 7, .5, .85, L=12, h=1.7, sunk=.2, posts=False, H=3.7), H('plank', 2, -29, 7, .3, .3, L=11, h=1.7, sunk=.2, posts=False, H=3.7), H('plank', -21, -31, 7, .6, .4, L=11, h=1.7, sunk=.2, posts=False, H=3.7), H('plank', 13, -34, 7, .1, .8, L=12, h=1.7, sunk=.2, posts=False, H=3.7)], at=(-3, -28), radius=15, water=shore('lake', 2.4, 7.5, rough=.35, body=[.03, .05, .045]), ground={'c': 'sand', 'strand': [2, 9]}, rocks=dict(edge=260, tint=[.85, .86, .85]), props=[['boat', 10.4, -8.6, .9, 'sea', .85], ['rack', -1.4, -15.6, .1, 'fish'], ['rack', 2.8, -17.4, .1, 'fish'], ['basket', -3.6, -12, 1.2]], fires=[[-1, -19.5]])
 # ---------- Mezoamerika ----------
 camp('aztec', 'maize', ('Chinampy v Xochimilcu, Mexiko · kolem roku 1500', 'Chinampas of Xochimilco, Mexico · around 1500'), ('Obyčejné domy na umělých ostrovech mezi kanály, kudy se jezdilo na plochých člunech. Chrámy města tu nejsou zobrazené.', 'Ordinary houses on artificial islands between canals used by flat boats. The temples of the city are not shown.'),
-  [H('hall', -6, -17, 4.4, .3, .8, L=6.2, h=2.1, H=4.4, tint=[1.32, 1.22, 1.06], band=[0, .28, [1.05, .52, .36]]), H('hall', 5, -19.5, 4.4, -.25, .3, L=6.2, h=2.1, H=4.4, tint=[1.05, .84, .62]), H('hall', -16, -23, 4.4, .5, .3, L=6, h=2.1, H=4.4, tint=[1.05, .84, .62]), H('hall', 15.5, -26, 4.4, -.4, .8, L=6, h=2.1, H=4.4, tint=[1.3, 1.2, 1.04], band=[0, .28, [1.05, .52, .36]])], at=(0, -20), radius=12, water=river(-7.8, 2.6, .12), props=[['boat', 1.6, -11.2, 1.45, 'dugout'], ['pot', -1, -14.4, 1.2, [.95, .55, .36]], ['basket', -.2, -14, 1.1], ['basket', .5, -14.4, .9]], fires=[[-.2, -18]], plants=[P('willow', 24, (16, 60), (1, 4.5), (.55, .8), gap=5, open=.3), P('willow', 120, (60, 160), (2, 99), (.7, 1.1), open=0), P('isl1_a', 100, (90, 190), (3, 99), (1.6, 2.6), open=0), P('reeds_a', 50, (6, 50), (-.5, .5), (.7, 1))], plants_add=corn(-12, -31, 12, 8) + corn(10, -34, 12, 8) + corn(13, -3.5, 9, 5), rocks=dict(water=0, edge=0), ground={'c': 'soil', 'strand': [.2, 1.2]}, rise=20)
+  [H('hall', -6, -17, 4.4, .3, .8, L=6.2, h=2.1, H=4.4, tint=[1.32, 1.22, 1.06], band=[0, .28, [1.05, .52, .36]]), H('hall', 5, -19.5, 4.4, -.25, .3, L=6.2, h=2.1, H=4.4, tint=[1.05, .84, .62]), H('hall', -16, -23, 4.4, .5, .3, L=6, h=2.1, H=4.4, tint=[1.05, .84, .62]), H('hall', 15.5, -26, 4.4, -.4, .8, L=6, h=2.1, H=4.4, tint=[1.3, 1.2, 1.04], band=[0, .28, [1.05, .52, .36]])], at=(0, -20), radius=12, water=river(-7.8, 2.6, .12), props=[['boat', 1.6, -11.2, 1.45, 'dugout'], ['pot', -1, -14.4, 1.2, [.95, .55, .36]], ['basket', -.2, -14, 1.1], ['basket', .5, -14.4, .9]], fires=[[-.2, -18]], plants=[P('willow', 24, (16, 60), (1, 4.5), (.55, .8), gap=5, open=.3), P('willow', 120, (60, 160), (2, 99), (.7, 1.1), open=0), P('isl1_a', 100, (90, 190), (3, 99), (1.6, 2.6), open=0), P('reeds_a', 50, (6, 50), (-.5, .5), (.7, 1))], plants_add=corn(-12, -31, 12, 8) + corn(10, -34, 12, 8) + corn(13, -3.5, 9, 5), rocks=dict(water=0, edge=0), ground={'c': 'soil', 'strand': [.2, 1.2]}, rise=1)
 camp('maya', 'maize', ('Yucatán, Mexiko · kolem roku 1000', 'Yucatán, Mexico · around 1000'), ('Oválné domy s bílými stěnami a střechou z palmových listů. Stejně se na Yucatánu staví dodnes.', 'Oval houses with white walls and palm-thatch roofs. People in Yucatán still build the same way.'),
   [H('hall', -5.4, -15.5, 4.4, .4, .8, L=7.4, h=2.1, H=5.2, n=2.6, roof='palm', ridge=.42, tint=[1.5, 1.42, 1.26]), H('hall', 6, -20, 4.4, -.3, .3, L=7.2, h=2.1, H=5.1, n=2.6, roof='palm', ridge=.42, tint=[1.45, 1.36, 1.2]), H('hall', -14.5, -26, 4.4, .6, .3, L=7, h=2.1, H=5.1, n=2.6, roof='palm', ridge=.42, wall='mat', sticks=True, tint=[.9, .74, .55]), H('hall', 2, -32, 4.4, .1, .8, L=7, h=2.1, H=5.1, n=2.6, roof='palm', ridge=.42, tint=[1.45, 1.36, 1.2])], at=(0, -21), radius=12, props=[['wall', [[-14, -9], [-9, -8.4], [-6.4, -9.6]], .75, .6, 'stones', [1.4, 1.35, 1.22]], ['wall', [[9, -10.6], [14, -10], [18, -13]], .75, .6, 'stones', [1.4, 1.35, 1.22]], ['pot', .4, -10.6, 1.2, [1, .58, .38]], ['pot', 1.2, -11.1, .9, [1, .6, .4]], ['basket', -.6, -10.6, 1]], fires=[[.6, -17]], plants_add=corn(14, -5, 9, 6), ground={'g1': [.9, .88, .68]})
 camp('purepecha', 'maize', ('Jezero Pátzcuaro, Michoacán · kolem roku 1900', 'Lake Pátzcuaro, Michoacán · around 1900'), ('Roubený dům troje na kamenných patkách se dal rozebrat a převézt jinam. Podél jezera rostlo rákosí.', 'The troje, a timber house on stone footings, could be taken apart and moved. Reeds grew along the lake.'),
@@ -339,10 +339,10 @@ camp('toltec', 'agaves', ('Tula, Hidalgo · kolem roku 1100', 'Tula, Hidalgo · 
 SPOT = dict(
     iroquois=(-74.4, 42.95), huron=(-79.9, 44.7), lenape=(-75.05, 40.35), wampanoag=(-70.66, 41.95), mikmaq=(-63.0, 45.1), abenaki=(-72.2, 44.0), powhatan=(-77.0, 37.35), shawnee=(-83.0, 39.3), miami=(-85.15, 41.1), ojibwe=(-89.8, 46.75),
     potawatomi=(-86.6, 41.9), hochunk=(-89.4, 43.1), cherokee=(-84.2, 35.55), muscogee=(-84.95, 32.4), choctaw=(-89.0, 32.8), chickasaw=(-88.75, 34.25), seminole=(-80.9, 25.95), natchez=(-91.38, 31.53), timucua=(-81.6, 29.8), caddo=(-94.0, 33.4),
-    sioux=(-107.45, 45.55), cheyenne=(-103.9, 40.2), arapaho=(-105.3, 40.05), comanche=(-101.65, 34.95), kiowa=(-98.7, 34.75), crow=(-108.1, 45.15), blackfoot=(-113.0, 48.7), pawnee=(-98.0, 41.35), osage=(-94.2, 38.0), mandan=(-101.35, 47.35), assiniboine=(-104.0, 50.9),
-    cree=(-81.75, 52.4), navajo=(-109.45, 36.13), apache=(-109.85, 33.85), hopi=(-110.5, 35.82), zuni=(-108.85, 35.07), pueblo=(-106.2, 35.6), tohono=(-111.6, 31.8), yaqui=(-110.1, 27.6), raramuri=(-107.6, 27.5), seri=(-112.0, 28.95),
-    shoshone=(-114.4, 42.6), ute=(-107.0, 38.7), paiute=(-119.55, 40.05), nezperce=(-116.4, 46.35), chumash=(-119.75, 34.42), pomo=(-122.8, 39.05), tlingit=(-134.2, 57.4), haida=(-132.2, 53.3), kwakwakawakw=(-127.0, 50.52), coastsalish=(-122.6, 47.74), chinook=(-123.85, 46.33),
-    dene=(-111.85, 62.6), innu=(-65.5, 53.0), gwichin=(-140.0, 67.4), beothuk=(-56.7, 48.75), inuit=(-94.2, 69.2), aleut=(-167.5, 53.4), yupik=(-163.0, 61.3), aztec=(-99.1, 19.26), maya=(-88.9, 20.6), purepecha=(-101.62, 19.62), zapotec=(-96.65, 17.0), mixtec=(-97.5, 17.55), otomi=(-99.2, 20.45),
+    sioux=(-107.45, 45.55), cheyenne=(-103.9, 40.2), arapaho=(-105.3, 40.05), comanche=(-101.65, 34.95), kiowa=(-98.7, 34.75), crow=(-108.1, 45.15), blackfoot=(-113.15, 48.47), pawnee=(-98.0, 41.35), osage=(-94.2, 38.0), mandan=(-101.35, 47.35), assiniboine=(-104.0, 50.9),
+    cree=(-81.75, 52.4), navajo=(-109.45, 36.13), apache=(-109.85, 33.85), hopi=(-110.5, 35.82), zuni=(-108.85, 35.07), pueblo=(-106.29, 35.57), tohono=(-111.6, 31.8), yaqui=(-110.1, 27.6), raramuri=(-107.6, 27.5), seri=(-112.16, 29.01),
+    shoshone=(-114.4, 42.6), ute=(-107.0, 38.7), paiute=(-119.55, 40.05), nezperce=(-116.43, 46.48), chumash=(-119.6, 34.42), pomo=(-122.8, 39.05), tlingit=(-134.45, 57.31), haida=(-132.43, 53.3), kwakwakawakw=(-126.82, 50.55), coastsalish=(-122.75, 47.72), chinook=(-123.94, 46.26),
+    dene=(-111.85, 62.6), innu=(-65.5, 53.0), gwichin=(-140.0, 67.4), beothuk=(-56.7, 48.75), inuit=(-94.2, 69.2), aleut=(-167.39, 53.41), yupik=(-163.0, 61.3), aztec=(-99.09, 19.29), maya=(-88.9, 20.6), purepecha=(-101.62, 19.62), zapotec=(-96.65, 17.0), mixtec=(-97.5, 17.55), otomi=(-99.2, 20.45),
     totonac=(-97.35, 20.4), huichol=(-104.1, 22.0), mississippian=(-90.06, 38.66), anasazi=(-108.49, 37.18), hohokam=(-111.9, 33.15), toltec=(-99.34, 20.06), dorset=(-70.0, 67.0))
 
 # ---------- divoká zvířata: druh nejmenší–největší počet, váha výběru, ~ = spíš za šera; jen druhy, které v dané krajině a době žily ----------
@@ -436,7 +436,10 @@ for k, c in C.items():
 C['sioux']['title'] = ['Siouxové · Lakotové', 'Sioux · Lakota']
 for k in ('tlingit', 'haida', 'kwakwakawakw', 'coastsalish', 'chinook'): C[k]['yaw'] = .5
 C['aleut']['yaw'] = -.35
+TAU = 2 * math.pi
 for k in ('aztec', 'purepecha'): C[k]['plants'] = C[k]['plants'] + MEADOW['maize']
+for p in C['aztec']['plants']:
+    if p['p'] in ('willow', 'isl1_a') and p['r'][0] >= 60: p['arc'] = [.12, round(TAU - .16, 3)]          # mezi domy zůstane volný průhled na Popocatépetl
 # popisek mluví o jaru nebo létu: listí zelené, zato víc květů
 for k in ('sioux', 'mikmaq', 'kiowa', 'arapaho', 'ute', 'nezperce', 'shoshone'): C[k].update(fall=0, bloom=1.5)
 # dnešní vlajky národů: jen ty, které jsou prokazatelně volné dílo a nemají úřední pečeť (přehled licencí v README); k = vzor v js/flag.js
@@ -463,33 +466,30 @@ DONE = json.load(open(D + 'inside.json')) if os.path.exists(D + 'inside.json') e
 for k, v in INSIDE.items():
     for n in v.split() if k in DONE else (): C[n]['inside'] = k
 order = {k: C[k] for k in names}
-# hory a lesy na obzoru vyrábí scripts/horizon/bake.py; severské tábory v tajze mají vlastní bližší pás se smrky
-HZ = json.load(open(D + 'horizon.json')) if os.path.exists(D + 'horizon.json') else {}
-for k in LANDS:
-    if k in HZ: LANDS[k]['horizon'] = {q: [k] + v for q, v in HZ[k].items()}
-for k, belt in (('dene', 'taiga'), ('yupik', 'taiga'), ('gwichin', 'snowwood')):
-    order[k]['more'] = TAIGA + (order[k].get('more') if isinstance(order[k].get('more'), list) else [])
-    if belt in HZ: order[k]['horizon'] = {**LANDS[order[k]['land']].get('horizon', {}), 'near': [belt] + HZ[belt]['near']}
-# ráno a západ slunce: vlastní obloha, světlo a hory; noc má jen světlo, hvězdy a měsíc počítá aplikace (podle zeměpisné šířky lat)
-import sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'horizon')); import times
-def at(name, t, land, only=None):
-    v = HZ.get(f'{name}-{t}')
-    if not v: return None
-    s = {**times.sky(land, t), 'turn': LANDS[land]['sky']['turn']}; s['sun'], s['height'] = v['sun']; return {'sky': s, 'horizon': {q: [f'{name}-{t}'] + v[q] for q in ('far', 'near') if q in v and q != only}}
-for k in LANDS: LANDS[k]['times'] = {t: w for t in ('dawn', 'dusk') if (w := at(k, t, k))}
-for k, belt in (('dene', 'taiga'), ('yupik', 'taiga'), ('gwichin', 'snowwood')):
-    land = order[k]['land']; order[k]['times'] = {t: {'horizon': {**LANDS[land]['times'][t]['horizon'], **w['horizon']}} for t in ('dawn', 'dusk') if (w := at(belt, t, land)) and t in LANDS[land]['times']}
-# Timukuové žili na Floridě, kde hory nejsou: obzor mají stejný jako Seminolové, plochý les
-order['timucua'].update(rise=1, horizon=LANDS['swamp']['horizon'], times={t: {'horizon': LANDS['swamp']['times'][t]['horizon']} for t in ('dawn', 'dusk')})
+# hory a lesy na obzoru vyrábí scripts/horizon/bake.py. Vzdálené hory má osada jen tehdy, když je z jejího místa opravdu vidět (OWN v scripts/horizon/own.py);
+# v rovině a mezi nízkými kopci je jen blízký pás, v rovině rovný (FLAT)
+import sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'horizon')); import times; from own import OWN, FLAT, HIT
+HZ = json.load(open(D + 'horizon.json')) if os.path.exists(D + 'horizon.json') else {}; BELT = {k: b for b, v in FLAT.items() for k in v.split()} | {'gwichin': 'snowwood'}
+for k in ('dene', 'gwichin'): order[k]['more'] = TAIGA + (order[k].get('more') if isinstance(order[k].get('more'), list) else [])
+def ring(k, t=''):
+    near = BELT.get(k, order[k]['land']); return {**({'far': [k + t] + HZ[k + t]['far']} if k in OWN and k + t in HZ else {}), 'near': [near + t] + HZ[near + t]['near']}
+for k in order:
+    order[k]['horizon'] = ring(k); order[k]['times'] = {t: {'horizon': ring(k, '-' + t)} for t in ('dawn', 'dusk')}
+    # ani terén kolem osady (do 200 m) se v rovině nezvedá a nízké skutečné hory nesmí zakrýt
+    up, most = order[k].get('rise', LANDS[order[k]['land']].get('rise', 0)), 1.5 if k not in OWN and BELT.get(k) else 190 * math.tan(math.radians(.35 * HIT[k][3])) if k in OWN else 99
+    if up > most: order[k]['rise'] = round(most, 1)
+# ráno a západ slunce: vlastní obloha a světlo; noc má jen světlo, hvězdy a měsíc počítá aplikace (podle zeměpisné šířky lat)
+def at(land, t): s = {**times.sky(land, t), 'turn': LANDS[land]['sky']['turn']}; s['sun'], s['height'] = HZ[f'{land}-{t}']['sun']; return {'sky': s}
+for k in LANDS: LANDS[k]['times'] = {t: at(k, t) for t in ('dawn', 'dusk')}
+for k in OWN:                                                              # vysoký skutečný hřeben: slunce stojí těsně nad ním
+    for t in ('dawn', 'dusk'):
+        s, l = HZ.get(f'{k}-{t}', {}).get('sun'), order[k]['land']
+        if s and s[1] > HZ[f'{l}-{t}']['sun'][1] + .05: order[k]['times'][t]['sky'] = {**at(l, t)['sky'], 'sun': s[0], 'height': s[1]}
 # skalní výklenek je otevřený k jihozápadu (jako Cliff Palace): při západu slunce ho svítí naplno, ráno na něj světlo dopadá od jihovýchodu z boku; obloha i hory se otočí spolu se sluncem
 FACE = {'anasazi': {'dawn': 105, 'dusk': 218}}                             # kde je slunce, ve stupních od směru pohledu doprava
 for k, w in FACE.items():
     for t, a in w.items(): s = LANDS[order[k]['land']]['times'][t]['sky']; order[k].setdefault('times', {}).setdefault(t, {})['sky'] = {**s, 'turn': round((s['sun'] - a / 360) % 1, 4)}
 for k in order: order[k]['lat'] = round(SPOT[k][1], 1)
-# u mořského břehu se vzdálené hory svedou až k hladině (výšky jejich úpatí měří scripts/horizon/shore.py)
-SHORE = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'horizon', 'shore.json')))
-for k, c in order.items():
-    if (c.get('water') or {}).get('k') in ('sea', 'lake') and not c['water'].get('far') and c['land'] in SHORE: c['water']['shore'] = SHORE[c['land']]
 json.dump({'lands': LANDS, 'camps': order, 'night': times.NIGHT}, open(D + 'scenes.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 print(len(order), 'osad', os.path.getsize(D + 'scenes.json') // 1000, 'kB')
 # od jakého přiblížení mapy je ikona vidět: na celé zeměkouli jen několik daleko od sebe, zblízka všechny

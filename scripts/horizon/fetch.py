@@ -3,6 +3,7 @@
    Výšky: USGS 3DEP (volné dílo), Copernicus DEM GLO-30. Barvy: Copernicus Sentinel-2 L2A. Vše z veřejných úložišť na AWS.
    Potřebuje numpy, rasterio, mgrs."""
 import sys, os, json, re, math, urllib.request, concurrent.futures as cf
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, rasterio, mgrs
 from rasterio.vrt import WarpedVRT
 from rasterio.enums import Resampling
@@ -28,7 +29,10 @@ SPOTS = {
     'popo': (19.160, -98.780, ['2023/11', '2023/12', '2023/2', '2022/12']),
     'oaxaca': (17.040, -96.620, ['2023/11', '2023/12', '2023/2', '2022/12']),
 }
-FINE, WIDE = (4000, 8), (40000, 20)                                          # poloměr a krok v metrech
+from own import OWN, HIT, MONTHS                                             # vlastní vyhlídky osad v hornaté krajině
+_L = {k: c['land'] for k, c in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../data/scenes.json')))['camps'].items()}
+SPOTS.update({k: (*HIT[k][:2], MONTHS[_L[k]]) for k in HIT})
+FINE, WIDE, VAST = (4000, 8), (40000, 20), (160000, 80)                      # poloměr a krok v metrech; nejširší kvůli horám, které jsou vidět z velké dálky
 S2 = 'https://sentinel-cogs.s3.us-west-2.amazonaws.com/'
 
 def get(u):
@@ -43,6 +47,17 @@ def read(url, g, how, nod=None):
     with rasterio.open('/vsicurl/' + url) as f, WarpedVRT(f, resampling=how, nodata=np.nan if nod is None else nod, src_nodata=f.nodata if f.nodata is not None else nod, dtype='float32', **g) as v: return v.read(1)
 def corners(lat, lon, R):
     k = 111320; return [(lat + dy * R / k, lon + dx * R / k / math.cos(math.radians(lat))) for dy in (-1, -.5, 0, .5, 1) for dx in (-1, -.5, 0, .5, 1)]
+def cells(lat, lon, R): return sorted({(math.floor(lat + dy * R / 111320 / 6), math.floor(lon + dx * R / 111320 / 6 / math.cos(math.radians(lat)))) for dy in range(-6, 7) for dx in range(-6, 7)})
+def cop(a, b, arc): return 'https://copernicus-dem-%dm.s3.amazonaws.com/%s/%s.tif' % ((90 if arc == 30 else 30,) + (f"Copernicus_DSM_COG_{arc}_{'N' if a >= 0 else 'S'}{abs(a):02d}_00_{'E' if b >= 0 else 'W'}{abs(b):03d}_00_DEM",) * 2)
+def vast(lat, lon, R, st):
+    out = np.full((2 * R // st,) * 2, np.nan, 'f4'); g = grid(lat, lon, R, st)
+    def one(c):
+        try: return read(cop(*c, 30), g, Resampling.bilinear)
+        except Exception: return None
+    with cf.ThreadPoolExecutor(6) as p:
+        for x in p.map(one, cells(lat, lon, R)):
+            if x is not None: x[(x < -400) | (x > 9000)] = np.nan; m = np.isnan(out); out[m] = x[m]
+    return np.nan_to_num(out, nan=0)
 def dem(lat, lon, R, st):
     out = np.full((2 * R // st,) * 2, np.nan, 'f4'); g = grid(lat, lon, R, st); cells = {(math.floor(a), math.floor(b)) for a, b in corners(lat, lon, R)}
     for a, b in cells:
@@ -82,11 +97,11 @@ def image(lat, lon, months, R, st):
 def one(dst, k):
     p = f'{dst}/{k}.npz'
     if os.path.exists(p): return
-    lat, lon, months = SPOTS[k]; print(k, flush=True); a, b = dem(lat, lon, *FINE), dem(lat, lon, *WIDE); im, sun = image(lat, lon, months, *WIDE)
-    np.savez_compressed(p, fine=a, wide=b, rgb=im, sun=np.array(sun, 'f4')); print(k, 'hotovo', a.min(), a.max(), b.max(), sun, flush=True)
+    lat, lon, months = SPOTS[k]; print(k, flush=True); a, b = dem(lat, lon, *FINE), dem(lat, lon, *WIDE); im, sun = image(lat, lon, months, *WIDE); far = vast(lat, lon, *VAST) if k in OWN else np.zeros((2, 2), 'f4')
+    np.savez(p + '.tmp.npz', fine=a, wide=b, vast=far, rgb=im, sun=np.array(sun, 'f4')); os.replace(p + '.tmp.npz', p); print(k, 'hotovo', a.min(), a.max(), b.max(), sun, flush=True)
 if __name__ == '__main__':
     dst = sys.argv[1]; os.makedirs(dst, exist_ok=True)
-    with cf.ThreadPoolExecutor(4) as p:
+    with cf.ThreadPoolExecutor(int(os.environ.get('JOBS', 3))) as p:
         for f in [p.submit(one, dst, k) for k in (sys.argv[2:] or SPOTS)]:
             try: f.result()
             except Exception as e: print('CHYBA', repr(e))

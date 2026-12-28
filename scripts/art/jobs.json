@@ -81,7 +81,7 @@
  {"o": "s-lenape", "id": "lenape", "time": "dusk", "quick": 1, "w": 1280, "chroma": 0.74, "lift": 0.15, "light": 0.96},
  {"o": "s-povstani", "id": "pueblo", "time": "dusk", "quick": 1, "w": 1280, "chroma": 0.74, "lift": 0.15, "light": 0.96},
  {"o": "s-tenochtitlan", "id": "aztec", "time": "dusk", "quick": 1, "w": 1280, "chroma": 0.74, "lift": 0.15, "light": 0.96},
- {"o": "s-kolumbus", "id": "seri", "time": "dawn", "bare": 1, "yaw": 1.047, "flora": "swamp", "ship": 1, "quick": 1, "w": 1280, "chroma": 0.74, "lift": 0.15, "light": 0.96},
+ {"o": "s-kolumbus", "id": "seri", "time": "dawn", "bare": 1, "yaw": 1.047, "flora": "swamp", "open": 1, "ship": 1, "quick": 1, "w": 1280, "chroma": 0.74, "lift": 0.15, "light": 0.96},
  {"o": "s-navraty", "id": "haida", "time": "dawn", "quick": 1, "w": 1280, "chroma": 0.74, "lift": 0.15, "light": 0.96},
  {"o": "s-sacagawea", "id": "mandan", "time": "dawn", "quick": 1, "w": 1280, "chroma": 0.74, "lift": 0.15, "light": 0.96},
  {"o": "s-cernehory", "id": "sioux", "time": "dusk", "yaw": 0.436, "quick": 1, "w": 1280, "chroma": 0.74, "lift": 0.15, "light": 0.96},
