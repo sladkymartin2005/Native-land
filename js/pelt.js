@@ -124,7 +124,7 @@ export const STRAND = (n) => ({
   wind: `{vec3 tw=normalize(mat3(skinMatrix)*tan_),to=cameraPosition-nlW.xyz;float ds=length(to),len=fl*nlD[1].x*nlE.y;nlW.xyz+=(nlE.z*vec3(sin(clock*2.3+nlW.x*1.7+r2*3.),-.35,cos(clock*1.9+nlW.z*1.3+r1*4.))-vec3(0.,.10,0.))*len*t*t;
     vec3 sd=normalize(cross(tw,to)+vec3(1e-6));float hw=max(.0011*nlE.y,thin*ds*1.15);nlW.xyz+=sd*strip.y*hw*(1.-t*.62);vT=mat3(viewMatrix)*tw;}`,
   pars: 'varying vec3 vT,vK,vTint;varying vec4 vS;',
-  color: `{vec3 g=vec3(dot(vK,vec3(.3,.6,.1)));float t=vS.x;vec3 k=mix(g,vK,.86);k=mix(k,mix(g,k,mix(1.2,.82,t)),1.);diffuseColor.rgb=k*mix(mix(.72,.50,vS.w),mix(1.10,1.22,vS.w),pow(t,.7))*mix(mix(.86,1.12,vS.y),mix(.72,1.30,vS.y),vS.w)*vTint*mix(1.,vS.z,.92);diffuseColor.a=smoothstep(1.02,.55,t)*.95+.05;}`,
+  color: `{vec3 g=vec3(dot(vK,vec3(.3,.6,.1)));float t=clamp(vS.x,0.,1.);vec3 k=mix(g,vK,.86);k=mix(k,mix(g,k,mix(1.2,.82,t)),1.);diffuseColor.rgb=k*mix(mix(.72,.50,vS.w),mix(1.10,1.22,vS.w),pow(t,.7))*mix(mix(.86,1.12,vS.y),mix(.72,1.30,vS.y),vS.w)*vTint*mix(1.,vS.z,.92);diffuseColor.a=smoothstep(1.02,.55,t)*.95+.05;}`,
   end: `{
     #if NUM_DIR_LIGHTS>0
     vec3 t_=normalize(vT),v_=normalize(vViewPosition),l_=directionalLights[0].direction,h_=normalize(l_+v_);float a=dot(t_,h_),b=dot(normalize(t_+normal*.12),h_),lit_=smoothstep(-.15,.5,dot(normal,l_));

@@ -299,7 +299,7 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
   function tune(m, { vertex = '', begin = '', pars = '', wind = '', color = '', through = 0, flat = false, normal = '', rough = '', uniforms = {}, end = '', shiny = false, glow_ = '', turn = '' }) {
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, { clock, thin, cover, herd: U.herd, crop: U.crop, push: U.push }, glow_ ? gi.uniforms : {}, uniforms);
-      s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nuniform float clock;varying vec3 vW;\n${wind ? WIND + `uniform vec4 push[${PUSH}];` : ''}\n${glow_ === 'v' ? gi.READ + 'varying vec4 vGi;' : ''}\n${vertex}`)
+      s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nuniform float clock;varying vec3 vW;\n${wind ? WIND + `uniform vec4 push[${PUSH}];` : ''}\n${glow_ === 'v' ? gi.READ + 'centroid varying vec4 vGi;' : ''}\n${vertex}`)
         .replace('#include <begin_vertex>', `#include <begin_vertex>\n${begin}`).replace('#include <skinbase_vertex>', `${turn}\n#include <skinbase_vertex>`)
         .replace('#include <project_vertex>', `vec4 nlW=vec4(transformed,1.);
           #ifdef USE_INSTANCING
@@ -312,7 +312,7 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
           #endif
           vGi=giAt(vW,normalize(n));}` : ''}vec4 mvPosition=viewMatrix*nlW;gl_Position=projectionMatrix*mvPosition;`)
         .replace('#include <worldpos_vertex>', 'vec4 worldPosition=nlW;');
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#define NL_CLOCK\n#include <common>\nuniform float clock;uniform sampler2D herd;uniform vec4 crop;varying vec3 vW;\n${CLOUD}\n${ODD}\n${glow_ === 'p' ? gi.READ : glow_ ? 'varying vec4 vGi;' : ''}\n${pars}`)
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#define NL_CLOCK\n#include <common>\nuniform float clock;uniform sampler2D herd;uniform vec4 crop;varying vec3 vW;\n${CLOUD}\n${ODD}\n${glow_ === 'p' ? gi.READ : glow_ ? 'centroid varying vec4 vGi;' : ''}\n${pars}`)
         .replace('#include <color_fragment>', `#include <color_fragment>\n${color}`);
       if (glow_) s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>\n{vec4 g=${glow_ === 'v' ? 'vGi' : 'giAt(vW,inverseTransformDirection(geometryNormal,viewMatrix))'};const vec3 Y=vec3(.3,.6,.1);float a=dot(g.rgb,Y),b=dot(iblIrradiance,Y);vec3 k=mix(vec3(a),g.rgb,.72)*max(a,b*.80)/max(a,1e-5);iblIrradiance=mix(iblIrradiance,k,g.a);}`);
       if (flat) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;');

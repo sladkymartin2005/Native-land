@@ -142,7 +142,7 @@ export function surface({ renderer, scene, keep, lite, rich, W, sea, river, mid,
     float runup(float along,float clock){float t=BEAT*clock-1.7*sin(along*.035+${(seed % 7).toFixed(2)})-.8*sin(along*.091+clock*.05),s=.5+.5*sin(t+.55*sin(t));return AMP*${W.k === 'lake' ? '.55' : '.62'}*(s*s*1.5-.25+.35*sin(t*.41+along*.05));}`;
   const m = keep(new T.ShaderMaterial({ side: T.DoubleSide, transparent: true, premultipliedAlpha: true, depthWrite: false, uniforms: { ...uniforms, ...grab, ...near, d0: sea_.D[0], d1: sea_.D[1], s0: sea_.S[0], s1: sea_.S[1], s2: sea_.S[2], ...(run_ ? { flow: run_.flow, range: run_.range } : {}), rough: { value: rough } },
     defines: { WIDE: `vec2(${(.55 / span[0]).toFixed(5)},${(.55 / span[1]).toFixed(5)})`, ...(river ? {} : { OPEN: 1 }), ...(rich ? { GRAB: 1 } : {}) },
-    vertexShader: `attribute vec4 deep;uniform float clock,rough;uniform sampler2D d0,d1${river ? ',flow;uniform vec4 range' : ''};varying vec3 p;varying vec4 k;varying vec2 q0;${SPIN}
+    vertexShader: `attribute vec4 deep;uniform float clock,rough;uniform sampler2D d0,d1${river ? ',flow;uniform vec4 range' : ''};centroid varying vec3 p;centroid varying vec4 k;centroid varying vec2 q0;${SPIN}
       ${river ? '' : SHORE}
       void main(){p=position;k=deep;q0=p.xz;
       #ifdef OPEN
@@ -156,7 +156,7 @@ export function surface({ renderer, scene, keep, lite, rich, W, sea, river, mid,
       #endif
       gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
     fragmentShader: `#include <packing>
-      varying vec3 p;varying vec4 k;varying vec2 q0;uniform sampler2D mirror,shade,s0,s1,s2;uniform mat4 shadeM;uniform vec2 size;uniform vec3 L,light;uniform float clock,rough;${river ? 'uniform sampler2D flow;uniform vec4 range;' : SHORE}
+      centroid varying vec3 p;centroid varying vec4 k;centroid varying vec2 q0;uniform sampler2D mirror,shade,s0,s1,s2;uniform mat4 shadeM;uniform vec2 size;uniform vec3 L,light;uniform float clock,rough;${river ? 'uniform sampler2D flow;uniform vec4 range;' : SHORE}
       #ifdef GRAB
       uniform sampler2D image;uniform highp sampler2D deep_;uniform mat4 proj,unproj,world;
       #endif
