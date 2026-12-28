@@ -1,6 +1,5 @@
 /* Skály Smith Rock v Oregonu ve večerním světle. Nápis leží za vrcholem, orel letí před ním a odkrývá mapu. */
-import { $, t, store, calm } from 'nl/core';
-import { icon, eagleMark } from 'nl/art';
+import { $, store, calm } from 'nl/core';
 import { eagle } from 'nl/eagle';
 
 const cry = new Audio('media/eagle.mp3');
@@ -21,30 +20,18 @@ function placeTitle() {
   $('intro').style.setProperty('--px', px + '%');
   const base = (y + (tall ? 40 : 30)) * s, k = tall ? 1.58 : .74, size = Math.min(tall ? W / 3.35 : Math.min(330 * s, W / 6), (base - 15) / k), top = base - size * k;
   el.style.setProperty('--fs', size + 'px'); el.style.setProperty('--ty', top + 'px');
-  $('intro-emblem').style.height = top + 'px';
-  $('intro-emblem').hidden = top < 65;
 }
 addEventListener('resize', () => { if (active) finish(); else if (!$('intro').hidden) placeTitle(); });
 
-export function soundButton() {
-  const enabled = store.get('sound', true), b = $('intro-sound');
-  b.innerHTML = icon(enabled ? 'sound' : 'muted');
-  b.setAttribute('aria-label', t('soundH')); b.setAttribute('aria-pressed', enabled);
-  b.title = t('soundH');
-  b.onclick = () => { store.set('sound', !enabled); soundButton(); };
-}
 export function showIntro(after) {
   clearTimeout(fadeTimer);
   done = after;
   const el = $('intro'); el.hidden = false; el.className = ''; el.inert = false;
   $('atlas').inert = true;
-  $('intro-options').inert = false;
   $('intro-go').inert = false;
-  $('intro-emblem').innerHTML = eagleMark();
   placeTitle(); document.fonts.ready.then(placeTitle);
   document.body.classList.add('at-intro');
   $('intro-go').onclick = go;
-  soundButton();
 }
 export function skipIntro() {
   $('intro').hidden = true; $('atlas').inert = false;
@@ -68,7 +55,7 @@ async function go(event) {
   el.classList.add('go'); el.onclick = finish;
   $('intro-skip').hidden = false; $('intro-skip').onclick = finish;
   $('intro-skip').focus({ preventScroll: true });
-  $('intro-go').inert = true; $('intro-options').inert = true;
+  $('intro-go').inert = true;
   guard = setTimeout(finish, 7400);
   const imgs = [...$('eagle-textures').querySelectorAll('img')];
   if (store.get('sound', true)) { cry.currentTime = 0; cry.play().catch(() => {}); }

@@ -50,7 +50,7 @@ export async function fauna(w, { picks, book, files }) {
   };
   const small = (x, z, m, wet, off) => free(x, z, m, wet, off, 20), world = { scene, height, bank, free: small, camera: w.camera, deep: null };
 
-  const material = tune(std({ side: T.FrontSide, envMapIntensity: 1.1 }), { ...FUR(), pars: FUR().pars + w.sky, uniforms: w.skyU, through: .34, end: FUR().rim + '{float dh=length(vW-cameraPosition);if(dh>50.){vec3 e=normalize(vW-cameraPosition);e.y=max(e.y,.015);outgoingLight=mix(outgoingLight,hazeAt(e),smoothstep(60.,420.,dh)*.42);}}' }); material.alphaToCoverage = true;
+  const material = tune(std({ side: T.FrontSide, envMapIntensity: 1.1 }), { shiny: true, ...FUR(), pars: FUR().pars + w.sky, uniforms: w.skyU, through: .34, end: FUR().rim + '{float dh=length(vW-cameraPosition);if(dh>50.){vec3 e=normalize(vW-cameraPosition);e.y=max(e.y,.015);outgoingLight=mix(outgoingLight,hazeAt(e),smoothstep(60.,420.,dh)*.42);}}' }); material.alphaToCoverage = true;
   let shells = lite ? 14 : 22;
   for (const [n] of picks) {
     if (n in KIND) pack[n] = parse(files[n].bin, book[n], n).map((g) => { const full = shelled(g, shells), bare = shelled(g, shells); bare.setDrawRange(0, g.userData.body); trash.push(full, bare); return [bare, full]; });

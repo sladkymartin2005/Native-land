@@ -78,7 +78,7 @@ def ground():
     pack('leafy_grass', 'green', (.95, 1.02, .8), .9, .95); pack('forest_leaves_03', 'litter', (1.12, 1, .86), 1, 1.35); pack('forest_leaves_02', 'moss', (.86, .98, .82), .8, .8)
     pack('aerial_grass_rock', 'tundra', (.98, .97, .95), .62, .8); pack('coast_sand_01', 'sand', (1.12, 1.06, .96), .9, 1.25); pack('gravelly_sand', 'desert', (1.1, 1.02, .92), .9, 1.1)
     pack('red_dirt_mud_01', 'reddirt', (1.02, 1, .95), .85, 1.05); pack('snow_02', 'snow', (1, 1, 1), .5, 1.12)
-    pack('riet_01', 'thatch', (1.18, 1.02, .76), 1, 1.2, 1536); pack('weathered_planks', 'planks', (1.05, 1, .95), .55, 1.25, 1536)
+    pack('riet_01', 'thatch', (1.18, 1.02, .76), 1, 1.2, 1536); pack('rough_wood', 'planks', (1.16, 1.0, .84), .8, 1.12, 1536)          # štípané dřevo bez hřebíků
     pack('sandstone_cracks', 'clay', (1, .98, .94), .75, .95, 1536); pack('stacked_stone_wall', 'stones', (1.15, 1.12, 1.05), .6, 1.7, 1536); pack('rock_face_03', 'cliff', (1.1, 1.02, .92), .9, 1.2)
     pack('leather_white', 'skin', (1.04, 1.0, .98), .8, 1, 1536)
     pack('palm_tree_bark', 'birch', (1.1, 1.02, .9), 1, 1, 1536); pack('pine_bark', 'slab', (.95, 1, 1.02), .6, .95, 1536)

@@ -2,16 +2,15 @@
 import { S, D, L, $, t, esc, calm, on, emit, store, loadData, loadExtra, loadProfiles, nation, nName, toggleFav, favs, seen, isPhone, anyFilter, V, search } from 'nl/core';
 import { nationPic } from 'nl/scene';
 import { icon, eagleMark, PIGMENT } from 'nl/art';
-import { flight } from 'nl/eagle';
 import { ECO, ECOLOR } from 'nl/strings';
 import * as map from 'nl/map';
 import { initPanel, open, close, back, rerender, current, setDetent, detent, layout, stack, addView } from 'nl/panel';
-import { credit, dayNation, nextDay, randomNation, frameFilter, swRow } from 'nl/views';
+import { credit, dayNation, frameFilter, swRow } from 'nl/views';
 import { setMode, renderTime, setYear } from 'nl/time';
 import { gotoStep, endStory } from 'nl/story';
 import { startQuiz, answer, answerDay, clickMap, nextQ, endQuiz, quizOn } from 'nl/quiz';
 import { DOCS, wipe } from 'nl/legal';
-import { showIntro, skipIntro, soundButton } from 'nl/intro';
+import { showIntro, skipIntro } from 'nl/intro';
 import { loadShapes } from 'nl/shapes';
 
 // Starší index může po automatické aktualizaci načíst nové moduly z mezipaměti Pages.
@@ -34,22 +33,18 @@ function chrome() {
   $('searchbtn').setAttribute('aria-label', t('searchPh'));
   $('searchbtn').innerHTML = `${icon('search')}<span>${esc(t('searchPh'))}</span><kbd aria-hidden="true">/</kbd>`;
   $('modes').innerHTML = [['home', 'modeHome', 'modeHomeTip'], ['today', 'modeToday', 'modeTodayTip'], ['time', 'modeTime', 'modeTime']].map(([k, l, tip]) => `<button type="button" data-mode="${k}" aria-pressed="${S.mode === k}" title="${esc(t(tip))}">${esc(t(l))}</button>`).join('');
-  $('tools').innerHTML = [['mapset', 'layers', 'mapH'], ['measure', 'ruler', 'measure'], ['random', 'eagle', 'random'], ['whole', 'home', 'whole'], ['in', 'plus', 'zoomIn'], ['out', 'minus', 'zoomOut']].map(([a, i, l]) => `<button type="button" data-tool="${a}" title="${esc(t(l))}" aria-label="${esc(t(l))}">${i === 'eagle' ? eagleMark() : icon(i)}</button>`).join('');
+  $('tools').innerHTML = [['mapset', 'layers', 'mapH'], ['measure', 'ruler', 'measure'], ['whole', 'home', 'whole'], ['in', 'plus', 'zoomIn'], ['out', 'minus', 'zoomOut']].map(([a, i, l]) => `<button type="button" data-tool="${a}" title="${esc(t(l))}" aria-label="${esc(t(l))}">${icon(i)}</button>`).join('');
   $('setbtn').innerHTML = icon('settings'); $('setbtn').setAttribute('aria-label', t('settingsH'));
   $('attr').textContent = t('attr'); $('p-back').setAttribute('aria-label', t('back')); $('p-close').setAttribute('aria-label', t('close')); $('p-close').title = t('close'); $('p-back').title = t('back');
-  $('intro-sub').textContent = t('tagline');
   $('intro-go').disabled = false;
   $('intro-go').innerHTML = esc(t('enter')) + icon('arrow');
   $('intro-skip').innerHTML = esc(t('skip')) + icon('next');
-  $('intro-place').innerHTML = icon('pin') + esc(t('introPlace'));
-  $('intro-lang').setAttribute('aria-label', t('langH'));
-  soundButton(); focusButton();
-  $('intro-lang').innerHTML = ['cs', 'en'].map((l) => `<button type="button" data-lang="${l}" aria-pressed="${S.lang === l}" aria-label="${l === 'cs' ? 'Čeština' : 'English'}">${l.toUpperCase()}</button>`).join('');
+  focusButton();
   peek(); if (S.mode === 'time') renderTime();
 }
 function peek() {
   const n = dayNation(), p = PIGMENT[n.region];
-  $('peek').innerHTML = `<button type="button" class="pk" data-go="nation" data-arg="${n.id}" style="--pig:${p.c};--pig-deep:${p.deep}">${nationPic(n)}<span><small>${esc(t('today'))}</small><b>${esc(nName(n))}</b></span>${icon('next')}</button><button type="button" class="pr" data-act="random" aria-label="${esc(t('random'))}">${eagleMark()}</button>`;
+  $('peek').innerHTML = `<button type="button" class="pk" data-go="nation" data-arg="${n.id}" style="--pig:${p.c};--pig-deep:${p.deep}">${nationPic(n)}<span><small>${esc(t('today'))}</small><b>${esc(nName(n))}</b></span>${icon('next')}</button>`;
 }
 let toastT = 0;
 export function toast(m, ms = 4200) { const el = $('toast'); el.textContent = m; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, ms); }
@@ -92,7 +87,6 @@ function route(name, arg, fromMap) {
   open(name, arg);
 }
 const ACT = {
-  shuffle() { nextDay(); rerender(); peek(); }, random: discover,
   fav(id) { const onN = toggleFav(id); rerender(); return onN; },
   async share() { const url = location.href.split('?')[0], n = nation(S.sel); try { if (navigator.share && matchMedia('(hover: none)').matches) await navigator.share({ title: n ? nName(n) : 'Native Land', url }); else { await navigator.clipboard.writeText(url); toast(t('copied')); } } catch (e) { /* zrušeno */ } },
   showmap() { frameFilter(); if (isPhone()) setDetent('closed'); }, clear() { for (const k of ['region', 'family', 'eco', 'house', 'era']) S.filter[k] = null; rerender(); emit('changed'); map.goHome(); },
@@ -101,24 +95,6 @@ const ACT = {
   /* smaže všechno, co aplikace v tomto prohlížeči uložila, a otevře ji znovu jako poprvé */
   wipe() { if (!confirm(t('wipeQ'))) return; const ok = wipe(); toast(t(ok ? 'wiped' : 'wipeFail'), 4000); if (ok) setTimeout(() => { wipe(); location.replace(location.pathname); }, 1500); },
 };
-/* náhodný objev: orel odletí k národu, který ještě nemáš v deníku, a teprve tam se otevře jeho karta */
-let flying = false;
-async function discover(region) {
-  if (flying) return;
-  const n = randomNation(region), T = n.terr[n.main[n.main.length - 1]], g = map.map;
-  if (current() || detent() !== 'closed') close();
-  if (S.mode !== 'home') { setMode('home'); map.setLayer('resus', false); map.setLayer('resca', false); }
-  if (!g || calm()) return openNation(n.id, { det: isPhone() ? 'mini' : 'full' });
-  flying = true;
-  const p = g.project(T.center), c = g.getCanvas().getBoundingClientRect(), left = isPhone() ? 0 : $('tabs').offsetWidth, mid = [left + (c.width - left) / 2, c.height / 2];
-  document.body.classList.add('flying');
-  try {
-    map.fly(T.center, 4, { duration: 2820 });
-    await flight(mid, [p.x, p.y], [left, 0, c.width, c.height - (isPhone() ? $('tabs').offsetHeight : 0)]);
-  } finally { document.body.classList.remove('flying'); flying = false; }
-  // Volbu provedenou během letu nepřepisujeme.
-  if (!current() && S.mode === 'home') openNation(n.id, { det: isPhone() ? 'mini' : 'full' });
-}
 function setFilter(k, v) { for (const x of ['region', 'family', 'eco', 'house', 'era']) S.filter[x] = null; S.filter.q = ''; S.filter[k] = v; }
 function terr(i) {
   const n = nation(S.sel); if (!n) return; const k = n.terr.length; S.terr = ((i % k) + k) % k;
@@ -127,12 +103,11 @@ function terr(i) {
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button,a,.disc [data-go]'); if (!b || b.disabled) return; const d = b.dataset;
-  if (d.go === 'destinations') return open('destinations', null, { det: 'full' });
   if (d.go) return route(d.go, d.arg);
   if (d.act) return ACT[d.act](d.arg);
   if (d.tab) { const c = current(); if (c && c.name === d.tab && isPhone()) return close(); if (d.tab === 'nations') S.filter.q = ''; endQuiz(); endStory(); map.pin(null); S.sel = null; S.overlap = null; if (S.compare) { S.compare = null; map.redraw(); } return open(d.tab, null, { root: true }); }
   if (d.mode) { if (quizOn()) { endQuiz(); close(); } setMode(d.mode); if (d.mode === 'time' && isPhone()) close(); if (d.mode === 'today') { map.setLayer('resus', true); map.setLayer('resca', true); } else if (d.mode === 'home') { map.setLayer('resus', false); map.setLayer('resca', false); } if (S.sel) map.showNation(nation(S.sel)); return; }
-  if (d.tool) { if (d.tool === 'measure') return startMeasure(); if (d.tool === 'mapset') return current() && current().name === 'mapset' ? back() : route('mapset'); if (d.tool === 'random') return ACT.random(); if (d.tool === 'whole') return map.goHome(); return map.zoomBy(d.tool === 'in' ? 0.8 : -0.8); }
+  if (d.tool) { if (d.tool === 'measure') return startMeasure(); if (d.tool === 'mapset') return current() && current().name === 'mapset' ? back() : route('mapset'); if (d.tool === 'whole') return map.goHome(); return map.zoomBy(d.tool === 'in' ? 0.8 : -0.8); }
   if (d.filter) { setFilter(d.filter, d.v); route('nations'); frameFilter(); return; }
   if (d.only) { setFilter(d.only, d.v); frameFilter(); emit('changed'); if (isPhone()) setDetent('mini'); toast(t('nN', D.nations.filter((n) => n[d.only] === d.v).length)); return; }
   if (d.step) { const n = nation(S.sel); return terr((S.terr ?? n.main[n.main.length - 1]) + +d.step); }
@@ -170,7 +145,7 @@ function focusButton() {
   b.title = t(active ? 'leaveFocus' : 'focusMap'); b.setAttribute('aria-label', b.title);
 }
 function startMeasure() {
-  if (!map.map?._nlReady || quizOn() || flying) return;
+  if (!map.map?._nlReady || quizOn()) return;
   if (!$('ruler')) $('atlas').insertAdjacentHTML('beforeend', '<div id="ruler" hidden></div>');
   if (current()) close();
   focusMap(true);
@@ -214,7 +189,7 @@ document.addEventListener('keydown', e => {
   }
   if (map.measuring() && e.key === 'Backspace') { e.preventDefault(); map.measure('undo'); return; }
   if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey || e.target.matches('input,select,textarea') ||
-    $('atlas').inert || $('zoom').open || quizOn() || flying) return;
+    $('atlas').inert || $('zoom').open || quizOn()) return;
   e.preventDefault(); restoreMap(); $('searchbtn').click();
 });
 $('setbtn').addEventListener('click', () => route('settings'));
@@ -298,7 +273,9 @@ document.addEventListener('visibilitychange', checkUpdate); addEventListener('pa
     await visitCamp(campOf(start), location.pathname + location.search);
   }
   if (withIntro) showIntro(() => layout()); else skipIntro();
-  try { await loadData(); } catch (e) { $('intro-sub').textContent = t('loadFail'); toast(t('loadFail'), 60000); throw e; }
+  try { await loadData(); } catch (e) {                                      // bez dat není co ukázat: krátká zpráva a tlačítko, které to zkusí znovu
+    document.body.classList.add('no-data'); const box = $('load-fail'); box.querySelector('p').textContent = t('loadFail'); const b = box.querySelector('button'); b.textContent = t('retry'); b.onclick = () => location.reload(); box.hidden = false; throw e;
+  }
   chrome(); initPanel(); setMode('home');
   if (!isPhone()) open('explore', null, { root: true }); else setDetent('closed', false);
   layout(false); document.body.classList.add('ready');

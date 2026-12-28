@@ -1,4 +1,4 @@
-/* Okno „Rekonstrukce osady“: pohled do krajiny, ovládání a uložení snímku. Scénu kreslí js/camp.js. Osady jsou tiché (přání majitele). */
+/* Okno osady: pohled do krajiny, ovládání a uložení snímku. Scénu kreslí js/camp.js. Osady jsou tiché (přání majitele). */
 import { L, calm, V, esc } from 'nl/core';
 import { TextureLoader } from '../vendor/three/three.js';
 import { createCamp, compose, TIMES } from 'nl/camp';
@@ -17,6 +17,7 @@ const DAY = {
   night: [['Noc', 'Night'], '<path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/>', ['Noc', 'Night']],
 };
 let time = 'day';
+const NEAR = 3, ZOOM = ['<path d="M12 5v14M5 12h14"/>', '<path d="M5 12h14"/>'].map(svg);          // přiblížení má jediný stupeň
 
 export async function visit(id) {
   const root = document.createElement('dialog');
@@ -26,11 +27,13 @@ export async function visit(id) {
   const listen = (target, type, fn) => target.addEventListener(type, fn, { signal: control.signal, capture: type === 'keydown' });
   const label = (a, b) => esc(L([a, b]));
   const button = (key, title, icon) => `<button type="button" data-cam="${key}" aria-label="${title}" title="${title}">${icon}</button>`;
-  root.innerHTML = `<canvas></canvas><i class="look-wait" aria-hidden="true"></i><strong>${label('Rekonstrukce', 'Reconstruction')}</strong>
+  root.innerHTML = `<canvas></canvas><i class="look-wait" aria-hidden="true"></i>
+  <button type="button" class="look-tag" data-cam="info" aria-expanded="false" aria-controls="look-info" aria-label="${label('Pravděpodobná podoba: co je tu odhad', 'Reconstruction: what is estimated here')}"><span>${label('Pravděpodobná podoba', 'Reconstruction')}</span>${svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.200v.1" stroke-width="2.200"/>')}</button>
+  <div id="look-info" class="look-info" role="note" hidden></div>
   <div class="look-controls">
   ${button('save', label('Uložit snímek', 'Save view'), svg('<path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/>'))}
-  ${button('zoom', label('Přiblížení', 'Zoom'), '+')}
-  ${button('exit', label('Zavřít', 'Close'), '×')}</div>
+  ${button('zoom', label('Přiblížit', 'Zoom in'), ZOOM[0])}
+  ${button('exit', label('Zavřít', 'Close'), svg('<path d="M6 6l12 12M18 6 6 18"/>'))}</div>
   <div class="look-times" role="group" aria-label="${label('Denní doba', 'Time of day')}">${TIMES.map((t) => `<button type="button" data-time="${t}" aria-pressed="${t === time}" aria-label="${esc(L(DAY[t][2]))}" title="${esc(L(DAY[t][2]))}">${svg(DAY[t][1])}<span>${esc(L(DAY[t][0]))}</span></button>`).join('')}</div>
   <footer><small>${label('Načítám krajinu…', 'Loading landscape…')}</small></footer>`;
   root.style.backgroundImage = `url(${file(id + '.webp')})`;                          // než se scéna načte, je vidět její snímek
@@ -43,7 +46,7 @@ export async function visit(id) {
     root.close(); root.remove(); finish();
   }
   const small = Math.min(screen.width, screen.height) < 700 || matchMedia('(pointer:coarse)').matches;
-  let yaw = 0, pitch = -.045, az = 0, el = pitch, zoom = 1, drag, pinch = 0, peak = Math.min(devicePixelRatio, 3), quality = Math.min(peak, 2), lean = false, easy = 0, prev = 0, frames = 0, total = 0, aspect = 1, fov = 48;
+  let yaw = 0, pitch = -.045, az = 0, el = pitch, zoom = 1, near = 1, drag, pinch = 0, peak = Math.min(devicePixelRatio, 3), quality = Math.min(peak, 2), lean = false, easy = 0, prev = 0, frames = 0, total = 0, aspect = 1, fov = 48;
   const reduce = calm(), wide = () => 2 * Math.atan(Math.tan((aspect < 1 ? 62 : 46) * Math.PI / 360) / zoom) * 180 / Math.PI;
   function resize() {
     aspect = root.clientWidth / root.clientHeight; fov = wide();
@@ -60,10 +63,11 @@ export async function visit(id) {
       total = frames = 0;
     }
     const f = reduce ? 1 : 1 - Math.exp(-dt * 13);
-    yaw += (az - yaw) * f; pitch += (el - pitch) * f;
+    yaw += (az - yaw) * f; pitch += (el - pitch) * f; if (zoom !== near) { zoom = reduce || Math.abs(near / zoom - 1) < .002 ? near : zoom * (near / zoom) ** (1 - Math.exp(-dt * 7)); fov = wide(); }
     camp.render(dt, yaw, pitch, fov, aspect); frame = requestAnimationFrame(tick);
   }
   listen(window, 'resize', resize);
+  for (const g of ['gesturestart', 'dblclick']) listen(root, g, (e) => e.preventDefault());          // stránka se nesmí přiblížit sama
   listen(window, 'hashchange', close);
   listen(root, 'cancel', (e) => { e.preventDefault(); close(); });
   listen(window, 'keydown', (e) => {
@@ -73,16 +77,20 @@ export async function visit(id) {
     const s = 1 / zoom; az += ({ ArrowRight: .16, ArrowLeft: -.16 }[e.key] || 0) * s;
     el = clamp(el + ({ ArrowUp: .1, ArrowDown: -.1 }[e.key] || 0) * s, -.9, 1.2);
   });
-  /* přiblížení jako dalekohled: tlačítkem ve dvou stupních, dvěma prsty nebo kolečkem plynule */
-  function magnify(z) { zoom = clamp(z, 1, 6.5); fov = wide(); root.querySelector('[data-cam=zoom]').textContent = zoom < 5.5 ? '+' : '−'; }
+  /* přiblížení má jeden stupeň: tlačítkem, roztažením dvou prstů nebo kolečkem */
+  function magnify(on) {
+    if ((near > 1) === on) return; near = on ? NEAR : 1;
+    const b = root.querySelector('[data-cam=zoom]'); b.innerHTML = ZOOM[+on]; b.title = L(on ? ['Oddálit', 'Zoom out'] : ['Přiblížit', 'Zoom in']); b.setAttribute('aria-label', b.title);
+  }
+  function info(on) { const p = root.querySelector('.look-info'); p.hidden = !on; root.querySelector('.look-tag').setAttribute('aria-expanded', on); }
   const touch = new Map();
   function hands() {
     touch.clear(); const gap = () => { const [a, b] = [...touch.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
-    listen(canvas, 'wheel', (e) => { e.preventDefault(); magnify(zoom * Math.exp(-clamp(e.deltaY, -60, 60) * .006)); });
-    listen(canvas, 'pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); touch.set(e.pointerId, [e.clientX, e.clientY]); drag = touch.size === 1 ? [e.clientX, e.clientY, az, el] : null; if (touch.size === 2) pinch = gap() / zoom; });
+    listen(canvas, 'wheel', (e) => { e.preventDefault(); if (Math.abs(e.deltaY) > 3) magnify(e.deltaY < 0); });
+    listen(canvas, 'pointerdown', (e) => { info(false); canvas.setPointerCapture(e.pointerId); touch.set(e.pointerId, [e.clientX, e.clientY]); drag = touch.size === 1 ? [e.clientX, e.clientY, az, el] : null; if (touch.size === 2) pinch = gap(); });
     listen(canvas, 'lostpointercapture', (e) => { touch.delete(e.pointerId); drag = null; });
     listen(canvas, 'pointermove', (e) => {
-      if (touch.has(e.pointerId)) touch.set(e.pointerId, [e.clientX, e.clientY]); if (touch.size === 2) return magnify(gap() / pinch);
+      if (touch.has(e.pointerId)) touch.set(e.pointerId, [e.clientX, e.clientY]); if (touch.size === 2) { const k = gap() / pinch; if (k > 1.18 || k < .85) { magnify(k > 1); pinch = gap(); } return; }
       if (!drag) return;
       const k = fov * .018 / root.clientHeight;
       az = drag[2] + (drag[0] - e.clientX) * k; el = clamp(drag[3] + (e.clientY - drag[1]) * k, -.9, 1.2);
@@ -94,7 +102,7 @@ export async function visit(id) {
     if (!camp) return;
     camp.size(root.clientWidth, root.clientHeight, Math.max(quality, Math.min(2, 2600 / root.clientWidth))); camp.render(0, yaw, pitch, fov, aspect);              // snímek vždy v plném rozlišení
     const shot = document.createElement('canvas'); shot.width = canvas.width; shot.height = canvas.height;
-    const ctx = shot.getContext('2d'), line = L(['Rekonstrukce', 'Reconstruction']) + ': ' + L(scene.title) + ', ' + L(scene.place) + (time === 'day' ? '' : ' · ' + L(DAY[time][2]).toLowerCase()); let size = clamp(shot.height / 26, 12, 40);
+    const ctx = shot.getContext('2d'), line = L(['Pravděpodobná podoba', 'Reconstruction']) + ': ' + L(scene.title) + ', ' + L(scene.place) + (time === 'day' ? '' : ' · ' + L(DAY[time][2]).toLowerCase()); let size = clamp(shot.height / 26, 12, 40);
     ctx.font = 'bold ' + size + 'px sans-serif'; size *= Math.min(1, (shot.width - size * 2) / ctx.measureText(line).width);
     ctx.drawImage(canvas, 0, 0); resize(); camp.render(0, yaw, pitch, fov, aspect); ctx.fillStyle = 'rgba(12,36,32,.84)'; ctx.fillRect(0, shot.height - size * 2.35, shot.width, size * 2.35);
     ctx.font = 'bold ' + size + 'px sans-serif'; ctx.fillStyle = '#ffe2a0'; ctx.fillText(line, size, shot.height - size * .83);
@@ -107,7 +115,7 @@ export async function visit(id) {
   listen(root, 'click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.time) return change(b.dataset.time);
-    ({ exit: close, save, zoom() { magnify(zoom < 2.4 ? 3 : zoom < 5.5 ? 6.5 : 1); } })[b.dataset.cam]?.();
+    ({ exit: close, save, zoom() { magnify(near === 1); }, info() { info(root.querySelector('.look-info').hidden); } })[b.dataset.cam]?.();
   });
   listen(document, 'visibilitychange', () => {
     cancelAnimationFrame(frame);
@@ -120,8 +128,10 @@ export async function visit(id) {
   }
   async function build() {
     const mine = turn; scene = compose(all, id, time);
-    const extra = time === 'night' ? label('Hvězdy a Mléčná dráha jsou skutečné a natočené podle zeměpisné šířky tohoto místa.', 'The stars and the Milky Way are real and tilted for the latitude of this place.') + ' ' : '';
-    foot.innerHTML = `<h2>${esc(L(scene.title))}</h2><b>${esc(L(scene.place))}</b><p>${esc(L(scene.note))}${scene.flag ? ' ' + esc(L(scene.flag.note)) : ''} <small>${extra}${label('Hory, příroda a rozmístění domů jsou umělecký odhad.', 'The mountains, nature and layout of homes are an artistic estimate.')}</small></p>`;
+    foot.innerHTML = `<h2>${esc(L(scene.title))}</h2><b>${esc(L(scene.place))}</b><p>${esc(L(scene.note))}${scene.flag ? ' ' + esc(L(scene.flag.note)) : ''}</p>`;
+    root.querySelector('.look-info').innerHTML = [['Stavby vycházejí z popisů a dobových pramenů uvedených v profilu národa. Hory, příroda a rozmístění domů jsou umělecký odhad.', 'The dwellings follow the descriptions and period sources listed in the nation’s profile. The mountains, nature and layout of homes are an artistic estimate.'],
+      scene.wild?.length && ['Zvířata patří k tomuto kraji a při každé návštěvě mohou být jiná.', 'The animals belong to this region and may differ with every visit.'],
+      time === 'night' && ['Hvězdy a Mléčná dráha jsou skutečné a natočené podle zeměpisné šířky tohoto místa.', 'The stars and the Milky Way are real and tilted for the latitude of this place.']].filter(Boolean).map((s) => `<p>${esc(L(s))}</p>`).join('');
     const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
     if (!gl) throw Error('WebGL');
     const loader = new TextureLoader(); let made; try { made = await createCamp({ canvas, gl, scene, small, lean, still: reduce, load: {
@@ -130,7 +140,7 @@ export async function visit(id) {
     if (closed || mine !== turn) { made.dispose(); return; }
     if (gl.isContextLost()) { made.dispose(); throw Error('webglcontextlost'); }
     camp = made;
-    const near = [...new Set((camp.life?.names ?? []).map((n) => L(NAME[n])))]; if (near.length) foot.querySelector('p').insertAdjacentHTML('beforeend', ` <small class="near">${label('Teď je tu', 'Here now')}: ${esc(near.join(', '))}. ${label('Příště to může být jiné.', 'Next time it may differ.')}</small>`);
+    const seen = [...new Set((camp.life?.names ?? []).map((n) => L(NAME[n])))]; if (seen.length) foot.querySelector('p').insertAdjacentHTML('beforeend', ` <small class="near">${label('Teď je tu', 'Here now')}: ${esc(seen.join(', '))}.</small>`);
     resize(); camp.render(0, yaw, pitch, fov, aspect);
     root.classList.remove('turning'); root.classList.add('ready'); prev = performance.now(); frames = total = 0; cancelAnimationFrame(frame); frame = requestAnimationFrame(tick);
   }

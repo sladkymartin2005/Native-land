@@ -2,16 +2,13 @@
 const pl = (n, a, b, c) => (n === 1 ? a : n >= 2 && n <= 4 ? b : c);
 export const STR = {
   docTitle: ['Native Land – mapa původních národů', 'Native Land – map of Indigenous nations'],
-  tagline: ['Domoviny původních národů USA, Kanady a Mexika', 'Homelands of the Indigenous nations of the USA, Canada and Mexico'],
   enter: ['Vstoupit do mapy', 'Enter the map'], skip: ['Přeskočit', 'Skip'],
-  vsLand: [(x) => `${x}× Česko`, (x) => `${x}× the island of Ireland`], sameLand: ['Zhruba jako Česko', 'About the size of the island of Ireland'], partLand: [(x) => `${x} % rozlohy Česka`, (x) => `${x}% of the island of Ireland`], dmapP: ['Domoviny národů, které už máš v deníku, svítí barvou své krajiny. Klepnutím otevřeš profil.', 'Homelands of the nations in your journal glow in the color of their landscape. Tap one to open its profile.'],
-  introPlace: ['Smith Rock, Oregon', 'Smith Rock, Oregon'],
+  likeState: [(s) => `zhruba jako stát ${s}`, (s) => `about the size of ${s}`], moreState: [(s) => `o něco větší než stát ${s}`, (s) => `slightly larger than ${s}`], lessState: [(s) => `o něco menší než stát ${s}`, (s) => `slightly smaller than ${s}`],
+  timesState: [(x, s) => `${x}× větší než stát ${s}`, (x, s) => `${x} times the size of ${s}`], partState: [(x, s) => `${x} % rozlohy státu ${s}`, (x, s) => `${x}% of the area of ${s}`], dmapP: ['Domoviny národů, které už máš v deníku, svítí barvou své krajiny. Klepnutím otevřeš profil.', 'Homelands of the nations in your journal glow in the color of their landscape. Tap one to open its profile.'],
   continent: ['Severní Amerika', 'North America'],
-  flyWhere: ['Vybrat krajinu', 'Choose a landscape'], flightTitle: ['Kam poletíme?', 'Where shall we fly?'],
-  flightTip: ['Vyber krajinu. Orel dá přednost národům, které ještě nemáš v deníku.', 'Choose a landscape. The eagle favors nations you haven’t visited yet.'],
-  flyRegion: ['Proletět se nad krajinou', 'Fly over this landscape'],
   focusMap: ['Skrýt ovládání mapy', 'Hide map controls'], leaveFocus: ['Zobrazit ovládání mapy', 'Show map controls'],
-  loadFail: ['Data se nepodařilo načíst. Zkontroluj připojení a otevři aplikaci znovu.', 'The data could not be loaded. Check your connection and reopen the app.'],
+  retry: ['Zkusit znovu', 'Try again'],
+  loadFail: ['Mapu se nepodařilo načíst. Zkontroluj připojení k internetu.', 'The map could not be loaded. Check your internet connection.'],
   noGl: ['Tento prohlížeč neumí zobrazit mapu (chybí WebGL). Seznam národů, příběhy i kvíz fungují dál.', 'This browser cannot draw the map (WebGL is missing). The list of nations, stories and quiz still work.'],
   /* lišta */
   tabExplore: ['Objevuj', 'Explore'], tabNations: ['Národy', 'Nations'], tabStories: ['Příběhy', 'Stories'], tabQuiz: ['Kvíz', 'Quiz'], tabJournal: ['Deník', 'Journal'],
@@ -19,9 +16,9 @@ export const STR = {
   close: ['Zavřít', 'Close'], back: ['Zpět', 'Back'], more: ['Více', 'More'], menu: ['Nastavení', 'Settings'], before: ['před 1000', 'before 1000'], now: ['dnes', 'today'],
   modeHome: ['Domoviny', 'Homelands'], modeToday: ['Dnes', 'Today'], modeTime: ['V čase', 'In time'],
   modeHomeTip: ['Území před vysídlením', 'Lands before displacement'], modeTodayTip: ['Kde národy žijí dnes', 'Where nations live today'],
-  random: ['Náhodný objev', 'Random discovery'], layers: ['Mapa', 'Map'], zoomIn: ['Přiblížit', 'Zoom in'], zoomOut: ['Oddálit', 'Zoom out'], whole: ['Celý kontinent', 'Whole continent'],
+  layers: ['Mapa', 'Map'], zoomIn: ['Přiblížit', 'Zoom in'], zoomOut: ['Oddálit', 'Zoom out'], whole: ['Celý kontinent', 'Whole continent'],
   /* objevuj */
-  today: ['Národ dne', 'Nation of the day'], open: ['Otevřít', 'Open'], shuffle: ['Jiný národ', 'Another nation'],
+  today: ['Národ dne', 'Nation of the day'], open: ['Otevřít', 'Open'],
   exploreH: ['Objevuj', 'Explore'], landsH: ['Jedenáct krajin', 'Eleven landscapes'],
   landsP: ['Kulturní oblasti sdružují národy, které žily v podobné krajině. Barva každé z nich vychází ze skutečného barviva nebo materiálu, který se tam používal.', 'Culture areas group nations that lived in similar landscapes. Each color comes from a real pigment or material used there.'],
   whoH: ['Kdo tu žil?', 'Who lived here?'], whoP: ['Vyber město, nebo klepni kamkoli do mapy mimo barevná území.', 'Pick a city, or tap anywhere on the map outside the colored lands.'],
@@ -58,7 +55,7 @@ export const STR = {
   undoPoint: ['Vrátit poslední bod', 'Undo last point'], clearLine: ['Začít znovu', 'Start over'], endMeasure: ['Ukončit měření', 'End measurement'],
   moreLayers: ['Další vrstvy', 'More layers'], labelSize: ['Větší názvy národů', 'Larger nation names'],
   mapH: ['Nastavení mapy', 'Map settings'], colorH: ['Barvy území podle', 'Color lands by'], cRegion: ['Krajiny', 'Landscape'], cFamily: ['Jazyka', 'Language'], cEco: ['Obživy', 'Way of life'],
-  showH: ['Ukázat', 'Show'], lNames: ['Názvy národů', 'Nation names'], lOwn: ['Vlastní jména národů', 'Nations’ own names'], lGeo: ['Hory, řeky a moře', 'Mountains, rivers and seas'], lEvents: ['Události', 'Events'], lBorders: ['Dnešní hranice', 'Modern borders'], lCities: ['Dnešní města a obce', 'Modern cities and towns'], lResUs: ['Rezervace v USA', 'Reservations in the USA'], lResCa: ['Rezervy a území z dohod v Kanadě', 'Reserves and treaty settlement lands in Canada'], lAncient: ['Dávné kultury', 'Ancient cultures'], l3d: ['3D krajina', '3D terrain'], lRelief: ['Reliéf hor a mořského dna', 'Relief of mountains and seafloor'],
+  showH: ['Ukázat', 'Show'], lNames: ['Názvy národů', 'Nation names'], lOwn: ['Vlastní jména národů', 'Nations’ own names'], lGeo: ['Hory, řeky a moře', 'Mountains, rivers and seas'], lEvents: ['Události', 'Events'], lBorders: ['Dnešní hranice', 'Modern borders'], lCities: ['Dnešní města a obce', 'Modern cities and towns'], lResUs: ['Rezervace v USA', 'Reservations in the USA'], lResCa: ['Rezervy a území z dohod v Kanadě', 'Reserves and treaty settlement lands in Canada'], lAncient: ['Dávné kultury', 'Ancient cultures'], l3d: ['3D krajina', '3D terrain'], lRelief: ['Podrobný reliéf zblízka', 'Detailed relief up close'],
   resUs: ['Rezervace nebo kmenové území, USA', 'Reservation or tribal land, USA'], resCa: ['Rezerva prvních národů, Kanada', 'First Nation reserve, Canada'], claimCa: ['Území z moderní dohody, Kanada', 'Modern treaty land, Canada'], layerFail: ['Vrstvu se nepodařilo načíst. Zkontroluj připojení.', 'The layer could not be loaded. Check your connection.'],
   legend: ['Vysvětlivky', 'Legend'], attr: ['Zdroje mapy', 'Map sources'],
   /* příběhy */
@@ -75,7 +72,7 @@ export const STR = {
   wipeQ: ['Smazat deník, oblíbené, výsledky i nastavení? Nejde to vrátit.', 'Delete your journal, favorites, results and settings? This cannot be undone.'], wiped: ['Uložená data jsou smazaná. Aplikace se otevře jako poprvé.', 'Your stored data has been deleted. The app will open as if for the first time.'], wipeFail: ['Data se nepodařilo smazat. Zkus to v nastavení prohlížeče.', 'The data could not be deleted. Try your browser’s settings.'],
   /* deník a otázka dne */
   dayQ: ['Otázka dne', 'Question of the day'], dayAsk: ['Dnes ještě bez odpovědi', 'Not answered yet today'], dayDone: ['Dnes zodpovězeno', 'Answered today'], dayNext: ['Další otázka přijde zítra.', 'The next question comes tomorrow.'],
-  runN: [(n) => `${n}. den v řadě`, (n) => `day ${n} in a row`], randomP: ['S orlem za dalším národem', 'Follow the eagle to another nation'],
+  runN: [(n) => `${n}. den v řadě`, (n) => `day ${n} in a row`],
   cNations: ['národů', 'nations'], cStories: ['výprav', 'journeys'], cPlaces: ['míst', 'places'], landsJ: ['Krajiny', 'Landscapes'],
   /* místa a zvířata */
   placesH: ['Místa k objevení', 'Places to discover'], placesP: ['Bojiště, posvátná místa, parky a muzea spojená s původními národy.', 'Battlefields, sacred places, parks and museums connected with Indigenous nations.'], allPlaces: ['Všechna místa', 'All places'], placesN: [(n) => `${n} ${pl(n, 'místo', 'místa', 'míst')}`, (n) => `${n} ${n === 1 ? 'place' : 'places'}`],
@@ -86,7 +83,7 @@ export const STR = {
   placeWeb: ['Víc o místě', 'More about this place'], nearPlaces: ['Blízko odsud', 'Close by'], secPlaces: ['Místa na mapě', 'Places on the map'], showThere: ['Ukázat na mapě', 'Show on map'],
   animal: ['Zvíře', 'Animal'], animalsH: ['Další zvířata na mapě', 'Other animals on the map'],
   animalNations: ['Národy, které s ním žily', 'Nations that lived with it'], silhouette: ['Silueta', 'Silhouette'], secAnimals: ['Zvířata', 'Animals'], pickTown: ['město', 'town'],
-  visitCamp: ['Podívat se do osady', 'Look around the settlement'], campTip: ['Rekonstrukce osady', 'Reconstructed settlement'], lCamps: ['Rekonstrukce osad', 'Reconstructed settlements'],
+  visitCamp: ['Navštívit osadu', 'Visit the settlement'], campTip: ['Navštívit osadu', 'Visit the settlement'], lCamps: ['Osady', 'Settlements'],
   lFauna: ['Zvířata', 'Animals'], lPlaces: ['Místa k objevení', 'Places to discover'],
   /* kvíz */
   quizH: ['Kvíz', 'Quiz'], quizP: ['Osm otázek pokaždé jinak. Po každé odpovědi se dozvíš něco navíc.', 'Eight questions, different every time. You learn something after each answer.'],

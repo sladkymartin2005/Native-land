@@ -13,7 +13,6 @@ const camber = a => -76 * smooth(.08, .68, a) + 77 * smooth(.70, 1.03, a);
 
 // Délka jednotlivých záběrů v sekundách. Mezi sériemi orel nese roztažená křídla.
 const PASS = [[0.10, .57, .51, .55], [3.33, .54, .59]];
-const SHORT = [[0, .54, .51], [1.90, .58]];
 const HOP = [[0, .56, .53]];
 function stroke(time, series) {
   for (const [start, ...beats] of series) {
@@ -257,37 +256,4 @@ export function guide(size = 84) {
     prev = now; lastK = k;
     draw(k === 1 ? 2 : (now - t0) / 1000, angle, start ? 0 : clamp(delta, -.37, .37) * (1 - smooth(.8, 1, k)));
   }};
-}
-
-// Střed obrazu sleduje let, ale i během plachtění se orel stále pohybuje vpřed.
-export function flight(from, to, box, ms = 2950) {
-  if (calm() || !loaded()) return Promise.resolve();
-  const el = document.createElement('div');
-  el.className = 'flyer passage'; el.setAttribute('aria-hidden', 'true');
-  const w = box[2] - box[0], h = box[3] - box[1], span = clamp(Math.min(w, h) * .58, 158, 390);
-  const draw = eagle(el, span, SHORT);
-  if (!draw) return Promise.resolve();
-  const dx = to[0] - from[0], dy = to[1] - from[1];
-  const a = Math.hypot(dx, dy) < 24 ? -PI / 2 : Math.atan2(dy, dx);
-  const ux = cos(a), uy = sin(a);
-  const far = Math.min(w / Math.max(.001, abs(ux)), h / Math.max(.001, abs(uy))) / 2 + span * .69;
-  const cx = box[0] + w / 2, cy = box[1] + h / 2;
-  document.body.append(el);
-  return new Promise(done => {
-    let t0, raf;
-    const end = () => { cancelAnimationFrame(raf); clearTimeout(timer); el.remove(); done(); };
-    const timer = setTimeout(end, ms + 800);
-    function frame(now) {
-      t0 ??= now;
-      const k = clamp((now - t0) / ms), u = k * 2 - 1;
-      const d = far * (.32 * u + .68 * u ** 3), curve = span * .17;
-      const lateral = curve * sin(u * PI);
-      const yaw = Math.atan2(PI * curve * cos(u * PI), far * (.32 + 2.04 * u * u));
-      const x = cx + ux * d - uy * lateral, y = cy + uy * d + ux * lateral;
-      el.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-50%)`;
-      draw(k * ms / 1000, a + yaw, -.32 * sin((u + .08) * PI), 1 - .27 * u * u, 1.06 - .3 * u * u);
-      if (k < 1) raf = requestAnimationFrame(frame); else end();
-    }
-    raf = requestAnimationFrame(frame);
-  });
 }

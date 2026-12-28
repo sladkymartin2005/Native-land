@@ -1,13 +1,13 @@
 /* Obrazovky v panelu: objevování, národy, profil, oblast, jazyková rodina, místo, porovnání, deník, nastavení. */
 import { S, D, L, t, esc, num, nation, profile, nName, search, matches, anyFilter, byName, people, norm, span, period, periodText, popNow, inside, distTo, dist, favs, seen, toggleFav, markSeen, store, V, YEAR_MAX, landPhoto, headPic, isPhone, emit, today, streak } from 'nl/core';
 import { HOUSES, PIGNAME, ECO, ECOLOR, FLAGS } from 'nl/strings';
-import { houseIcon, icon, eagleMark, PIGMENT } from 'nl/art';
+import { houseIcon, icon, PIGMENT } from 'nl/art';
 import { addView, open, setDetent, detent, rerender, current } from 'nl/panel';
 import * as map from 'nl/map';
 import { placeIcon, beast } from 'nl/ink';
 import { legalLine, legalList } from 'nl/legal';
 import { landPic, bandPic, nationPic, storyPic } from 'nl/scene';
-import { homeland, scalePair, twoLands, routeMark, discovery, loadShapes } from 'nl/shapes';
+import { homeland, nearState, scalePair, twoLands, routeMark, discovery, loadShapes } from 'nl/shapes';
 
 const go = (name, arg) => `data-go="${name}"${arg != null ? ` data-arg="${esc(arg)}"` : ''}`;
 const btn = (cls, attrs, ic, label) => `<button type="button" class="${cls}" ${attrs}>${ic ? icon(ic) : ''}${label ? `<span>${esc(label)}</span>` : ''}</button>`;
@@ -28,32 +28,7 @@ export const card = (n, cls = '') => `<button type="button" class="ncard ${cls}"
 
 /* ---------- národ dne ---------- */
 const living = () => D.nations.filter((n) => n.era === 'living');
-let dayShift = 0;
-export function dayNation() { const l = living(), d = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5); return l[(d * 7 + dayShift * 11) % l.length]; }
-export const nextDay = () => { dayShift++; };
-export function randomNation(region) {
-  const pool = region ? D.nations.filter(n => n.region === region) : living();
-  const others = pool.filter(n => n.id !== S.sel), visited = new Set(seen());
-  const choices = others.length ? others : pool;
-  const fresh = choices.filter(n => !visited.has(n.id));
-  const options = fresh.length ? fresh : choices;
-  return options[Math.floor(Math.random() * options.length)];
-}
-
-addView('destinations', () => {
-  const visited = new Set(seen());
-  const choices = Object.values(D.regions).map(r => {
-    const all = D.nations.filter(n => n.region === r.id);
-    const count = all.filter(n => visited.has(n.id)).length;
-    return `<button type="button" data-act="random" data-arg="${r.id}" style="${pigStyle(r.id)}">
-      ${landPic(r.id)}<span><b>${esc(L(r.name))}</b><small>${esc(t('seenN', count, all.length))}</small>
-      <span class="meter"><i style="width:${100 * count / all.length}%"></i></span></span>${icon('arrow')}</button>`;
-  }).join('');
-  return { title: t('flightTitle'), tab: 'explore', html: `<div class="body top">
-    <h2 class="big">${esc(t('flightTitle'))}</h2><p class="note">${esc(t('flightTip'))}</p>
-    <div class="destinations">${choices}</div></div>` };
-});
-
+export function dayNation() { const l = living(), d = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5); return l[(d * 7) % l.length]; }
 /* tři výpravy: nejdřív ty, které ještě nejsou dokončené, každý den jiné pořadí */
 const dayStories = () => { const r = store.get('read', []), l = D.stories, k = today() % l.length, a = [...l.slice(k), ...l.slice(0, k)]; return [...a.filter((s) => !r.includes(s.id)), ...a.filter((s) => r.includes(s.id))].slice(0, 3); };
 
@@ -65,17 +40,13 @@ addView('explore', () => {
   return {
     title: t('tabExplore'), tab: 'explore', hero: true,
     html: `<header class="xh discover"><div class="vista">${headPic()}<p class="eyebrow">${esc(t('continent'))}</p><h2 class="big">Native Land</h2>${headPic('-front')}</div>
-      <div class="flights">
-        <button type="button" class="xfly" data-act="random">${eagleMark()}<span><b>${esc(t('random'))}</b><small>${esc(t('randomP'))}</small></span>${icon('arrow')}</button>
-        <button type="button" class="where" ${go('destinations')}>${icon('mountain')}${esc(t('flyWhere'))}${icon('next')}</button>
-      </div></header>
+      </header>
       <div class="pad">
         <article class="day" style="${pigStyle(n.region)}">
           <button type="button" class="day-main" ${go('nation', n.id)}>
             ${nationPic(n)}<span class="eyebrow">${esc(t('today'))}</span>
             <span class="day-t"><span><b>${esc(nName(n))}</b><small>${esc(n.own)}</small></span>${icon('arrow')}</span>
           </button>
-          <button type="button" data-act="shuffle" aria-label="${esc(t('shuffle'))}" title="${esc(t('shuffle'))}">${icon('dice')}</button>
         </article>
         <button type="button" class="xask" ${go('daily')}>${icon('quiz')}<span><b>${esc(t('dayQ'))}</b><small>${esc((store.get('daily', null) || {}).d === today() ? t('dayDone') : t('dayAsk'))}${streak() > 1 ? `, ${esc(t('runN', streak()))}` : ''}</small></span>${icon('next')}</button>
       </div>
@@ -164,11 +135,12 @@ export function gallery(id) {
 }
 const landArea = (n) => +(n.main.reduce((s, i) => s + n.terr[i].area, 0)).toPrecision(2);
 /* kolikrát je domovina větší než Česko (78 871 km²), anglicky než ostrov Irsko (84 421 km²) */
-const ratio = (a) => { const r = a / (S.lang === 'en' ? 84421 : 78871); return r > 0.95 && r < 1.05 ? t('sameLand') : r < 1 ? t('partLand', num(r < 0.01 ? +(r * 100).toPrecision(1) : Math.round(r * 100))) : t('vsLand', num(r >= 10 ? Math.round(r) : +r.toFixed(1))); };
+/* rozloha slovy: „zhruba jako stát Utah“; o kolik se liší, říct jen tehdy, když to stojí za řeč */
+const sizeOf = (a, st) => { const r = a / st.area, x = L(st.name); return r > .95 && r < 1.05 ? t('likeState', x) : r >= 1.4 ? t('timesState', num(r >= 10 ? Math.round(r) : +r.toFixed(1)), x) : r >= 1.05 ? t('moreState', x) : r > .7 ? t('lessState', x) : t('partState', num(r < .01 ? +(r * 100).toPrecision(1) : Math.round(r * 100)), x); };
 addView('nation', (id) => {
   const n = nation(id); if (!n) return { title: '', html: `<p class="empty">${esc(t('nothing'))}</p>` };
   S.sel = id; markSeen(id);
-  const p = profile(id) || {}, pop = popNow(n), pig = PIGMENT[n.region], kin = D.nations.filter((x) => x !== n && x.family === n.family && n.family !== 'other'), near = neighbors(n);
+  const p = profile(id) || {}, like = nearState(landArea(n)), pop = popNow(n), pig = PIGMENT[n.region], kin = D.nations.filter((x) => x !== n && x.family === n.family && n.family !== 'other'), near = neighbors(n);
   const st = D.stories.filter((s) => (s.nations || []).includes(id)), ov = (S.overlap || []).filter((x) => x !== id), G = gallery(id), PL = D.places.filter((x) => x.nations.includes(id)), FA = D.fauna.filter((f) => f.nations.includes(id));
   const nav = [['history', 'secHistory', p.history], ['land', 'secLand', p.land], ['food', 'secFood', p.food], ['culture', 'secCulture', p.culture], ['lang', 'secLang', p.language], ['people', 'secPeople', p.people && p.people.length], ['today', 'secToday', p.today], ['gallery', 'secGallery', G], ['places', 'secPlaces', PL.length], ['terr', 'secTerr', 1], ['events', 'secEvents', n.events.length]].filter((x) => x[2]);
   return {
@@ -180,7 +152,7 @@ addView('nation', (id) => {
       <nav class="hs snav" aria-label="${esc(t('sect'))}">${nav.map(([k, l]) => `<button type="button" data-jump="s-${k}">${esc(t(l))}</button>`).join('')}</nav>
       <div class="body"><p class="lead">${esc(L(n.text))}</p>
       <div class="plate"><figure class="p-home">${houseIcon(n.house)}<figcaption><small>${esc(t('dwelling'))}</small><button type="button" data-filter="house" data-v="${n.house}">${esc(L(HOUSES[n.house]))}</button></figcaption></figure>
-        <figure class="p-size">${scalePair(n)}<figcaption><small>${esc(t('area'))}</small><b>≈ ${num(landArea(n))} km²</b><span>${esc(ratio(landArea(n)))}, ${esc(t('areaNote'))}</span></figcaption></figure></div>
+        <figure class="p-size">${scalePair(n, like)}<figcaption><small>${esc(t('area'))}</small><b>≈ ${num(landArea(n))} km²</b><span>${like ? esc(sizeOf(landArea(n), like)) + ', ' : ''}${esc(t('areaNote'))}</span></figcaption></figure></div>
       <dl class="facts">
         <div><dt>${esc(t('ownName'))}</dt><dd>${esc(L(n.endonym) || n.own)}</dd></div>
         ${pop ? `<div><dt>${esc(t('popToday'))}</dt><dd>${pop.approx === false ? '' : '≈ '}${num(pop.value)} <small>(${pop.year})</small></dd></div>` : ''}
@@ -218,7 +190,7 @@ const only = (k, v) => btn('btn line', `data-only="${k}" data-v="${v}"`, 'mounta
 addView('region', (r) => {
   const ns = D.nations.filter((n) => n.region === r).sort(byName), works = ns.filter((n) => (D.gallery[n.id] || []).length), x = (D.topics.regions || {})[r] || {};
   return { title: L(D.regions[r].name), tab: 'explore', hero: true, pig: PIGMENT[r], html: `<header class="hero" data-mini>${landPic(r)}<div class="hero-t"><h2>${esc(L(D.regions[r].name))}</h2><p>${esc(t('nN', ns.length))}</p></div></header>
-    <div class="body"><button type="button" class="region-fly" data-act="random" data-arg="${r}">${eagleMark()}${esc(t('flyRegion'))}${icon('arrow')}</button>${x.text ? L(x.text).map((p, i) => `<p${i ? '' : ' class="lead"'}>${esc(p)}</p>`).join('') : ''}
+    <div class="body">${x.text ? L(x.text).map((p, i) => `<p${i ? '' : ' class="lead"'}>${esc(p)}</p>`).join('') : ''}
     <p class="pigm"><i></i><span><b>${esc(L(PIGNAME[r]))}</b>${x.pigment ? esc(L(x.pigment)) : esc(t('pigment'))}</span></p>${only('region', r)}<figure class="real">${landPhoto(r)}<figcaption>${esc(t('onPhoto'))}: <a href="${esc(D.land.regions[r].s)}" target="_blank" rel="noopener">${esc(L(D.land.regions[r].t))}</a>. ${esc(credit(D.land.regions[r]).who)}, ${credit(D.land.regions[r]).licA}.</figcaption></figure>${works.length ? `<section class="sec bleed"><h3>${esc(t('worksH'))}</h3><div class="hs gal">${works.map((n) => pic(n.id, 0, nName(n))).join('')}</div></section>` : ''}
     <section class="sec"><h3>${esc(t('nationsIn'))}</h3>${list(ns)}</section></div>` };
 });

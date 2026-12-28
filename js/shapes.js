@@ -1,5 +1,5 @@
 /* Malé mapky v panelu: tvar domoviny, srovnání rozlohy, trasa příběhu a mapa objevů. Vše z map aplikace, nic není kreslené od ruky. */
-import { S, D, esc, nName, getJson } from 'nl/core';
+import { D, esc, nName, getJson } from 'nl/core';
 import { PIGMENT } from 'nl/art';
 
 const RAD = Math.PI / 180;
@@ -8,8 +8,14 @@ function laea([lo, la]) {
   const s0 = Math.sin(la * RAD), c0 = Math.cos(la * RAD);
   return ([x, y]) => { const d = (x - lo) * RAD, s = Math.sin(y * RAD), c = Math.cos(y * RAD), k = 6371 * Math.sqrt(2 / Math.max(1e-6, 1 + s0 * s + c0 * c * Math.cos(d))); return [k * c * Math.sin(d), -k * (c0 * s - s0 * c * Math.cos(d))]; };
 }
-const BASE = {}; let wait = null;
-export const loadShapes = () => (wait ||= getJson('data/base/outline.json').then((j) => { for (const [k, rs] of Object.entries(j)) BASE[k] = rs.map((f) => { const o = []; let x = 0, y = 0; for (let i = 0; i < f.length; i += 2) o.push([(x += f[i]) / 100, (y += f[i + 1]) / 100]); return o; }); }).catch(() => { wait = null; }));
+const BASE = {}; let STATES = [], wait = null;
+const undelta = (rs) => rs.map((f) => { const o = []; let x = 0, y = 0; for (let i = 0; i < f.length; i += 2) o.push([(x += f[i]) / 100, (y += f[i + 1]) / 100]); return o; });
+export const loadShapes = () => (wait ||= Promise.all([getJson('data/base/outline.json'), getJson('data/base/states.json')]).then(([o, st]) => {
+  for (const k in o) BASE[k] = undelta(o[k]);
+  STATES = st.map(([id, cs, en, area, rs]) => ({ id, name: [cs, en], area, rings: undelta(rs) }));
+}).catch(() => { wait = null; }));
+/* stát USA, který má k dané rozloze nejblíž (poměrem, ne rozdílem, aby to sedělo u malých i obřích domovin) */
+export const nearState = (area) => STATES.reduce((a, b) => (!a || Math.abs(Math.log(b.area / area)) < Math.abs(Math.log(a.area / area)) ? b : a), null);
 const boxOf = (rs) => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const r of rs) for (const [x, y] of r) { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); } return [a, b, c, d]; };
 /* čára z bodů: body bližší než eps se vynechají, aby seznam 72 národů zůstal lehký */
 function line(r, f, eps, close = true) { let o = '', px = 1e9, py = 1e9; r.forEach((p, i) => { const [x, y] = f(p); if (i && i < r.length - 1 && Math.hypot(x - px, y - py) < eps) return; o += (o ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); px = x; py = y; }); return o + (close ? 'Z' : ''); }
@@ -24,9 +30,9 @@ export function homeland(n, w = 54, h = 44) {
   const v = `<svg class="hl-s" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${q.map((r) => line(r, ([x, y]) => [x * s + ox, y * s + oy], 0.7)).join('')}"/></svg>`;
   memo.set(k, v); return v;
 }
-/* domovina a Česko (anglicky ostrov Irsko) ve stejném měřítku */
-export function scalePair(n, w = 300, h = 150) {
-  const base = BASE[S.lang === 'en' ? 'en' : 'cs']; if (!base) return '';
+/* domovina a stát USA s nejbližší rozlohou, správné tvary ve stejném měřítku */
+export function scalePair(n, st, w = 300, h = 150) {
+  const base = st?.rings; if (!base) return '';
   const a = rings(n), A = a.map((r) => r.map(laea(mid(a)))), B = base.map((r) => r.map(laea(mid(base)))), p = boxOf(A), q = boxOf(B), gap = 0.07, aw = p[2] - p[0], bw = q[2] - q[0], s = Math.min(w * (1 - gap) / (aw + bw), h / Math.max(p[3] - p[1], q[3] - q[1])), x0 = (w - (aw + bw) * s - w * gap) / 2;
   const put = (rs, b, x) => rs.map((r) => line(r, ([u, v]) => [(u - b[0]) * s + x, h - 1 - (b[3] - v) * s], 0.8)).join('');
   return `<svg class="pair" viewBox="0 -1 ${w} ${h + 2}" aria-hidden="true"><path class="a" d="${put(A, p, x0)}"/><path class="b" d="${put(B, q, x0 + aw * s + w * gap)}"/></svg>`;
