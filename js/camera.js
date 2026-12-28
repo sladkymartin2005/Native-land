@@ -30,14 +30,15 @@ function circle(bird, signal) {
   let model, track, frame, timeout, shown = false, ready = false;
   function stop() {
     clearTimeout(timeout); cancelAnimationFrame(frame); track?.cancel(); model?.dispose();
-    track = model = null; shown = false;
+    track = model = null; shown = false; bird.style.transform = '';
   }
   function start() {
-    stop();
     if (signal.aborted) return;
+    clearTimeout(timeout);
+    if (model) return;
     shown = true;
     if (!ready) return;
-    const still = calm(), span = Math.min(104, innerWidth * .28, innerHeight * .28);
+    const still = calm(), span = Math.min(106, innerWidth * .28, innerHeight * .28);
     const rx = Math.min(129, innerWidth * .315), ry = Math.min(72, innerHeight * .195);
     const phase = u => u * Math.PI * 2 - .48 + .105 * Math.sin(2 * Math.PI * u);
     const keys = Array.from({ length: 121 }, (_, i) => {
@@ -71,7 +72,7 @@ function circle(bird, signal) {
     ready = true; if (shown) start();
   }).catch(() => {}); // Nedostupná fotka nesmí zablokovat osadu.
   start();
-  return { start, stop, fade() { clearTimeout(timeout); timeout = setTimeout(stop, 620); } };
+  return { start, fade() { clearTimeout(timeout); timeout = setTimeout(stop, 620); } };
 }
 function veil(root, id, signal) {
   const box = root.querySelector('.look-veil'), svg = box.querySelector('svg'), text = box.querySelector('p'), route = box.querySelector('.orbit');

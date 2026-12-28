@@ -90,7 +90,7 @@ function mesh(small) {
           const v = 95 + j * 465 / chord;
           const d = (v - center) * width, u = (v - 330) / 118;
           const slot = smooth(.73, .98, s) * (1 - smooth(2, 2.6, abs(u)));
-          const slip = slot * (u * (8 - 21 * fold + 9 * abs(bank)) + 2.4 * sin(8 * t + side + 3 * u));
+          const slip = slot * (u * (6 - 20 * fold + 8 * abs(bank)) + 2.9 * sin(8 * t + side + 3 * u));
           const arch = 29 * (1 - .68 * wrist) * (1 - Math.min(1, d * d / 38000));
           const flutter = slot * (9 * sin(2.2 * u + 6.5 * t + side) - 13 * u * tips.rate);
           vertex(side * x, y + d * cos(twist) + slip, heave + z + d * sin(twist) + arch + flutter,
@@ -100,22 +100,22 @@ function mesh(small) {
     }
 
     // Rýdovací pera se rozvírají od kořene, ocas při zatáčení kormidluje.
-    const rudder = .34 * bank + .026 * sin(2.7 * t) + .024 * hand.rate;
+    const rudder = .28 * bank + .026 * sin(2.7 * t) + .024 * hand.rate;
     const fan = .57 * abs(bank) + .14 * arm.up - .07 * arm.rate;
     for (let i = 0; i <= 18; i++) for (let j = 0; j <= 12; j++) {
       const f = i / 18, u = (j - 6) / 6, d = (44 + 104 * f) * u;
-      const x = d * (.76 + fan * f), y = f * 243;
+      const x = d * (.73 + fan * f), y = f * (255 - 16 * u * u + 2.6 * sin(11 * u));
       vertex(x * cos(rudder) - y * sin(rudder), 71 + y * cos(rudder) + x * sin(rudder),
         heave - 17 - 18 * u * u + f * (12 + 23 * arm.rate + 36 * abs(bank)),
-        1056 + d, 377 + f * 312, .46 + .54 * smooth(.15, .55, f));
+        1056 + d, 377 + f * 312, .41 + .55 * smooth(.23, .66, f));
     }
 
     // Klenutý hrudník a lopatky. Krk tlumí zdvih trupu, pohled předbíhá obrat.
     for (let i = 0; i <= 18; i++) for (let j = 0; j <= 14; j++) {
       const f = i / 18, u = (j - 7) / 7;
-      const r = 54 + 36 * sin(PI * f) - 41 * smooth(.62, 1, f);
+      const r = 57 + 34 * sin(PI * f) - 33 * smooth(.62, 1, f);
       vertex(r * u, -140 + 313 * f - 17 * f * u * u,
-        heave + 28 + (1 - u * u) * (39 + 21 * sin(PI * f)) - 42 * f * f - 31 * u * u,
+        heave + 28 + (1 - u * u) * (38 + 22 * sin(PI * f)) - 36 * f * f - (24 + 13 * f) * u * u,
         1056 + u * r * .8 - 24 * f, 174 + f * 263, 1 - .24 * smooth(.68, 1, f));
     }
     const look = orbit ? .5 + .5 * sin(1.7 * t) : smooth(2.13, 2.39, t) - smooth(2.88, 3.13, t);
@@ -126,9 +126,9 @@ function mesh(small) {
       const left = -29 - 57 * smooth(.21, .85, f);
       const right = 59 - 22 * smooth(.18, .38, f) + 32 * smooth(.55, .91, f);
       const source = left + (right - left) * .5 * (1 + u);
-      const x = .81 * source, y = (f - .88) * 216 - 19 * u * u * f;
-      vertex(x * cos(turn) - y * sin(turn), -106 + y * cos(turn) + x * sin(turn),
-        heave * (.23 + .77 * f) + 48 + 32 * sin(PI * f) - 16 * u * u + x * sin(bank) * (1 - f),
+      const x = .82 * source * (1 - .24 * smooth(.77, 1, f)), y = (f - .88) * 204 - 26 * u * u * f;
+      vertex(x * cos(turn) - y * sin(turn), -94 + y * cos(turn) + x * sin(turn),
+        heave * (.23 + .77 * f) + 50 + 34 * sin(PI * f) - 18 * u * u + x * sin(bank) * (1 - f),
         1056 + source, f * (247 - 22 * u * u), .96);
     }
   }
@@ -149,7 +149,7 @@ void main(){
   p.xz = mat2(cos(a),-sin(a),sin(a),cos(a)) * p.xz;
   p.xy = mat2(cos(b),sin(b),-sin(b),cos(b)) * p.xy;
   p.yz = mat2(cos(c),sin(c),-sin(c),cos(c)) * p.yz;
-  gl_Position = vec4(p.x/1152., -p.y/720., -p.z/1800., 1.-p.z/4450.);
+  gl_Position = vec4(p.x/1152., -p.y/936., -p.z/1800., 1.-p.z/4450.);
   uv = photo;
 }`;
 const FRAGMENT = `#version 300 es
@@ -164,6 +164,10 @@ void main(){
   vec4 texel = texture(skin,uv.xy);
   float row = uv.y*2112.;
   if(row < 1800. && abs(row-900.) > 675.){
+    // Dva roztřepené okraje na zdrojové fotografii se při pohybu třpytily.
+    float u = abs(row-900.), v = 689.*(1.-uv.x);
+    if(u > 722. && v > 418. + .49*(u-722.)) discard;
+    if(u > 809. && u < 846. && v > 230. && v < 281.-.96*(u-809.)) discard;
     // Rozšíření jemných hran ručních letek podle průhlednosti zdrojové fotky.
     float s = smoothstep(675.,760.,abs(row-900.));
     vec2 d = vec2(3.2/689.,1.4/2112.)*s;
@@ -245,8 +249,8 @@ export function flight(root, span, small, still) {
   const canvas = document.createElement('canvas'), photos = [...document.querySelectorAll('#eagle-textures img')];
   canvas.className = 'bird';
   canvas.width = Math.min(small ? 288 : 1552, Math.ceil(1.28 * span * Math.min(2, devicePixelRatio)));
-  canvas.height = Math.round(canvas.width * .625);
-  root.style.width = span * 1.28 + 'px'; root.style.height = span * .8 + 'px';
+  canvas.height = Math.round(canvas.width * .8125);
+  root.style.width = span * 1.28 + 'px'; root.style.height = span * 1.04 + 'px';
   let renderer = render(canvas, photos, small), fallback;
   if (renderer) root.replaceChildren(canvas);
   return {

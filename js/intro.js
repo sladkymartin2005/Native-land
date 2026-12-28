@@ -69,7 +69,7 @@ async function go(event) {
 
 function fly() {
   const W = innerWidth, H = innerHeight, up = H > W, short = calm();
-  const across = up ? W : H, span = Math.min(across * (up ? .9 : .83), 1020);
+  const across = up ? W : H, span = Math.min(across * (up ? .83 : .82), 1020);
   const el = $('eagle'), intro = $('intro');
   bird = flight(el, span, false, short);
   const duration = short ? 1950 : 5100, lead = span * .185;
@@ -82,7 +82,7 @@ function fly() {
     if (!active) return;
     t0 ??= now;
     const t = Math.min(1, (now - t0) / duration), time = t * duration / 1000;
-    const phase = t * Math.PI * 2, arc = short ? 0 : across * .082;
+    const phase = t * Math.PI * 2, arc = short ? 0 : across * .061;
     // Krátký průlet kolem kamery a dlouhý klouzavý oblouk. Směr je tečnou
     // k dráze a náklon předchází zakřivení, než orel srovná křídla.
     const d = length * (t + .018 * Math.sin(phase - .8) + .018 * Math.sin(.8)) - lead;
