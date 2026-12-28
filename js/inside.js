@@ -65,9 +65,9 @@ const HOME = {
   pueblo: {
     name: ['Uvnitř domu v pueblu', 'Inside a pueblo house'], note: ['Je to obytná místnost, ne kiva.', 'This is a living room, not a kiva.'],
     spots: [
-      ['sleep', [30, -13], [30, -24], 1.5, ['Nejspíš na podlaze, na kožešinách. Tkané houně se ve dne nosily přes ramena a v noci sloužily jako přikrývky.', 'Probably on the floor, on skins. Woven blankets were worn over the shoulders by day and used as covers at night.']],
+      ['sleep', [13, -19], [24, -24], 1.5, ['Nejspíš na podlaze, na kožešinách. Tkané houně se ve dne nosily přes ramena a v noci sloužily jako přikrývky.', 'Probably on the floor, on skins. Woven blankets were worn over the shoulders by day and used as covers at night.']],
       ['cook', [22, 2], [22, -8], 1, ['V rohovém krbu. Kukuřice se mlela na šikmých kamenech ve schránkách z desek u zdi.', 'In the corner fireplace. Corn was ground on sloping stones set in slab bins by the wall.']],
-      ['smoke', [-20, 32], [-16, 26], .8, ['Dýmníkem a komínem. Ve starších domech odcházel otvorem ve střeše, kterým se po žebříku chodilo dovnitř.', 'Up the hood and chimney. In older houses it left through the roof hatch, where people came in by ladder.']],
+      ['smoke', [-20, 32], [-16, 26], .8, ['Ve starších domech otvorem ve střeše, kterým se po žebříku chodilo dovnitř. Později dýmníkem a komínem nad krbem.', 'In older houses, through the roof hatch, where people came in by ladder. Later, up a hood and chimney above the fireplace.']],
     ],
   },
 };

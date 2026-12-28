@@ -210,6 +210,7 @@ const CREDITS = [
     [['Pohled dovnitř: hliněný dům', 'View inside: earth lodge'], 'National Park Service; Encyclopedia of the Great Plains', ['podklad', 'reference'], 'https://www.nps.gov/knri/learn/historyculture/earthlodge.htm'],
     [['Pohled dovnitř: vigvam', 'View inside: wigwam'], 'University of Minnesota, Ojibwe People’s Dictionary; NativeTech', ['podklad', 'reference'], 'https://ojibwe.lib.umn.edu/collection/carrie-a-lyford-explaining-the-different-types-of-dwellings'],
     [['Pohled dovnitř: prkenný dům', 'View inside: plank house'], 'The Oregon Encyclopedia; Portland State University', ['podklad', 'reference'], 'https://oregonencyclopedia.org/articles/chinookan_plank_houses'],
+    [['Pohled dovnitř: pueblo', 'View inside: pueblo'], 'Smithsonian Institution; National Park Service', ['podklad', 'reference'], 'https://folklife-media.si.edu/docs/festival/program-book-articles/FESTBK1981_08.pdf'],
     [['Porost v údolí Little Bighornu', 'Vegetation of the Little Bighorn Valley'], 'National Park Service', ['podklad', 'reference'], 'https://irma.nps.gov/DataStore/FileSource/Get/2190511?filename=1+libirpt.pdf'],
   ]],
   [['Mapa', 'Map'], [
