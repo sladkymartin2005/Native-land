@@ -16,7 +16,7 @@ function curve(p, n = 14) {
   o.push(p[p.length - 1]); return o;
 }
 const idx = (i) => { const s = cur.steps[i]; return cur.route ? Math.min(path.length - 1, (s.r ?? i) * 14) : 0; };
-export function endStory() { if (!cur) return; cancelAnimationFrame(raf); cur = null; S.story = null; emit('changed'); if (head) { head.remove(); head = null; } bird = null; last = null; map.clearRoute(); map.pin(null); }
+export function endStory() { if (!cur) return; document.body.classList.remove('telling'); cancelAnimationFrame(raf); cur = null; S.story = null; emit('changed'); if (head) { head.remove(); head = null; } bird = null; last = null; map.clearRoute(); map.pin(null); }
 addView('story', (id) => {
   const s = D.stories.find((x) => x.id === id); if (!s) return gone();
   if (!cur || cur.id !== id) { endStory(); cur = s; at = -1; S.story = s.nations || []; path = s.route ? curve(s.route) : []; shown = 0; if (S.mode !== 'home') setMode('home'); }
@@ -44,9 +44,10 @@ export function gotoStep(v) {
   at = Math.max(-1, Math.min(cur.steps.length - 1, +v));
   open('story', cur.id, { replace: true, det: isPhone() ? (at < 0 ? 'half' : 'mini') : 'full' });
   if (at < 0) {
-    cancelAnimationFrame(raf); head?.remove(); head = bird = last = null; shown = 0;
+    document.body.classList.remove('telling'); cancelAnimationFrame(raf); head?.remove(); head = bird = last = null; shown = 0;
     return;
   }
+  document.body.classList.add('telling');
   const st = cur.steps[at]; map.fly(st.p, Math.max(2.3, (st.z || 5) - (isPhone() ? 1.7 : 1.1)), { duration: cur.route ? 2200 : 1700 });
   draw(idx(at));
   emit('storystep', cur, at);

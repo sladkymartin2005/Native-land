@@ -106,7 +106,7 @@ function show(d, scroll) {
 /* nejdřív se panel pohne, mapa se překreslí hned po prvním snímku */
 let late = 0; const afterFrame = (fn) => { const me = ++late; requestAnimationFrame(() => setTimeout(() => { if (me === late) fn(); }, 0)); };
 const mark = (tab) => document.querySelectorAll('#tabs [data-tab]').forEach((b) => b.setAttribute('aria-current', b.dataset.tab === tab ? 'page' : 'false'));
-const solid = () => P().classList.toggle('solid', pos > 90);
+const solid = () => P().classList.toggle('solid', pos > (P().classList.contains('has-hero') ? 90 : 26));
 
 /* ---------- tažení prstem ---------- */
 /* listování po puštění prstu ještě chvíli dojíždí */

@@ -8,7 +8,7 @@
   "caddoan": {"name": "Kaddoské", "color": "#9c6b3a"},
   "utoaztecan": {"name": "Uto-aztécké", "color": "#e0701f"},
   "nadene": {"name": "Na-dené", "color": "#1e8a6e"},
-  "eskaleut": {"name": "Eskymácko-aleutské", "color": "#3aa7c9"},
+  "eskaleut": {"name": "Inuitsko-jupicko-unanganské", "color": "#3aa7c9"},
   "pacific": {"name": "Pacifické pobřeží a Plošina", "color": "#0d6b78"},
   "pueblo": {"name": "Pueblanské a kiowa-tanoské", "color": "#c75b8f"},
   "otomanguean": {"name": "Otomangské", "color": "#6d8f1f"},
@@ -672,7 +672,7 @@
   {"from": null, "to": 1829, "kind": "home", "label": "Newfoundland", "poly": [[51.5,-56.0],[49.7,-53.5],[47.6,-52.7],[46.7,-53.5],[47.6,-59.3],[49.5,-58.5],[51.3,-56.8]]}
  ]},
 
-{"id": "inuit", "name": "Inuité", "en": "Inuit", "endonym": "Inuit („lidé“)", "aka": ["Eskymáci", "Iñupiat", "Inuvialuit"], "region": "arctic", "family": "eskaleut", "lang": "eskymácko-aleutská rodina", "countries": "Kanada (Nunavut, Nunavik, Nunatsiavut, Severozápadní teritoria), USA (Aljaška), Grónsko", "lifeway": "lovci mořských savců a karibu; iglú, kajaky, psí spřežení",
+{"id": "inuit", "name": "Inuité", "en": "Inuit", "endonym": "Inuit („lidé“)", "aka": ["Eskymáci", "Iñupiat", "Inuvialuit"], "region": "arctic", "family": "eskaleut", "lang": "inuitsko-jupicko-unanganská rodina", "countries": "Kanada (Nunavut, Nunavik, Nunatsiavut, Severozápadní teritoria), USA (Aljaška), Grónsko", "lifeway": "lovci mořských savců a karibu; iglú, kajaky, psí spřežení",
  "wikiEn": "Inuit", "wikiCs": "Inuité",
  "flag": {"commons": "Flag of Nunavut.svg", "caption": "Vlajka kanadského teritoria Nunavut (1999) s inuitským inuksukem"},
  "text": "Obyvatelé Arktidy od Aljašky po Grónsko, potomci thulské kultury, která se kolem roku 1000–1200 rozšířila z Aljašky na východ. Nejsou „indiáni“, ale samostatná skupina původních obyvatel. Roku 1999 vzniklo v Kanadě teritorium Nunavut („naše země“).",
@@ -683,7 +683,7 @@
   {"from": 1200, "to": null, "kind": "home", "label": "Inuit Nunangat a severní Aljaška", "labelAt": [67.5,-98.0], "poly": [[71.3,-156.8],[70.2,-141.0],[69.6,-133.0],[70.5,-125.0],[73.5,-120.0],[76.0,-110.0],[76.5,-90.0],[73.5,-78.0],[70.0,-68.0],[66.5,-61.5],[62.5,-64.5],[60.3,-64.5],[56.0,-60.5],[55.0,-59.5],[56.5,-62.5],[58.5,-66.0],[59.0,-70.0],[57.0,-76.0],[56.3,-77.5],[60.0,-80.0],[63.0,-82.0],[63.5,-88.0],[61.0,-94.5],[64.5,-96.0],[66.5,-102.0],[66.5,-110.0],[67.5,-118.0],[68.3,-128.0],[68.6,-141.0],[68.5,-156.0],[66.3,-161.5],[66.8,-164.5],[68.9,-166.2]]}
  ]},
 
-{"id": "aleut", "name": "Aleuti", "en": "Aleut / Unangan", "endonym": "Unangax̂", "region": "arctic", "family": "eskaleut", "lang": "eskymácko-aleutská rodina", "countries": "USA (Aljaška), Rusko (Komandorské ostrovy)", "lifeway": "mořští lovci v kajacích baidarka",
+{"id": "aleut", "name": "Aleuti", "en": "Aleut / Unangan", "endonym": "Unangax̂", "region": "arctic", "family": "eskaleut", "lang": "inuitsko-jupicko-unanganská rodina", "countries": "USA (Aljaška), Rusko (Komandorské ostrovy)", "lifeway": "mořští lovci v kajacích baidarka",
  "wikiEn": "Aleuts", "wikiCs": "Aleuti",
  "flag": null,
  "text": "Mořští lovci z Aleutských ostrovů. Ruští lovci kožešin je po roce 1741 nutili lovit mořské vydry; násilí a nemoci snížily jejich počet o více než 80 %. Za druhé světové války byli Aleuti nuceně evakuováni a internováni.",
@@ -693,7 +693,7 @@
   {"from": null, "to": null, "kind": "home", "label": "Aleutské ostrovy", "poly": [[55.6,-160.5],[54.3,-162.5],[53.0,-168.5],[51.6,-177.0],[51.2,-179.5],[52.3,-179.5],[53.5,-169.5],[54.9,-164.5],[56.0,-161.0]]}
  ]},
 
-{"id": "yupik", "name": "Jupikové", "en": "Yup'ik", "endonym": "Yup'ik / Yupiit („skuteční lidé“)", "region": "arctic", "family": "eskaleut", "lang": "eskymácko-aleutská rodina", "countries": "USA (Aljaška), Rusko (Čukotka)", "lifeway": "rybáři lososů, lovci tuleňů a mrožů",
+{"id": "yupik", "name": "Jupikové", "en": "Yup'ik", "endonym": "Yup'ik / Yupiit („skuteční lidé“)", "region": "arctic", "family": "eskaleut", "lang": "inuitsko-jupicko-unanganská rodina", "countries": "USA (Aljaška), Rusko (Čukotka)", "lifeway": "rybáři lososů, lovci tuleňů a mrožů",
  "wikiEn": "Yupik peoples", "wikiCs": null,
  "flag": null,
  "text": "Příbuzní Inuitů z jihozápadní Aljašky (delta Yukonu a Kuskokwimu) a z ruské Čukotky. Středoaljašská jupičtina je dnes nejrozšířenějším původním jazykem Aljašky.",

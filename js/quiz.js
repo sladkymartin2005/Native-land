@@ -90,7 +90,7 @@ function dayQ(d) {
 export function answerDay(v) {
   const d = today(), old = store.get('daily', null), q = dayQ(d); if (!q || (old && old.d === d)) return;
   const ok = q.k === 'fam' ? v === q.n.family : v === q.n.id, run = old && old.d === d - 1 ? old.run + 1 : 1;
-  store.set('daily', { d, v, ok, run, best: Math.max(run, (old && old.best) || 0) }); rerender(); const a = document.querySelector('#view .qa'); if (a) a.scrollIntoView({ block: 'nearest' });
+  store.set('daily', { d, v, ok, run, best: Math.max(run, (old && old.best) || 0) }); rerender(); const a = document.querySelector('#view .qa'); if (a) a.scrollIntoView({ block: 'nearest' }); map.showNation(q.n);
 }
 addView('daily', () => {
   const d = today(), st = store.get('daily', null), a = st && st.d === d ? st : null, q = dayQ(d), run = streak();

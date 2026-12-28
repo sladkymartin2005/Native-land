@@ -288,7 +288,7 @@ h4 { font-size: 20px; margin: 18px 0 8px; }
 .qk button { position: relative; display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 10px 16px; border-radius: 16px; background: var(--fog2); overflow: hidden; }
 .qk b { display: block; font: 650 21px/1.15 var(--disp); } .qk small { font-size: 14px; color: var(--ink2); line-height: 1.35; display: block; }
 .qk .main { min-height: 84px; color: #fff; background: var(--s900); } .qk .main .i { color: var(--maize); } .qk .main small { color: #c3d3cb; }
-.qz { padding-bottom: 16px; } .body.top.qz { padding-top: 18px !important; } .v-daily .body.top.qz { padding-top: 62px !important; }
+.qz { padding-bottom: 16px; } .body.top.qz { padding-top: 18px !important; }
 .qtop { display: flex; align-items: center; gap: 14px; height: 30px; margin-right: 52px; font-size: 14px; color: var(--ink2); }
 .qd { display: flex; gap: 5px; } .qd i { width: 8px; height: 8px; border-radius: 50%; background: var(--fog3); } .qd .was { background: var(--s600); } .qd .on { background: var(--maize2); }
 .qz h2 { font-size: 26px; margin: 6px 0 12px; }
@@ -1030,11 +1030,17 @@ input::placeholder { text-overflow: ellipsis; } input:placeholder-shown { text-o
 #panel:has(#p-back[hidden]) #p-title { padding-left: 10px; }
 .ppl small { white-space: nowrap; }
 /* první řádek obrazovky sedí vedle šipky zpět, nad nadpisem nezbývá prázdné místo */
-#panel:has(#p-back:not([hidden])):not(.has-hero) .body.top:has(> :first-child:is(.evk, .kick, .big)) { padding-top: 8px; }
-.phone #panel:has(#p-back:not([hidden])):not(.has-hero) .body.top:has(> :first-child:is(.evk, .kick, .big)) { padding-top: 12px; }
-#panel:has(#p-back:not([hidden])):not(.has-hero) .body.top > :first-child:is(.evk, .kick) { display: flex; align-items: center; min-height: 44px; margin: 0 48px 0 44px; }
+#panel:has(#p-back:not([hidden])):not(.has-hero) .body.top:has(> :first-child:is(.evk, .kick, .big, .note)) { padding-top: 8px !important; }
+.phone #panel:has(#p-back:not([hidden])):not(.has-hero) .body.top:has(> :first-child:is(.evk, .kick, .big, .note)) { padding-top: 12px !important; }
+#panel:has(#p-back:not([hidden])):not(.has-hero) .body.top > :first-child:is(.evk, .kick, .note) { display: flex; align-items: center; min-height: 44px; margin: 0 48px 0 44px; }
 #panel:has(#p-back:not([hidden])):not(.has-hero) .body.top > .big:first-child { min-height: 44px; margin: 0; padding: 4px 48px 0 44px; }
 /* prohlížeč bez WebGL: místo mapy vysvětlení, bez ovládání, které by nic nedělalo */
 .nogl #tools, .nogl #modes, .nogl #focus-map, .nogl #attr, .nogl #ruler { display: none !important; }
 .nogl #map { display: grid; place-items: center; } .nogl #map p { max-width: 300px; margin: 0 24px; text-align: center; text-wrap: balance; color: #dfe7dc; }
 body.nogl:not(.phone) #map { padding-left: 36vw; }
+/* při vyprávění patří mapa příběhu: přepínač území a nástroje telefonu nezakrývají trasu */
+.phone.telling #modes, .phone.telling #tools, .phone.telling #focus-map { visibility: hidden; opacity: 0; pointer-events: none; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .qo button { padding-inline: 5px; gap: 4px; } .qo button .i { flex: none; width: 17px; height: 17px; }
+  .step .two { position: sticky; bottom: 0; z-index: 1; margin: 8px -20px 0; padding: 8px 20px calc(12px + var(--sab)); background: var(--fog); } #panel.v-story #view { padding-bottom: 0; }
+}

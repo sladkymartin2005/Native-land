@@ -1,7 +1,7 @@
 {
 "families": {
   "algic": "Algonquian", "iroquoian": "Iroquoian", "siouan": "Siouan", "muskogean": "Muskogean", "caddoan": "Caddoan",
-  "utoaztecan": "Uto-Aztecan", "nadene": "Na-Dene", "eskaleut": "Eskimo-Aleut", "pacific": "Pacific Coast & Plateau",
+  "utoaztecan": "Uto-Aztecan", "nadene": "Na-Dene", "eskaleut": "Inuit-Yupik-Unangan", "pacific": "Pacific Coast & Plateau",
   "pueblo": "Puebloan & Kiowa-Tanoan", "otomanguean": "Oto-Manguean", "mayan": "Mayan", "other": "Isolates & other"
 },
 "regions": {
@@ -391,20 +391,20 @@
  "events": ["John Cabot reaches Newfoundland.", "Capture of Demasduit.", "Shanawdithit dies."],
  "terr": ["Newfoundland"]},
 
-"inuit": {"endonym": "Inuit (“the people”)", "lang": "Eskimo-Aleut family", "countries": "Canada (Nunavut, Nunavik, Nunatsiavut, Northwest Territories), U.S. (Alaska), Greenland", "lifeway": "hunters of sea mammals and caribou; igloos, kayaks, dog sleds",
+"inuit": {"endonym": "Inuit (“the people”)", "lang": "Inuit-Yupik-Unangan family", "countries": "Canada (Nunavut, Nunavik, Nunatsiavut, Northwest Territories), U.S. (Alaska), Greenland", "lifeway": "hunters of sea mammals and caribou; igloos, kayaks, dog sleds",
  "flag": "Flag of the Canadian territory of Nunavut (1999), with an Inuit inuksuk",
  "text": "The people of the Arctic from Alaska to Greenland, descendants of the Thule culture, which spread east from Alaska around 1000–1200. They are not “Indians” but a distinct Indigenous group. In 1999 the territory of Nunavut (“our land”) was created in Canada.",
  "pop": ["Canada (70,540) and U.S. (17,067); about 155,000 including Greenland"],
  "events": ["The Thule ancestors of the Inuit spread east from Alaska.", "Encounter with Martin Frobisher’s expedition.", "Families are forcibly relocated to the High Arctic.", "The territory of Nunavut is created."],
  "terr": ["Thule ancestors of the Inuit (northern Alaska)", "Inuit Nunangat and northern Alaska"]},
 
-"aleut": {"endonym": "Unangax̂", "lang": "Eskimo-Aleut family", "countries": "U.S. (Alaska), Russia (Commander Islands)", "lifeway": "sea hunters in baidarka kayaks",
+"aleut": {"endonym": "Unangax̂", "lang": "Inuit-Yupik-Unangan family", "countries": "U.S. (Alaska), Russia (Commander Islands)", "lifeway": "sea hunters in baidarka kayaks",
  "text": "Sea hunters of the Aleutian Islands. After 1741 Russian fur traders forced them to hunt sea otters; violence and disease cut their numbers by more than 80 percent. During World War II the Aleuts were forcibly evacuated and interned.",
  "pop": ["estimate (12,000–25,000)", "estimate", "U.S. and Russia"],
  "events": ["Bering’s expedition – the start of the Russian fur trade.", "The Aleut revolt in the Fox Islands.", "Japanese occupation of Attu and the forced evacuation of the Aleuts."],
  "terr": ["Aleutian Islands"]},
 
-"yupik": {"endonym": "Yup'ik / Yupiit (“real people”)", "lang": "Eskimo-Aleut family", "countries": "U.S. (Alaska), Russia (Chukotka)", "lifeway": "salmon fishers and hunters of seals and walrus",
+"yupik": {"endonym": "Yup'ik / Yupiit (“real people”)", "lang": "Inuit-Yupik-Unangan family", "countries": "U.S. (Alaska), Russia (Chukotka)", "lifeway": "salmon fishers and hunters of seals and walrus",
  "text": "Relatives of the Inuit in southwestern Alaska (the Yukon–Kuskokwim Delta) and Russian Chukotka. Central Alaskan Yup'ik is the most widely spoken Native language in Alaska today.",
  "pop": ["Alaska and Russia"],
  "events": ["The Russians found the trading post of St. Michael.", "ANCSA creates the Alaska Native regional corporations."],
