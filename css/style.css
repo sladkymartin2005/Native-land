@@ -1046,3 +1046,4 @@ body.nogl:not(.phone) #map { padding-left: 36vw; }
   .qo button { padding-inline: 5px; gap: 4px; } .qo button .i { flex: none; width: 17px; height: 17px; }
   .step .two { position: sticky; bottom: 0; z-index: 1; margin: 8px -20px 0; padding: 8px 20px calc(12px + var(--sab)); background: var(--fog); } #panel.v-story #view { padding-bottom: 0; }
 }
+.hs .tale .scene { flex: 1 0 168px; height: auto; min-height: 0; } .hs .tale .tt { flex: none; }          /* karty vedle sebe jsou stejně vysoké: rozdíl vyplní obrázek, ne prázdná barva */
