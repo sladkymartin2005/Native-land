@@ -479,6 +479,8 @@ def at(name, t, land, only=None):
 for k in LANDS: LANDS[k]['times'] = {t: w for t in ('dawn', 'dusk') if (w := at(k, t, k))}
 for k, belt in (('dene', 'taiga'), ('yupik', 'taiga'), ('gwichin', 'snowwood')):
     land = order[k]['land']; order[k]['times'] = {t: {'horizon': {**LANDS[land]['times'][t]['horizon'], **w['horizon']}} for t in ('dawn', 'dusk') if (w := at(belt, t, land)) and t in LANDS[land]['times']}
+# Timukuové žili na Floridě, kde hory nejsou: obzor mají stejný jako Seminolové, plochý les
+order['timucua'].update(rise=1, horizon=LANDS['swamp']['horizon'], times={t: {'horizon': LANDS['swamp']['times'][t]['horizon']} for t in ('dawn', 'dusk')})
 # skalní výklenek je otevřený k jihozápadu (jako Cliff Palace): při západu slunce ho svítí naplno, ráno na něj světlo dopadá od jihovýchodu z boku; obloha i hory se otočí spolu se sluncem
 FACE = {'anasazi': {'dawn': 105, 'dusk': 218}}                             # kde je slunce, ve stupních od směru pohledu doprava
 for k, w in FACE.items():

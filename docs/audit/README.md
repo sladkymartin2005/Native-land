@@ -14,3 +14,5 @@ Co se nepodařilo potvrdit u zdroje, je označené **neověřeno**. Text není p
 | 6. Funkce a přehlednost | [06-funkce.md](06-funkce.md) |
 | 7. Dobrodružství v detailech | [07-dobrodruzstvi.md](07-dobrodruzstvi.md) |
 | 8. Vzhled | [08-vzhled.md](08-vzhled.md) |
+| 9. Mapa a osady | [09-mapa-osady.md](09-mapa-osady.md) |
+| 10. Rychlost a plynulost | [10-rychlost.md](10-rychlost.md) |

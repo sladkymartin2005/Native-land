@@ -253,7 +253,7 @@ on('route', (c) => { const h = c && c.name === 'nation' ? c.arg : c && ['story',
 on('closed', () => { own = '#'; history.replaceState(null, '', location.pathname + location.search); });
 let visiting = false;
 /* příprava osady předem: v profilu se načte program, při doteku nebo najetí myší i první podklady */
-const ready = (id, n) => { if (visiting || !('WebGL2RenderingContext' in window)) return; if (id) ahead(id, n); import('./camera.js?v=' + V).then((m) => m.warm()).catch(() => {}); };
+const ready = (id, n) => { if (visiting || !('WebGL2RenderingContext' in window)) return; if (id) ahead(id, 5); import('./camera.js?v=' + V).then((m) => m.warm()).then(() => id && ahead(id, n)).catch(() => {}); };
 on('route', (c) => { if (c?.name === 'nation' && D.camps?.[c.arg]) setTimeout(ready, 900); }); on('nearcamps', () => ready());
 for (const g of ['pointerdown', 'pointerover']) document.addEventListener(g, (e) => { const a = e.target.closest?.('a[href^="#camera/"]'); if (a) ready(campOf(a.hash), 9); }, { passive: true });
 const campOf = (h) => { const id = (/^#camera\/([a-z]+)(\/inside)?$/.exec(h) || [])[1]; return !D.byId.size || nation(id) ? id : undefined; };
@@ -268,10 +268,10 @@ async function visitCamp(id, previous, indoors) {
   if (visiting) return;
   visiting = true;
   const atlas = $('atlas'), prior = document.activeElement;
-  const back = arrive(id); ahead(id);
+  const back = arrive(id), view = import('./camera.js?v=' + V); ahead(id, 5); view.then((m) => m.warm()).catch(() => {}).then(() => ahead(id));          // napřed okno a program, velké obrázky až za nimi
   atlas.inert = true;
   try {
-    const { visit } = await import('./camera.js?v=' + V);
+    const { visit } = await view;
     jot('c', id); await visit(id, indoors);
   } catch { toast(t('loadFail'), 4000); }
   finally {

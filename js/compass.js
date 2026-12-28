@@ -28,16 +28,16 @@ export function startCompass(map, north) {
 
 /* Měřítko a souřadnice: dvoubarevné pravítko jako na papírové mapě, pod ním poloha středu mapy nebo ukazatele myši. */
 export function scaleBar() {
-  const el = document.createElement('div'); el.className = 'scale maplibregl-ctrl'; el.setAttribute('aria-hidden', 'true'); let map, pos = null;
+  const el = document.createElement('div'); el.className = 'scale maplibregl-ctrl'; el.setAttribute('aria-hidden', 'true'); let map, pos = null, size = [0, 0]; const fit = () => { const m = map.getContainer(); size = [m.clientWidth, m.clientHeight]; };          // rozměr se měří jen při změně okna, ne při každém pohybu
   el.innerHTML = '<p></p><div><span></span><i></i><i></i><i></i><i></i><span></span></div>';
   const P = el.firstChild, D = el.lastChild, [from, to] = D.querySelectorAll('span');
   const deg = (v, s) => { let m = Math.round(Math.abs(v) * 60); const d = Math.floor(m / 60); m -= d * 60; return `${d}° ${String(m).padStart(2, '0')}′ ${s}`; };
   const draw = () => {
     const c = pos || map.getCenter(), cs = S.lang === 'cs', lon = ((c.lng + 540) % 360 + 360) % 360 - 180;
     P.textContent = deg(c.lat, c.lat < 0 ? (cs ? 'j. š.' : 'S') : cs ? 's. š.' : 'N') + '\u2002' + deg(lon, lon < 0 ? (cs ? 'z. d.' : 'W') : cs ? 'v. d.' : 'E');
-    const m = map.getContainer(), x = m.clientWidth / 2, y = m.clientHeight / 2, km = map.unproject([x - 60, y]).distanceTo(map.unproject([x + 60, y])) / 1000 / 120, unit = cs ? 1 : 1.609344, most = 128 * km / unit;
+    const x = size[0] / 2, y = size[1] / 2, km = map.unproject([x - 60, y]).distanceTo(map.unproject([x + 60, y])) / 1000 / 120, unit = cs ? 1 : 1.609344, most = 128 * km / unit;
     const ten = 10 ** Math.floor(Math.log10(most)), n = [8, 4, 2, 1].find((k) => k * ten <= most) * ten; if (!isFinite(n)) return;
     D.style.setProperty('--w', (n * unit / km / 4).toFixed(2) + 'px'); from.textContent = '0'; to.textContent = `${n.toLocaleString(S.lang)} ${cs ? 'km' : 'mi'}`;
   };
-  return { onAdd(m) { map = m; map.on('move', draw); on('lang', draw); if (matchMedia('(hover: hover)').matches) { map.on('mousemove', (e) => { pos = e.lngLat; draw(); }); map.on('mouseout', () => { pos = null; draw(); }); } draw(); return el; }, onRemove() { el.remove(); } };
+  return { onAdd(m) { map = m; fit(); map.on('resize', () => { fit(); draw(); }); map.on('move', draw); on('lang', draw); if (matchMedia('(hover: hover)').matches) { map.on('mousemove', (e) => { pos = e.lngLat; draw(); }); map.on('mouseout', () => { pos = null; draw(); }); } draw(); return el; }, onRemove() { el.remove(); } };
 }

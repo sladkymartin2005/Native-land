@@ -20,19 +20,19 @@ const able = (async () => {
 })();
 
 export const path = (n, light) => (light && P['m/' + n] ? file('m/' + n) : file(n)), ok = (r) => { if (!r.ok) throw Error(r.url); return r; };
-const soon = new Map();                    // co se začalo stahovat předem
+const soon = new Map(), took = new Set();  // co se začalo stahovat předem a co už si scéna vzala (podruhé se nestahuje)
 /* stáhne předem, co osada potřebuje nejdřív; count = jen prvních pár souborů (dotyk, který může být jen posouvání stránky) */
 export async function ahead(id, count = 99) {
   await prints(); const light = phone();
-  for (const n of (F[id] ?? []).slice(0, count)) { const u = path(n, light); if (soon.has(u)) continue; const p = fetch(u, { priority: /^(pan|sky)|\.(bin|json)$/.test(n) ? 'high' : 'auto' }).then(ok).then((r) => r.blob()); soon.set(u, p); p.catch(() => soon.delete(u)); setTimeout(() => soon.delete(u), 90000); }
+  for (const n of (F[id] ?? []).slice(0, count)) { const u = path(n, light); if (soon.has(u) || took.has(u)) continue; const p = fetch(u, { priority: /^(pan|sky)|\.(bin|json)$/.test(n) ? 'high' : 'auto' }).then(ok).then((r) => r.blob()); soon.set(u, p); p.catch(() => soon.delete(u)); setTimeout(() => soon.delete(u), 90000); }
 }
 export function fetcher(signal, light, stale = () => false, plain = false) {
-  const get = (u) => { const s = soon.get(u); if (s) { soon.delete(u); return s.catch(() => fetch(u, { signal }).then(ok).then((r) => r.blob())); } return fetch(u, { signal }).then(ok).then((r) => r.blob()); };
+  const get = (u) => { took.add(u); setTimeout(() => took.delete(u), 30000); const s = soon.get(u); if (s) { soon.delete(u); return s.catch(() => fetch(u, { signal }).then(ok).then((r) => r.blob())); } return fetch(u, { signal }).then(ok).then((r) => r.blob()); };
   /* najednou čeká v paměti nejvýš šest rozbalených obrázků, další se rozbalí, až grafika převezme předchozí; obloha a zvířata mají přednost */
   let room = 6; const line = [], enter = () => (room > 0 ? (room--, Promise.resolve()) : new Promise((r) => line.push(r))), next = () => { const n = line.shift(); if (n) n(); else room++; };
   async function image(n, t) {
     const u = path(n, light), b = await get(u), now = /^(pan|sky|t)-|^milkyway/.test(n);
-    if (!plain && await able && !(apple && clear.test(n))) {
+    if (!plain && light && await able && !(apple && clear.test(n))) {          // jen telefon: velké obrázky pro počítač se takhle připravují déle
       if (!now) await enter(); const leave = now ? () => {} : next; if (stale()) { leave(); throw Error('stale'); }
       try { const i = await createImageBitmap(b, how); t.image = i; t.flipY = false; t.onUpdate = () => { t.onUpdate = null; i.close(); leave(); }; t.needsUpdate = true; return t; } catch (e) { leave(); }
     }

@@ -6,7 +6,7 @@
    python3 build_sounds.py <složka se staženými nahrávkami a meta.json> [jméno …]      potřebuje numpy, scipy a ffmpeg
    Která nahrávka je která, kdo ji pořídil a pod jakou licencí, je v data/sounds.json (credits) a v aplikaci v „O datech a zdrojích“."""
 import sys, os, json, subprocess, numpy as np
-from scipy import signal
+from scipy import signal, ndimage
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); OUT = os.path.join(ROOT, 'media/sounds'); SR = 44100; PAD = .12
 def read(path, ch=2):
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-f', 'f32le', '-ac', str(ch), '-ar', str(SR), '-'], capture_output=True, check=True).stdout; return np.frombuffer(raw, np.float32).reshape(-1, ch).astype(np.float64)
@@ -19,6 +19,9 @@ def quiet(x, k):
     fast, slow = env(x, 12), env(x, 900); g = np.minimum(1, k * slow / fast); n = int(SR * .03); g = signal.fftconvolve(np.pad(g, n, mode='edge'), np.hanning(n) / np.hanning(n).sum(), 'same')[n:-n]; return x * g[:, None]
 def level(x, db): return x * 10 ** (db / 20) / np.sqrt((x ** 2).mean())
 def limit(x, peak=.7): a = np.abs(x).max(); return x if a < peak else np.tanh(x / peak * 1.0) * peak
+def cap(x, peak):
+    """strop špiček s předstihem: praskání ohně a kapky zůstanou slyšet, ale žádné neudeří jako rána"""
+    a = np.abs(x).max(1); n = int(SR * .006); a = ndimage.maximum_filter1d(a, 2 * n + 1); g = np.minimum(1, peak / np.maximum(a, 1e-9)) ** .9; k = np.hanning(2 * n + 1); g = signal.fftconvolve(np.pad(g, n, mode='edge'), k / k.sum(), 'same')[n:-n]; return x * g[:, None]
 def save(x, name, rate):
     os.makedirs(OUT, exist_ok=True); p = subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ac', str(x.shape[1]), '-ar', str(SR), '-i', '-', '-map_metadata', '-1', '-c:a', 'libmp3lame', '-b:a', rate, os.path.join(OUT, name + '.mp3')], input=x.astype(np.float32).tobytes(), check=True); return os.path.getsize(os.path.join(OUT, name + '.mp3'))
 def calmest(x, d):
@@ -87,7 +90,7 @@ def main():
         if f not in have: print('chybí', n); beds.pop(n, None); continue
         used.add(f); done.add(n)
         if only and n not in only: continue
-        x = quiet(band(read(have[f]), lo, hi), k); a = calmest(x[: SR * 420], d + c) if a is None else a; y = limit(level(loop(x, a, d, c), db), .45); b = save(y, n, '80k'); total += b; beds[n] = {'a': PAD, 'd': d}; print(n, f'od {a:.1f} s, {d} s, {b // 1000} kB, špička {np.abs(y).max():.2f}')
+        x = quiet(band(read(have[f]), lo, hi), k); a = calmest(x[: SR * 420], d + c) if a is None else a; y = limit(cap(level(loop(x, a, d, c), db), 10 ** ((db + 17) / 20)), .45); b = save(y, n, '80k'); total += b; beds[n] = {'a': PAD, 'd': d}; print(n, f'od {a:.1f} s, {d} s, {b // 1000} kB, špička {np.abs(y).max():.2f}')
     for n, (f, a, b, lo, hi, db) in VOICES.items():
         if f not in have: print('chybí', n); continue
         used.add(f); done.add(n)

@@ -54,7 +54,7 @@ Příběhy a místa s článkem na Wikipedii (47 textů): průměrná shoda šes
 | Cookies a úložiště (Česko) | Uložení nutné pro funkci souhlas nevyžaduje, § 89 odst. 3 zákona 127/2005 Sb. Úřad výslovně mluví o cookies, `localStorage` jmenovitě nezmiňuje | [ÚOOÚ](https://uoou.gov.cz/verejnost/qa-otazky-a-odpovedi/cookies) |
 | CCPA (Kalifornie) | Netýká se: platí pro výdělečné firmy nad hranicí obratu 26 625 000 USD (od 1. 1. 2027 28 488 750 USD), se 100 000 spotřebitelů nebo s polovinou příjmů z prodeje dat | [CPPA](https://cppa.ca.gov/regulations/cpi_adjustment.html), [generální prokurátor](https://oag.ca.gov/privacy/ccpa) |
 | COPPA (děti do 13 let, USA) | Žádné účty, formuláře, sledování ani reklama, takže se od dětí nic nesbírá. Zpřísněná pravidla platí od 22. 4. 2026 | [Federal Register](https://www.federalregister.gov/documents/2025/04/22/2025-05904/childrens-online-privacy-protection-rule) |
-| Akt o umělé inteligenci (EU), čl. 50 | Od 2. 8. 2026 platí povinnosti průhlednosti. Zdroje se neshodují v odkladech a výjimce pro redakčně kontrolovaný text. **Neověřeno**, otázka pro právníka | [přehled](https://www.goodwinlaw.com/en/insights/publications/2026/08/alerts-technology-dpc-eu-ai-act-transparency-obligations-now-in-force) |
+| Akt o umělé inteligenci (EU), čl. 50 | Od 2. 8. 2026 platí povinnosti průhlednosti. Zdroje se neshodují v odkladech a výjimce pro redakčně kontrolovaný text. **Neověřeno**, otázka pro právníka. Pro jistotu je pomoc umělé inteligence od verze 73 otevřeně uvedená v Podmínkách a na stránce licencí | [přehled](https://www.goodwinlaw.com/en/insights/publications/2026/08/alerts-technology-dpc-eu-ai-act-transparency-obligations-now-in-force) |
 
 ## 6. Přístupnost (WCAG 2.2 AA)
 

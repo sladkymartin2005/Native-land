@@ -396,6 +396,7 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
   const M = new T.Matrix4(), qt = new T.Quaternion(), UP = V(0, 1, 0);
   await step(0.82);
   /* ---------- stromy a keře: skenované rostliny předem vykreslené sledováním paprsků ----------
+     Opar před vzdáleným stromem má barvu oblohy stranou od slunce a proti slunci slábne: strom je tam sám tmavý a silný opar by z něj udělal světlou skvrnu.
      Vlevo barva v okolním světle, vpravo kolik světla dostane každý list, když slunce svítí zezadu, zprava a zleva. */
   const E = d.sky, skyAmb = V(...E.amb).add(V(...(E.air ?? [0, 0, 0]))).multiplyScalar(1.25).add(V(...E.light).multiplyScalar(max(.1, L.y) * .045)), sunFace = atan2(L.x, -L.z);
   const cardGeo = (() => { const P = [], U = [], I = [], n = 8; for (let j = 0; j <= n; j++) for (let i = 0; i <= 1; i++) { P.push(i - .5, j / n, 0); U.push(i, j / n); if (j < n && i < 1) { const e = j * 2; I.push(e, e + 1, e + 2, e + 1, e + 3, e + 2); } } return geo({ position: [P, 3], normal: [P.map((_, i) => i % 3 === 2 ? 1 : 0), 3], uv: [U, 2] }, I); })();
@@ -410,7 +411,7 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
         void main(){q=uv;dy=dye;ph=look.y;tn=look.zw;vec4 w=instanceMatrix*vec4(position,1.);float s=length(instanceMatrix[1].xyz)/tall,g=gust(w.xz),t=uv.y*uv.y;
           gu=g;w.xz+=vec2(.9,.35)*bend*s*t*(g*.62+.3*g*sin(clock*1.35+ph)+.12*g*sin(clock*2.9+ph*2.+uv.y*3.));p=w.xyz;
           vec3 o=instanceMatrix[3].xyz;vec2 e=normalize(o.xz),r=vec2(-e.y,e.x);float a=atan(dot(sunD.xz,r),-dot(sunD.xz,e))*look.x/2.0943951;
-          w3=vec3(max(0.,1.-abs(a)),clamp(a>0.?1.-abs(a-1.):-a-1.,0.,1.),clamp(a<0.?1.-abs(a+1.):a-1.,0.,1.));float far=length(o-cameraPosition);hz=vec4(0.);if(far>60.){vec3 h=normalize(o-cameraPosition);h.y=.03;hz=vec4(hazeAt(h),smoothstep(60.,420.,far)*.42);}gl_Position=projectionMatrix*viewMatrix*w;}`,
+          w3=vec3(max(0.,1.-abs(a)),clamp(a>0.?1.-abs(a-1.):-a-1.,0.,1.),clamp(a<0.?1.-abs(a+1.):a-1.,0.,1.));float far=length(o-cameraPosition);hz=vec4(0.);if(far>60.){vec3 h=normalize(o-cameraPosition);h.y=.03;vec3 c=hazeAt(h),k=.5*(hazeAt(normalize(vec3(sunD.z,.03,-sunD.x)))+hazeAt(normalize(vec3(-sunD.z,.03,sunD.x))));c*=min(1.,1.25*dot(k,vec3(.3,.6,.1))/max(dot(c,vec3(.3,.6,.1)),.0001));hz=vec4(c,smoothstep(60.,420.,far)*.36*(1.-.72*smoothstep(.1,.85,dot(e,normalize(sunD.xz)))));}gl_Position=projectionMatrix*viewMatrix*w;}`,
       fragmentShader: `varying vec4 dy;varying vec2 q;varying vec3 w3,p;varying float ph,gu;varying vec2 tn;varying vec4 hz;uniform sampler2D map;uniform vec3 sunC,amb,tint,fireAt[2],fireC;uniform float clock,bend;${CLOUD}
         void main(){vec2 u=q;float fl=min(1.,bend*3.),k=.0016*fl*(.35+1.1*gu)*smoothstep(.12,.4,q.y),br=.0052*fl*gu*smoothstep(.10,.55,q.y)*smoothstep(.0,.32,abs(q.x-.5));
           u+=br*vec2(sin(clock*1.9+q.y*13.+ph)+.6*sin(clock*3.1+q.x*17.+ph*3.),.8*cos(clock*1.6+q.x*15.+ph*2.));u+=k*vec2(sin(clock*3.7+q.y*47.+ph*9.+3.*sin(q.x*19.)),cos(clock*4.3+q.x*53.+ph*5.));
@@ -618,7 +619,7 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
     const P = [], K = [], I = [], net = (a, b, at) => { for (let i = 0; i <= a; i++) for (let j = 0; j <= b; j++) { const [x, z, q] = at(i / a, j / b); P.push(x, 0, z); K.push(max(0, -height(x, z)), q); if (i < a && j < b) { const e = i * (b + 1) + j; I.push(e, e + 1, e + b + 1, e + 1, e + b + 2, e + b + 1); } } };
     if (river) net(300, 14, (u, v) => { const s = u * 2 - 1, x = s * mix(60, RIM + 6, s * s); return [x, mid(x) + (v * 2 - 1) * (3.2 + 4.3 * rw) * sqrt(1 + slope(x) ** 2), mid(x)]; });
     else net(220, 130, (u, v) => { const s = u * 2 - 1, a = s * mix(70, 760, s * s), o = edge(a) - 2.2 + (W.far ? W.far + 30 : 780) * v ** 2.6; const x = a * wc + o * ws, z = a * ws - o * wc; return [x, z, -bank(x, z)]; });
-    const m = keep(new T.ShaderMaterial({ side: T.DoubleSide, transparent: true, premultipliedAlpha: true, depthWrite: false, uniforms: { ...waterU, rough: { value: W.rough ?? (sea ? 1 : .35) }, body: { value: V(...(W.body ?? [.055, .062, .036])) } }, defines: river ? {} : { OPEN: 1 },
+    const m = keep(new T.ShaderMaterial({ side: T.DoubleSide, transparent: true, premultipliedAlpha: true, depthWrite: false, uniforms: { ...waterU, rough: { value: W.rough ?? (sea ? 1 : .35) }, body: { value: V(...(W.body ?? [.055, .062, .036])) } }, defines: { WIDE: `vec2(${(.55 / SPAN).toFixed(5)},${(.55 / 68).toFixed(5)})`, ...(river ? {} : { OPEN: 1 }) },
       vertexShader: 'attribute vec2 deep;uniform float clock,rough;varying vec3 p;varying vec2 k;void main(){p=position;k=deep;\n#ifdef OPEN\np.y+=rough*.09*(sin(p.x*.31+clock*.9)+sin(p.z*.27-clock*.8+p.x*.11)+.6*sin(p.x*.7+p.z*.6+clock*1.5))*smoothstep(0.,9.,k.y);\n#endif\ngl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}',
       fragmentShader: `#include <packing>
       varying vec3 p;varying vec2 k;uniform sampler2D mirror,flow,waves,shade;uniform mat4 shadeM;uniform vec2 size;uniform vec3 L,light,body;uniform float clock,rough;${NOISE}${SKY}${CLOUD}
@@ -643,7 +644,8 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
         vec2 s=gl_FragCoord.xy/size;vec2 o=n2*vec2(.42,.6)*mix(1.,.45,smoothstep(4.,40.,dist));o.y=-abs(o.y);
         vec3 re=vec3(0.);float jit=h21(gl_FragCoord.xy);for(int i=0;i<6;i++){float t=(float(i)+jit)/6.;re+=min(texture2D(mirror,clamp(vec2(s.x,1.-s.y)+o*(.45+.9*t)+vec2(0.,-.022*t),.002,.998)).rgb,vec3(6.));}re/=6.;
         float F=.02+.98*pow(1.-clamp(dot(-e,n),0.,1.),5.);F=min(F*1.05,1.);
-        vec4 sc=shadeM*vec4(p,1.);float lit=step(sc.z-.002,unpackRGBAToDepth(texture2D(shade,sc.xy)))*cloudLit(p.xz);
+        vec4 sc=shadeM*vec4(p,1.);float lit=0.;for(int i=0;i<9;i++){float q=sqrt((float(i)+.5)/9.),v=float(i)*2.3999632+jit*6.2831853;lit+=step(sc.z-.002,unpackRGBAToDepth(texture2D(shade,sc.xy+n2*.012+q*vec2(cos(v),sin(v))*WIDE)));}lit*=cloudLit(p.xz)/9.;          // víc měkkých vzorků: jeden tvrdý dělal na odlesku nízkého slunce kostičky
+        
         vec3 h=normalize(L-e);float g=pow(max(dot(n,h),0.),420.)*26.;vec3 glint=light*g*F*lit;glint*=${(+GLINT * 5).toFixed(3)}/(${(+GLINT * 5).toFixed(3)}+max(glint.r,max(glint.g,glint.b)));
         float a=1.-exp(-k.x*2.1/max(.25,-e.y+.18)*.45);
         vec3 deep_=${night ? 'dot(body,vec3(.333))*vec3(.09,.14,.22)' : 'body*(.55+light*.10*lit)'};

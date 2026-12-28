@@ -1,8 +1,6 @@
 /* Okno osady: pohled do krajiny, ovládání a uložení snímku. Scénu kreslí js/camp.js, zvuky přírody přehrává js/sound.js. */
 import { L, t, calm, V, esc, tidy } from 'nl/core';
-import { createCamp, compose, TIMES } from 'nl/camp';
 import { file, fetcher, prints, phone } from 'nl/stock';
-import { NAME } from 'nl/fauna';
 import { eagle } from 'nl/eagle';
 import { inside, nameOf } from 'nl/inside';
 import { nature } from 'nl/sound';
@@ -18,7 +16,7 @@ const DAY = {
   dusk: [['Západ', 'Sunset'], '<path d="M3 18h18M7.5 18a4.5 4.5 0 0 1 9 0M12 3v6m-3-3 3 3 3-3M4.5 11.5l1.6 1.3M19.5 11.5l-1.6 1.3"/>', ['Západ slunce', 'Sunset']],
   night: [['Noc', 'Night'], '<path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/>', ['Noc', 'Night']],
 };
-let time = 'day';
+const TIMES = Object.keys(DAY); let time = 'day';
 
 /* načítání: snímek osady leží pod mlhou v barvách její krajiny, přes ni se kreslí skutečné vrstevnice okolí (data/lines, scripts/build_lines.py) a krouží orel.
    Kolik čar je hotových, odpovídá skutečnému průběhu: stažené soubory, potom stavba scény. */
@@ -45,7 +43,10 @@ const NEAR = 3, ZOOM = ['<path d="M12 5v14M5 12h14"/>', '<path d="M5 12h14"/>'].
 
 let book = null;
 const scenes = () => (book ??= fetch('data/scenes.json?v=' + V).then((r) => { if (!r.ok) throw Error('scenes'); return r.json(); }).catch((e) => { book = null; throw e; }));
-export const warm = () => scenes();                    // v profilu národa se předem načte program a popis scén
+/* Program scény (three.js a osady) je velký, proto se načítá zvlášť: okno s mlhou a orlem se tak ukáže hned po klepnutí. */
+let createCamp, compose, NAME, engine = null;
+const program = () => (engine ??= Promise.all([import('nl/camp'), import('nl/fauna')]).then(([a, b]) => { ({ createCamp, compose } = a); NAME = b.NAME; }).catch((e) => { engine = null; throw e; }));
+export const warm = () => Promise.all([program(), scenes()]);                    // v profilu národa se předem načte program a popis scén
 
 export async function visit(id, indoors) {
   const root = document.createElement('dialog');
@@ -152,7 +153,7 @@ export async function visit(id, indoors) {
     if (!document.hidden && camp && !room) { prev = performance.now(); frame = requestAnimationFrame(tick); }
   });
   async function load() {
-    [all] = await Promise.all([scenes(), prints()]); if (closed) return; if (!all.camps[id]) return close(); home = all.camps[id].inside;
+    [all] = await Promise.all([scenes(), prints(), program()]); if (closed) return; if (!all.camps[id]) return close(); home = all.camps[id].inside;
     scene = compose(all, id, time); yaw = az = scene.yaw ?? 0; if (indoors && home) return enter(); await build();
   }
   async function build() {

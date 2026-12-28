@@ -35,8 +35,9 @@ const ART = {
   people: () => FACES.map((f) => `<img src="data/gallery/${f}.webp?v=${V}" alt="" loading="lazy">`).join(''),
   house: () => HOMES.map(houseIcon).join(''),
 };
-addView('quiz', () => { const best = store.get('best', null); return { title: t('quizH'), tab: 'quiz', hero: true, html: `<header class="xh qh"><h2 class="big">${esc(t('quizH'))}</h2><p>${esc(t('quizP'))}</p>${best != null ? `<p class="qbest">${esc(t('best', best))}</p>` : ''}</header>
-  <div class="body"><div class="qk">${META.map(([k, , a, b]) => `<button type="button" data-quiz="${k}" class="q-${k}"><span class="qart">${ART[k]()}</span><span class="qt"><b>${esc(t(a))}</b><small>${esc(t(b))}</small></span>${icon('play')}</button>`).join('')}</div></div>` }; });
+const front = () => { const best = store.get('best', null); return { title: t('quizH'), tab: 'quiz', hero: true, html: `<header class="xh qh"><h2 class="big">${esc(t('quizH'))}</h2><p>${esc(t('quizP'))}</p>${best != null ? `<p class="qbest">${esc(t('best', best))}</p>` : ''}</header>
+  <div class="body"><div class="qk">${META.map(([k, , a, b]) => `<button type="button" data-quiz="${k}" class="q-${k}"><span class="qart">${ART[k]()}</span><span class="qt"><b>${esc(t(a))}</b><small>${esc(t(b))}</small></span>${icon('play')}</button>`).join('')}</div></div>` }; };
+addView('quiz', front);
 export function startQuiz(kind) {
   const used = new Set(), qs = [];
   for (const k of KINDS[kind]) { let q = null; for (let i = 0; i < 40; i++) { q = MAKE[k](); if (q && !used.has(q.n.id + (q.p ? q.p[0] : ''))) break; } if (!q) q = MAKE.home(); if (q) { used.add(q.n.id + (q.p ? q.p[0] : '')); qs.push(q); } }
@@ -66,7 +67,7 @@ export function nextQ() { if (!G) return; if (G.i + 1 >= G.qs.length) { const b 
 let LAST = null;
 const TXT = { where: (q) => t('qWhere', nName(q.n)), who: () => t('qWho'), person: (q) => t('qPerson', q.p[0], q.p[2]), home: () => t('qHome'), fam: (q) => t('qFam', nName(q.n)), own: (q) => t('qOwn', q.n.own) };
 addView('play', () => {
-  if (!G) return { title: t('quizH'), tab: 'quiz', html: '' };
+  if (!G) return front();          // návrat do kvízu, který mezitím skončil
   const q = G.qs[G.i], a = G.ans, fact = ((profile(q.n.id) || {}).facts || [])[0] || L(q.n.text).split(/(?<=\.)\s/)[0];
   const choices = q.fam ? q.fam.map((f) => [f, L(D.families[f].name), f === q.n.family]) : (q.o || []).map((n) => [n.id, nName(n), n === q.n]);
   const pic = q.k === 'home' ? `<div class="qpic">${houseIcon(q.n.house)}</div>` : '';
@@ -76,7 +77,7 @@ addView('play', () => {
     ${a ? `<div class="qa ${a.ok ? 'ok' : 'no'}" role="status"><p><b>${esc(t(a.ok ? 'right' : 'wrong'))}.</b> ${a.ok ? '' : esc(q.k === 'where' ? t('offBy', far(a.d)) : t('itWas', q.k === 'fam' ? L(D.families[q.n.family].name) : nName(q.n)))} ${q.k === 'person' ? esc(q.p[2].replace(/([^.!?])$/, '$1.')) : esc(fact)}</p><div class="two"><button type="button" class="btn rev" data-act="nextq">${icon('next')}<span>${esc(t(G.i + 1 < G.qs.length ? 'next' : 'finish'))}</span></button></div></div>` : ''}</div>` };
 });
 addView('score', () => {
-  if (!LAST) return { title: t('quizH'), tab: 'quiz', html: '' };
+  if (!LAST) return front();
   const n = LAST.qs.length, r = LAST.right;
   return { title: t('qDone'), tab: 'quiz', html: `<div class="body top score"><h2 class="big">${esc(r === n ? t('qPerfect') : t('score', r, n))}</h2><p class="qmarks" aria-hidden="true">${LAST.marks.map((ok) => `<i class="${ok ? 'ok' : 'no'}">${icon(ok ? 'check' : 'close')}</i>`).join('')}</p><div class="two l"><button type="button" class="btn" data-quiz="${LAST.kind}"><span>${esc(t('again'))}</span></button><button type="button" class="btn quiet" data-go="quiz"><span>${esc(t('otherQ'))}</span></button></div>
     ${LAST.miss.length ? `<section class="sec"><h3>${esc(t('missed'))}</h3><div class="rows">${[...new Set(LAST.miss)].map((x) => row(x)).join('')}</div></section>` : ''}</div>` };
