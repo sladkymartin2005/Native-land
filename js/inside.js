@@ -39,10 +39,10 @@ const HOME = {
     ],
   },
   earthlodge: {
-    name: ['Uvnitř zemního domu', 'Inside an earth lodge'],
+    name: ['Uvnitř hliněného domu', 'Inside an earth lodge'],
     spots: [
       ['sleep', [-37, 6], [-38, -8], 2, ['Na lůžkách po obvodu domu, mezi sloupy vnějšího kruhu. Osobní věci byly uložené pod nimi.', 'On beds around the edge, between the posts of the outer ring. Personal things were kept under them.']],
-      ['cook', [-7, -1], [-6, -22], 1, ['Na ohništi uprostřed, mezi čtyřmi hlavními sloupy. Kukuřici a další zásoby chránily jámy vykopané v podlaze.', 'On the hearth in the centre, between the four main posts. Corn and other supplies were kept in pits dug into the floor.']],
+      ['cook', [-7, -1], [-6, -22], 1, ['Na ohništi uprostřed, mezi čtyřmi hlavními sloupy. Kukuřici a další zásoby chránily jámy vykopané v podlaze.', 'On the hearth in the center, between the four main posts. Corn and other supplies were kept in pits dug into the floor.']],
       ['smoke', [-7, 32], [-7, 42], .85, ['Otvorem uprostřed střechy. Za špatného počasí ho na horním Missouri přikrývali převráceným kulatým člunem z kůže.', 'Through the hole in the middle of the roof. In bad weather, people on the upper Missouri covered it with an upturned round hide boat.']],
     ],
   },
