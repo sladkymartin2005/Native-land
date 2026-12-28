@@ -5,7 +5,7 @@ export const STR = {
   enter: ['Vstoupit do mapy', 'Enter the map'], skip: ['Přeskočit', 'Skip'],
   likeState: [(s) => `zhruba jako stát ${s}`, (s) => `about the size of ${s}`], moreState: [(s) => `o něco větší než stát ${s}`, (s) => `slightly larger than ${s}`], lessState: [(s) => `o něco menší než stát ${s}`, (s) => `slightly smaller than ${s}`],
   timesState: [(x, s) => `${x}× větší než stát ${s}`, (x, s) => `${x} times the size of ${s}`], partState: [(x, s) => `${x} % rozlohy státu ${s}`, (x, s) => `${x}% of the area of ${s}`], dmapP: ['Domoviny národů, které už máš v deníku, svítí barvou své krajiny. Klepnutím otevřeš profil.', 'Homelands of the nations in your journal glow in the color of their landscape. Tap one to open its profile.'],
-  continent: ['Severní Amerika', 'North America'],
+  
   focusMap: ['Skrýt ovládání mapy', 'Hide map controls'], leaveFocus: ['Zobrazit ovládání mapy', 'Show map controls'],
   retry: ['Zkusit znovu', 'Try again'],
   loadFail: ['Mapu se nepodařilo načíst. Zkontroluj připojení k internetu.', 'The map could not be loaded. Check your internet connection.'],
@@ -18,7 +18,7 @@ export const STR = {
   modeHomeTip: ['Území před vysídlením', 'Lands before displacement'], modeTodayTip: ['Kde národy žijí dnes', 'Where nations live today'],
   layers: ['Mapa', 'Map'], zoomIn: ['Přiblížit', 'Zoom in'], zoomOut: ['Oddálit', 'Zoom out'], whole: ['Celý kontinent', 'Whole continent'],
   /* objevuj */
-  today: ['Národ dne', 'Nation of the day'], open: ['Otevřít', 'Open'],
+  today: ['Národ dne', 'Nation of the day'], firstTap: ['Klepni na území, nebo začni tady', 'Tap a homeland, or start here'], open: ['Otevřít', 'Open'],
   exploreH: ['Objevuj', 'Explore'], landsH: ['Jedenáct krajin', 'Eleven landscapes'],
   landsP: ['Kulturní oblasti sdružují národy, které žily v podobné krajině. Barva každé z nich vychází ze skutečného barviva nebo materiálu, který se tam používal.', 'Culture areas group nations that lived in similar landscapes. Each color comes from a real pigment or material used there.'],
   whoH: ['Kdo tu žil?', 'Who lived here?'], whoP: ['Vyber město, nebo klepni kamkoli do mapy mimo barevná území.', 'Pick a city, or tap anywhere on the map outside the colored lands.'],
@@ -168,7 +168,3 @@ export const PIGNAME = {
 };
 export const ECO = ['farm', 'bison', 'forest', 'fish', 'sea', 'gather', 'herd', 'city'];
 export const ECOLOR = { farm: '#c79412', bison: '#8a4a22', forest: '#2c7b55', fish: '#2f86a6', sea: '#3d4f9e', gather: '#c05a86', herd: '#7f8f2a', city: '#b3213d' };
-export const FLAGS = {
-  cs: '<svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="10" fill="#fff"/><rect y="10" width="30" height="10" fill="#d7141a"/><path d="M0 0l15 10L0 20z" fill="#11457e"/></svg>',
-  en: '<svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><path d="M0 .8h30M0 3.900h30M0 7h30M0 10h30M0 13.100h30M0 16.200h30M0 19.300h30" stroke="#b22234" stroke-width="1.540"/><rect width="13" height="10.800" fill="#3c3b6e"/><path d="M2 2h.1M5 2h.1M8 2h.1M11 2h.1M3.500 3.900h.1M6.500 3.900h.1M9.500 3.900h.1M2 5.800h.1M5 5.800h.1M8 5.800h.1M11 5.800h.1M3.500 7.600h.1M6.500 7.600h.1M9.500 7.600h.1M2 9.400h.1M5 9.400h.1M8 9.400h.1M11 9.400h.1" stroke="#fff" stroke-width="1.100" stroke-linecap="round"/></svg>',
-};

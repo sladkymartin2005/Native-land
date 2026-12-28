@@ -1,6 +1,6 @@
 /* Obrazovky v panelu: objevování, národy, profil, oblast, jazyková rodina, místo, porovnání, deník, nastavení. */
 import { S, D, L, t, esc, gone, far, wide, num, nation, profile, nName, search, matches, anyFilter, byName, people, norm, span, period, periodText, popNow, inside, distTo, dist, favs, seen, toggleFav, markSeen, store, V, YEAR_MAX, landPhoto, headPic, isPhone, emit, today, streak } from 'nl/core';
-import { HOUSES, PIGNAME, ECO, ECOLOR, FLAGS } from 'nl/strings';
+import { HOUSES, PIGNAME, ECO, ECOLOR } from 'nl/strings';
 import { houseIcon, icon, PIGMENT } from 'nl/art';
 import { addView, open, setDetent, detent, rerender, current } from 'nl/panel';
 import * as map from 'nl/map';
@@ -40,13 +40,13 @@ addView('explore', () => {
   const houses = [...new Set(D.nations.map((x) => x.house))].sort((a, b) => count('house', b) - count('house', a));
   return {
     title: t('tabExplore'), tab: 'explore', hero: true,
-    html: `<header class="xh discover"><div class="vista">${headPic()}<p class="eyebrow">${esc(t('continent'))}</p><h2 class="big">Native Land</h2>${headPic('-front')}</div>
+    html: `<header class="xh discover"><div class="vista">${headPic()}<h2 class="big">Native Land</h2>${headPic('-front')}</div>
       </header>
       <div class="pad">
         <article class="day" style="${pigStyle(n.region)}">
           <button type="button" class="day-main" ${go('nation', n.id)}>
-            ${nationPic(n, true)}<span class="eyebrow">${esc(t('today'))}</span>
-            <span class="day-t"><span><b>${esc(nName(n))}</b><small>${esc(n.own || L(D.regions[n.region].name))}</small></span>${icon('arrow')}</span>
+            ${nationPic(n, true)}
+            <span class="day-t"><span><small>${esc(t('today'))}</small><b>${esc(nName(n))}</b><small>${esc(n.own || L(D.regions[n.region].name))}</small></span>${icon('arrow')}</span>
           </button>
         </article>
         <button type="button" class="xask" ${go('daily')}>${icon('quiz')}<span><b>${esc(t('dayQ'))}</b><small>${esc((store.get('daily', null) || {}).d === today() ? t('dayDone') : t('dayAsk'))}${streak() > 1 ? `, ${esc(t('runN', streak()))}` : ''}</small></span>${icon('next')}</button>
@@ -358,7 +358,7 @@ addView('journal', () => {
 /* ---------- nastavení, nápověda, zdroje ---------- */
 const sw = (id, label, on, sub) => `<label class="sw"><span><b>${esc(label)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span><input type="checkbox" data-sw="${id}"${on ? ' checked' : ''}><i></i></label>`;
 addView('settings', () => ({ title: t('settingsH'), html: `<div class="body top"><h2 class="big">${esc(t('settingsH'))}</h2>
-  <section class="sec"><h3>${esc(t('langH'))}</h3><div class="seg wide">${['cs', 'en'].map((l) => `<button type="button" data-lang="${l}" aria-pressed="${S.lang === l}">${FLAGS[l]}${l === 'cs' ? 'Čeština' : 'English'}</button>`).join('')}</div></section>
+  <section class="sec"><h3>${esc(t('langH'))}</h3><div class="seg wide">${['cs', 'en'].map((l) => `<button type="button" data-lang="${l}" aria-pressed="${S.lang === l}">${l === 'cs' ? 'Čeština' : 'English'}</button>`).join('')}</div></section>
   <section class="sec">${sw('intro', t('introH'), store.get('intro', true), t('introP'))}${sw('sound', t('soundH'), store.get('sound', true), t('soundP'))}${btn('btn line', 'data-act="intro"', 'play', t('introPlay'))}</section>
   <section class="sec"><h3>${esc(t('offH'))}</h3>${btn('btn line', go('offline'), 'load', t('offRow'))}</section>
   <section class="sec"><h3>${esc(t('helpH'))}</h3>${t('help').map(([i, a, b]) => `<div class="hl">${icon(i)}<p><b>${esc(a)}</b>${esc(b)}</p></div>`).join('')}</section>

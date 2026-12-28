@@ -47,8 +47,9 @@ function chrome() {
 }
 function peek() {
   const n = dayNation(), p = PIGMENT[n.region];
-  $('peek').innerHTML = `<button type="button" class="pk" data-go="nation" data-arg="${n.id}" style="--pig:${p.c};--pig-deep:${p.deep}">${nationPic(n)}<span><small>${esc(t('today'))}</small><b>${esc(nName(n))}</b></span>${icon('next')}</button>`;
+  $('peek').innerHTML = `<button type="button" class="pk" data-go="nation" data-arg="${n.id}" style="--pig:${p.c};--pig-deep:${p.deep}">${nationPic(n)}<span><small>${esc(t(seen().length ? 'today' : 'firstTap'))}</small><b>${esc(nName(n))}</b></span>${icon('next')}</button>`;           // kdo ještě žádný národ neotevřel, dozví se, že se dá klepnout do mapy
 }
+on('closed', peek);
 let toastT = 0;
 export function toast(m, ms = 4200) { const el = $('toast'); el.textContent = m; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, ms); }
 on('toast', toast);
