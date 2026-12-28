@@ -257,9 +257,9 @@ h4 { font-size: 20px; margin: 18px 0 8px; }
 .dot { display: inline-block; width: 18px; height: 18px; border-radius: 50%; margin-right: 10px; }
 
 /* porovnání */
-.cmp > .big { padding: 22px 76px 0 20px; } #panel:has(#p-back:not([hidden])) .cmp > .big { padding-left: 78px; } .ctop { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 16px 20px 0; }
+.cmp > .big { padding: 22px 76px 0 20px; } #panel:has(#p-back:not([hidden])) .cmp > .big { padding: 12px 68px 0 64px; min-height: 52px; } .phone #panel:has(#p-back:not([hidden])) .cmp > .big { padding-top: 16px; } .ctop { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 16px 20px 0; }
 .cside { display: flex; flex-direction: column; border-radius: 16px; overflow: hidden; background: var(--cc); color: #fff; } .c0 { --cc: #0b6a66; } .c1 { --cc: #96243b; }
-.cside > button:first-child { display: block; flex: 1; width: 100%; text-align: left; } .cside b { display: block; padding: 10px 14px; font: 650 22px/1.1 var(--disp); }
+.cside > button:first-child { display: flex; flex-direction: column; justify-content: flex-start; flex: 1; width: 100%; text-align: left; } .cside b { display: block; padding: 10px 14px; font: 650 22px/1.1 var(--disp); }
 .cside .lnk { display: block; width: 100%; min-height: 44px; margin: 0; padding: 0 14px; border-top: 1px solid #ffffff2b; border-radius: 0; text-align: left; color: #fff; } .cside .lnk:active { background: #0000001f; }
 .cmp .lead { margin-top: 18px; }
 .ct { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 14px; }
@@ -1038,3 +1038,8 @@ input::placeholder { text-overflow: ellipsis; } input:placeholder-shown { text-o
 .v-explore .blk .pad > h3:has(+ .note) { margin-bottom: 4px; }
 #panel:has(#p-back[hidden]) #p-title { padding-left: 10px; }
 .ppl small { white-space: nowrap; }
+/* první řádek obrazovky sedí vedle šipky zpět, nad nadpisem nezbývá prázdné místo */
+#panel:has(#p-back:not([hidden])):not(.has-hero) .body.top:has(> :first-child:is(.evk, .kick, .big)) { padding-top: 8px; }
+.phone #panel:has(#p-back:not([hidden])):not(.has-hero) .body.top:has(> :first-child:is(.evk, .kick, .big)) { padding-top: 12px; }
+#panel:has(#p-back:not([hidden])):not(.has-hero) .body.top > :first-child:is(.evk, .kick) { display: flex; align-items: center; min-height: 44px; margin: 0 48px 0 44px; }
+#panel:has(#p-back:not([hidden])):not(.has-hero) .body.top > .big:first-child { min-height: 44px; margin: 0; padding: 4px 48px 0 44px; }

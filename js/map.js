@@ -198,7 +198,7 @@ export function colorOf(n) {
   const same = D.nations.filter((x) => x.region === n.region), k = same.indexOf(n) % 4;      // sousedé stejné barvy se jemně liší světlostí
   return mix(mute(base), k % 2 ? '#ffffff' : '#0b1c1f', [0, 0.13, 0.12, 0.22][k]);
 }
-const keyName = (n) => (S.ownNames ? n.own : L(n.name));
+const keyName = (n) => (S.ownNames && n.own || L(n.name));
 function terrData() {
   const polys = [], pts = [];
   const order = D.terr.slice().sort((a, b) => b.area - a.area);
@@ -349,8 +349,9 @@ const lazy = {};
 async function need(src, url, conv) { if (lazy[src]) return true; try { const d = await getJson(url); map.getSource(src).setData(conv ? conv(d) : d); lazy[src] = 1; return true; } catch (e) { emit('toast', t('layerFail')); return false; } }
 const GROUP = { large: [], names: [], geo: ['n-sea', 'n-land'], events: ['ev-d', 'ev-n'], borders: ['borders'], cities: ['city'], means: [], places: ['place'], camps: ['camp'], resus: ['resus-f', 'resus-l'], resca: ['resca-f', 'resca-l'], relief: ['hills'], fauna: ['fauna'] };
 export const layerOn = (k) => layersOn[k];
-export async function setLayer(k, v) {
-  layersOn[k] = v; if (KEEP.includes(k)) store.set('layers', Object.fromEntries(KEEP.filter((x) => x !== 'relief' || !noRelief).map((x) => [x, layersOn[x]])));
+/* now = jen na chvíli, volba člověka v nastavení se nemění */
+export async function setLayer(k, v, now) {
+  layersOn[k] = v; if (KEEP.includes(k) && !now) store.set('layers', Object.fromEntries(KEEP.filter((x) => x !== 'relief' || !noRelief).map((x) => [x, layersOn[x]])));
   if (!map) return;
   if (k === 'large') { map.setLayoutProperty('label', 'text-size', labelScale()); return; }
   if (k === 'd3') { set3d(v); return; }

@@ -21,7 +21,7 @@ const tile = (n) => `<span class="tile">${houseIcon(n.house)}</span>`;
 export function row(n, o = {}) {
   const [a, b] = period(n), yrs = a != null || b != null ? periodText(n) : '';                  // roky jen u národů, které přibyly nebo zmizely
   return `<button type="button" class="row" ${go('nation', n.id)} style="${pigStyle(n.region)}">${tile(n)}
-    <span class="nm"><b>${esc(nName(n))}</b><small>${esc(o.sub || n.own)}${yrs && !o.sub ? `, ${esc(yrs)}` : ''}</small></span>
+    <span class="nm"><b>${esc(nName(n))}</b><small>${esc(o.sub || [n.own, yrs].filter(Boolean).join(', ') || L(D.regions[n.region].name))}</small></span>
     ${favs().includes(n.id) ? icon('heart', 'fav on') : ''}${homeland(n)}</button>`;
 }
 const list = (ns) => `<div class="rows" style="--n:${ns.length}">${ns.map((n) => row(n)).join('')}</div>`;
@@ -46,7 +46,7 @@ addView('explore', () => {
         <article class="day" style="${pigStyle(n.region)}">
           <button type="button" class="day-main" ${go('nation', n.id)}>
             ${nationPic(n, true)}<span class="eyebrow">${esc(t('today'))}</span>
-            <span class="day-t"><span><b>${esc(nName(n))}</b><small>${esc(n.own)}</small></span>${icon('arrow')}</span>
+            <span class="day-t"><span><b>${esc(nName(n))}</b><small>${esc(n.own || L(D.regions[n.region].name))}</small></span>${icon('arrow')}</span>
           </button>
         </article>
         <button type="button" class="xask" ${go('daily')}>${icon('quiz')}<span><b>${esc(t('dayQ'))}</b><small>${esc((store.get('daily', null) || {}).d === today() ? t('dayDone') : t('dayAsk'))}${streak() > 1 ? `, ${esc(t('runN', streak()))}` : ''}</small></span>${icon('next')}</button>
@@ -148,7 +148,7 @@ addView('nation', (id) => {
   const nav = [['history', 'secHistory', p.history], ['land', 'secLand', p.land], ['food', 'secFood', p.food], ['culture', 'secCulture', p.culture], ['gallery', 'secGallery', G], ['lang', 'secLang', p.language], ['people', 'secPeople', p.people && p.people.length], ['today', 'secToday', p.today], ['places', 'secPlaces', PL.length], ['terr', 'secTerr', 1], ['events', 'secEvents', n.events.length]].filter((x) => x[2]);
   return {
     title: nName(n), tab: 'nations', hero: true, pig,
-    html: `<header class="hero" data-mini>${nationPic(n, true)}<div class="hero-t"><h2>${esc(nName(n)).replace(' /', '\u00a0/')}</h2><p>${esc(n.own)}</p></div></header>
+    html: `<header class="hero" data-mini>${nationPic(n, true)}<div class="hero-t"><h2>${esc(nName(n)).replace(' /', '\u00a0/')}</h2><p>${esc(n.own || L(D.regions[n.region].name))}</p></div></header>
       <div data-mini class="under">${stepper(n)}${ov.length ? `<div class="hs over"><span>${esc(t('overlap'))}:</span>${ov.map((x) => `<button type="button" class="chip" ${go('nation', x)}>${esc(nName(nation(x)))}</button>`).join('')}</div>` : ''}</div>
       ${D.camps && D.camps[id] ? `<a class="visit" href="#camera/${id}"><img src="media/eve/${id}.webp?v=${V}" width="448" height="280" alt="" decoding="async"><span><b>${esc(t('visitCamp'))}</b>${L(D.camps[id].n).split(' · ').map((x) => `<small>${esc(x)}</small>`).join('')}</span>${icon('next')}</a>${D.camps[id].in ? `<a class="visit-in" href="#camera/${id}/inside">${esc(t('lookIn'))}${icon('next')}</a>` : ''}` : ''}
       <div class="acts">${btn(`act${favs().includes(id) ? ' on' : ''}`, `data-act="fav" data-arg="${id}" aria-pressed="${favs().includes(id)}"`, 'heart', t(favs().includes(id) ? 'faved' : 'fav'))}${btn('act', go('pick', id), 'compare', t('compare'))}${btn('act', 'data-act="share"', 'share', t('share'))}</div>
@@ -157,7 +157,7 @@ addView('nation', (id) => {
       <div class="plate"><figure class="p-home">${houseIcon(n.house)}<figcaption><small>${esc(t('dwelling'))}</small><button type="button" data-filter="house" data-v="${n.house}">${esc(L(HOUSES[n.house]))}</button></figcaption></figure>
         <figure class="p-size">${scalePair(n, like)}<figcaption><small>${esc(t('area'))}</small><b>≈ ${num(landArea(n))} km²</b><span>${like ? esc(sizeOf(landArea(n), like)) + ', ' : ''}${esc(t('areaNote'))}</span></figcaption></figure></div>
       <dl class="facts">
-        <div><dt>${esc(t('ownName'))}</dt><dd>${esc(L(n.endonym) || n.own)}</dd></div>
+        ${n.own ? `<div><dt>${esc(t('ownName'))}</dt><dd>${esc(L(n.endonym))}</dd></div>` : ''}
         ${pop ? `<div><dt>${esc(t('popToday'))}</dt><dd>${pop.approx === false ? '' : '≈ '}${num(pop.value)} <small>(${pop.year})</small></dd></div>` : ''}
         <div><dt>${esc(t('fRegion'))}</dt><dd><button type="button" ${go('region', n.region)}>${esc(L(D.regions[n.region].name))}</button></dd></div>
         <div><dt>${esc(t('fFamily'))}</dt><dd><button type="button" ${go('family', n.family)}>${esc(L(D.families[n.family].name))}</button></dd></div>
@@ -209,7 +209,7 @@ addView('place', (a) => {
   S.place = p;
   const hit = D.terr.filter((T) => inside(p, T)).sort((x, y) => (x.from ?? 0) - (y.from ?? 0) || (x.to ?? 9999) - (y.to ?? 9999));
   const near = hit.length ? [] : D.terr.filter((T) => T.n.main.includes(T.i)).map((T) => ({ T, d: distTo(p, T) })).sort((x, y) => x.d - y.d).slice(0, 4);
-  const ll = `${Math.abs(p[1]).toFixed(1)}° ${p[1] >= 0 ? (S.lang === 'en' ? 'N' : 's. š.') : (S.lang === 'en' ? 'S' : 'j. š.')}, ${Math.abs(p[0]).toFixed(1)}° ${p[0] < 0 ? (S.lang === 'en' ? 'W' : 'z. d.') : (S.lang === 'en' ? 'E' : 'v. d.')}`;
+  const deg = (v) => Math.abs(v).toFixed(1).replace('.', S.lang === 'en' ? '.' : ','), ll = `${deg(p[1])}° ${p[1] >= 0 ? (S.lang === 'en' ? 'N' : 's. š.') : (S.lang === 'en' ? 'S' : 'j. š.')}; ${deg(p[0])}° ${p[0] < 0 ? (S.lang === 'en' ? 'W' : 'z. d.') : (S.lang === 'en' ? 'E' : 'v. d.')}`;
   return { title: name, tab: 'explore', html: `<div class="body top"><h2 class="big">${esc(name)}</h2><p class="note">${c ? esc(t('placeH')) : ll}</p>${said(c, p)}
     ${hit.length ? `<div class="rows">${hit.map((T) => row(T.n, { sub: `${span(T)}, ${L(T.label)}` })).join('')}</div>` : `<p>${esc(t('placeNone'))}</p><div class="rows">${near.map(({ T, d }) => row(T.n, { sub: t('kmAway', num(Math.max(10, Math.round(d / 10) * 10))) })).join('')}</div>`}
     <p class="note">${esc(t('placeNote'))}</p></div>` };
@@ -258,7 +258,7 @@ addView('compare', (arg) => {
   const P1 = profile(a.id) || {}, P2 = profile(b.id) || {}, TL = twoLands(a, b);
   return { title: t('compareH'), tab: 'nations', html: `<div class="cmp"><h2 class="big">${esc(t('compareH'))}</h2><div class="ctop">${[a, b].map((n, i) => `<div class="cside c${i}"><button type="button" ${go('nation', n.id)}>${nationPic(n)}<b>${esc(nName(n))}</b></button>${btn('lnk', go('pick', (i ? a : b).id), null, t('change'))}</div>`).join('')}</div>
     <div class="body"><p class="lead">${esc(touch ? t('cTouch') : t('cDist', num(Math.round(d / 50) * 50)))} ${esc(a.family === b.family && a.family !== 'other' ? t('cSameFam') : t('cDiffFam'))}</p>
-    <table class="ct">${line(t('ownName'), esc(a.own), esc(b.own))}${line(t('fRegion'), esc(L(D.regions[a.region].name)), esc(L(D.regions[b.region].name)))}${line(t('dwelling'), houseIcon(a.house) + esc(L(HOUSES[a.house])), houseIcon(b.house) + esc(L(HOUSES[b.house])))}${line(t('fEco'), ecos(a), ecos(b))}${line(t('language'), esc(L(a.lang)), esc(L(b.lang)))}${line(t('cPop'), p1, p2)}${line(t('cArea'), TL[0] + r1, TL[1] + r2)}${line(t('countries'), esc(L(a.countries)), esc(L(b.countries)))}${P1.food && P2.food ? line(t('secFood'), esc([].concat(P1.food)[0]), esc([].concat(P2.food)[0])) : ''}</table></div></div>` };
+    <table class="ct">${a.own || b.own ? line(t('ownName'), esc(a.own || '–'), esc(b.own || '–')) : ''}${line(t('fRegion'), esc(L(D.regions[a.region].name)), esc(L(D.regions[b.region].name)))}${line(t('dwelling'), houseIcon(a.house) + esc(L(HOUSES[a.house])), houseIcon(b.house) + esc(L(HOUSES[b.house])))}${line(t('fEco'), ecos(a), ecos(b))}${line(t('language'), esc(L(a.lang)), esc(L(b.lang)))}${line(t('cPop'), p1, p2)}${line(t('cArea'), TL[0] + r1, TL[1] + r2)}${line(t('countries'), esc(L(a.countries)), esc(L(b.countries)))}${P1.food && P2.food ? line(t('secFood'), esc([].concat(P1.food)[0]), esc([].concat(P2.food)[0])) : ''}</table></div></div>` };
 });
 
 /* ---------- příběhy a události ---------- */

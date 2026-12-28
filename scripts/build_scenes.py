@@ -479,6 +479,10 @@ def at(name, t, land, only=None):
 for k in LANDS: LANDS[k]['times'] = {t: w for t in ('dawn', 'dusk') if (w := at(k, t, k))}
 for k, belt in (('dene', 'taiga'), ('yupik', 'taiga'), ('gwichin', 'snowwood')):
     land = order[k]['land']; order[k]['times'] = {t: {'horizon': {**LANDS[land]['times'][t]['horizon'], **w['horizon']}} for t in ('dawn', 'dusk') if (w := at(belt, t, land)) and t in LANDS[land]['times']}
+# skalní výklenek je otevřený k jihozápadu (jako Cliff Palace): při západu slunce ho svítí naplno, ráno na něj světlo dopadá od jihovýchodu z boku; obloha i hory se otočí spolu se sluncem
+FACE = {'anasazi': {'dawn': 105, 'dusk': 218}}                             # kde je slunce, ve stupních od směru pohledu doprava
+for k, w in FACE.items():
+    for t, a in w.items(): s = LANDS[order[k]['land']]['times'][t]['sky']; order[k].setdefault('times', {}).setdefault(t, {})['sky'] = {**s, 'turn': round((s['sun'] - a / 360) % 1, 4)}
 for k in order: order[k]['lat'] = round(SPOT[k][1], 1)
 # u mořského břehu se vzdálené hory svedou až k hladině (výšky jejich úpatí měří scripts/horizon/shore.py)
 SHORE = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'horizon', 'shore.json')))

@@ -71,6 +71,11 @@ function openNation(id, o = {}) {
   const n = nation(id); if (!n) return; S.terr = null; S.overlap = o.overlap || null;
   open('nation', id, { det: o.det || (isPhone() ? 'half' : 'full'), root: o.root }); map.showNation(n);
 }
+/* vrstva zapůjčená jedné obrazovce: s ní přijde a s ní zase odejde */
+const LEND = { events: ['event'], places: ['spot', 'places'] }, lent = new Set();
+function lend(k) { if (!map.layerOn(k)) { lent.add(k); map.setLayer(k, true, true); } }
+function giveBack(name) { for (const k of [...lent]) if (!LEND[k].includes(name)) { lent.delete(k); map.setLayer(k, false, true); } }
+on('route', (c) => giveBack(c && c.name)); on('closed', () => giveBack(null));
 function route(name, arg, fromMap) {
   if (quizOn() && name !== 'play') endQuiz();
   if (name !== 'story') endStory();
@@ -82,11 +87,12 @@ function route(name, arg, fromMap) {
     if (typeof arg === 'string' && arg.includes(',')) { const [x, y, ...n] = arg.split(','); arg = [+x, +y, n.join(',')]; }
     const p = Array.isArray(arg) ? arg.slice(0, 2) : D.cities[+arg].p, z = map.map ? map.map.getZoom() : 4; open('place', arg); map.pin(p); map.fly(p, Array.isArray(arg) && arg[2] ? Math.max(5, Math.min(9, z)) : Math.max(4, Math.min(5.4, z))); return;
   }
-  if (name === 'spot') { const x = D.places.find((q) => q.id === arg); if (!x) return; if (!map.layerOn('places')) map.setLayer('places', true); open('spot', arg, { replace: current() && current().name === 'spot' }); map.pin(x.p); map.fly(x.p, Math.max(5.6, Math.min(8, map.map ? map.map.getZoom() : 5.6))); return; }
+  if (name === 'spot') { const x = D.places.find((q) => q.id === arg); if (!x) return; lend('places'); open('spot', arg, { replace: current() && current().name === 'spot' }); map.pin(x.p); map.fly(x.p, Math.max(5.6, Math.min(8, map.map ? map.map.getZoom() : 5.6))); return; }
   if (name === 'name') { const x = D.means.find((q) => q.id === arg); if (!x) return; open('name', arg, { replace: current() && current().name === 'name' }); map.pin(x.p); if (!fromMap) map.fly(x.p, Math.max(x.z + .3, Math.min(7, map.map ? map.map.getZoom() : 5))); return; }
   if (name === 'animal') { const f = D.fauna.find((q) => q.id === arg); if (!f) return; open('animal', arg, { replace: current() && current().name === 'animal' }); if (!fromMap) map.fly(f.p[0], 4); return; }
-  if (name === 'event') { const e = D.events[+arg]; if (!map.layerOn('events')) map.setLayer('events', true); open('event', arg, { replace: true, det: isPhone() ? 'mini' : 'full' }); map.fly(e.p, isPhone() ? 3.7 : 4.2); map.pin(e.p); return; }
+  if (name === 'event') { const e = D.events[+arg]; lend('events'); open('event', arg, { replace: true, det: isPhone() ? 'mini' : 'full' }); map.fly(e.p, isPhone() ? 3.7 : 4.2); map.pin(e.p); return; }
   if (name === 'region') { open('region', arg); const T = D.terr.filter((x) => x.n.region === arg && x.n.main.includes(x.i) && x.n.era !== 'ancient'); map.fit(T.map((x) => x.box), { maxZoom: 5 }); return; }
+  if (name === 'family') { open('family', arg); const T = D.terr.filter((x) => x.n.family === arg && x.n.main.includes(x.i) && x.n.era !== 'ancient'); map.fit(T.map((x) => x.box), { maxZoom: 5 }); return; }
   if (name === 'compare') { open('compare', arg); return; }
   if (name === 'legal' || name === 'about') { open(name, arg, { det: 'full' }); return; }
   open(name, arg);
@@ -141,7 +147,7 @@ document.addEventListener('change', (e) => {
   const k = e.target.dataset && e.target.dataset.sw; if (!k) return; const v = e.target.checked;
   if (k === 'intro' || k === 'sound') store.set(k, v);
   else if (k === 'l:own') { S.ownNames = v; store.set('ownNames', v); map.redraw(); } else if (k === 'l:ancient') { S.ancient = v; emit('changed'); }
-  else map.setLayer(k.slice(2), v);
+  else { lent.delete(k.slice(2)); map.setLayer(k.slice(2), v); }
 });
 $('searchbtn').addEventListener('click', () => { endStory(); S.filter.q = ''; open('nations', true, { root: true, det: 'full' }); });
 

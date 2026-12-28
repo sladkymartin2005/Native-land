@@ -81,7 +81,7 @@ export async function loadData() {
       events: (n.events || []).map((v, i) => ({ year: v.year, text: [nb(v.text), (e.events || [])[i] ?? v.text] })),
       terr: [],
     };
-    m.own = String(n.endonym || n.en || n.name).split(/[(„(/,;]/)[0].trim() || n.en;
+    const own = m.endonym.map((x) => String(x || '').split(/[(„(/,;]/)[0].trim()); Object.defineProperty(m, 'own', { get: () => L(own) });
     n.territories.forEach((x, i) => {
       const s = sh[n.id + ':' + i];
       const g = s && s.properties.src === JSON.stringify(x.poly) ? s.geometry : { type: 'Polygon', coordinates: [smooth(x.poly, 3).map(([y, a]) => [a, y])] };
@@ -148,7 +148,7 @@ export const people = () => D.nations.flatMap((n) => ((profile(n.id) || {}).peop
 /* obrazovka pro odkaz, který nikam nevede */
 export const gone = () => ({ title: t('goneH'), html: `<div class="body top"><h2 class="big">${esc(t('goneH'))}</h2><p class="lead">${esc(t('goneP'))}</p><p><button type="button" class="btn" data-go="nations">${esc(t('goneB'))}</button></p></div>` });
 /* rozmezí let se nikdy nezalomí; mezi dvěma čísly je pomlčka bez mezer, vedle slov s mezerami */
-const range = (a, b) => (a != null && b != null ? `${a}–${b}` : `${a ?? t('before')} – ${b ?? t('now')}`.replace(/ /g, '\u00a0'));
+const range = (a, b) => (a != null && b != null ? `${a}\u2060–\u2060${b}` : `${a ?? t('before')} – ${b ?? t('now')}`.replace(/ /g, '\u00a0'));
 export const span = (T) => range(T.from, T.to);
 export function period(n) { const f = n.terr.some((x) => x.from == null) ? null : Math.min(...n.terr.map((x) => x.from)), o = n.terr.some((x) => x.to == null) ? null : Math.max(...n.terr.map((x) => x.to)); return [f, o]; }
 export const periodText = (n) => range(...period(n));
