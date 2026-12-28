@@ -31,7 +31,7 @@ function veil(root, id) {
   box.setAttribute('aria-label', L(['Načítání osady', 'Loading the settlement']));
   const fly = () => { const draw = eagle(bird, 92, []); draw?.(0, 0, 0); }, wings = [...document.querySelectorAll('#eagle-textures img')]; Promise.all(wings.map((i) => i.complete || new Promise((r) => { i.onload = i.onerror = r; }))).then(fly);
   fetch('data/lines/' + id + '.json?v=' + V).then((r) => r.json()).then((d) => {
-    d.c.forEach((c, i) => box.style.setProperty('--f' + i, c)); note.textContent = L([`Vrstevnice okolí, ${d.m} × ${d.m} km`, `Contour lines of the area, ${d.m} × ${d.m} km`]);
+    d.c.forEach((c, i) => box.style.setProperty('--f' + i, c)); note.textContent = L(['Skutečný tvar krajiny kolem osady', 'The real shape of the land around the settlement']);
     svg.innerHTML = d.l.map(([k, p]) => `<path pathLength="1" class="${k % 5 ? '' : 'main'}" d="${curve(p)}"/>`).join(''); lines = [...svg.children]; draw();
   }).catch(() => {});
   function draw() { const n = Math.round(lines.length * at); for (; shown < n; shown++) lines[shown].classList.add('on'); }
