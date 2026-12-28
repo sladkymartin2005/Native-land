@@ -14,10 +14,10 @@ const INK = '#1c2a28', HALO = 'rgba(240,240,230,.82)';
 const CAMPZ = 4.6;                                                                                         // osady se ukážou až po větším přiblížení (přání majitele)
 const ROSE = [-140, 33];                                                                                  // směrovka v Tichém oceánu
 const zi = (...a) => ['interpolate', ['linear'], ['zoom'], ...a];
-const KEEP = ['large', 'names', 'geo', 'events', 'borders', 'cities', 'places', 'fauna', 'camps', 'relief'];                                    // volby, které si aplikace pamatuje
+const KEEP = ['large', 'names', 'geo', 'events', 'borders', 'cities', 'places', 'fauna', 'camps', 'relief', 'means'];                                    // volby, které si aplikace pamatuje
 const noRelief = new URLSearchParams(location.search).has('norelief');
 const TILT = 58;                                                        // náklon mapy ve 3D
-const layersOn = { large: false, names: true, geo: true, events: false, borders: false, cities: true, places: true, resus: false, resca: false, relief: true, fauna: true, camps: true, d3: false, ...store.get('layers', {}) };
+const layersOn = { large: false, names: true, geo: true, events: false, borders: false, cities: true, places: true, resus: false, resca: false, relief: true, fauna: true, camps: true, means: false, d3: false, ...store.get('layers', {}) };
 
 /* Barvy podkladu jsou nezávislé na filtru, výběru i době. Při změně
    přenastavíme pouze kresbu. Mapa, kamera i načtené dlaždice zůstanou stejné. */
@@ -136,7 +136,7 @@ function style() {
       paint: { type: 'raster', tiles: ['nl://{z}/{x}/{y}'], tileSize: 256, minzoom: 2, maxzoom: 7 }, sea: { type: 'geojson', data: 'data/base/sea.geojson?v=' + V }, shore: { type: 'geojson', data: FC() },
       camps: { type: 'geojson', data: FC() }, fauna: { type: 'geojson', data: FC(), promoteId: 'i' }, rose: { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: ROSE } } },
       borders: { type: 'geojson', data: FC() }, resus: { type: 'geojson', data: FC() }, resca: { type: 'geojson', data: FC() },
-      terr: { type: 'geojson', data: FC(), promoteId: 'k' }, pts: { type: 'geojson', data: FC(), promoteId: 'k' }, names: { type: 'geojson', data: FC() }, cities: { type: 'geojson', data: FC(), buffer: 64 }, places: { type: 'geojson', data: FC() }, glow: { type: 'geojson', data: FC(), promoteId: 'k', tolerance: 1.6 },
+      terr: { type: 'geojson', data: FC(), promoteId: 'k' }, pts: { type: 'geojson', data: FC(), promoteId: 'k' }, names: { type: 'geojson', data: FC() }, cities: { type: 'geojson', data: FC(), buffer: 64 }, places: { type: 'geojson', data: FC() }, means: { type: 'geojson', data: FC() }, glow: { type: 'geojson', data: FC(), promoteId: 'k', tolerance: 1.6 },
       measure: { type: 'geojson', data: FC() },
       events: { type: 'geojson', data: FC() }, route: { type: 'geojson', data: FC() }, stops: { type: 'geojson', data: FC() }, moves: { type: 'geojson', data: FC() },
     },
@@ -172,6 +172,7 @@ function style() {
       { id: 'city', type: 'symbol', source: 'cities', minzoom: 3.6, filter: ['<=', ['get', 'z'], ['zoom']], layout: { 'icon-image': ['step', ['get', 'p'], 'town0', 2e4, 'town1', 3e5, 'town2'], 'text-field': ['get', 'n'], 'text-font': ['BC Sans Map'], 'text-size': ['interpolate', ['linear'], ['zoom'], 4, ['step', ['get', 'p'], 10.5, 2e4, 11, 3e5, 12], 8, ['step', ['get', 'p'], 11.5, 2e4, 13, 3e5, 16]], 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 0.55, 'text-padding': 3, 'icon-padding': 1, 'text-max-width': 9, 'symbol-sort-key': ['-', 0, ['get', 'p']] }, paint: { 'text-color': '#3a372b', 'text-halo-color': 'rgba(243,240,222,.92)', 'text-halo-width': 1.3, 'text-opacity': zi(3.6, 0, 4, 1), 'icon-opacity': zi(3.6, 0, 4, 1) } },
       { id: 'place', type: 'symbol', source: 'places', minzoom: 3.2, filter: ['<=', ['get', 'z'], ['zoom']], layout: { 'icon-image': ['concat', 'p-', ['get', 'k']], 'icon-size': zi(3.4, 0.66, 6, 0.92, 10, 1.15), 'icon-padding': 1, 'text-field': ['step', ['zoom'], '', 5.4, ['get', 'n']], 'text-font': ['BC Sans Map'], 'text-size': zi(5, 11, 9, 13.5), 'text-anchor': 'top', 'text-offset': [0, 0.75], 'text-max-width': 9, 'text-line-height': 1.1, 'text-optional': true, 'text-padding': 2 }, paint: { 'text-color': ['get', 'c'], 'text-halo-color': 'rgba(244,242,230,.9)', 'text-halo-width': 1.3, 'icon-opacity': zi(3.2, 0, 3.6, 1) } },
       { id: 'label', type: 'symbol', source: 'pts', filter: ['==', ['get', 'k'], ''], layout: { 'text-field': ['get', 'n'], 'text-font': ['BC Sans Bold'], 'text-size': labelScale(), 'text-letter-spacing': 0.03, 'text-max-width': 8, 'text-line-height': 1.12, 'text-padding': 4, 'symbol-sort-key': ['get', 'r'], 'text-variable-anchor': ['center', 'top', 'bottom'], 'text-radial-offset': 0.4 }, paint: { 'text-color': INK, 'text-halo-color': HALO, 'text-halo-width': 1.2, 'text-halo-blur': 0.4 } },
+      { id: 'mean', type: 'symbol', source: 'means', filter: ['<=', ['get', 'z'], ['zoom']], layout: { visibility: 'none', 'text-field': ['format', ['get', 'n'], { 'text-font': ['literal', ['BC Sans Bold']] }, '\n', {}, ['get', 'm'], { 'text-font': ['literal', ['BC Sans Italic']], 'font-scale': 0.92 }], 'text-font': ['BC Sans Bold'], 'text-size': zi(2, 12, 5, 13.5, 8, 15), 'text-max-width': 9, 'text-line-height': 1.15, 'text-padding': 4, 'symbol-sort-key': ['get', 'z'] }, paint: { 'text-color': '#2b2a1e', 'text-halo-color': 'rgba(246,243,228,.94)', 'text-halo-width': 1.7, 'text-halo-blur': 0.3 } },      // co znamenají jména (js/names.js)
       { id: 'camp', type: 'symbol', source: 'camps', minzoom: CAMPZ, filter: ['==', ['get', 'id'], ''], layout: { 'icon-image': 'camp', 'icon-size': zi(CAMPZ, 0.8, 7, 1.08), 'icon-padding': 0, 'symbol-sort-key': ['get', 'z'] } },                 // osady k navštívení (js/camera.js)
       { id: 'ev-d', type: 'circle', source: 'events', layout: { visibility: 'none' }, paint: { 'circle-radius': zi(2, 5, 6, 8), 'circle-color': '#fffbe8', 'circle-stroke-color': ['get', 'c'], 'circle-stroke-width': zi(2, 2.6, 6, 4) } },
       { id: 'ev-n', type: 'symbol', source: 'events', minzoom: 4, layout: { visibility: 'none', 'text-field': ['get', 'y'], 'text-font': ['BC Sans Bold'], 'text-size': 11.5, 'text-offset': [0, 1.1], 'text-anchor': 'top' }, paint: { 'text-color': INK, 'text-halo-color': HALO, 'text-halo-width': 1.5 } },
@@ -273,7 +274,7 @@ export function redraw() {
   const [p, q, g] = terrData(); map.getSource('terr').setData(p); map.getSource('pts').setData(q); map.getSource('glow').setData(g);
   for (const [k, o] of vis) for (const source of SRC) map.setFeatureState({ source, id: k }, { v: o.v });
   map.getSource('names').setData(FC(D.names.map((x) => ({ type: 'Feature', properties: { k: x.k, n: L(x), z: x.z }, geometry: { type: 'Point', coordinates: x.p } }))));
-  drawTowns(); drawPlaces();
+  drawTowns(); drawPlaces(); drawMeans();
   drawEvents(); refresh();
 }
 export const EVCOL = { battle: '#b3213d', treaty: '#7c3f8b', removal: '#8a4a22', law: '#3d4f9e', culture: '#0f918b', contact: '#2f86a6', rights: '#2c7b55', epidemic: '#6d6a1e' };
@@ -301,6 +302,10 @@ export function drawCamps() {
 export function drawPlaces() {
   if (!map || !map._nlReady) return;
   map.getSource('places').setData(FC(D.places.map((x) => ({ type: 'Feature', properties: { id: x.id, k: x.k, n: L(x.n), c: PLCOL[x.k], z: Math.max(3.2, x.z) }, geometry: { type: 'Point', coordinates: x.p } }))));
+}
+export function drawMeans() {
+  if (!map || !map._nlReady) return;
+  map.getSource('means').setData(FC(D.means.map((x) => ({ type: 'Feature', properties: { id: x.id, n: L(x.n), m: L(x.m) + (x.c === 'sporne' ? ' (?)' : ''), z: x.z - 2.3 }, geometry: { type: 'Point', coordinates: x.p } }))));
 }
 /* města přibývají s přiblížením: základ se načte hned, menší obce po čtvercích 4° až pro viditelný výřez */
 const cells = new Map(); let towns = [], cellNames = null, townJob = false;
@@ -331,14 +336,18 @@ let shoreOn = false;
 function nearShore() { if (shoreOn || map.getZoom() < 5.6) return; shoreOn = true; shore().then((f) => map.getSource('shore').setData(FC(f)), () => { shoreOn = false; }); }
 /* při kvízu nic nenapovídá, v příběhu a na časové ose nic neruší */
 function quiet() {
-  const off = quizHide || S.mode === 'time', o = (id, v) => map.setLayoutProperty(id, 'visibility', v ? 'visible' : 'none');
-  o('place', layersOn.places && !off && !S.story); o('fauna', layersOn.fauna && !off && !S.story); o('city', layersOn.cities && !off); o('camp', layersOn.camps && !off && !S.story);
+  const off = quizHide || S.mode === 'time', o = (id, v) => map.setLayoutProperty(id, 'visibility', v ? 'visible' : 'none'), m = (layersOn.means || meanHere) && !off && !S.story, free = !off && !m;
+  o('place', layersOn.places && free && !S.story); o('fauna', layersOn.fauna && free && !S.story); o('city', layersOn.cities && free); o('camp', layersOn.camps && free && !S.story);
+  o('mean', m); o('n-sea', layersOn.geo && !m); o('n-land', layersOn.geo && !m); o('label', !m);
 }
+/* významy jmen se ukážou i jen na dobu, kdy je otevřený jejich seznam nebo karta */
+let meanHere = false;
+export function meansNow(v) { if (meanHere === v) return; meanHere = v; if (map && map._nlReady) quiet(); }
 
 /* ---------- vrstvy ---------- */
 const lazy = {};
 async function need(src, url, conv) { if (lazy[src]) return true; try { const d = await getJson(url); map.getSource(src).setData(conv ? conv(d) : d); lazy[src] = 1; return true; } catch (e) { emit('toast', t('layerFail')); return false; } }
-const GROUP = { large: [], names: [], geo: ['n-sea', 'n-land'], events: ['ev-d', 'ev-n'], borders: ['borders'], cities: ['city'], places: ['place'], camps: ['camp'], resus: ['resus-f', 'resus-l'], resca: ['resca-f', 'resca-l'], relief: ['hills'], fauna: ['fauna'] };
+const GROUP = { large: [], names: [], geo: ['n-sea', 'n-land'], events: ['ev-d', 'ev-n'], borders: ['borders'], cities: ['city'], means: [], places: ['place'], camps: ['camp'], resus: ['resus-f', 'resus-l'], resca: ['resca-f', 'resca-l'], relief: ['hills'], fauna: ['fauna'] };
 export const layerOn = (k) => layersOn[k];
 export async function setLayer(k, v) {
   layersOn[k] = v; if (KEEP.includes(k)) store.set('layers', Object.fromEntries(KEEP.filter((x) => x !== 'relief' || !noRelief).map((x) => [x, layersOn[x]])));
@@ -349,7 +358,7 @@ export async function setLayer(k, v) {
   if (v && k === 'resus') await need('resus', 'data/reservations-us.geojson');
   if (v && k === 'resca') await need('resca', 'data/reservations-ca.geojson');
   GROUP[k].forEach((id) => map.setLayoutProperty(id, 'visibility', layersOn[k] ? 'visible' : 'none'));
-  if (k === 'cities' && v) loadTowns();
+  if (k === 'cities' && v) loadTowns(); if (k === 'means') { quiet(); emit('means'); }
   refresh();
 }
 /* 3D: z dálky by skutečné hory nebyly poznat, proto je převýšení podle přiblížení od 13násobku (celý světadíl) po 1,8násobek (jedno údolí) */
@@ -435,7 +444,7 @@ export async function initMap() {
   const terrAt = (pt) => { const p = isPhone() ? 6 : 1; const q = map.queryRenderedFeatures([[pt.x - p, pt.y - p], [pt.x + p, pt.y + p]], { layers: ['dots', 'terr-f'] }); const ks = [...new Set(q.map((f) => f.properties.k))].filter((k) => (vis.get(k) || {}).to > 0); return ks.map((k) => D.terr.find((T) => T.k === k)); };
   // osada má dotykovou plochu 44 bodů, a když je jich pod prstem víc, platí nejbližší
   const campAt = (pt) => { if (map.getLayoutProperty('camp', 'visibility') === 'none') return null; const p = matchMedia('(pointer: coarse)').matches ? 13 : 1, far = (f) => map.project(f.geometry.coordinates).dist(pt); return map.queryRenderedFeatures([[pt.x - p, pt.y - p], [pt.x + p, pt.y + p]], { layers: ['camp'] }).sort((a, b) => far(a) - far(b))[0] || null; };
-  const spotAt = (pt) => { const c = campAt(pt); if (c) return c; const p = isPhone() ? 9 : 2, ls = ['place', 'fauna', 'city'].filter((k) => map.getLayoutProperty(k, 'visibility') !== 'none'); return ls.length ? map.queryRenderedFeatures([[pt.x - p, pt.y - p], [pt.x + p, pt.y + p]], { layers: ls }).sort((a, b) => ls.indexOf(a.layer.id) - ls.indexOf(b.layer.id))[0] : null; };
+  const spotAt = (pt) => { const c = campAt(pt); if (c) return c; const p = isPhone() ? 9 : 2, ls = ['mean', 'place', 'fauna', 'city'].filter((k) => map.getLayoutProperty(k, 'visibility') !== 'none'); return ls.length ? map.queryRenderedFeatures([[pt.x - p, pt.y - p], [pt.x + p, pt.y + p]], { layers: ls }).sort((a, b) => ls.indexOf(a.layer.id) - ls.indexOf(b.layer.id))[0] : null; };
   let hov = null; const tip = document.getElementById('tip');
   const setHov = (k) => { if (hov === k) return; for (const source of ['terr', 'glow']) { if (hov) map.setFeatureState({ source, id: hov }, { h: false }); if (k) map.setFeatureState({ source, id: k }, { h: true }); } hov = k; };
   if (matchMedia('(hover: hover)').matches) {
@@ -445,7 +454,7 @@ export async function initMap() {
       const x0 = ev ? null : spotAt(e.point), T = ev || x0 ? null : terrAt(e.point).sort((a, b) => a.area - b.area)[0];
       setHov(T ? T.k : null); map.getCanvas().style.cursor = T || ev || x0 ? 'pointer' : '';
       tip.hidden = !(T || ev || x0);
-      if (x0) { const q = x0.properties, k = x0.layer.id; tip.innerHTML = k === 'camp' ? `<b>${esc(L(nation(q.id).name))}</b><span>${esc(t('campTip'))}</span>` : k === 'place' ? `<b>${esc(q.n)}</b><span>${esc(t('pl_' + q.k))}</span>` : k === 'fauna' ? `<b>${esc(L(D.fauna.find((f) => f.id === q.id).n))}</b><span>${esc(t('animal'))}</span>` : `<b>${esc(q.n)}</b><span>${esc(t('whoH'))}</span>`; }
+      if (x0) { const q = x0.properties, k = x0.layer.id; tip.innerHTML = k === 'mean' ? `<b>${esc(q.n)}</b><span>${esc(q.m)}</span>` : k === 'camp' ? `<b>${esc(L(nation(q.id).name))}</b><span>${esc(t('campTip'))}</span>` : k === 'place' ? `<b>${esc(q.n)}</b><span>${esc(t('pl_' + q.k))}</span>` : k === 'fauna' ? `<b>${esc(L(D.fauna.find((f) => f.id === q.id).n))}</b><span>${esc(t('animal'))}</span>` : `<b>${esc(q.n)}</b><span>${esc(t('whoH'))}</span>`; }
       if (T) tip.innerHTML = `<b>${esc(L(T.n.name))}</b><span>${esc(L(T.label))}</span>`;
       if (ev) { const x = D.events[ev.properties.i]; tip.innerHTML = `<b>${x.y}</b><span>${esc(L(x.t))}</span>`; }
       if (T || ev || x0) tip.style.transform = `translate(${Math.min(e.point.x + 16, innerWidth - 230)}px, ${Math.max(8, e.point.y - 14)}px)`;
@@ -463,7 +472,7 @@ export async function initMap() {
     if (quizHide) { emit('quizclick', p); return; }
     if (layersOn.events) { const f = map.queryRenderedFeatures([[e.point.x - 8, e.point.y - 8], [e.point.x + 8, e.point.y + 8]], { layers: ['ev-d'] })[0]; if (f) { emit('event', f.properties.i); return; } }
     const sp = spotAt(e.point);
-    if (sp) { const k = sp.layer.id; if (k === 'camp') emit('camp', sp.properties.id); else if (k === 'city') emit('town', sp.properties.n, sp.geometry.coordinates); else emit(k === 'place' ? 'spot' : 'animal', sp.properties.id); return; }
+    if (sp) { const k = sp.layer.id; if (k === 'camp') emit('camp', sp.properties.id); else if (k === 'mean') emit('name', sp.properties.id); else if (k === 'city') emit('town', sp.properties.n, sp.geometry.coordinates); else emit(k === 'place' ? 'spot' : 'animal', sp.properties.id); return; }
     const hits = terrAt(e.point).sort((a, b) => a.area - b.area);
     if (hits.length) { const cur = hits.findIndex((T) => T.n.id === S.sel), T = cur >= 0 && hits.length > 1 ? hits[(cur + 1) % hits.length] : hits[0]; emit('pick', T, hits, p); return; }
     const res = ['resus-f', 'resca-f'].filter((id) => layersOn[id.split('-')[0]]); const r = res.length && map.queryRenderedFeatures(e.point, { layers: res })[0];

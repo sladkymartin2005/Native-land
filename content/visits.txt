@@ -1,0 +1,189 @@
+# Plán skutečné cesty: která z míst v content/places.txt se dají navštívit a jak.
+#
+# id | jak | oficiální stránka | poznámka česky | poznámka anglicky
+#
+# Šesté pole (nepovinné) = kde je vjezd, když leží jinde než bod na mapě.
+#
+# jak:  open  = přijedeš a jdeš (muzeum, park, zpřístupněné místo)
+#       guide = jen s průvodcem nebo s povolením
+#       fly   = bez silnice, jen letadlem nebo lodí; do trasy po silnicích se nedává, ukáže se zvlášť
+#       no    = v plánu není; na místě oficiální stránky je důvod: closed (uzavřené), sacred (posvátné, výlety sem nenabízíme), gone (zatopené přehradou),
+#               nosite (nenašli jsme oficiální stránku pro návštěvníky)
+# Prázdná oficiální stránka = použije se odkaz z content/places.txt. Otevírací dobu a ceny sem nepiš, mění se.
+# Mexické památky mají odkaz do úředního seznamu INAH, `inah:slovo` = vyhledání podle jména.
+# Přístupnost ověřena 28. 12. 2026 na stránkách správců.
+# Po úpravě spusť scripts/build_trips.py.
+
+mesaverde | open | | |
+chaco | open | | |
+chelly | guide | https://www.nps.gov/cach/planyourvisit/index.htm | Na dno kaňonu jen s navažským průvodcem. Vyhlídky a stezku White House projdeš sám. | The canyon floor is only open with a Navajo guide. You can visit the overlooks and the White House Trail on your own.
+monumentvalley | open | | Mimo vyhlídkovou silnici jen s navažským průvodcem. | Beyond the scenic drive, you need a Navajo guide.
+navajomuseum | open | | |
+navajonm | guide | https://www.nps.gov/nava/index.htm | K obydlím ve skále se chodí jen se strážcem parku a jen část roku. Vyhlídka je volná. | The cliff dwellings can only be reached with a ranger, and only part of the year. The overlook is free to visit.
+oraibi | no | sacred | |
+wupatki | open | | |
+peaks | no | sacred | |
+shiprock | no | sacred | |
+taos | open | https://taospueblo.com/visiting-taos-pueblo/ | Lidé tu bydlí. Brzy na jaře se vesnice na několik týdnů zavírá. | People live here. The village closes for several weeks in early spring.
+acoma | guide | https://acomaskycity.org/page/tours | Jen s průvodcem. K focení si kup povolení v kulturním centru. | Guided tours only. To take photos, buy a permit at the cultural center.
+bandelier | open | | |
+pecos | open | | |
+petroglyph | open | | |
+aztecruins | open | | |
+hovenweep | open | | |
+bearsears | open | https://www.blm.gov/programs/national-conservation-lands/utah/bears-ears-national-monument/know-before-you-go | Na jednodenní túry je potřeba povolenka. Přesnou polohu památek na internet nedávej. | Day hikes need a pass. Do not post the exact location of sites online.
+utemountain | guide | | Jen s průvodcem z kmene Ute, cestu si domluv předem. | Only with a Ute guide, booked in advance.
+montezuma | open | | |
+casagrande | open | | |
+grandcanyon | open | | |
+gila | open | | |
+fortbowie | open | | |
+baboquivari | no | sacred | |
+bosque | open | | |
+heard | open | | |
+ipcc | open | | |
+miac | open | | |
+zunimuseum | open | https://www.ashiwi-museum.org | |
+blackhills | no | sacred | |
+bearbutte | open | | Látky a váčky na stromech jsou modlitby. Nesahej na ně a nefoť je. | The cloths and bundles on the trees are prayers. Do not touch or photograph them.
+devilstower | open | | V červnu se horolezci dobrovolně zdržují lezení, protože tu probíhají obřady. | In June climbers are asked to stay off the tower while ceremonies take place.
+windcave | open | | |
+littlebighorn | open | | |
+rosebud | open | | |
+woundedknee | no | nosite | |
+sandcreek | open | | |
+washita | open | | |
+paloduro | open | | |
+fetterman | open | https://wyoparks.wyo.gov/index.php/about-fort-phil-kearny | Bojiště spravuje památník Fort Phil Kearny. | The battlefield is part of Fort Phil Kearny State Historic Site.
+fortlaramie | open | | |
+kniferiver | open | | |
+onaslant | open | | |
+pipestone | open | | Kámen tu smějí lámat jen příslušníci uznaných kmenů. | Only enrolled members of recognized tribes may quarry the stone.
+medicinewheel | open | https://www.fs.usda.gov/r02/bighorn/natural-resources/arch-cultural/medicine-wheel-medicine-mountain-national-historic | Vysoko v horách, většinu roku pod sněhem. Dary u kola nech být a dron nech doma. | High in the mountains and under snow most of the year. Leave the offerings alone and the drone at home.
+headsmashedin | open | | |
+firstpeoples | open | | |
+writingonstone | guide | https://www.albertaparks.ca/parks/south/writing-on-stone-pp/activities-events/public-tours-programs | Do chráněné části se skalními rytinami jen s průvodcem. | The protected area with most of the rock art is only open on guided tours.
+blackfootcrossing | open | | |
+wanuskewin | open | | |
+batoche | open | | |
+cutknife | no | nosite | |
+plainsmuseum | open | https://www.doi.gov/iacb/museum-plains-indian-location | |
+cody | open | | |
+famok | open | | |
+osagemuseum | open | https://www.osageculture.com/culture/museum | |
+comanchemuseum | open | https://comanchenation.com/node/6041 | |
+pawneevillage | open | | |
+cahokia | open | | |
+hopewell | open | | |
+serpent | open | | |
+effigy | open | | |
+tippecanoe | open | https://tippecanoehistory.org/our-places/tippecanoe-battlefield-museum | |
+fallentimbers | open | | |
+moraviantown | no | nosite | |
+ganondagan | open | | |
+skanonh | open | | |
+iroquoismuseum | open | | |
+woodland | open | | Muzeum je u budovy bývalé internátní školy, kde byly děti odloučené od rodin. | The museum stands by a former residential school where children were kept from their families.
+saintemarie | open | | |
+wendake | open | | |
+ontpetroglyphs | open | | |
+crawford | open | | |
+manitoulin | open | | |
+madeline | open | | Na ostrov jezdí přívoz. | A ferry runs to the island.
+millelacs | open | | |
+pimachiowin | fly | | |
+canadahistory | open | | |
+aanischaaukamikw | open | | |
+nmai | open | | |
+werowocomoco | no | closed | |
+carlisle | no | closed | |
+pequot | open | | |
+aquinnah | open | | Na ostrov Martha’s Vineyard jezdí přívoz. | A ferry runs to Martha’s Vineyard.
+abbe | open | | |
+katahdin | open | | |
+keji | guide | https://parks.canada.ca/pn-np/ns/kejimkujik/activ/decouverte-tours/guidee-petroglyphes-guided-petroglyphs | Ke skalním rytinám jen s průvodcem, část roku. Zbytek parku je volně přístupný. | The petroglyphs can only be seen on a guided tour, part of the year. The rest of the park is open.
+kituwah | no | nosite | |
+cherokeemuseum | open | | |
+newechota | open | | |
+tahlequah | open | | |
+etowah | open | | |
+ocmulgee | open | | |
+moundville | open | | |
+nanih | no | sacred | |
+natchezvillage | open | | |
+povertypoint | open | | |
+horseshoe | open | | |
+spiro | open | | |
+caddomounds | open | https://thc.texas.gov/state-historic-sites/caddo-mounds/plan-your-visit-caddo-mounds | |
+chickasawcenter | open | | |
+choctawcenter | open | | |
+ahtahthiki | open | | |
+everglades | open | | |
+sanmarcos | open | | |
+yellowstone | open | | |
+glacier | open | | |
+bighole | open | | |
+bearpaw | open | | |
+nezpercepark | open | | |
+bearriver | no | nosite | |
+pyramidlake | open | | Jezero patří kmeni Pajutů. K výletu na břeh si kup jeho povolení. | The lake belongs to the Paiute tribe. You need a tribal permit to spend time on the shore.
+tamastslikt | open | | |
+celilo | no | gone | |
+warmsprings | open | | |
+craterlake | open | | |
+lavabeds | open | | |
+shasta | no | sacred | |
+yosemite | open | | |
+alcatraz | open | | Na ostrov jen lodí, místo si zajisti předem. | By boat only. Book ahead.
+chawse | open | | |
+paintedcave | open | | Malby jsou za mříží. Silnice je úzká, velké auto se tam neotočí. | The paintings are behind a gate. The road is narrow and there is no room for large vehicles.
+sumeg | open | | |
+aguacaliente | open | | |
+makah | open | | |
+suquamish | open | | |
+plankhouse | open | | Dům se otevírá jen v některé dny od jara do podzimu. | The house opens only on some days from spring to autumn.
+moa | open | | |
+umista | open | | Na ostrov jezdí přívoz. | A ferry runs to the island.
+sgangwaay | fly | https://parks.canada.ca/pn-np/bc/gwaiihaanas/visit/tarifs-fees | Jen lodí nebo letadlem, s rezervací. Na ostrov smíš, až tě pustí haidští strážci. | By boat or plane, with a reservation. Haida Watchmen give permission to land.
+haidacentre | open | | Na souostroví jezdí trajekt z pevniny. | A ferry runs from the mainland.
+nisgaa | open | | |
+sitka | open | | Bez silnice, jezdí sem trajekt. | No road leads here. A ferry does.
+klukwan | open | | |
+totemcenter | open | https://www.ketchikan.gov/museums | Bez silnice, jezdí sem trajekt. | No road leads here. A ferry does.
+denali | open | | | | -148.91,63.73
+anhc | open | | |
+alutiiq | open | | Na ostrov Kodiak jezdí trajekt. | A ferry runs to Kodiak Island.
+unalaska | fly | | Na Aleuty se létá, v létě občas pluje trajekt. | Reached by plane, and now and then by a summer ferry.
+beringia | fly | | Nevede sem žádná silnice. | No roads lead here.
+inupiat | fly | | Do města Utqiaġvik se jen létá. | Utqiaġvik can only be reached by air.
+nahanni | fly | https://parks.canada.ca/pn-np/nt/nahanni/visit | Většina lidí přilétá hydroplánem. | Most people arrive by floatplane.
+thaidene | fly | https://parks.canada.ca/pn-np/nt/thaidene-nene/visit | Nevede sem žádná silnice. | No roads lead here.
+auyuittuq | fly | https://parks.canada.ca/pn-np/nu/auyuittuq/visit | Letadlem do vesnice, dál lodí nebo na sněžném skútru s místními. | By plane to a village, then by boat or snowmobile with local outfitters.
+torngat | fly | https://parks.canada.ca/pn-np/nl/torngats/visit/directions | Jen lodí, letadlem nebo vrtulníkem. | By boat, charter plane or helicopter only.
+portauchoix | open | | |
+boydscove | open | https://www.seethesites.ca | |
+anse | open | | |
+teotihuacan | open | inah:teotihuacan | |
+templomayor | open | inah:templo mayor | |
+mna | open | | |
+tlatelolco | open | inah:tlatelolco | |
+tula | open | inah:tula | |
+malinalco | open | inah:malinalco | |
+xochicalco | open | inah:xochicalco | |
+cholula | open | inah:cholula | |
+tajin | open | inah:tajin | |
+tzintzuntzan | open | inah:tzintzuntzan | |
+montealban | open | inah:monte alban | |
+mitla | open | inah:mitla | |
+palenque | open | inah:palenque | |
+chichen | open | inah:chichen itza | |
+uxmal | open | inah:uxmal | |
+calakmul | open | inah:calakmul | |
+tulum | open | inah:tulum | |
+chamula | no | nosite | |
+laventa | open | inah:la venta | |
+paquime | open | inah:paquime | |
+copper | no | nosite | |
+wirikuta | no | sacred | |
+sierrasf | guide | https://lugares.inah.gob.mx/en/zonas-arqueologicas/1658-sierra-de-san-francisco.html | K malbám jen s povolením úřadu INAH a místním průvodcem. | The paintings can only be visited with an INAH permit and a local guide.
+tiburon | no | closed | |

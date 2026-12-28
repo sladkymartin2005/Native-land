@@ -451,6 +451,16 @@ FLAGS = {
                 'Vlajka na stožáru je dnešní vlajka Arapahů přijatá roku 1956, takže tehdy tu nevlála.', 'The flag on the pole is today’s Arapaho flag, adopted in 1956, so it did not fly here then.'),
 }
 for k, (f, cz, en) in FLAGS.items(): C[k]['flag'] = {**f, 'note': [cz, en]}
+
+# pohled dovnitř (scripts/inside): jen tam, kde vyobrazený vnitřek opravdu odpovídá obydlí toho národa
+INSIDE = {
+    'tipi': 'sioux cheyenne arapaho comanche kiowa crow blackfoot assiniboine shoshone ute nezperce',
+    'longhouse': 'iroquois huron', 'wigwam': 'ojibwe potawatomi hochunk abenaki', 'earthlodge': 'pawnee mandan', 'hogan': 'navajo', 'igloo': 'inuit',
+    'plankhouse': 'tlingit haida kwakwakawakw chinook',                        # pobřežní Sališové měli střechu pultovou, proto tu nejsou
+    'pueblo': 'hopi zuni pueblo',
+}
+for k, v in INSIDE.items():
+    for n in v.split(): C[n]['inside'] = k
 order = {k: C[k] for k in names}
 # hory a lesy na obzoru vyrábí scripts/horizon/bake.py; severské tábory v tajze mají vlastní bližší pás se smrky
 HZ = json.load(open(D + 'horizon.json')) if os.path.exists(D + 'horizon.json') else {}
@@ -482,4 +492,4 @@ px = lambda p, z: (p[0] * 512 * 2 ** z / 360, -math.degrees(math.log(math.tan(ma
 for z in range(1, 9):
     for k in FIRST + [k for k in names if k not in FIRST]:
         if k not in spots and all(math.dist(px(SPOT[k], z), px(SPOT[q], z)) >= 50 for q in seen): seen.append(k); spots[k] = z
-json.dump({k: {'p': SPOT[k], 'z': spots.get(k, 8), 'n': C[k]['place']} for k in names}, open(D + 'camps.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+json.dump({k: {'p': SPOT[k], 'z': spots.get(k, 8), 'n': C[k]['place'], **({'in': C[k]['inside']} if 'inside' in C[k] else {})} for k in names}, open(D + 'camps.json', 'w'), ensure_ascii=False, separators=(',', ':'))

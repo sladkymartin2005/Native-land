@@ -163,6 +163,8 @@ export async function fauna(w, { picks, book, files }) {
     shadow();
   }
   return Object.assign(life, {
+    /* kde kdo právě je: nejbližší zvíře od každého druhu, pro zvuk (js/sound.js) */
+    whereabouts() { const all = {}; for (const g of herds) for (const m of g.list) { const r = hypot(m.x, m.z); if (!(all[g.sp]?.[3] < r)) all[g.sp] = [g.sp, m.x, m.z, r]; } for (const f of flocks) for (const b of f.list) { const p = b.pos, r = hypot(p.x, p.z); if (!b.away && !(all[f.sp]?.[3] < r) || !all[f.sp] && r < 160) all[f.sp] = [f.sp, p.x, p.z, r]; } return Object.values(all); },
     update, herds, flocks, names: [...new Set([...herds, ...flocks].filter((g) => g.list.length).map((g) => g.sp))],
     lighten() { shells = max(7, shells - 4); },
     dispose() { for (const g of herds) for (const m of g.list) m.remove(); for (const f of flocks) f.dispose(); trash.forEach((t) => t.dispose()); map.dispose(); depth.dispose(); U.crop.value.set(0, 0, 0, 0); },

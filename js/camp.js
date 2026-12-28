@@ -187,6 +187,7 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
   const geo = (o, index) => { const g = new T.BufferGeometry(); for (const k in o) g.setAttribute(k, new T.Float32BufferAttribute(o[k][0], o[k][1])); if (index) g.setIndex(index); return g; };
   let comet = null, stars = null;
 
+  await load.step?.(0.74);
   /* ---------- obloha a světlo z HDR fotografie ---------- */
   const az = (d.sky.sun - d.sky.turn) * TAU, lift = d.sky.height * PI / 180, L = V(sin(az) * cos(lift), sin(lift), -cos(az) * cos(lift)); skyU.moon.value = L;
   // drift = [o kolik stupňů se mraky posunou, od jaké výšky nad obzorem, řasy vysoké oblačnosti na jasné obloze]
@@ -314,6 +315,7 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
   const GLINT = (max(...d.sky.light) * .10).toFixed(3);
   const std = (o) => new T.MeshStandardMaterial({ metalness: 0, roughness: .92, ...o });
 
+  await load.step?.(0.78);
   /* ---------- terén: kruhová síť, hustá u kamery, s výškovým mapováním (displacement) ---------- */
   {
     const A = lite ? 400 : 512, N = lite ? 230 : 290, q = (RIM / .45) ** (1 / N), P = [], Nn = [], K = [], I = [];
@@ -372,6 +374,7 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
   const slices = (list) => { const s = Array.from({ length: PIES }, () => []); for (const v of list) s[pie(v[0], v[1])].push(v); return s.filter((v) => v.length); };
   const fence = (o, extra) => { o.computeBoundingSphere(); o.boundingSphere.radius += extra; };
   const M = new T.Matrix4(), qt = new T.Quaternion(), UP = V(0, 1, 0);
+  await load.step?.(0.82);
   /* ---------- stromy a keře: skenované rostliny předem vykreslené sledováním paprsků ----------
      Vlevo barva v okolním světle, vpravo kolik světla dostane každý list, když slunce svítí zezadu, zprava a zleva. */
   const E = d.sky, skyAmb = V(...E.amb).add(V(...(E.air ?? [0, 0, 0]))).multiplyScalar(1.25).add(V(...E.light).multiplyScalar(max(.1, L.y) * .045)), sunFace = atan2(L.x, -L.z);
@@ -489,6 +492,7 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
   }
   camera.layers.enable(1);
 
+  await load.step?.(0.86);
   /* ---------- kameny ze skenů ---------- */
   const inWater = [];
   {
@@ -573,6 +577,7 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
     }
   }
 
+  await load.step?.(0.89);
   /* ---------- řeka: mapa proudění (flow map), rovinný odraz, pěna ---------- */
   const mirror = keep(new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: 0 }));
   const waterU = { clock, mirror: { value: mirror.texture }, size: { value: new T.Vector2(1, 1) }, L: { value: L }, light: { value: new T.Color(...d.sky.light) }, cover, ...skyU, flow: { value: null }, waves: { value: null }, shade: { value: null }, shadeM: { value: sun.shadow.matrix } };
@@ -684,6 +689,7 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
       vec2 v=uv_-.5;c*=1.-.42*dot(v,v);c=mix(c*12.92,1.055*pow(max(c,vec3(.0031308)),vec3(1./2.4))-.055,step(.0031308,c));
       float n=fract(sin(dot(gl_FragCoord.xy+fract(clock)*61.,vec2(12.9898,78.233)))*43758.5453);gl_FragColor=vec4(c+(n-.5)*.013,1.);}`);
 
+  await load.step?.(0.92);
   /* ---------- divoká zvířata ---------- */
   const life = await fauna({ scene, camera, d, lite, still, height, bank, clear, blocks, leafy, stones, U, renderer, sun, span: { w: SPAN, h: 68, deep: DEEP }, tune, std, sky: SKY, skyU, view: { yaw: d.yaw ?? 0, aspect: canvas.clientWidth / max(1, canvas.clientHeight) } }, await herd).catch((e) => { console.warn(e); return null; });
 

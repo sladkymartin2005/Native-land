@@ -3,6 +3,7 @@
 import { L, t, esc, glue } from 'nl/core';
 import { icon, eagleMark } from 'nl/art';
 import { addView } from 'nl/panel';
+import { kept } from 'nl/offline';
 
 /* Kontakt na provozovatele. Dokud je prázdný, stránky říkají, že se doplní. Vyplnit jen se souhlasem majitele. */
 const CONTACT = { name: '', email: '' };
@@ -12,6 +13,7 @@ const VALID = ['Platné od 28. prosince 2026', 'Effective December 28, 2026'];
 const KEYS = [
   [['lang'], ['Jazyk', 'Language'], ['Aby se aplikace příště otevřela ve stejném jazyce.', 'So the app opens in the same language next time.']],
   [['intro', 'sound'], ['Úvod s orlem a jeho zvuk', 'Eagle intro and its sound'], ['Pamatuje si, jestli je máš zapnuté.', 'Remembers whether you have them on.']],
+  [['nature'], ['Zvuky v osadách', 'Settlement sounds'], ['Pamatuje si, jestli je máš zapnuté.', 'Remembers whether you have them on.']],
   [['layers', 'paper', 'colorBy', 'ownNames'], ['Vzhled mapy', 'Map appearance'], ['Podklad, velikost názvů, zapnuté vrstvy, barvení území a vlastní jména národů.', 'Base map, label size, active layers, how lands are colored, and nations’ own names.']],
   [['seen', 'read', 'spots'], ['Deník', 'Journal'], ['Které národy, příběhy a místa už máš za sebou.', 'Which nations, stories and places you have visited.']],
   [['favs'], ['Oblíbené', 'Favorites'], ['Národy, které si označíš srdcem.', 'Nations you mark with a heart.']],
@@ -55,7 +57,7 @@ const DOC = {
     <h3>Předávání mimo Evropskou unii</h3>
     <p>GitHub i Amazon Web Services zpracovávají údaje také v USA. Obě firmy uvádějí, že jsou zapojené do ${a(LINKS.dpf, 'rámce ochrany údajů mezi EU a USA')} (Data Privacy Framework). Podrobnosti jsou v ${a(LINKS.gh, 'zásadách GitHubu')} a ${a(LINKS.aws, 'zásadách AWS')}.</p>
     <h3>Jak dlouho</h3>
-    <p>Údaje v zařízení tam zůstanou, dokud je nesmažeš. Jak dlouho uchovávají své záznamy GitHub a AWS, určují jejich vlastní pravidla. Přesnou dobu neuvádějí.</p>
+    <p>Údaje v zařízení i stažené mapy a osady tam zůstanou, dokud je nesmažeš. Jak dlouho uchovávají své záznamy GitHub a AWS, určují jejich vlastní pravidla. Přesnou dobu neuvádějí.</p>
     <h3>Tvoje práva</h3>
     <p>Máš právo na přístup k údajům, na jejich opravu, výmaz a omezení zpracování a právo vznést námitku proti zpracování. Provozovatel sám žádné údaje o tobě nemá. Co je v zařízení, smažeš na stránce ${go('storage', 'Cookies a úložiště')}. Se záznamy serverů se můžeš obrátit i přímo na GitHub a AWS.</p>
     <p>Když máš za to, že se s tvými údaji zachází špatně, můžeš podat stížnost u ${a(LINKS.uoou, 'Úřadu pro ochranu osobních údajů')}, Pplk. Sochora 27, 170 00 Praha 7.</p>
@@ -76,7 +78,7 @@ const DOC = {
     <h3>Transfers outside the European Union</h3>
     <p>GitHub and Amazon Web Services also process data in the USA. Both companies state that they take part in the ${a(LINKS.dpf, 'EU–U.S. Data Privacy Framework')}. Details are in the ${a(LINKS.gh, 'GitHub Privacy Statement')} and the ${a(LINKS.aws, 'AWS Privacy Notice')}.</p>
     <h3>How long</h3>
-    <p>Data on your device stays there until you delete it. How long GitHub and AWS keep their logs is set by their own rules. They do not give an exact period.</p>
+    <p>Data on your device, including downloaded maps and settlements, stays there until you delete it. How long GitHub and AWS keep their logs is set by their own rules. They do not give an exact period.</p>
     <h3>Your rights</h3>
     <p>You have the right to access your data, to have it corrected or erased, to restrict its processing, and to object to it. The operator holds no data about you. What is on your device you can delete under ${go('storage', 'Cookies and storage')}. For server logs you can also contact GitHub and AWS directly.</p>
     <p>If you believe your data is being handled wrongly, you can file a complaint with the Czech ${a(LINKS.uoou, 'Office for Personal Data Protection')}, Pplk. Sochora 27, 170 00 Prague 7, Czech Republic, or with the authority in your own country.</p>
@@ -87,6 +89,7 @@ const DOC = {
     <p class="lead">Aplikace nepoužívá žádné cookies. Do prohlížeče si ukládá jen údaje z tohoto seznamu, aby fungoval deník a tvoje nastavení.</p>
     <p>Nic z toho neslouží ke sledování a nikam se to neposílá. Proto se aplikace na souhlas neptá. Dokud nic neotevřeš ani nenastavíš, neukládá se nic.</p>
     <h3>Co se ukládá</h3>${table()}
+    <h3>Stažená aplikace a osady</h3><p>Když v Nastavení zvolíš „Bez internetu“ a klepneš na Stáhnout, uloží se do zařízení soubory mapy, profilů, příběhů a vybraných osad (úložiště <code>nl-offline</code>) a malý program <code>sw.js</code>, který je při výpadku připojení podává aplikaci. Jsou to stejné soubory jako na webu, nic o tobě v nich není. Bez tvého klepnutí se nestahují. Smažeš je tamtéž nebo tlačítkem níže.</p>
     <p>Při automatické aktualizaci si aplikace na okamžik zapíše značku <code>nl-update</code>, aby se po obnovení nepřehrál znovu úvod. Hned ji zase smaže.</p>
     <h3>Smazat uložená data</h3>${eraser()}
     <p>Aplikace přidaná na plochu iPhonu nebo do Docku může mít vlastní úložiště, oddělené od Safari. Data je pak potřeba smazat na obou místech.</p>
@@ -95,6 +98,7 @@ const DOC = {
     <p class="lead">The app uses no cookies. It stores only the items in this list in your browser, so that the journal and your settings work.</p>
     <p>None of it is used for tracking and none of it is sent anywhere, which is why the app does not ask for consent. Until you open or set something, nothing is stored.</p>
     <h3>What is stored</h3>${table()}
+    <h3>Downloaded app and settlements</h3><p>If you choose “Offline use” in Settings and tap Download, the files of the map, profiles, stories and chosen settlements are saved to your device (storage called <code>nl-offline</code>), along with a small program, <code>sw.js</code>, which serves them when there is no connection. They are the same files as on the web and contain nothing about you. They are never downloaded without your tap. You can delete them there or with the button below.</p>
     <p>During an automatic update the app briefly writes a marker called <code>nl-update</code> so that the intro does not play again after reloading. It deletes the marker right away.</p>
     <h3>Delete stored data</h3>${eraser()}
     <p>An app added to the iPhone Home Screen or the Mac Dock may have its own storage, separate from Safari. In that case delete the data in both places.</p>
@@ -165,7 +169,7 @@ const DOC = {
 export const DOCS = Object.keys(DOC);
 
 const table = () => `<dl class="keys">${KEYS.map(([k, n, why]) => `<div><dt>${esc(L(n))}</dt><dd>${esc(L(why))}<code>${k.map((x) => 'nl2:' + x).join(', ')}</code></dd></div>`).join('')}</dl>`;
-const eraser = () => { const n = mine().length; return `<div class="eraser"><p>${esc(n ? t('wipeN', n) : t('wipeNone'))}</p><button type="button" class="btn danger" data-act="wipe"${n ? '' : ' disabled'}><span>${esc(t('wipeBtn'))}</span></button></div>`; };
+const eraser = () => { const n = mine().length, d = kept(); return `<div class="eraser"><p>${esc((n ? t('wipeN', n) : d ? '' : t('wipeNone')) + (d ? ' ' + t('wipeOff') : ''))}</p><button type="button" class="btn danger" data-act="wipe"${n || d ? '' : ' disabled'}><span>${esc(t('wipeBtn'))}</span></button></div>`; };
 
 const CC = { by2: ['CC BY 2.0', 'https://creativecommons.org/licenses/by/2.0/'], by4: ['CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'], sa4: ['CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/'], sa3: ['CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/'], cc0: ['CC0', 'https://creativecommons.org/publicdomain/zero/1.0/'], bsd: ['BSD-3-Clause', 'https://github.com/maplibre/maplibre-gl-js/blob/main/LICENSE.txt'], ofl: ['SIL OFL 1.1', 'https://openfontlicense.org'], ogl: ['Open Government Licence – Canada', 'https://open.canada.ca/en/open-government-licence-canada'] };
 const PD = ['volné dílo', 'public domain'];

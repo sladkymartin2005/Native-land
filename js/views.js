@@ -5,6 +5,7 @@ import { houseIcon, icon, PIGMENT } from 'nl/art';
 import { addView, open, setDetent, detent, rerender, current } from 'nl/panel';
 import * as map from 'nl/map';
 import { placeIcon, beast } from 'nl/ink';
+import { nameRow, nameSaid, nameSample, meaningOf, meanings } from 'nl/names';
 import { legalLine, legalList } from 'nl/legal';
 import { landPic, bandPic, nationPic, storyPic } from 'nl/scene';
 import { homeland, nearState, scalePair, twoLands, routeMark, discovery, loadShapes } from 'nl/shapes';
@@ -54,6 +55,8 @@ addView('explore', () => {
       <section class="blk"><div class="pad"><h3>${esc(t('landsH'))}</h3><p class="note">${esc(t('landsP'))}</p></div>
         <div class="hs lands">${Object.keys(D.regions).map((r) => `<button type="button" class="land" ${go('region', r)} style="${pigStyle(r)}">${landPic(r)}<b>${esc(L(D.regions[r].name))}</b><small>${esc(t('nN', count('region', r)))}</small></button>`).join('')}</div></section>
       ${D.places.length ? `<section class="blk pad"><h3>${esc(t('placesH'))}</h3><p class="note">${esc(t('placesP'))}</p><div class="pkinds">${PLK.map((k) => `<button type="button" ${go('places', k)}>${placeIcon(k)}<b>${esc(t('ps_' + k))}</b><small>${D.places.filter((x) => x.k === k).length}</small></button>`).join('')}</div></section>` : ''}
+      ${D.means.length ? `<section class="blk pad"><h3>${esc(t('nmH'))}</h3><div class="rows">${nameSample().map((x) => nameRow(x)).join('')}</div>${btn('btn line', go('names'), null, t('nmAll', D.means.length))}</section>` : ''}
+      ${D.places.length ? `<section class="blk pad"><h3>${esc(t('tpH'))}</h3><p class="note">${esc(t('tpP'))}</p>${btn('btn line', go('trips'), null, t('tpBtn'))}</section>` : ''}
       <section class="blk pad"><h3>${esc(t('whoH'))}</h3><p class="note">${esc(t('whoP'))}</p><div class="chips cut" data-cut="12">${D.cities.map((c, i) => `<button type="button" class="chip" ${go('place', i)}>${esc(L(c))}</button>`).join('')}</div></section>
       <section class="blk pad"><h3>${esc(t('housesH'))}</h3><div class="houses">${houses.map((h) => `<button type="button" data-filter="house" data-v="${h}">${houseIcon(h)}<b>${esc(L(HOUSES[h]))}</b><small>${esc(t('nN', count('house', h)))}</small></button>`).join('')}</div></section>
       <section class="blk pad"><h3>${esc(t('ecoH'))}</h3><div class="ecos">${ECO.map((e) => `<button type="button" data-filter="eco" data-v="${e}" style="--k:${ECOLOR[e]}">${icon(e)}<b>${esc(t('eco_' + e))}</b><small>${count('eco', e)}</small></button>`).join('')}</div></section>
@@ -74,6 +77,7 @@ function nationResults() {
     const known = new Set(D.cities.flatMap((c) => [c.cs, c.en])), ts = k.length < 2 ? [] : map.townList().filter((x) => !known.has(x[0]) && norm(x[0]).includes(k)).sort((a, b) => norm(b[0]).startsWith(k) - norm(a[0]).startsWith(k) || b[4] - a[4]).slice(0, 8 - cs.length);
     if (ns.length) h += `<h4 class="gh">${esc(t('nationsS'))}<i>${ns.length}</i></h4>${list(ns)}`;
     if (pls.length) h += `<h4 class="gh">${esc(t('placesH'))}</h4><div class="rows">${pls.map((x) => spotRow(x)).join('')}</div>`;
+    const ms = k.length < 2 ? [] : meanings(k).slice(0, 5); if (ms.length) h += `<h4 class="gh">${esc(t('nmH'))}</h4><div class="rows">${ms.map((x) => nameRow(x)).join('')}</div>`;
     if (cs.length || ts.length) h += `<h4 class="gh">${esc(t('cities'))}</h4><div class="rows">${cs.map(({ c, i }) => `<button type="button" class="row" ${go('place', i)}><span class="tile plain">${icon('pin')}</span><span class="nm"><b>${esc(L(c))}</b><small>${esc(t('whoH'))}</small></span></button>`).join('')}${ts.map((x) => `<button type="button" class="row" ${go('place', `${x[1]},${x[2]},${x[0]}`)}><span class="tile plain">${icon('pin')}</span><span class="nm"><b>${esc(x[0])}</b><small>${esc(t('whoH'))}</small></span></button>`).join('')}</div>`;
     if (ps.length) h += `<h4 class="gh">${esc(t('persons'))}</h4><div class="rows">${ps.map(({ n, p }) => `<button type="button" class="row" ${go('nation', n.id)} style="${pigStyle(n.region)}"><span class="tile plain">${icon('person')}</span><span class="nm"><b>${esc(p[0])}</b><small>${esc(nName(n))}, ${esc(p[1])}</small></span></button>`).join('')}</div>`;
   } else {
@@ -147,7 +151,7 @@ addView('nation', (id) => {
     title: nName(n), tab: 'nations', hero: true, pig,
     html: `<header class="hero" data-mini>${nationPic(n)}<div class="hero-t"><h2>${esc(nName(n)).replace(' /', '\u00a0/')}</h2><p>${esc(n.own)}</p></div></header>
       <div data-mini class="under">${stepper(n)}${ov.length ? `<div class="hs over"><span>${esc(t('overlap'))}:</span>${ov.map((x) => `<button type="button" class="chip" ${go('nation', x)}>${esc(nName(nation(x)))}</button>`).join('')}</div>` : ''}</div>
-      ${D.camps && D.camps[id] ? `<a class="visit" href="#camera/${id}"><img src="media/camera/${id}.webp?v=${V}" width="960" height="600" alt="" decoding="async"><span><b>${esc(t('visitCamp'))}</b><small>${esc(L(D.camps[id].n))}</small></span>${icon('next')}</a>` : ''}
+      ${D.camps && D.camps[id] ? `<a class="visit" href="#camera/${id}"><img src="media/thumb/${id}.webp?v=${V}" width="560" height="350" alt="" decoding="async"><span><b>${esc(t('visitCamp'))}</b><small>${esc(L(D.camps[id].n))}</small></span>${icon('next')}</a>${D.camps[id].in ? `<a class="visit-in" href="#camera/${id}/inside">${esc(t('lookIn'))}${icon('next')}</a>` : ''}` : ''}
       <div class="acts">${btn(`act${favs().includes(id) ? ' on' : ''}`, `data-act="fav" data-arg="${id}" aria-pressed="${favs().includes(id)}"`, 'heart', t(favs().includes(id) ? 'faved' : 'fav'))}${btn('act', go('pick', id), 'compare', t('compare'))}${btn('act', 'data-act="share"', 'share', t('share'))}</div>
       <nav class="hs snav" aria-label="${esc(t('sect'))}">${nav.map(([k, l]) => `<button type="button" data-jump="s-${k}">${esc(t(l))}</button>`).join('')}</nav>
       <div class="body"><p class="lead">${esc(L(n.text))}</p>
@@ -200,13 +204,14 @@ addView('family', (f) => {
 });
 
 /* ---------- Kdo tu žil? ---------- */
+const said = (c, p) => { const x = c && (meaningOf(c.cs, p) || meaningOf(c.en, p)); return x ? `<div class="rows said">${nameSaid(x)}</div>` : ''; };
 addView('place', (a) => {
   const c = Array.isArray(a) ? (a[2] ? { cs: a[2], en: a[2] } : null) : D.cities[+a], p = Array.isArray(a) ? a.slice(0, 2) : c.p, name = c ? L(c) : t('placeH');
   S.place = p;
   const hit = D.terr.filter((T) => inside(p, T)).sort((x, y) => (x.from ?? 0) - (y.from ?? 0) || (x.to ?? 9999) - (y.to ?? 9999));
   const near = hit.length ? [] : D.terr.filter((T) => T.n.main.includes(T.i)).map((T) => ({ T, d: distTo(p, T) })).sort((x, y) => x.d - y.d).slice(0, 4);
   const ll = `${Math.abs(p[1]).toFixed(1)}° ${p[1] >= 0 ? (S.lang === 'en' ? 'N' : 's. š.') : (S.lang === 'en' ? 'S' : 'j. š.')}, ${Math.abs(p[0]).toFixed(1)}° ${p[0] < 0 ? (S.lang === 'en' ? 'W' : 'z. d.') : (S.lang === 'en' ? 'E' : 'v. d.')}`;
-  return { title: name, tab: 'explore', html: `<div class="body top"><h2 class="big">${esc(name)}</h2><p class="note">${c ? esc(t('placeH')) : ll}</p>
+  return { title: name, tab: 'explore', html: `<div class="body top"><h2 class="big">${esc(name)}</h2><p class="note">${c ? esc(t('placeH')) : ll}</p>${said(c, p)}
     ${hit.length ? `<div class="rows">${hit.map((T) => row(T.n, { sub: `${span(T)}, ${L(T.label)}` })).join('')}</div>` : `<p>${esc(t('placeNone'))}</p><div class="rows">${near.map(({ T, d }) => row(T.n, { sub: t('kmAway', num(Math.max(10, Math.round(d / 10) * 10))) })).join('')}</div>`}
     <p class="note">${esc(t('placeNote'))}</p></div>` };
 });
@@ -226,7 +231,7 @@ addView('spot', (id) => {
   const v0 = visited(); if (!v0.includes(id)) store.set('spots', [...v0, id]);
   const ns = x.nations.map(nation).filter(Boolean), near = D.places.filter((q) => q !== x).map((q) => ({ q, d: dist(q.p, x.p) })).sort((a, b) => a.d - b.d).slice(0, 4);
   return { title: L(x.n), tab: 'explore', html: `<div class="body top" data-mini><p class="evk">${placeIcon(x.k)}${esc(t('pl_' + x.k))}</p><h2 class="big">${esc(L(x.n))}</h2><p class="lead">${esc(L(x.x))}</p></div>
-    <div class="body">${x.k === 'sacred' ? `<p class="care">${esc(t('sacredNote'))}</p>` : x.k === 'battle' ? `<p class="care">${esc(t('battleNote'))}</p>` : ''}${x.u ? `<p class="exts">${ext(x.u, t('placeWeb'))}</p>` : ''}
+    <div class="body">${said({ cs: x.n[0], en: x.n[1] }, x.p)}${x.k === 'sacred' ? `<p class="care">${esc(t('sacredNote'))}</p>` : x.k === 'battle' ? `<p class="care">${esc(t('battleNote'))}</p>` : ''}${x.u ? `<p class="exts">${ext(x.u, t('placeWeb'))}</p>` : ''}
     ${ns.length ? `<div class="rows">${ns.map((n) => row(n)).join('')}</div>` : ''}
     <section class="sec"><h3>${esc(t('nearPlaces'))}</h3><div class="rows">${near.map(({ q, d }) => spotRow(q, t('kmAway', num(Math.max(5, Math.round(d / 5) * 5))))).join('')}</div></section>${btn('btn line', go('places'), null, t('allPlaces'))}</div>` };
 });
@@ -355,6 +360,7 @@ const sw = (id, label, on, sub) => `<label class="sw"><span><b>${esc(label)}</b>
 addView('settings', () => ({ title: t('settingsH'), html: `<div class="body top"><h2 class="big">${esc(t('settingsH'))}</h2>
   <section class="sec"><h3>${esc(t('langH'))}</h3><div class="seg wide">${['cs', 'en'].map((l) => `<button type="button" data-lang="${l}" aria-pressed="${S.lang === l}">${FLAGS[l]}${l === 'cs' ? 'Čeština' : 'English'}</button>`).join('')}</div></section>
   <section class="sec">${sw('intro', t('introH'), store.get('intro', true), t('introP'))}${sw('sound', t('soundH'), store.get('sound', true), t('soundP'))}${btn('btn line', 'data-act="intro"', 'play', t('introPlay'))}</section>
+  <section class="sec"><h3>${esc(t('offH'))}</h3>${btn('btn line', go('offline'), 'load', t('offRow'))}</section>
   <section class="sec"><h3>${esc(t('helpH'))}</h3>${t('help').map(([i, a, b]) => `<div class="hl">${icon(i)}<p><b>${esc(a)}</b>${esc(b)}</p></div>`).join('')}</section>
   <section class="sec"><h3>${esc(t('legalH'))}</h3>${legalList()}${btn('lnk', go('about'), 'info', t('aboutBtn'))}</section></div>${legalLine()}` }));
 export const swRow = sw;

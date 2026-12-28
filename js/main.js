@@ -10,6 +10,9 @@ import { setMode, renderTime, setYear } from 'nl/time';
 import { gotoStep, endStory } from 'nl/story';
 import { startQuiz, answer, answerDay, clickMap, nextQ, endQuiz, quizOn } from 'nl/quiz';
 import { DOCS, wipe } from 'nl/legal';
+import { setMeans } from 'nl/names';
+import { tripTap } from 'nl/trip';
+import { drop, renew, saved } from 'nl/offline';
 import { showIntro, skipIntro } from 'nl/intro';
 import { loadShapes, warm } from 'nl/shapes';
 
@@ -60,7 +63,7 @@ addView('mapset', () => ({ title: t('mapH'), html: `<div class="body top">
   <div class="map-options">${swRow('l:d3', t('l3d'), map.layerOn('d3'))}${swRow('l:large', t('labelSize'), map.layerOn('large'))}</div>
   <section class="sec"><h3>${esc(t('colorH'))}</h3><div class="seg wide">${[['region', 'cRegion'], ['family', 'cFamily'], ['eco', 'cEco']].map(([k, l]) => `<button type="button" data-color="${k}" aria-pressed="${S.colorBy === k}">${esc(t(l))}</button>`).join('')}</div>
   <div class="lg">${S.colorBy === 'region' ? Object.values(D.regions).map((r) => `<span><i style="background:${map.mute(PIGMENT[r.id].c)}"></i>${esc(L(r.name))}</span>`).join('') : S.colorBy === 'family' ? Object.values(D.families).map((f) => `<span><i style="background:${map.mute(f.color)}"></i>${esc(L(f.name))}</span>`).join('') : ECO.map((e) => `<span><i style="background:${map.mute(ECOLOR[e])}"></i>${esc(t('eco_' + e))}</span>`).join('')}</div></section>
-  <section class="sec"><h3>${esc(t('showH'))}</h3>${[['names', 'lNames'], ['own', 'lOwn'], ['events', 'lEvents'], ['ancient', 'lAncient'], ['camps', 'lCamps'], ['places', 'lPlaces'], ['cities', 'lCities'], ['fauna', 'lFauna'], ['borders', 'lBorders'], ['resus', 'lResUs'], ['resca', 'lResCa'], ['geo', 'lGeo'], ['relief', 'lRelief']].map(([k, l]) => swRow('l:' + k, t(l), k === 'own' ? S.ownNames : k === 'ancient' ? S.ancient : map.layerOn(k))).join('')}</section></div>` }));
+  <section class="sec"><h3>${esc(t('showH'))}</h3>${[['names', 'lNames'], ['own', 'lOwn'], ['events', 'lEvents'], ['ancient', 'lAncient'], ['camps', 'lCamps'], ['places', 'lPlaces'], ['means', 'lMeans'], ['cities', 'lCities'], ['fauna', 'lFauna'], ['borders', 'lBorders'], ['resus', 'lResUs'], ['resca', 'lResCa'], ['geo', 'lGeo'], ['relief', 'lRelief']].map(([k, l]) => swRow('l:' + k, t(l), k === 'own' ? S.ownNames : k === 'ancient' ? S.ancient : map.layerOn(k))).join('')}</section></div>` }));
 
 /* ---------- klepnutí ---------- */
 function openNation(id, o = {}) {
@@ -79,6 +82,7 @@ function route(name, arg, fromMap) {
     const p = Array.isArray(arg) ? arg.slice(0, 2) : D.cities[+arg].p, z = map.map ? map.map.getZoom() : 4; open('place', arg); map.pin(p); map.fly(p, Array.isArray(arg) && arg[2] ? Math.max(5, Math.min(9, z)) : Math.max(4, Math.min(5.4, z))); return;
   }
   if (name === 'spot') { const x = D.places.find((q) => q.id === arg); if (!x) return; if (!map.layerOn('places')) map.setLayer('places', true); open('spot', arg, { replace: current() && current().name === 'spot' }); map.pin(x.p); map.fly(x.p, Math.max(5.6, Math.min(8, map.map ? map.map.getZoom() : 5.6))); return; }
+  if (name === 'name') { const x = D.means.find((q) => q.id === arg); if (!x) return; open('name', arg, { replace: current() && current().name === 'name' }); map.pin(x.p); if (!fromMap) map.fly(x.p, Math.max(x.z + .3, Math.min(7, map.map ? map.map.getZoom() : 5))); return; }
   if (name === 'animal') { const f = D.fauna.find((q) => q.id === arg); if (!f) return; open('animal', arg, { replace: current() && current().name === 'animal' }); if (!fromMap) map.fly(f.p[0], 4); return; }
   if (name === 'event') { const e = D.events[+arg]; if (!map.layerOn('events')) map.setLayer('events', true); open('event', arg, { replace: true, det: isPhone() ? 'mini' : 'full' }); map.fly(e.p, isPhone() ? 3.7 : 4.2); map.pin(e.p); return; }
   if (name === 'region') { open('region', arg); const T = D.terr.filter((x) => x.n.region === arg && x.n.main.includes(x.i) && x.n.era !== 'ancient'); map.fit(T.map((x) => x.box), { maxZoom: 5 }); return; }
@@ -90,10 +94,10 @@ const ACT = {
   fav(id) { const onN = toggleFav(id); rerender(); return onN; },
   async share() { const url = location.href.split('?')[0], n = nation(S.sel); try { if (navigator.share && matchMedia('(hover: none)').matches) await navigator.share({ title: n ? nName(n) : 'Native Land', url }); else { await navigator.clipboard.writeText(url); toast(t('copied')); } } catch (e) { /* zrušeno */ } },
   showmap() { frameFilter(); if (isPhone()) setDetent('closed'); }, clear() { for (const k of ['region', 'family', 'eco', 'house', 'era']) S.filter[k] = null; rerender(); emit('changed'); map.goHome(); },
-  nextq: nextQ, intro() { close(); showIntro(() => layout()); },
+  means() { setMeans(true); }, unmean() { setMeans(false); }, nextq: nextQ, intro() { close(); showIntro(() => layout()); },
   reset() { if (confirm(t('resetQ'))) { for (const k of ['seen', 'favs', 'read', 'spots']) store.set(k, []); store.set('best', null); store.set('daily', null); rerender(); } },
   /* smaže všechno, co aplikace v tomto prohlížeči uložila, a otevře ji znovu jako poprvé */
-  wipe() { if (!confirm(t('wipeQ'))) return; const ok = wipe(); toast(t(ok ? 'wiped' : 'wipeFail'), 4000); if (ok) setTimeout(() => { wipe(); location.replace(location.pathname); }, 1500); },
+  wipe() { if (!confirm(t('wipeQ'))) return; drop(); const ok = wipe(); toast(t(ok ? 'wiped' : 'wipeFail'), 4000); if (ok) setTimeout(() => { wipe(); location.replace(location.pathname); }, 1500); },
 };
 function setFilter(k, v) { for (const x of ['region', 'family', 'eco', 'house', 'era']) S.filter[x] = null; S.filter.q = ''; S.filter[k] = v; }
 function terr(i) {
@@ -128,6 +132,7 @@ document.addEventListener('click', (e) => {
   }
   if (d.color) { S.colorBy = d.color; store.set('colorBy', d.color); map.redraw(); return rerender(); }
   if (d.st != null) return gotoStep(d.st);
+  if (d.trip) return tripTap(d.trip);
   if (d.quiz) return startQuiz(d.quiz); if (d.ans) return answer(d.ans); if (d.day) return answerDay(d.day);
 });
 document.addEventListener('change', (e) => {
@@ -199,7 +204,7 @@ $('attr').addEventListener('click', () => route('about'));
 on('pick', (T, hits) => { const same = S.sel === T.n.id; S.compare = null; openNation(T.n.id, { det: isPhone() ? 'mini' : 'full', root: !current() || !['nations', 'region', 'family'].includes(current().name), overlap: [...new Set(hits.map((h) => h.n.id))] }); if (S.mode !== 'home' || same) { S.terr = T.i; rerender(); emit('changed'); } });
 on('place', (p) => { if (S.sel && detent() !== 'closed') return close(); route('place', p.map((x) => +x.toFixed(3))); });
 on('spot', (id) => route('spot', id)); on('town', (n, p) => route('place', [+p[0].toFixed(3), +p[1].toFixed(3), n]));
-on('animal', (id) => route('animal', id, true));
+on('animal', (id) => route('animal', id, true)); on('name', (id) => route('name', id, true));
 on('camp', (id) => { location.hash = '#camera/' + id; });
 on('event', (i) => route('event', i)); on('eventfocus', (e) => { map.fly(e.p, 4.4, { duration: 1100 }); map.pin(e.p); });
 on('quizclick', clickMap);
@@ -224,11 +229,11 @@ async function setLang(l) { if (S.lang === l) return; S.lang = l; store.set('lan
 
 /* ---------- adresa: #cherokee, #story/trail, #region/plains, #compare/a/b ---------- */
 let own = '';
-on('route', (c) => { const h = c && c.name === 'nation' ? c.arg : c && ['story', 'region', 'family', 'compare', 'legal'].includes(c.name) ? c.name + '/' + c.arg : ''; own = '#' + h; history.replaceState(null, '', h ? own : location.pathname + location.search); });
+on('route', (c) => { const h = c && c.name === 'nation' ? c.arg : c && ['story', 'region', 'family', 'compare', 'legal', 'name', 'trip'].includes(c.name) ? c.name + '/' + c.arg : ''; own = '#' + h; history.replaceState(null, '', h ? own : location.pathname + location.search); });
 on('closed', () => { own = '#'; history.replaceState(null, '', location.pathname + location.search); });
 let visiting = false;
-const campOf = (h) => (/^#camera\/([a-z]+)$/.exec(h) || [])[1];
-async function visitCamp(id, previous) {
+const campOf = (h) => (/^#camera\/([a-z]+)(\/inside)?$/.exec(h) || [])[1];
+async function visitCamp(id, previous, indoors) {
   if (visiting) return;
   visiting = true;
   const atlas = $('atlas'), prior = document.activeElement;
@@ -236,7 +241,7 @@ async function visitCamp(id, previous) {
   atlas.inert = true;
   try {
     const { visit } = await import('./camera.js?v=' + V);
-    await visit(id);
+    await visit(id, indoors);
   } catch { toast(t('loadFail'), 4000); }
   finally {
     atlas.inert = false;
@@ -246,8 +251,8 @@ async function visitCamp(id, previous) {
   }
 }
 function fromHash(from = location.hash) {
-  if (campOf(from)) { visitCamp(campOf(from), location.pathname + location.search + (own || '')); return true; }
-  const h = decodeURIComponent(from.slice(1)); if (!h) return false; const i = h.indexOf('/'), name = i < 0 ? 'nation' : h.slice(0, i), arg = i < 0 ? h : h.slice(i + 1); if (name === 'nation' ? nation(arg) : name === 'story' ? D.stories.some((s) => s.id === arg) : name === 'compare' ? arg.split('/').every((x) => nation(x)) : name === 'legal' ? DOCS.includes(arg) : (D[name === 'region' ? 'regions' : 'families'] || {})[arg]) { route(name, arg); return true; } return false; }
+  if (campOf(from)) { visitCamp(campOf(from), location.pathname + location.search + (own || ''), from.endsWith('/inside')); return true; }
+  const h = decodeURIComponent(from.slice(1)); if (!h) return false; const i = h.indexOf('/'), name = i < 0 ? 'nation' : h.slice(0, i), arg = i < 0 ? h : h.slice(i + 1); if (name === 'nation' ? nation(arg) : name === 'story' ? D.stories.some((s) => s.id === arg) : name === 'compare' ? arg.split('/').every((x) => nation(x)) : name === 'legal' ? DOCS.includes(arg) : name === 'name' ? D.means.some((x) => x.id === arg) : name === 'trip' ? /^([A-Z]{2}-[A-Z]{2,3}|[a-z]+)$/.test(arg) : (D[name === 'region' ? 'regions' : 'families'] || {})[arg]) { route(name, arg); return true; } return false; }
 addEventListener('hashchange', () => { if (!visiting && location.hash !== own) fromHash(); });
 
 /* ---------- aktualizace: version.json hlídá i aplikace na ploše a sama se přenačte ---------- */
@@ -270,7 +275,7 @@ document.addEventListener('visibilitychange', checkUpdate); addEventListener('pa
   const start = location.hash, deep = start.length > 1, withIntro = !resumed && !deep && store.get('intro', true);
   if (campOf(start)) {
     skipIntro();
-    await visitCamp(campOf(start), location.pathname + location.search);
+    await visitCamp(campOf(start), location.pathname + location.search, start.endsWith('/inside'));
   }
   if (withIntro) showIntro(() => layout()); else skipIntro();
   try { await loadData(); } catch (e) {                                      // bez dat není co ukázat: krátká zpráva a tlačítko, které to zkusí znovu
@@ -284,4 +289,5 @@ document.addEventListener('visibilitychange', checkUpdate); addEventListener('pa
   extra.then(() => { map.redraw(); map.drawFauna(); map.drawCamps(); const c = current(); if (c && ['explore', 'journal', 'nation', 'quiz'].includes(c.name)) rerender(); warm(D.nations.map((n) => () => nationPic(n))); });
   if (deep && !campOf(start)) fromHash(start);
   if (resumed) toast(t('updated'), 3000);
+  saved(); setTimeout(renew, 6000);                                                      // stažená aplikace se na pozadí vymění za novou verzi
 })();

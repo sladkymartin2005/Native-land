@@ -1,5 +1,5 @@
 /* Panel: na telefonu na výšku výsuvný list se třemi polohami, jinak pevný sloupec vlevo. */
-import { $, S, on, emit, isPhone, calm, esc, t } from 'nl/core';
+import { $, S, on, emit, isPhone, calm, esc, t, tidy } from 'nl/core';
 import { icon } from 'nl/art';
 import { setPad } from 'nl/map';
 
@@ -90,7 +90,7 @@ function paint(c, fresh = false) {
   const p = P(); p.className = 'v-' + c.name + (v.hero ? ' has-hero' : ''); p.style.cssText = p.style.cssText.replace(/--pig[^;]*;?/g, '');
   if (v.pig) { p.style.setProperty('--pig', v.pig.c); p.style.setProperty('--pig-deep', v.pig.deep); p.style.setProperty('--pig-soft', v.pig.soft); }
   $('p-title').textContent = v.title || ''; $('p-back').hidden = stack.length < 2; $('p-close').hidden = false;
-  B().classList.remove('whole'); B().classList.toggle('in', fresh && !calm()); B().innerHTML = v.html; v.after && v.after(B());
+  B().classList.remove('whole'); B().classList.toggle('in', fresh && !calm()); B().innerHTML = v.html; tidy(B()); v.after && v.after(B());
   sections = [...B().querySelectorAll('.snav [data-jump]')].map(b => [$(b.dataset.jump), b]).filter(([s]) => s);
   highlighted = null;
   if (sections.length) requestAnimationFrame(highlightSection);
