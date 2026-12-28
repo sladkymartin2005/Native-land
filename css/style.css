@@ -679,7 +679,7 @@ body.ready.phone #panel.drag { transition: none; }
 @media (hover: hover) { .row:hover .hl-s path { fill: var(--pig); } }
 
 /* karty příběhů: kreslená krajina, pod ní název a skutečná trasa */
-.scene { display: block; width: 100%; height: 100%; }
+.scene { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% var(--at, 38%); background: var(--pig-deep) 50% var(--at, 38%) / cover; }
 .tales { gap: 12px; } .tales.col { display: grid; gap: 14px; margin-top: 16px; }
 .tale { display: flex; flex-direction: column; width: 100%; border-radius: 18px; overflow: hidden; background: var(--pig-deep); color: #fff; transition: transform .16s var(--ease); }
 .tale .scene { flex: none; height: 168px; } .tale.big1 .scene { height: 216px; } .hs .tale { width: min(286px, 78vw); }
@@ -714,7 +714,7 @@ body.ready.phone #panel.drag { transition: none; }
 .v-quiz .qk .q-mix, .v-quiz .qk .q-house { grid-column: 1 / -1; }
 .v-quiz .qt { padding: 12px 52px 14px 16px; } .v-quiz .qt b { font-size: 23px; } .v-quiz .qk > button > .i { position: absolute; right: 12px; bottom: 14px; width: 34px; height: 34px; padding: 8px; border-radius: 50%; background: var(--maize); color: #2a1d02; fill: currentColor; stroke: none; }
 .qart { flex: 1; min-height: 0; display: block; position: relative; overflow: hidden; }
-.v-quiz .qk .q-mix { min-height: 184px; background: var(--s800) url(../media/contours.webp) 60% 40% / 620px auto; background-blend-mode: soft-light; color: #fff; } .q-mix .eagle-mark { position: absolute; width: 74%; max-width: 330px; left: 50%; top: 58%; transform: translate(-50%, -50%) rotate(-5deg); } .v-quiz .qk .q-mix small { color: #c3d3cb; }
+.v-quiz .qk .q-mix { min-height: 236px; background: var(--s800); color: #fff; } .q-mix .scene { width: 100%; height: 100%; object-position: 50% 58%; } .v-quiz .qk .q-mix small { color: #c3d3cb; }
 .v-quiz .qk .q-map { background: #1b4a55; color: #fff; } .v-quiz .qk .q-map small { color: #cfe0db; } .q-map .disc { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 .v-quiz .qk .q-people { background: #2a1f17; color: #fff; } .v-quiz .qk .q-people small { color: #dcd2c4; } .q-people .qart { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; } .q-people img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
 .v-quiz .qk .q-house { min-height: 158px; } .q-house .qart { display: flex; align-items: flex-end; justify-content: space-between; padding: 14px 12px 0; background: var(--fog3); } .q-house .house-ico { flex: 1; min-width: 0; width: 26%; margin: 0 -3.4%; }
@@ -732,7 +732,7 @@ body.ready.phone #panel.drag { transition: none; }
 @media (max-height: 500px) and (orientation: landscape) {
   .hero { --hh: 140px; height: auto; } .hero h2 { font-size: 32px; } .hero-t { padding-block: 9px 11px; }
   .vista { height: 150px; } .vista .big { font-size: 13cqw; } .p-size b { font-size: min(20px, 4.8cqw); } .tale .scene, .tale.big1 .scene { height: 132px; } .gh.band, .gh.band button { height: 54px; min-height: 54px; } .gh.band button { font-size: 21px; }
-  .plate figure { min-height: 176px; } .v-quiz .qk button { min-height: 176px; } .v-quiz .qt b { font-size: 20px; } .v-quiz .qk .q-mix { min-height: 150px; }
+  .plate figure { min-height: 176px; } .v-quiz .qk button { min-height: 176px; } .v-quiz .qt b { font-size: 20px; } .v-quiz .qk .q-mix { min-height: 190px; }
 }
 
 .v-explore .blk .pad > h3 { margin-bottom: 12px; }
@@ -1028,3 +1028,6 @@ dialog.lookout:focus { outline: 0; }
 .tp-more { display: grid; grid-template-columns: 1fr 44px; align-items: center; gap: 8px; border-bottom: 1px solid var(--fog3); } .tp-more .row { border: 0; }
 .tp-fly { padding: 8px 0; border-bottom: 1px solid var(--fog3); } .tp-fly p { margin: 2px 0; }
 .tp-how { margin: 0 0 6px; padding: 0; list-style: none; } .tp-how li { padding: 9px 0; border-bottom: 1px solid var(--fog3); line-height: 1.5; }
+
+/* když je panel v polovině, patří zbytek obrazovky mapě: zůstane jen hledání a nastavení */
+.phone[data-det="half"] :is(#modes, #tools, #focus-map) { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .2s, visibility 0s .2s; }

@@ -16,6 +16,7 @@ const KEYS = [
   [['nature'], ['Zvuky v osadách', 'Settlement sounds'], ['Pamatuje si, jestli je máš zapnuté.', 'Remembers whether you have them on.']],
   [['layers', 'paper', 'colorBy', 'ownNames'], ['Vzhled mapy', 'Map appearance'], ['Podklad, velikost názvů, zapnuté vrstvy, barvení území a vlastní jména národů.', 'Base map, label size, active layers, how lands are colored, and nations’ own names.']],
   [['seen', 'read', 'spots'], ['Deník', 'Journal'], ['Které národy, příběhy a místa už máš za sebou.', 'Which nations, stories and places you have visited.']],
+  [['trip'], ['Plán cesty', 'Trip plan'], ['Naposledy vybraná oblast a zastávky.', 'The area and stops you chose last.']],
   [['favs'], ['Oblíbené', 'Favorites'], ['Národy, které si označíš srdcem.', 'Nations you mark with a heart.']],
   [['best', 'daily'], ['Kvíz a otázka dne', 'Quiz and daily question'], ['Nejlepší výsledek, dnešní odpověď a počet dnů v řadě.', 'Best score, today’s answer and your run of days.']],
 ];
@@ -41,19 +42,18 @@ const LINKS = {
 
 const DOC = {
   privacy: { name: ['Ochrana osobních údajů', 'Privacy policy'], short: ['Kdo a co o tobě vidí', 'Who sees what about you'], html: [() => `
-    <p>Osady nepoužívají fotoaparát ani mikrofon. Snímek osady se na přání stáhne do zařízení a nikam se neposílá.</p>
     <p class="lead">Aplikace nemá účty, reklamy, formuláře ani měření návštěvnosti. Deník, oblíbené a nastavení včetně vzhledu mapy zůstávají v tvém zařízení a provozovatel je nevidí.</p>
     <h3>Provozovatel</h3>${contact()}
     <h3>Jaké údaje se zpracovávají</h3>
     <ul><li><strong>Adresa IP a technické údaje o požadavku</strong>, například čas, stažený soubor a typ prohlížeče. Prohlížeč je posílá při načtení každého webu. Vidí je servery, ze kterých se aplikace stahuje. Provozovatel k jejich záznamům nemá přístup.</li>
     <li><strong>Deník, oblíbené, výsledky a nastavení.</strong> Jsou uložené jen v tvém prohlížeči a nikam se neposílají. Přehled je na stránce ${go('storage', 'Cookies a úložiště')}.</li></ul>
-    <p>Aplikace nezjišťuje tvou polohu. Když klepneš do mapy, aby ukázala, kdo na tom místě žil, výpočet proběhne v tvém zařízení. Žádné rozhodnutí se o tobě nedělá automaticky a nikdo ti nesestavuje profil.</p>
+    <p>Aplikace nezjišťuje tvou polohu. Když klepneš do mapy, aby ukázala, kdo na tom místě žil, výpočet proběhne v tvém zařízení. Osady nepoužívají fotoaparát ani mikrofon a snímek osady se na přání uloží jen k tobě. Žádné rozhodnutí se o tobě nedělá automaticky a nikdo ti nesestavuje profil.</p>
     <h3>Proč a na jakém základě</h3>
     <p>Bez adresy IP by server neměl kam aplikaci poslat. Právním základem je oprávněný zájem na tom, aby aplikace šla otevřít a byla v bezpečí (článek 6 odst. 1 písm. f) GDPR). Údaje nikomu poskytovat nemusíš, bez spojení se serverem se ale aplikace nenačte.</p>
     <h3>Kdo údaje dostává</h3>
     <ul><li><strong>GitHub</strong> (GitHub, Inc., USA, a GitHub B.V., Nizozemsko). Na jeho službě GitHub Pages aplikace běží. GitHub ${a(LINKS.pages, 'uvádí')}, že adresu IP návštěvníků zaznamenává a uchovává kvůli bezpečnosti. Dokud je aplikace otevřená, ptá se ho každých 15 sekund, jestli nevyšla nová verze.</li>
     <li><strong>Amazon Web Services</strong> (USA). Ze serveru s3.amazonaws.com se při velkém přiblížení mapy stahují podrobné výšky hor. Jde o ${a(LINKS.tiles, 'veřejnou sadu Terrain Tiles')}, kterou spravuje projekt Mapzen. Server vidí adresu IP a podle stažených dílků i to, kterou část mapy si prohlížíš. Základní mapa i hory ve 3D mají výšky přímo v aplikaci. Když v nastavení mapy vypneš „Podrobný reliéf zblízka“ a nemáš zapnutou 3D krajinu, nic se z tohoto serveru nestahuje.</li></ul>
-    <p>Obrázky, písma, mapová knihovna, zvuk a ostatní data jsou přímo v aplikaci. Z jiných serverů se nic nenačítá. Odkazy na Wikipedii, muzea nebo stránky národů se otevřou, až když na ně klepneš, a platí na nich pravidla těch webů. Aplikace jim neposílá, odkud přicházíš.</p>
+    <p>Obrázky, písma, mapová knihovna, zvuk a ostatní data jsou přímo v aplikaci. Z jiných serverů se nic nenačítá. Odkazy na Wikipedii, muzea nebo stránky národů se otevřou, až když na ně klepneš, a platí na nich pravidla těch webů. Aplikace jim neposílá, odkud přicházíš. Plán cesty se spočítá v tvém zařízení. Tlačítko Navigace otevře Mapy od Applu a předá jim jen polohu vybraného místa.</p>
     <h3>Předávání mimo Evropskou unii</h3>
     <p>GitHub i Amazon Web Services zpracovávají údaje také v USA. Obě firmy uvádějí, že jsou zapojené do ${a(LINKS.dpf, 'rámce ochrany údajů mezi EU a USA')} (Data Privacy Framework). Podrobnosti jsou v ${a(LINKS.gh, 'zásadách GitHubu')} a ${a(LINKS.aws, 'zásadách AWS')}.</p>
     <h3>Jak dlouho</h3>
@@ -62,19 +62,18 @@ const DOC = {
     <p>Máš právo na přístup k údajům, na jejich opravu, výmaz a omezení zpracování a právo vznést námitku proti zpracování. Provozovatel sám žádné údaje o tobě nemá. Co je v zařízení, smažeš na stránce ${go('storage', 'Cookies a úložiště')}. Se záznamy serverů se můžeš obrátit i přímo na GitHub a AWS.</p>
     <p>Když máš za to, že se s tvými údaji zachází špatně, můžeš podat stížnost u ${a(LINKS.uoou, 'Úřadu pro ochranu osobních údajů')}, Pplk. Sochora 27, 170 00 Praha 7.</p>
     <h3>Změny</h3><p>Když se změní, co aplikace s údaji dělá, změní se i tato stránka a datum nahoře.</p>`, () => `
-    <p>The settlement reconstructions use neither your camera nor your microphone. An optional snapshot downloads to your device and is never uploaded.</p>
     <p class="lead">The app has no accounts, ads, forms or visitor statistics. Your journal, favorites and settings, including the map style, stay on your device and the operator cannot see them.</p>
     <h3>Operator</h3>${contact()}
     <h3>What data is processed</h3>
     <ul><li><strong>IP address and technical details of the request</strong>, such as the time, the file downloaded and the type of browser. A browser sends these whenever it loads any website. The servers the app is downloaded from can see them. The operator has no access to their logs.</li>
     <li><strong>Journal, favorites, results and settings.</strong> They are stored only in your browser and are not sent anywhere. See ${go('storage', 'Cookies and storage')} for the list.</li></ul>
-    <p>The app does not ask for your location. When you tap the map to see who lived there, the answer is worked out on your device. No automated decisions are made about you and no one builds a profile of you.</p>
+    <p>The app does not ask for your location. When you tap the map to see who lived there, the answer is worked out on your device. The settlements use neither your camera nor your microphone, and a snapshot you take is saved only to your device. No automated decisions are made about you and no one builds a profile of you.</p>
     <h3>Why, and on what legal basis</h3>
     <p>Without an IP address a server would not know where to send the app. The legal basis is the legitimate interest in making the app available and keeping it secure (Article 6(1)(f) GDPR). You are not obliged to provide any data, but the app cannot load without contacting the server.</p>
     <h3>Who receives the data</h3>
     <ul><li><strong>GitHub</strong> (GitHub, Inc., USA, and GitHub B.V., Netherlands). The app runs on its GitHub Pages service. GitHub ${a(LINKS.pages, 'states')} that it logs and stores visitors’ IP addresses for security purposes. While the app is open, it asks GitHub every 15 seconds whether there is a new version.</li>
     <li><strong>Amazon Web Services</strong> (USA). When you zoom in closely, detailed mountain heights are downloaded from s3.amazonaws.com. This is the ${a(LINKS.tiles, 'public Terrain Tiles dataset')} managed by the Mapzen project. The server sees your IP address and, from the tiles requested, which part of the map you are viewing. The basic map and the 3D mountains use heights included in the app. If you turn off “Detailed relief up close” in the map settings and 3D terrain is not on, nothing is downloaded from this server.</li></ul>
-    <p>Images, fonts, the map library, sound and all other data are part of the app. Nothing is loaded from any other server. Links to Wikipedia, museums or the nations’ own websites open only when you tap them, and those sites’ rules apply there. The app does not tell them where you came from.</p>
+    <p>Images, fonts, the map library, sound and all other data are part of the app. Nothing is loaded from any other server. Links to Wikipedia, museums or the nations’ own websites open only when you tap them, and those sites’ rules apply there. The app does not tell them where you came from. A trip plan is worked out on your device. The Directions button opens Apple Maps and passes on only the location of the chosen place.</p>
     <h3>Transfers outside the European Union</h3>
     <p>GitHub and Amazon Web Services also process data in the USA. Both companies state that they take part in the ${a(LINKS.dpf, 'EU–U.S. Data Privacy Framework')}. Details are in the ${a(LINKS.gh, 'GitHub Privacy Statement')} and the ${a(LINKS.aws, 'AWS Privacy Notice')}.</p>
     <h3>How long</h3>
@@ -85,7 +84,6 @@ const DOC = {
     <h3>Changes</h3><p>If what the app does with data changes, this page and the date at the top will change too.</p>`] },
 
   storage: { name: ['Cookies a úložiště', 'Cookies and storage'], short: ['Co je uložené v prohlížeči a jak to smazat', 'What your browser stores and how to delete it'], html: [() => `
-    <p>Osady nepoužívají fotoaparát ani mikrofon. Snímek osady se na přání stáhne do zařízení a nikam se neposílá.</p>
     <p class="lead">Aplikace nepoužívá žádné cookies. Do prohlížeče si ukládá jen údaje z tohoto seznamu, aby fungoval deník a tvoje nastavení.</p>
     <p>Nic z toho neslouží ke sledování a nikam se to neposílá. Proto se aplikace na souhlas neptá. Dokud nic neotevřeš ani nenastavíš, neukládá se nic.</p>
     <h3>Co se ukládá</h3>${table()}
@@ -94,7 +92,6 @@ const DOC = {
     <h3>Smazat uložená data</h3>${eraser()}
     <p>Aplikace přidaná na plochu iPhonu nebo do Docku může mít vlastní úložiště, oddělené od Safari. Data je pak potřeba smazat na obou místech.</p>
     <p>Prohlížeč si navíc sám nechává stažené soubory, aby se aplikace příště otevřela rychleji. Ty smažeš v nastavení prohlížeče. Některé prohlížeče naopak uložená data smažou samy, když web dlouho neotevřeš.</p>`, () => `
-    <p>The settlement reconstructions use neither your camera nor your microphone. An optional snapshot downloads to your device and is never uploaded.</p>
     <p class="lead">The app uses no cookies. It stores only the items in this list in your browser, so that the journal and your settings work.</p>
     <p>None of it is used for tracking and none of it is sent anywhere, which is why the app does not ask for consent. Until you open or set something, nothing is stored.</p>
     <h3>What is stored</h3>${table()}
@@ -113,7 +110,7 @@ const DOC = {
     <h3>Přesnost obsahu</h3>
     <p>Údaje vycházejí z uvedených zdrojů a odhady jsou označené. Přesto v nich může být chyba nebo mohou zastarat. Když na některém údaji záleží, ověř si ho u zdroje nebo přímo u národa.</p>
     <h3>Místa v krajině</h3>
-    <p>Mapa neslouží k navigaci. Některá místa jsou posvátná, na soukromé půdě nebo uzavřená. Před cestou si zjisti, jestli a za jakých pravidel se tam smí, a respektuj přání místních lidí.</p>
+    <p>Mapa ani plán cesty neslouží k navigaci, trasy a vzdálenosti jsou přibližné. Některá místa jsou posvátná, na soukromé půdě nebo uzavřená. Před cestou si zjisti, jestli a za jakých pravidel se tam smí, a respektuj přání místních lidí.</p>
     <h3>Odpovědnost</h3>
     <p>Aplikace se poskytuje tak, jak je. Provozovatel nezaručuje, že bude vždy dostupná a bez chyb, a v rozsahu, který dovoluje zákon, neodpovídá za škodu vzniklou spoléháním na její obsah nebo tím, že nefunguje. Neodpovídá ani za obsah cizích webů, na které vedou odkazy. Práva, která ti dává zákon a která nejde smluvně omezit, tím nejsou dotčena.</p>
     <h3>Použití obsahu</h3>
@@ -129,7 +126,7 @@ const DOC = {
     <h3>Accuracy</h3>
     <p>The information comes from the listed sources and estimates are marked. It may still contain mistakes or go out of date. When a fact matters, check it with the source or with the nation itself.</p>
     <h3>Places on the land</h3>
-    <p>The map is not for navigation. Some places are sacred, on private land or closed. Before you travel, find out whether and under what rules you may visit, and respect the wishes of the people who live there.</p>
+    <p>Neither the map nor the trip planner is for navigation; routes and distances are approximate. Some places are sacred, on private land or closed. Before you travel, find out whether and under what rules you may visit, and respect the wishes of the people who live there.</p>
     <h3>Liability</h3>
     <p>The app is provided as is. The operator does not guarantee that it will always be available or free of errors and, to the extent the law allows, is not liable for damage caused by relying on its content or by the app not working. Nor is the operator responsible for the content of other websites the app links to. Your statutory rights that cannot be limited by agreement are not affected.</p>
     <h3>Using the content</h3>
@@ -140,15 +137,15 @@ const DOC = {
 
   licences: { name: ['Autorská práva a licence', 'Copyright and licenses'], short: ['Čí jsou mapy, fotografie, zvuk a písma', 'Who made the maps, photographs, sound and fonts'], html: [() => `
     <p class="lead">Aplikace používá jen díla, která jsou volná nebo mají licenci dovolující další použití. U každé fotografie je v aplikaci napsaný autor a licence.</p>${credits()}
-    <h3>Upravená díla</h3><p>Fotografie orla a lodi i nahrávka káně jsou upravené. Upravené verze mají stejnou licenci jako jejich předlohy, takže je smíš dál používat za stejných podmínek.</p>
+    <h3>Upravená díla</h3><p>Fotografie orla a lodi i nahrávky zvuků jsou upravené. Upravené verze mají stejnou licenci jako jejich předlohy, takže je smíš dál používat za stejných podmínek.</p>
     <h3>Vlajky a pečeti národů</h3><p>V osadách Irokézů, Šajenů a Arapahů vlaje dnešní vlajka národa. Vybrané jsou jen vlajky, které jsou podle dostupných zdrojů volné dílo a nemají úřední pečeť, a ušité jsou znovu pro tuto aplikaci. V době, kterou osady ukazují, tam nevlály. Neznamená to, že národ aplikaci schválil nebo s ní je spojený. Když si národ zobrazení nepřeje, vlajka se odstraní.</p><p>Ostatní vlajky a všechny pečeti v aplikaci nejsou: patří národům a bez jejich souhlasu nebo jasné licence je nepoužíváme. V profilu je na vlajku jen odkaz.</p>
-    <h3>Co vzniklo pro tuto aplikaci</h3><p>Texty, kresby krajin a obydlí, ikony rozhraní, zjednodušené tvary území a program aplikace. Licence k jejich dalšímu použití zatím udělená není.</p>
+    <h3>Co vzniklo pro tuto aplikaci</h3><p>Texty, kresby obydlí, ikony rozhraní, zjednodušené tvary území a program aplikace. Malované obrázky národů, krajin a příběhů vznikly překreslením vlastních 3D osad, ve kterých jsou díla uvedená výše. Licence k dalšímu použití zatím udělená není.</p>
     <h3>Patří něco z toho tobě?</h3><p>Když najdeš dílo, které tu být nemá, nebo chybu v uvedení autora, napiš. Po ověření se opraví nebo odstraní.</p>${contact()}
     <p>${go('about', 'Úplný seznam zdrojů a všech fotografií')}</p>`, () => `
     <p class="lead">The app uses only works that are in the public domain or under a license that allows reuse. The author and license are shown with every photograph in the app.</p>${credits()}
-    <h3>Modified works</h3><p>The photographs of the eagle and the ship and the hawk recording have been modified. The modified versions carry the same license as the originals, so you may reuse them under the same terms.</p>
+    <h3>Modified works</h3><p>The photographs of the eagle and the ship and the sound recordings have been modified. The modified versions carry the same license as the originals, so you may reuse them under the same terms.</p>
     <h3>Flags and seals of the nations</h3><p>Today’s national flag flies in the Iroquois, Cheyenne and Arapaho settlements. Only flags that, according to the available sources, are in the public domain and carry no official seal were chosen, and they were sewn anew for this app. They did not fly there at the time the settlements show. Their use does not mean that the nation has endorsed the app or is connected with it. If a nation does not want its flag shown, it will be removed.</p><p>Other flags and all seals are not in the app: they belong to the nations, and we do not use them without consent or a clear license. A profile only links to the flag.</p>
-    <h3>Made for this app</h3><p>The texts, drawings of landscapes and dwellings, interface icons, simplified land shapes and the program itself. No license for reusing them has been granted yet.</p>
+    <h3>Made for this app</h3><p>The texts, drawings of dwellings, interface icons, simplified land shapes and the program itself. The painted pictures of nations, landscapes and stories were made by repainting our own 3D settlements, which contain the works listed above. No license for reusing them has been granted yet.</p>
     <h3>Is something here yours?</h3><p>If you find a work that should not be here, or a mistake in a credit, please write. Once checked, it will be corrected or removed.</p>${contact()}
     <p>${go('about', 'Full list of sources and all photographs')}</p>`] },
 
@@ -171,7 +168,7 @@ export const DOCS = Object.keys(DOC);
 const table = () => `<dl class="keys">${KEYS.map(([k, n, why]) => `<div><dt>${esc(L(n))}</dt><dd>${esc(L(why))}<code>${k.map((x) => 'nl2:' + x).join(', ')}</code></dd></div>`).join('')}</dl>`;
 const eraser = () => { const n = mine().length, d = kept(); return `<div class="eraser"><p>${esc((n ? t('wipeN', n) : d ? '' : t('wipeNone')) + (d ? ' ' + t('wipeOff') : ''))}</p><button type="button" class="btn danger" data-act="wipe"${n || d ? '' : ' disabled'}><span>${esc(t('wipeBtn'))}</span></button></div>`; };
 
-const CC = { by2: ['CC BY 2.0', 'https://creativecommons.org/licenses/by/2.0/'], by4: ['CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'], sa4: ['CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/'], sa3: ['CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/'], cc0: ['CC0', 'https://creativecommons.org/publicdomain/zero/1.0/'], bsd: ['BSD-3-Clause', 'https://github.com/maplibre/maplibre-gl-js/blob/main/LICENSE.txt'], ofl: ['SIL OFL 1.1', 'https://openfontlicense.org'], ogl: ['Open Government Licence – Canada', 'https://open.canada.ca/en/open-government-licence-canada'] };
+const CC = { by2: ['CC BY 2.0', 'https://creativecommons.org/licenses/by/2.0/'], by3: ['CC BY 3.0', 'https://creativecommons.org/licenses/by/3.0/'], by4: ['CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'], sa4: ['CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/'], sa3: ['CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/'], cc0: ['CC0', 'https://creativecommons.org/publicdomain/zero/1.0/'], bsd: ['BSD-3-Clause', 'https://github.com/maplibre/maplibre-gl-js/blob/main/LICENSE.txt'], ofl: ['SIL OFL 1.1', 'https://openfontlicense.org'], ogl: ['Open Government Licence – Canada', 'https://open.canada.ca/en/open-government-licence-canada'] };
 const PD = ['volné dílo', 'public domain'];
 /* [co], autor, licence, zdroj, [poznámka] */
 const CREDITS = [
@@ -226,8 +223,25 @@ const CREDITS = [
     [['Krajiny', 'Landscapes'], 'National Park Service, Wikimedia Commons', ['volná díla a licence Creative Commons, autor u každé fotky', 'public domain and Creative Commons, author shown with each photo'], 'https://npgallery.nps.gov'],
     [['Díla v galeriích národů', 'Works in the nations’ galleries'], ['Metropolitan Museum of Art, Cleveland Museum of Art, Art Institute of Chicago, Minneapolis Institute of Art, Wikimedia Commons', 'Metropolitan Museum of Art, Cleveland Museum of Art, Art Institute of Chicago, Minneapolis Institute of Art, Wikimedia Commons'], ['volná díla, CC0, CC BY a CC BY-SA, autor u každého snímku', 'public domain, CC0, CC BY and CC BY-SA, author shown with each image'], null, ['zmenšeno', 'reduced in size']],
   ]],
-  [['Zvuk a písma', 'Sound and fonts'], [
-    [['Hlas káně rudoocasého v úvodu', 'Red-tailed hawk’s call in the intro'], 'Jonathon Jongsma, xeno-canto XC71575', 'sa3', 'https://xeno-canto.org/71575', ['upraveno', 'modified']],
+  [['Zvuky osad', 'Sounds of the settlements'], [
+    [['Vítr v borovém lese', 'Wind in a pine forest'], 'W.carter, Wikimedia Commons', 'sa4', 'https://commons.wikimedia.org/wiki/File:Wind_in_Swedish_pine_forest_at_25_mps.ogg', ['upraveno', 'modified']],
+    [['Táborák', 'Campfire'], 'Glaneur de sons, Wikimedia Commons', 'by3', 'https://commons.wikimedia.org/wiki/File:Campfire_sound_ambience.ogg', ['upraveno', 'modified']],
+    [['Orel skalní', 'Golden eagle'], 'Lawrence Shove, The British Library Board', 'sa4', 'https://commons.wikimedia.org/wiki/File:Golden_Eagle_(Aquila_chrysaetos)_(W1CDR0001387_BD6).ogg', ['upraveno', 'modified']],
+    [['Výr virginský', 'Great horned owl'], 'Jonathon Jongsma, xeno-canto XC428421', 'sa4', 'https://commons.wikimedia.org/wiki/File:Bubo_virginianus_-_Great_Horned_Owl_XC428421.mp3', ['upraveno', 'modified']],
+    [['Vlhovec západní', 'Western meadowlark'], 'Jonathon Jongsma, xeno-canto XC254455', 'sa4', 'https://commons.wikimedia.org/wiki/File:Sturnella_neglecta_-_Western_Meadowlark_XC254455.mp3', ['upraveno', 'modified']],
+    [['Strnadec bělohrdlý', 'White-throated sparrow'], 'Jonathon Jongsma, xeno-canto XC139570', 'sa3', 'https://commons.wikimedia.org/wiki/File:Zonotrichia_albicollis_-_White-throated_Sparrow_XC139570.ogg', ['upraveno', 'modified']],
+    [['Kardinál červený', 'Northern cardinal'], 'Jonathon Jongsma, xeno-canto XC71726', 'sa3', 'https://commons.wikimedia.org/wiki/File:Cardinalis_cardinalis_cardinalis_-_Northern_Cardinal_-_XC71726.ogg', ['upraveno', 'modified']],
+    [['Sýkora černohlavá', 'Black-capped chickadee'], 'ngoomie, Wikimedia Commons', 'cc0', 'https://commons.wikimedia.org/wiki/File:Black-capped_Chickadee_201947598.wav', ['upraveno', 'modified']],
+    [['Krkavec, bernešky, orel bělohlavý, jeřábi, potáplice, drozd stěhovavý, vlhovec červenokřídlý, straka a kulík', 'Raven, geese, bald eagle, cranes, loon, robin, red-winged blackbird, magpie and killdeer'], ['National Park Service a MSU Acoustic Atlas, zvuky z Yellowstonu: Jennifer Jerrett, David Restivo, Shan Burson, Peter Comley', 'National Park Service and MSU Acoustic Atlas, Yellowstone sound library: Jennifer Jerrett, David Restivo, Shan Burson, Peter Comley'], PD, 'https://commons.wikimedia.org/wiki/File:Yellowstone_sound_library_-_Common_Raven_-_001.mp3', ['upraveno', 'modified']],
+    [['Bizon a drozd poustevník', 'Bison and hermit thrush'], 'National Park Service', PD, 'https://commons.wikimedia.org/wiki/File:Bison.ogg', ['upraveno', 'modified']],
+    [['Vlk, wapiti, potáplice a labutě', 'Wolf, elk, loons and swans'], 'U.S. Fish and Wildlife Service', PD, 'https://commons.wikimedia.org/wiki/File:Wolf_howls.ogg', ['upraveno', 'modified']],
+    [['Potok a vlny na jezeře', 'Stream and lake waves'], 'Dsw4, Wikimedia Commons', PD, 'https://commons.wikimedia.org/wiki/File:Forest_lawn_creek.ogg', ['upraveno', 'modified']],
+    [['Mořský příboj', 'Sea surf'], 'earthcalling, PDSounds', PD, 'https://commons.wikimedia.org/wiki/File:On_a_pebble_beach.ogg', ['upraveno', 'modified']],
+    [['Cvrčci v noci', 'Crickets at night'], 'hc, PDSounds', PD, 'https://commons.wikimedia.org/wiki/File:Country_night_noise.ogg', ['upraveno', 'modified']],
+    [['Vrána, racek a krocan', 'Crow, gull and turkey'], 'G McGrane; avphillips; bod', PD, 'https://commons.wikimedia.org/wiki/File:American_Crow.ogg', ['upraveno', 'modified']],
+  ]],
+  [['Zvuk úvodu a písma', 'Intro sound and fonts'], [
+    [['Hlas káně rudoocasé v úvodu a v osadách', 'Red-tailed hawk’s call in the intro and the settlements'], 'Jonathon Jongsma, xeno-canto XC71575', 'sa3', 'https://xeno-canto.org/71575', ['upraveno', 'modified']],
     [['Písmo nadpisů Grenze', 'Heading typeface Grenze'], 'Omnibus-Type', 'ofl', 'https://github.com/Omnibus-Type/Grenze'],
     [['Písmo textu BC Sans', 'Text typeface BC Sans'], 'Province of British Columbia', 'ofl', 'https://www2.gov.bc.ca/gov/content/governments/services-for-government/policies-procedures/bc-visual-identity/bc-sans'],
   ]],

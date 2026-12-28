@@ -1,6 +1,6 @@
 /* Start aplikace, ovládací prvky nad mapou a automatická aktualizace. */
 import { S, D, L, $, t, esc, calm, on, emit, store, loadData, loadExtra, loadProfiles, nation, nName, toggleFav, favs, seen, isPhone, anyFilter, V, search } from 'nl/core';
-import { nationPic } from 'nl/scene';
+import { nationPic, early } from 'nl/scene';
 import { icon, eagleMark, PIGMENT } from 'nl/art';
 import { ECO, ECOLOR } from 'nl/strings';
 import * as map from 'nl/map';
@@ -105,6 +105,7 @@ function terr(i) {
   if (S.mode === 'time') { const T = n.terr[S.terr]; if (!((T.from ?? 0) <= S.year && S.year < (T.to ?? 3000))) setYear(Math.round((Math.max(1000, T.from ?? 1000) + Math.min(2025, T.to ?? 2025)) / 2)); }
   rerender(); if (isPhone()) setDetent('mini'); map.showNation(n, S.terr); emit('changed');
 }
+document.addEventListener('pointerdown', (e) => { const b = e.target.closest && e.target.closest('[data-go]'); if (b) early(b.dataset.go, b.dataset.arg); }, { passive: true });
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button,a,.disc [data-go]'); if (!b || b.disabled) return; const d = b.dataset;
   if (d.go) return route(d.go, d.arg);
@@ -286,7 +287,7 @@ document.addEventListener('visibilitychange', checkUpdate); addEventListener('pa
   layout(false); document.body.classList.add('ready');
   const extra = Promise.all([loadExtra(), loadShapes()]);
   await map.initMap(); map.goHome(true);
-  extra.then(() => { map.redraw(); map.drawFauna(); map.drawCamps(); const c = current(); if (c && ['explore', 'journal', 'nation', 'quiz'].includes(c.name)) rerender(); warm(D.nations.map((n) => () => nationPic(n))); });
+  extra.then(() => { map.redraw(); map.drawFauna(); map.drawCamps(); const c = current(); if (c && ['explore', 'journal', 'nation', 'quiz'].includes(c.name)) rerender(); warm(); });
   if (deep && !campOf(start)) fromHash(start);
   if (resumed) toast(t('updated'), 3000);
   saved(); setTimeout(renew, 6000);                                                      // stažená aplikace se na pozadí vymění za novou verzi

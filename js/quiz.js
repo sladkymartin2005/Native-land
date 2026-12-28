@@ -1,6 +1,7 @@
 /* Kvíz: osm otázek z dat aplikace. */
 import { S, D, L, t, esc, nation, nName, profile, people, store, num, distTo, isPhone, emit, V, today, streak } from 'nl/core';
-import { icon, houseIcon, eagleMark } from 'nl/art';
+import { icon, houseIcon } from 'nl/art';
+import { landPic } from 'nl/scene';
 import { discovery } from 'nl/shapes';
 import { addView, open, setDetent, rerender } from 'nl/panel';
 import * as map from 'nl/map';
@@ -29,7 +30,7 @@ export const quizOn = () => !!G;
 /* obrázky na kartách her: barevné domoviny, podobizny z galerie, obydlí */
 const FACES = ['cherokee-wm5', 'shawnee-wm4', 'pawnee-wm10'], HOMES = ['plankhouse', 'tipi', 'pueblo', 'earthlodge', 'snowhouse'];
 const ART = {
-  mix: () => eagleMark(), map: () => discovery(D.nations.map((n) => n.id), { quiet: true }),
+  mix: () => landPic('plains', true), map: () => discovery(D.nations.map((n) => n.id), { quiet: true }),
   people: () => FACES.map((f) => `<img src="data/gallery/${f}.webp?v=${V}" alt="" loading="lazy">`).join(''),
   house: () => HOMES.map(houseIcon).join(''),
 };

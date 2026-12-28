@@ -45,7 +45,7 @@ addView('explore', () => {
       <div class="pad">
         <article class="day" style="${pigStyle(n.region)}">
           <button type="button" class="day-main" ${go('nation', n.id)}>
-            ${nationPic(n)}<span class="eyebrow">${esc(t('today'))}</span>
+            ${nationPic(n, true)}<span class="eyebrow">${esc(t('today'))}</span>
             <span class="day-t"><span><b>${esc(nName(n))}</b><small>${esc(n.own)}</small></span>${icon('arrow')}</span>
           </button>
         </article>
@@ -87,7 +87,7 @@ function nationResults() {
 }
 addView('nations', (focus) => ({
   title: t('nationsH'), tab: 'nations',
-  html: `<div class="pad tools"><label class="field">${icon('search')}<input id="q" type="search" value="${esc(S.filter.q)}" placeholder="${esc(t('searchPh'))}" aria-label="${esc(t('searchPh'))}" autocomplete="off" enterkeyhint="search"></label></div>
+  html: `<div class="pad tools"><label class="field">${icon('search')}<input id="q" type="search" value="${esc(S.filter.q)}" placeholder="${esc(t('searchPhList'))}" aria-label="${esc(t('searchPh'))}" autocomplete="off" enterkeyhint="search"></label></div>
     <div class="hs sels">${sel('region', Object.values(D.regions).map((r) => [r.id, L(r.name)]), t('fRegion'))}${sel('eco', ECO.map((e) => [e, t('eco_' + e)]), t('fEco'))}${sel('house', [...new Set(D.nations.map((n) => n.house))].map((h) => [h, L(HOUSES[h])]).sort((a, b) => a[1].localeCompare(b[1], S.lang)), t('fHouse'))}${sel('family', Object.values(D.families).map((f) => [f.id, L(f.name)]), t('fFamily'))}${sel('era', ['living', 'gone', 'ancient'].map((e) => [e, t('era_' + e)]), t('fEra'))}</div>
     <div class="pad fbar"${anyFilter() ? '' : ' hidden'}><span>${esc(t('nN', D.nations.filter(matches).length))}</span>${btn('lnk', 'data-act="showmap"', 'mountain', t('showMap'))}${btn('lnk', 'data-act="clear"', 'close', t('clear'))}</div>
     <div id="results">${nationResults()}</div>`,
@@ -138,7 +138,6 @@ export function gallery(id) {
   return `<div class="hs gal">${g.map((p, i) => pic(id, i)).join('')}</div>`;
 }
 const landArea = (n) => +(n.main.reduce((s, i) => s + n.terr[i].area, 0)).toPrecision(2);
-/* kolikrát je domovina větší než Česko (78 871 km²), anglicky než ostrov Irsko (84 421 km²) */
 /* rozloha slovy: „zhruba jako stát Utah“; o kolik se liší, říct jen tehdy, když to stojí za řeč */
 const sizeOf = (a, st) => { const r = a / st.area, x = L(st.name); return r > .95 && r < 1.05 ? t('likeState', x) : r >= 1.4 ? t('timesState', num(r >= 10 ? Math.round(r) : +r.toFixed(1)), x) : r >= 1.05 ? t('moreState', x) : r > .7 ? t('lessState', x) : t('partState', num(r < .01 ? +(r * 100).toPrecision(1) : Math.round(r * 100)), x); };
 addView('nation', (id) => {
@@ -146,10 +145,10 @@ addView('nation', (id) => {
   S.sel = id; markSeen(id);
   const p = profile(id) || {}, like = nearState(landArea(n)), pop = popNow(n), pig = PIGMENT[n.region], kin = D.nations.filter((x) => x !== n && x.family === n.family && n.family !== 'other'), near = neighbors(n);
   const st = D.stories.filter((s) => (s.nations || []).includes(id)), ov = (S.overlap || []).filter((x) => x !== id), G = gallery(id), PL = D.places.filter((x) => x.nations.includes(id)), FA = D.fauna.filter((f) => f.nations.includes(id));
-  const nav = [['history', 'secHistory', p.history], ['land', 'secLand', p.land], ['food', 'secFood', p.food], ['culture', 'secCulture', p.culture], ['lang', 'secLang', p.language], ['people', 'secPeople', p.people && p.people.length], ['today', 'secToday', p.today], ['gallery', 'secGallery', G], ['places', 'secPlaces', PL.length], ['terr', 'secTerr', 1], ['events', 'secEvents', n.events.length]].filter((x) => x[2]);
+  const nav = [['history', 'secHistory', p.history], ['land', 'secLand', p.land], ['food', 'secFood', p.food], ['culture', 'secCulture', p.culture], ['gallery', 'secGallery', G], ['lang', 'secLang', p.language], ['people', 'secPeople', p.people && p.people.length], ['today', 'secToday', p.today], ['places', 'secPlaces', PL.length], ['terr', 'secTerr', 1], ['events', 'secEvents', n.events.length]].filter((x) => x[2]);
   return {
     title: nName(n), tab: 'nations', hero: true, pig,
-    html: `<header class="hero" data-mini>${nationPic(n)}<div class="hero-t"><h2>${esc(nName(n)).replace(' /', '\u00a0/')}</h2><p>${esc(n.own)}</p></div></header>
+    html: `<header class="hero" data-mini>${nationPic(n, true)}<div class="hero-t"><h2>${esc(nName(n)).replace(' /', '\u00a0/')}</h2><p>${esc(n.own)}</p></div></header>
       <div data-mini class="under">${stepper(n)}${ov.length ? `<div class="hs over"><span>${esc(t('overlap'))}:</span>${ov.map((x) => `<button type="button" class="chip" ${go('nation', x)}>${esc(nName(nation(x)))}</button>`).join('')}</div>` : ''}</div>
       ${D.camps && D.camps[id] ? `<a class="visit" href="#camera/${id}"><img src="media/thumb/${id}.webp?v=${V}" width="560" height="350" alt="" decoding="async"><span><b>${esc(t('visitCamp'))}</b><small>${esc(L(D.camps[id].n))}</small></span>${icon('next')}</a>${D.camps[id].in ? `<a class="visit-in" href="#camera/${id}/inside">${esc(t('lookIn'))}${icon('next')}</a>` : ''}` : ''}
       <div class="acts">${btn(`act${favs().includes(id) ? ' on' : ''}`, `data-act="fav" data-arg="${id}" aria-pressed="${favs().includes(id)}"`, 'heart', t(favs().includes(id) ? 'faved' : 'fav'))}${btn('act', go('pick', id), 'compare', t('compare'))}${btn('act', 'data-act="share"', 'share', t('share'))}</div>
@@ -193,7 +192,7 @@ addView('nation', (id) => {
 const only = (k, v) => btn('btn line', `data-only="${k}" data-v="${v}"`, 'mountain', t('showOnly'));
 addView('region', (r) => {
   const ns = D.nations.filter((n) => n.region === r).sort(byName), works = ns.filter((n) => (D.gallery[n.id] || []).length), x = (D.topics.regions || {})[r] || {};
-  return { title: L(D.regions[r].name), tab: 'explore', hero: true, pig: PIGMENT[r], html: `<header class="hero" data-mini>${landPic(r)}<div class="hero-t"><h2>${esc(L(D.regions[r].name))}</h2><p>${esc(t('nN', ns.length))}</p></div></header>
+  return { title: L(D.regions[r].name), tab: 'explore', hero: true, pig: PIGMENT[r], html: `<header class="hero" data-mini>${landPic(r, true)}<div class="hero-t"><h2>${esc(L(D.regions[r].name))}</h2><p>${esc(t('nN', ns.length))}</p></div></header>
     <div class="body">${x.text ? L(x.text).map((p, i) => `<p${i ? '' : ' class="lead"'}>${esc(p)}</p>`).join('') : ''}
     <p class="pigm"><i></i><span><b>${esc(L(PIGNAME[r]))}</b>${x.pigment ? esc(L(x.pigment)) : esc(t('pigment'))}</span></p>${only('region', r)}<figure class="real">${landPhoto(r)}<figcaption>${esc(t('onPhoto'))}: <a href="${esc(D.land.regions[r].s)}" target="_blank" rel="noopener">${esc(L(D.land.regions[r].t))}</a>. ${esc(credit(D.land.regions[r]).who)}, ${credit(D.land.regions[r]).licA}.</figcaption></figure>${works.length ? `<section class="sec bleed"><h3>${esc(t('worksH'))}</h3><div class="hs gal">${works.map((n) => pic(n.id, 0, nName(n))).join('')}</div></section>` : ''}
     <section class="sec"><h3>${esc(t('nationsIn'))}</h3>${list(ns)}</section></div>` };
@@ -264,12 +263,12 @@ addView('compare', (arg) => {
 /* ---------- příběhy a události ---------- */
 export function storyRow(s) {
   const r = nation((s.nations || [])[0]), rg = s.region || (r ? r.region : 'plains'), read = store.get('read', []).includes(s.id);
-  return `<button type="button" class="srow" ${go('story', s.id)} style="${pigStyle(rg)}">${storyPic(s, rg)}<span><b>${esc(L(s.title))}</b><small>${esc(L(s.sub))}</small><small class="k">${esc(L(s.years))}, ${esc(t('stopsN', s.steps.length))}${read ? ` · ${esc(t('readN'))}` : ''}</small></span></button>`;
+  return `<button type="button" class="srow" ${go('story', s.id)} style="${pigStyle(rg)}">${storyPic(s)}<span><b>${esc(L(s.title))}</b><small>${esc(L(s.sub))}</small><small class="k">${esc(L(s.years))}, ${esc(t('stopsN', s.steps.length))}${read ? ` · ${esc(t('readN'))}` : ''}</small></span></button>`;
 }
 /* Obrazová karta příběhu s krajinou, názvem a skutečnou trasou. */
 export function storyCard(s, big) {
   const r = nation((s.nations || [])[0]), rg = s.region || (r ? r.region : 'plains'), read = store.get('read', []).includes(s.id);
-  return `<button type="button" class="tale${big ? ' big1' : ''}" ${go('story', s.id)} style="${pigStyle(rg)}">${storyPic(s, rg)}<span class="tt"><b>${esc(L(s.title))}</b>${routeMark(s)}<small>${esc(L(s.sub))}</small><small class="k">${esc(L(s.years))}, ${esc(t('stopsN', s.steps.length))}${read ? `<i>${icon('check')}${esc(t('readN'))}</i>` : ''}</small></span></button>`;
+  return `<button type="button" class="tale${big ? ' big1' : ''}" ${go('story', s.id)} style="${pigStyle(rg)}">${storyPic(s, big)}<span class="tt"><b>${esc(L(s.title))}</b>${routeMark(s)}<small>${esc(L(s.sub))}</small><small class="k">${esc(L(s.years))}, ${esc(t('stopsN', s.steps.length))}${read ? `<i>${icon('check')}${esc(t('readN'))}</i>` : ''}</small></span></button>`;
 }
 /* Výpravy a události mají společné hledání. Filtr žije jen na stránce v zásobníku,
    takže se po návratu z mapy obnoví i poloha v seznamu. */

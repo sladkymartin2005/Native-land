@@ -21,6 +21,10 @@ Interaktivní mapa domovin původních národů USA, Kanady a Mexika. Česky a a
 - **Nastavení mapy** nabízí podklady Terén, Papír a Soumrak i větší názvy národů. Podklad a velikost názvů si prohlížeč pamatuje.
 - **Změřit vzdálenost** sečte délky oblouků mezi zadanými body na kouli. Výsledek je orientační a nepočítá s převýšením. Šipka vrátí poslední bod, koš smaže čáru a zavření nástroje zahodí všechny body měření.
 - Tlačítko se čtyřmi rohy na mapě skryje ovládání. Stejným tlačítkem nebo klávesou Esc ho vrátíš. Klávesou / otevřeš hledání.
+- **Co znamenají jména na mapě:** 153 států, řek, měst a míst s původem v jazycích původních národů, vždy s významem, jazykem a zdrojem. Sporné výklady jsou označené.
+- **Plán cesty:** vybereš stát nebo krajinu a aplikace seřadí muzea a místa, která jdou navštívit, s trasou po silnicích, přibližnými vzdálenostmi, oficiálními odkazy a radami k uctivému chování. Místa uzavřená veřejnosti nenabízí.
+- **Osady všech 72 národů** ráno, odpoledne, při západu a v noci, s vypínatelnými zvuky přírody a s pohledem dovnitř obydlí.
+- **Bez internetu:** v Nastavení se dá do zařízení uložit mapa, profily a příběhy, osady zvlášť a s uvedenou velikostí.
 - Otázka dne, kvíz, porovnání dvou národů, oblíbené a deník otevřených národů.
 
 ## Spuštění na počítači
@@ -42,17 +46,19 @@ Pak otevři http://localhost:8765.
 | `content/*.txt` | texty příběhů, událostí a profilů; po úpravě spusť `python3 scripts/build_content.py` |
 | `content/places.txt` | místa k objevení; po úpravě spusť `python3 scripts/build_places.py` |
 | `content/fauna.txt` | zvířata na mapě (`scripts/build_fauna.py`) |
+| `content/names.txt` | původ jmen na mapě; po úpravě spusť `python3 scripts/build_names.py` |
+| `content/visits.txt` | která místa jdou navštívit a jejich oficiální stránky; po úpravě spusť `python3 scripts/build_trips.py <složka se silnicemi>` |
 | `js/strings.js` | texty rozhraní, vždy `[česky, anglicky]` |
 
 U území v `tribes.json` je `poly` seznam bodů `[šířka, délka]`, `from`/`to` jsou roky (`null` = před rokem 1000, resp. dodnes)
 a `kind` je `home` (původní území), `moved` (po vysídlení), `res` (rezervace) nebo `state` (říše).
 Území oříznutá podle pobřeží jsou v `data/territories.geojson`; když se `poly` změní, aplikace použije vyhlazený tvar bez oříznutí.
 
-Po každé změně zvyš číslo ve `version.json`. Otevřené aplikace se pak samy obnoví.
+Po každé změně spusť `python3 scripts/release.py`. Zvýší číslo verze a připraví seznam souborů pro použití bez internetu. Otevřené aplikace se pak samy obnoví.
 
 ## Soukromí a právní stránky
 
-Aplikace nemá cookies, analytiku, účty ani formuláře. Ukládá jen do `localStorage` (předpona `nl2:`) a kontaktuje jen
+Aplikace nemá cookies, analytiku, účty ani formuláře. Ukládá do `localStorage` (předpona `nl2:`), a když o to člověk požádá, uloží aplikaci a osady k použití bez internetu (`nl-offline`). Kontaktuje jen
 GitHub Pages a `s3.amazonaws.com` (výšky pro reliéf). Texty jsou v `js/legal.js` a mají přímé adresy:
 `#legal/privacy`, `#legal/storage`, `#legal/terms`, `#legal/licences`, `#legal/respect`.
 
@@ -64,6 +70,7 @@ GitHub Pages a `s3.amazonaws.com` (výšky pro reliéf). Texty jsou v `js/legal.
 - **Obrys Severní Ameriky a tvary 50 amerických států** v malých mapkách a ve srovnání rozlohy: Natural Earth (volné dílo), připravuje `scripts/build_outline.py`.
 - **Obrysy, jezera, řeky, hranice:** [Natural Earth](https://www.naturalearthdata.com) (volné dílo), připravuje `scripts/build_base.py`.
 - **Barvy krajiny na mapě:** [Blue Marble Next Generation](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/), NASA Earth Observatory, Reto Stöckli (volné dílo), družicový snímek z července 2004 převedený na tlumené atlasové barvy podle výšky (`scripts/build_tiles.py`).
+- **Silnice a státy v plánu cesty:** Natural Earth 1 : 10 mil. (volné dílo), trasy a vzdálenosti jsou přibližné (`scripts/build_trips.py`). Které místo jde navštívit, je ověřené na oficiálních stránkách v prosinci 2026.
 - **Podrobné pobřeží při velkém přiblížení:** Natural Earth 1 : 10 mil. (volné dílo), připravuje `scripts/build_coast.py`.
 - **Města a obce:** [GeoNames](https://www.geonames.org), CC BY 4.0, výběr (`scripts/build_places.py`).
 - **Siluety zvířat a znak orla:** [PhyloPic](https://www.phylopic.org), volná díla a CC0; orel Andy Wilson, ostatní autoři jsou v `content/fauna.txt` a u každého zvířete v aplikaci.
@@ -72,7 +79,7 @@ GitHub Pages a `s3.amazonaws.com` (výšky pro reliéf). Texty jsou v `js/legal.
 - **Písma:** Grenze (Omnibus-Type) a BC Sans (Province of British Columbia), obě SIL OFL 1.1.
 - **Díla v galeriích národů:** [The Metropolitan Museum of Art](https://www.metmuseum.org), [The Cleveland Museum of Art](https://www.clevelandart.org), [Art Institute of Chicago](https://www.artic.edu) (CC0) a [Minneapolis Institute of Art](https://collections.artsmia.org) (volná díla) a [Wikimedia Commons](https://commons.wikimedia.org) (volná díla, CC0, CC BY a CC BY-SA). Snímky jsou zmenšené. Autor, licence a odkaz u každého snímku jsou v `data/gallery.json` a v aplikaci.
 - **Fotka v úvodu:** Smith Rock State Park v Oregonu, Patrick Bösiger, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Smith_Rock_State_Park_view.jpg), [CC0](https://creativecommons.org/publicdomain/zero/1.0/); upraveno: výřez, vyhlazená obloha, na výšku doplněná, skály vyříznuté do vlastní vrstvy (`scripts/build_intro.py`).
-- **Kreslené krajiny s obydlími** u příběhů, krajin a národů: vytvořené pro tuto aplikaci kódem (`js/scene.js`), bez cizích předloh.
+- **Malované obrázky** u národů, krajin a příběhů (`media/art`): záběry vlastních 3D osad překreslené jako kvaš (`scripts/art/shot.cjs`, `scripts/build_art.py`). Zdroje povrchů, rostlin, oblohy a hor v osadách jsou níže. V obrázku ke Kolumbovi je i loď od Xrzt, proto má licenci CC BY-SA 4.0.
 - **Skutečné fotky krajin** na stránkách oblastí: [National Park Service, NPGallery](https://npgallery.nps.gov) (volná díla) a Wikimedia Commons. Autor, licence a odkaz u každé jsou v `data/land.json` a v aplikaci.
 - **Obrázky obydlí a ikony:** vytvořené pro tuto aplikaci (`js/art.js`).
 - **Orel:** Casey Helton, [Bald eagle, Cannon Beach](https://commons.wikimedia.org/wiki/File:Bald_eagle_-_Cannon_Beach,_Oregon,_5-2026_3.jpg), CC BY-SA 4.0, upraveno na pohled shora (`scripts/eagle_topview.py`).

@@ -3,7 +3,7 @@ import { S, D, L, t, $, esc, on, emit, YEAR_MIN, YEAR_MAX, calm } from 'nl/core'
 import { icon } from 'nl/art';
 import { layout } from 'nl/panel';
 
-const ERAS = [[1000, 'era1', '#2c7b55'], [1492, 'era2', '#d97a14'], [1776, 'era3', '#b3213d'], [1890, 'era4', '#7c3f8b'], [1968, 'era5', '#0f918b']];
+const ERAS = [[1000, 'era1', '#5d8f73'], [1492, 'era2', '#c18e45'], [1776, 'era3', '#a3503f'], [1890, 'era4', '#76678f'], [1968, 'era5', '#4a9390']];
 let playing = false, raf = 0, acc = 0, last = 0, speed = 1, count = 0;
 const pct = (y) => ((y - YEAR_MIN) / (YEAR_MAX - YEAR_MIN)) * 100;
 export const eraAt = (y) => [...ERAS].reverse().find((e) => y >= e[0]);

@@ -43,7 +43,7 @@ export function layout(move = true) {
   } else { p.style.height = ''; p.style.transform = ''; root.style.setProperty('--sheet', '0px'); }
   const tb = $('timebar'), th = tb.hidden ? 0 : tb.offsetHeight + 10;
   if (document.body.classList.contains('map-only')) setPad({ left: 0, right: 0, top: 0, bottom: 0 }, move);
-  else if (phone) setPad({ top: 108, bottom: tabsH() + (det === 'closed' ? ($('peek').hidden ? 14 : room().peek + 22) : Math.min(visible(det), Math.round(room().h * 0.52))) + th, left: 0, right: det === 'closed' ? 0 : 44 }, move);
+  else if (phone) setPad({ top: det === 'half' ? 62 : 108, bottom: tabsH() + (det === 'closed' ? ($('peek').hidden ? 14 : room().peek + 22) : Math.min(visible(det), Math.round(room().h * 0.52))) + th, left: 0, right: det === 'mini' ? 44 : 0 }, move);
   else {
     const rail = room().rail, left = det === 'closed' ? rail : rail + room().panel;
     // Při přeletu ještě není vidět panel. Zachováme přiblížení a vycentrujeme glóbus pod orlem.

@@ -12,7 +12,7 @@ export const STR = {
   noGl: ['Tento prohlížeč neumí zobrazit mapu (chybí WebGL). Seznam národů, příběhy i kvíz fungují dál.', 'This browser cannot draw the map (WebGL is missing). The list of nations, stories and quiz still work.'],
   /* lišta */
   tabExplore: ['Objevuj', 'Explore'], tabNations: ['Národy', 'Nations'], tabStories: ['Příběhy', 'Stories'], tabQuiz: ['Kvíz', 'Quiz'], tabJournal: ['Deník', 'Journal'],
-  searchPh: ['Hledat národ, město, místo', 'Search nations, towns, places'], searchPhList: ['Hledat v národech', 'Search nations'],
+  searchPh: ['Hledat národ, město, místo', 'Search nations, towns, places'], searchPhList: ['Národ, město, místo', 'Nation, town, place'],
   close: ['Zavřít', 'Close'], back: ['Zpět', 'Back'], more: ['Více', 'More'], menu: ['Nastavení', 'Settings'], before: ['před 1000', 'before 1000'], now: ['dnes', 'today'],
   modeHome: ['Domoviny', 'Homelands'], modeToday: ['Dnes', 'Today'], modeTime: ['V čase', 'In time'],
   modeHomeTip: ['Území před vysídlením', 'Lands before displacement'], modeTodayTip: ['Kde národy žijí dnes', 'Where nations live today'],

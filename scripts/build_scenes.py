@@ -459,8 +459,9 @@ INSIDE = {
     'plankhouse': 'tlingit haida kwakwakawakw chinook',                        # pobřežní Sališové měli střechu pultovou, proto tu nejsou
     'pueblo': 'hopi zuni pueblo',
 }
+DONE = json.load(open(D + 'inside.json')) if os.path.exists(D + 'inside.json') else {}   # vnitřky, které už jsou vykreslené (scripts/inside/pack.py)
 for k, v in INSIDE.items():
-    for n in v.split(): C[n]['inside'] = k
+    for n in v.split() if k in DONE else (): C[n]['inside'] = k
 order = {k: C[k] for k in names}
 # hory a lesy na obzoru vyrábí scripts/horizon/bake.py; severské tábory v tajze mají vlastní bližší pás se smrky
 HZ = json.load(open(D + 'horizon.json')) if os.path.exists(D + 'horizon.json') else {}
