@@ -1,8 +1,8 @@
-# Landfarer in the classroom
+# Homelands in the classroom
 
 *For teachers of grades 5–12: U.S. history, geography, social studies and art.*
 
-Landfarer is a free atlas of 72 Indigenous nations and cultures of the United States, Canada and Mexico. It runs in a web browser. Students do not need an account, and the app collects no personal data. Details are on its Privacy page.
+Homelands is a free atlas of 72 Indigenous nations and cultures of the United States, Canada and Mexico. It runs in a web browser. Students do not need an account, and the app collects no personal data. Details are on its Privacy page.
 
 ## Before you begin
 
@@ -32,7 +32,7 @@ On a computer, open a nation and choose “Print a classroom sheet.” You get t
 - “What the names mean” explains the names of many states, rivers and cities.
 - If there is a nation, tribal museum or cultural center near you, ask it first. It is a better source than any app.
 
-Landfarer is an independent project and is not endorsed by any nation or school authority. It has not been checked against any state’s standards.
+Homelands is an independent project and is not endorsed by any nation or school authority. It has not been checked against any state’s standards.
 
 ---
 

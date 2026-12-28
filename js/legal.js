@@ -112,7 +112,7 @@ const DOC = {
     <p>Your browser also keeps downloaded files so the app opens faster next time. You can clear those in the browser’s settings. Some browsers delete stored data on their own if you do not open a site for a long time.</p>`] },
 
   terms: { name: ['Podmínky používání', 'Terms of use'], short: ['K čemu aplikace slouží a k čemu ne', 'What the app is for, and what it is not'], html: [() => `
-    <p class="lead">Landfarer je nekomerční vzdělávací projekt. Je zdarma, bez reklam a bez registrace. Používáním aplikace souhlasíš s těmito podmínkami.</p>
+    <p class="lead">Homelands je nekomerční vzdělávací projekt. Je zdarma, bez reklam a bez registrace. Používáním aplikace souhlasíš s těmito podmínkami.</p>
     <h3>Hranice jsou přibližné</h3>
     <p>Historická území na mapě jsou zjednodušená a u mnoha z nich se prameny liší. Nejsou právním ani politickým vymezením a nehodí se k dokazování nároků na půdu, příslušnosti k národu ani k jiným úředním účelům. Totéž platí pro dnešní rezervace a státní hranice, které jsou na mapě také zjednodušené.</p>
     <h3>Aplikace nemluví za žádný národ</h3>
@@ -130,7 +130,7 @@ const DOC = {
     <h3>Změny a rozhodné právo</h3>
     <p>Podmínky se můžou změnit. Platí vždy znění na této stránce s datem nahoře. Řídí se právem České republiky. Pokud jsi spotřebitel z jiné země, zůstává ti i ochrana, kterou ti dává tamní zákon.</p>
     <h3>Provozovatel</h3>${contact()}`, () => `
-    <p class="lead">Landfarer is a non-commercial educational project. It is free, with no ads and no registration. By using the app you agree to these terms.</p>
+    <p class="lead">Homelands is a non-commercial educational project. It is free, with no ads and no registration. By using the app you agree to these terms.</p>
     <h3>Boundaries are approximate</h3>
     <p>The historical lands on the map are simplified, and for many of them sources disagree. They are not a legal or political delimitation and are not suitable as evidence for land claims, tribal membership or any other official purpose. The same goes for present-day reservations and national borders, which are simplified on the map too.</p>
     <h3>The app does not speak for any nation</h3>
@@ -264,7 +264,7 @@ const CREDITS = [
     [['Sken ptáka: labuť', 'Tundra swan scan'], 'Carnegie Museum of Natural History, Sketchfab', 'by4', 'https://sketchfab.com/3d-models/648649dd1f6045b09e00153a06cf8826', ['upraveno', 'adapted']],
     [['Sken ptáka: vrána', 'American crow scan'], 'Carnegie Museum of Natural History, Sketchfab', 'by4', 'https://sketchfab.com/3d-models/56e3d41fcab24b6699abf536419b7c47', ['upraveno', 'adapted']],
     [['Sken ptáka: sovice sněžní', 'Snowy owl scan'], 'Carnegie Museum of Natural History, Sketchfab', 'by4', 'https://sketchfab.com/3d-models/e63aacf6b63a41f6bf9b302aad460835', ['upraveno', 'adapted']],
-    [['Obydlí zvenku i zevnitř, květiny, část rostlin, tráva, voda, vítr, oheň a kouř (vypočítané hoření), parohy, rohy, srst a pohyb zvířat', 'Dwellings outside and inside, flowers, some of the plants, grass, water, wind, fire and smoke (computed combustion), and the animals’ antlers, horns, fur and movement'], 'Landfarer', ['vlastní tvorba', 'original work'], 'https://github.com/sladkymartin2005/Native-land'],
+    [['Obydlí zvenku i zevnitř, květiny, část rostlin, tráva, voda, vítr, oheň a kouř (vypočítané hoření), parohy, rohy, srst a pohyb zvířat', 'Dwellings outside and inside, flowers, some of the plants, grass, water, wind, fire and smoke (computed combustion), and the animals’ antlers, horns, fur and movement'], 'Homelands', ['vlastní tvorba', 'original work'], 'https://github.com/sladkymartin2005/Native-land'],
     [['Dnešní vlajka Irokézské konfederace (Hiawathův pás)', 'Today’s flag of the Haudenosaunee (Iroquois) Confederacy (Hiawatha Belt)'], ['starý vzor pásu, vlajka 20. století', 'an old belt pattern, 20th-century flag'], PD, 'https://www.crwflags.com/fotw/flags/xa-iroqu.html', ['znovu ušito kódem', 'sewn anew in code']],
     [['Dnešní vlajka Severních Šajenů (Jitřenka, 1964)', 'Today’s Northern Cheyenne flag (Morning Star, 1964)'], 'Northern Cheyenne Tribe', PD, 'https://www.crwflags.com/fotw/flags/xa-noche.html', ['znovu ušito kódem', 'sewn anew in code']],
     [['Dnešní vlajka Arapahů (1956)', 'Today’s Arapaho flag (1956)'], 'Northern Arapaho Tribe', PD, 'https://www.crwflags.com/fotw/flags/xa-arpho.html', ['znovu ušito kódem', 'sewn anew in code']],
