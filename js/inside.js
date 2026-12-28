@@ -26,8 +26,8 @@ const HOME = {
     name: ['Uvnitř iglú', 'Inside an igloo'], ev: .62,
     spots: [
       ['sleep', [6, 6], [4, -14], 1, ['Na vyvýšeném lůžku ze sněhu, pokrytém kožešinami karibu. Teplý vzduch stoupá, takže tu bylo nejtepleji. Studený zůstával dole u vchodu.', 'On a raised platform of snow covered with caribou skins. Warm air rises, so this was the warmest place. The cold stayed low, by the entrance.']],
-      ['cook', [-54, -7], [-56, -20], .9, ['Nad lampou qulliq z mastku. Hořel v ní olej z tuleního tuku a knot byl z mechu nebo suchopýru. Lampa také svítila, hřála a sušilo se u ní oblečení.', 'Over the qulliq, a soapstone lamp. It burned seal oil with a wick of moss or cottongrass. It also gave light and heat, and clothes were dried by it.']],
-      ['smoke', [0, 50], [0, 62], 1, ['Malým otvorem v klenbě. Dřevo se skoro nepálilo: bylo ho málo a v uzavřeném domě by bylo příliš kouře.', 'Through a small hole in the dome. Wood was rarely burned: it was scarce and made too much smoke in a closed house.'], ['Kudy odcházel vzduch', 'Where the air escaped']],
+      ['cook', [-67, -8], [-56, -20], .9, ['Nad lampou qulliq z mastku. Hořel v ní olej z tuleního tuku a knot byl z mechu nebo suchopýru. Lampa také svítila, hřála a sušilo se u ní oblečení.', 'Over the qulliq, a soapstone lamp. It burned seal oil with a wick of moss or cottongrass. It also gave light and heat, and clothes were dried by it.']],
+      ['smoke', [-5, 49], [-5, 42], 1, ['Malým otvorem v klenbě. Dřevo se skoro nepálilo: bylo ho málo a v uzavřeném domě by bylo příliš kouře.', 'Through a small hole in the dome. Wood was rarely burned: it was scarce and made too much smoke in a closed house.'], ['Kudy odcházel vzduch', 'Where the air escaped']],
     ],
   },
   hogan: { lit: 7,
@@ -43,7 +43,7 @@ const HOME = {
     spots: [
       ['sleep', [-37, 6], [-38, -8], 2, ['Na lůžkách po obvodu domu, mezi sloupy vnějšího kruhu. Osobní věci byly uložené pod nimi.', 'On beds around the edge, between the posts of the outer ring. Personal things were kept under them.']],
       ['cook', [-7, -1], [-6, -22], 1, ['Na ohništi uprostřed, mezi čtyřmi hlavními sloupy. Kukuřici a další zásoby chránily jámy vykopané v podlaze.', 'On the hearth in the center, between the four main posts. Corn and other supplies were kept in pits dug into the floor.']],
-      ['smoke', [-7, 32], [-7, 42], .85, ['Otvorem uprostřed střechy. Za špatného počasí ho na horním Missouri přikrývali převráceným kulatým člunem z kůže.', 'Through the hole in the middle of the roof. In bad weather, people on the upper Missouri covered it with an upturned round hide boat.']],
+      ['smoke', [-7, 54], [-7, 42], .85, ['Otvorem uprostřed střechy. Za špatného počasí ho na horním Missouri přikrývali převráceným kulatým člunem z kůže.', 'Through the hole in the middle of the roof. In bad weather, people on the upper Missouri covered it with an upturned round hide boat.']],
     ],
   },
   wigwam: {
@@ -51,7 +51,7 @@ const HOME = {
     spots: [
       ['sleep', [-46, -6], [-46, -22], 1.35, ['Na nízkých lavicích podél stěn, vystlaných rohožemi a kožešinami. Přes den se na nich sedělo.', 'On low benches along the walls, spread with mats and furs. By day people sat on them.']],
       ['cook', [0, -4], [0, -28], 1, ['Na ohni uprostřed, který i hřál. V zimě pomáhaly proti chladu rohože z orobince zavěšené uvnitř pod kůrou.', 'On the fire in the middle, which also gave warmth. In winter, cattail mats hung inside the bark helped keep out the cold.']],
-      ['smoke', [0, 40], [0, 52], .8, ['Otvorem ve vrcholu klenby, kde kůra nebo rohože zůstaly rozevřené.', 'Through an opening at the top of the dome, where the bark or mats were left parted.']],
+      ['smoke', [0, 60], [0, 52], .8, ['Otvorem ve vrcholu klenby, kde kůra nebo rohože zůstaly rozevřené.', 'Through an opening at the top of the dome, where the bark or mats were left parted.']],
     ],
   },
   plankhouse: {
@@ -59,7 +59,7 @@ const HOME = {
     spots: [
       ['sleep', [-50, 0], [-50, -10], 1.8, ['Na širokých plošinách podél stěn. Rodiny na nich měly i zásoby a svoje věci.', 'On wide platforms along the walls. Families also kept supplies and belongings there.']],
       ['cook', [0, -4], [0, -18], 1, ['Na velkém ohništi uprostřed. Nad ním se v kouři sušily ryby.', 'On the large hearth in the middle. Fish were dried in the smoke above it.']],
-      ['smoke', [0, 33], [0, 36], .85, ['Mezerou ve střeše. Prkna nad ohněm se dala odsunout podle počasí.', 'Through a gap in the roof. The boards above the fire could be moved to suit the weather.']],
+      ['smoke', [-4, 27], [0, 36], .85, ['Mezerou ve střeše. Prkna nad ohněm se dala odsunout podle počasí.', 'Through a gap in the roof. The boards above the fire could be moved to suit the weather.']],
     ],
   },
   pueblo: {
@@ -130,12 +130,13 @@ export async function inside(host, kind, time, { small, progress }) {
   /* značky */
   const D = PI / 180; marks.innerHTML = home.spots.map(([k, , , , , n = NAMES[k]], i) => `<button type="button" data-spot="${i}" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${DOT[k]}</svg><span>${esc(L(n))}</span></button>`).join('');
   const dots = [...marks.children], foot = host.querySelector('footer'), before = foot.innerHTML; host.querySelector('canvas').after(canvas, marks); host.classList.add('within');
-  const intro = () => { foot.innerHTML = `<h2>${esc(L(home.name))}</h2><p>${esc(L(['Tažením se rozhlédneš kolem sebe.', 'Drag to look around.']))}${home.note ? ' ' + esc(L(home.note)) : ''}</p><button type="button" class="in-door" data-cam="out">${esc(L(['Zpátky ven', 'Back outside']))}</button>`; tidy(foot); };
-  const tell = (i) => { const s = home.spots[i]; dots.forEach((x, k) => x.setAttribute('aria-pressed', k === i)); foot.innerHTML = `<h2>${esc(L(s[5] ?? NAMES[s[0]]))}</h2><p>${esc(L(s[4]))}</p><button type="button" class="in-door" data-cam="out">${esc(L(['Zpátky ven', 'Back outside']))}</button>`; tidy(foot); az = near(s[2][0] * D, yaw); el = clamp((s[2][1] - (H > W ? 7 : 3)) * D, -1.2, 1.35); };
+  let floor = 1e4; const level = () => { floor = foot.querySelector('h2').getBoundingClientRect().top - marks.getBoundingClientRect().top; };          // kde začíná popisek dole: nad ním značky plynule zmizí
+  const intro = () => { foot.innerHTML = `<h2>${esc(L(home.name))}</h2><p>${esc(L(['Tažením se rozhlédneš kolem sebe.', 'Drag to look around.']))}${home.note ? ' ' + esc(L(home.note)) : ''}</p><button type="button" class="in-door" data-cam="out">${esc(L(['Zpátky ven', 'Back outside']))}</button>`; tidy(foot); level(); };
+  const tell = (i) => { const s = home.spots[i]; dots.forEach((x, k) => x.setAttribute('aria-pressed', k === i)); foot.innerHTML = `<h2>${esc(L(s[5] ?? NAMES[s[0]]))}</h2><p>${esc(L(s[4]))}</p><button type="button" class="in-door" data-cam="out">${esc(L(['Zpátky ven', 'Back outside']))}</button>`; tidy(foot); level(); az = near(s[2][0] * D, yaw); el = clamp((s[2][1] - (H > W ? 7 : 3)) * D, -1.2, 1.35); };
   const near = (a, b) => b + ((a - b + PI) % (2 * PI) + 2 * PI) % (2 * PI) - PI; intro();
 
   const still = calm(), top = host.querySelector('.look-times'); let roof = 0, eyes = 1, yaw = 0, pitch = -.3, az = 0, el = pitch, drag, clock = 3, prev = performance.now(), wake = still ? 1 : 0, now = LIGHT[time], mix = now.flat(), W = 1, H = 1, lens = [1, 1], q = min(devicePixelRatio, 3), slow = 0, seen = 0, spin = [0, 0];
-  const size = () => { roof = top.getBoundingClientRect().bottom + 24; W = canvas.clientWidth; H = canvas.clientHeight; canvas.width = W * q; canvas.height = H * q; gl.viewport(0, 0, canvas.width, canvas.height); const t = tan((W < H ? 80 : 62) * D / 2); lens = [t * W / H, t]; gl.uniform2fv(u.lens, lens); };
+  const size = () => { level(); roof = top.getBoundingClientRect().bottom + 24; W = canvas.clientWidth; H = canvas.clientHeight; canvas.width = W * q; canvas.height = H * q; gl.viewport(0, 0, canvas.width, canvas.height); const t = tan((W < H ? 80 : 62) * D / 2); lens = [t * W / H, t]; gl.uniform2fv(u.lens, lens); };
   const flick = (t) => .86 + .09 * sin(t * 7.3) * sin(t * 3.1 + 1) + .07 * sin(t * 13.7 + 2 * sin(t * 2.3)) + .05 * sin(t * 23.1 + 1.7);
   function draw(t) {
     if (closed || document.hidden) return; const dt = min(.1, (t - prev) / 1000); prev = t; seen += dt; if (++slow >= 40) { if (seen > 40 / 45 && q > 1) { q = max(1, q * .85); size(); } slow = seen = 0; }
@@ -145,7 +146,7 @@ export async function inside(host, kind, time, { small, progress }) {
     let sum = .35, ev = .35; for (const [, , [A, E], k] of home.spots) { const g = exp(-((near(A * D, yaw) - yaw) ** 2 + (E * D - pitch) ** 2) / .22); sum += g; ev += g * k; } eyes += (ev / sum - eyes) * (still ? 1 : 1 - exp(-dt * 1.6));          // oči si zvykají: v šeru se obraz pomalu zesvětlí
     const a = cos(yaw), s = sin(yaw), c = cos(pitch), p = sin(pitch);
     gl.uniformMatrix3fv(u.R, false, [a, -s, 0, s * c, a * c, p, -s * p, -a * p, c]); gl.uniform3f(u.day, mix[0], mix[1], mix[2]); gl.uniform1f(u.glow, mix[3] * (still ? .95 : data.calm ? 1 + .25 * (flick(clock) - .86) : flick(clock))); gl.uniform1f(u.expo, mix[4] * (home.ev ?? 1) * eyes); gl.uniform1f(u.amb, .34); gl.uniform1f(u.clock, clock); gl.uniform1f(u.wake, wake * wake); gl.drawArrays(gl.TRIANGLES, 0, 3);
-    dots.forEach((x, i) => { const [A, E] = home.spots[i][1], h = A * D, v = E * D, X = sin(h) * cos(v), Y = cos(h) * cos(v), Z = sin(v), rx = a * X - s * Y, fw = (s * X + a * Y) * c + Z * p, up = -(s * X + a * Y) * p + Z * c, on = fw > .15, sx = on ? rx / fw / lens[0] : 9, sy = on ? up / fw / lens[1] : 9; x.hidden = !(Math.abs(sx) < 1.05 && Math.abs(sy) < 1.05) || (1 - sy) / 2 * H < roof; if (!x.hidden) x.style.transform = `translate(${((sx + 1) / 2 * W).toFixed(1)}px,${((1 - sy) / 2 * H).toFixed(1)}px) translate(-50%,-50%)`; });
+    dots.forEach((x, i) => { const [A, E] = home.spots[i][1], h = A * D, v = E * D, X = sin(h) * cos(v), Y = cos(h) * cos(v), Z = sin(v), rx = a * X - s * Y, fw = (s * X + a * Y) * c + Z * p, up = -(s * X + a * Y) * p + Z * c, on = fw > .15, sx = on ? rx / fw / lens[0] : 9, sy = on ? up / fw / lens[1] : 9; x.hidden = !(Math.abs(sx) < 1.05 && Math.abs(sy) < 1.05) || (1 - sy) / 2 * H < roof; if (x.hidden) return; const y = (1 - sy) / 2 * H, o = clamp((floor - y - 8) / 22, 0, 1); x.style.transform = `translate(${((sx + 1) / 2 * W).toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; x.style.opacity = o.toFixed(2); x.style.pointerEvents = o < .5 ? 'none' : ''; });
     if (!still || Math.abs(az - yaw) + Math.abs(el - pitch) > 1e-3 || seen < .2) raf = requestAnimationFrame(draw); else raf = 0;
   }
   const go = () => { if (!raf && !closed) { prev = performance.now(); raf = requestAnimationFrame(draw); } }, on = (t, k, f) => t.addEventListener(k, f, { signal });
