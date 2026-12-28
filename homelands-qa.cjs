@@ -1,0 +1,71 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const ver = require('./version.json').v;
+const url = 'http://localhost:8765/?norelief';
+const en = 'Explore Indigenous North America.';
+const cz = 'Poznej původní národy Severní Ameriky.';
+async function test(browser, width, height, lang) {
+ const context = await browser.newContext({viewport:{width,height},locale:lang,hasTouch:width<800,reducedMotion:'reduce',permissions:['geolocation'],geolocation:{longitude:-109.2,latitude:36.4}});
+ const p=await context.newPage(), tag=width+'-'+lang, errors=[];
+ p.on('pageerror',e=>errors.push(e.message));
+ p.on('console',m=>{ if(m.type()==='error')errors.push(m.text().slice(0,200)); });
+ p.setDefaultTimeout(15500);
+ const press=async s=>p.locator(s).first().evaluate(n=>n.click());
+ const wait=async s=>p.locator(s).first().waitFor({state:'attached'});
+ const photo=async(name)=>p.screenshot({path:'/tmp/qa/'+name+'.jpg',type:'jpeg',quality:68,animations:'disabled'});
+ try {
+ await p.addInitScript(locale=>{if(!localStorage.getItem('nl2:lang'))localStorage.setItem('nl2:lang',JSON.stringify(locale));localStorage.setItem('nl2:favs','["cherokee"]');localStorage.setItem('nl2:sound','false')}, lang);
+ await p.goto(url);
+ await p.waitForSelector('#intro-go:not([disabled])');await p.evaluate(()=>document.fonts.ready);
+ await p.waitForFunction(()=>[...document.querySelectorAll('#intro img')].every(i=>i.naturalWidth));
+ await photo(tag);
+ const info=await p.evaluate(()=>{
+   const el=document.querySelector('#intro-title'), sub=document.querySelector('#intro-subtitle'), range=document.createRange();range.selectNodeContents(el);
+   const r=range.getBoundingClientRect(), l=sub.getBoundingClientRect(), go=document.querySelector('#intro-go').getBoundingClientRect();
+   return [el.textContent,sub.innerText.replace(/\s+/g,' '),r.left,innerWidth-r.right,l.top-r.bottom,innerHeight-go.bottom,window.APP_V,document.title];
+ });
+ console.log('Úvod',tag,info);
+ assert.equal(info[0],'HOMELANDS');assert.equal(info[1],lang==='cs'?cz:en);assert.equal(info[6],ver);assert.match(info[7],/^HOMELANDS/);assert.ok(info.slice(2,6).every(x=>x>=1));
+ await p.locator('#intro-go').click();await p.locator('#intro-skip').click();await p.waitForSelector('#intro',{state:'hidden'});
+ await p.waitForFunction(()=>!!window.nlMap&&document.documentElement.classList.contains('map-idle'));
+ if(!(await p.locator('.vista').count()))await press('[data-tab="explore"]');
+ await wait('.vista .big');
+ await p.waitForFunction(()=>[...document.querySelectorAll('.vista img')].every(i=>i.naturalWidth));
+ await p.waitForTimeout(500);
+ assert.equal(await p.locator('.vista .big').textContent(),'HOMELANDS');
+ await p.locator('.vista').screenshot({path:'/tmp/qa/atlas'+width+'.jpg',type:'jpeg',quality:79,timeout:6000});
+ assert.ok(await p.locator('.vista .big').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+ console.log('Panel',tag);
+ await press('#searchbtn');await p.locator('#q').fill('cherokee');await wait('[data-go="nation"][data-arg="cherokee"]');await press('#view [data-go="nation"][data-arg="cherokee"]');await wait('#panel.v-nation');
+ await press('[data-tab="explore"]');await press('#view [data-filter="house"]');await wait('#panel.v-nations');
+ await press('[data-tool="here"]');await wait('#panel.v-place');console.log('Profil, hledání, filtry a poloha',tag);
+ await p.evaluate(()=>location.hash='compare/navajo/hopi'); await wait('.cmp .ctop');
+ await press('[data-tab="stories"]'); await press('#view [data-go="story"]'); await wait('#panel.v-story');
+ await press('[data-tab="quiz"]');await press('button[data-quiz="house"]');await wait('.qz');await press('[data-mode="time"]');await wait('#timebar:not([hidden])');await press('[data-mode="home"]');
+ console.log('Porovnání, příběh, kvíz a časová osa',tag);
+ await press('#setbtn');await press('[data-lang="'+(lang==='cs'?'en':'cs')+'"]');
+ await p.waitForFunction(v=>document.documentElement.lang===v,lang==='cs'?'en':'cs');
+ assert.equal((await p.locator('#intro-subtitle').textContent()).replace(/\s+/g,' '),lang==='cs'?en:cz);
+ await press('#searchbtn');await press('#p-close');
+ await p.waitForTimeout(320);
+ await p.evaluate(()=>nlMap.jumpTo({center:[-109,36],zoom:4.7}));
+ await p.waitForFunction(()=>window.nlMap.queryRenderedFeatures({layers:['terr-f']}).length>0);
+ const hit=await p.evaluate(()=>{
+   const m=window.nlMap,b=m.getCanvas().getBoundingClientRect();
+   for(let yy=0.28;yy<.78;yy+=.05)for(let xx=.3;xx<.85;xx+=.05){
+      const xy=[b.width*xx,b.height*yy],x=xy[0]+b.left,y=xy[1]+b.top;
+      if(document.elementFromPoint(x,y)!==m.getCanvas())continue;
+      const q=m.queryRenderedFeatures(xy).map(f=>f.layer.id);
+      if(q.includes('terr-f')&&!q.some(k=>['mean','place','fauna','camp','city'].includes(k)))return {x,y};
+   }
+ });
+ assert.ok(hit);await p.mouse.click(hit.x,hit.y); await wait('#panel.v-nation');
+ console.log('Jazyk a území',tag);
+ await p.evaluate(()=>location.hash='legal/terms');await wait('#panel.v-legal');assert.ok((await p.locator('#view').innerText()).includes('Homelands'));
+ assert.equal(await p.evaluate(()=>localStorage.getItem('nl2:favs')),'["cherokee"]');
+ assert.deepEqual(errors,[]);console.log('OK',tag);
+ } catch(e){ console.log('CHYBA',tag,e.message.slice(0,600),errors.slice(0,4)); await photo('failure'+width).catch(()=>{});process.exitCode=1; }
+ finally {await context.close();}
+}
+(async()=>{const browser=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});try{for(const t of [[375,667,'cs'],[667,375,'en'],[1440,900,'en']])await test(browser,...t)}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

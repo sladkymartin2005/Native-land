@@ -42,6 +42,9 @@ function chrome() {
   $('tools').innerHTML = [['mapset', 'layers', 'mapH'], ['measure', 'ruler', 'measure'], ['here', 'locate', 'hereBtn'], ['whole', 'home', 'whole'], ['in', 'plus', 'zoomIn'], ['out', 'minus', 'zoomOut']].map(([a, i, l]) => `<button type="button" data-tool="${a}" title="${esc(t(l))}" aria-label="${esc(t(l))}">${icon(i)}</button>`).join('');
   $('setbtn').innerHTML = icon('settings'); $('setbtn').setAttribute('aria-label', t('settingsH'));
   $('attr').textContent = t('attr'); $('p-back').setAttribute('aria-label', t('back')); $('p-close').setAttribute('aria-label', t('close')); $('p-close').title = t('close'); $('p-back').title = t('back');
+  $('intro-title').textContent = t('app');
+  // Otevřená aplikace může po aktualizaci ještě používat starší HTML.
+  if ($('intro-subtitle')) $('intro-subtitle').textContent = t('tagline');
   $('intro-go').disabled = false;
   $('intro-go').innerHTML = esc(t('enter')) + icon('arrow');
   $('intro-skip').innerHTML = esc(t('skip')) + icon('next');

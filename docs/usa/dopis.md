@@ -4,7 +4,7 @@
 
 Dear [name, or “Cultural Department of the …”],
 
-I have made a free online atlas called Landfarer. It shows the homelands of 72 Indigenous nations and cultures of North America, and [name of the nation] is one of them. I am not Native, and I put the text together from published sources. I am writing because you know your nation and I do not.
+I have made a free online atlas called Homelands. It shows the homelands of 72 Indigenous nations and cultures of North America, and [name of the nation] is one of them. I am not Native, and I put the text together from published sources. I am writing because you know your nation and I do not.
 
 You can see the page about your nation here: https://sladkymartin2005.github.io/Native-land/#[označení národa]
 
@@ -33,7 +33,7 @@ With respect,
 
 Dear [name],
 
-I have made a free online atlas called Landfarer. It describes 72 Indigenous nations and cultures of North America and lists [name of the museum] among the places people can visit: https://sladkymartin2005.github.io/Native-land/
+I have made a free online atlas called Homelands. It describes 72 Indigenous nations and cultures of North America and lists [name of the museum] among the places people can visit: https://sladkymartin2005.github.io/Native-land/
 
 I would welcome any corrections, above all to:
 
@@ -43,7 +43,7 @@ I would welcome any corrections, above all to:
 
 The app does not list opening hours or prices. It sends visitors to your official website instead.
 
-Landfarer is an independent project with no ads. I will not mention your museum as a partner or adviser unless you agree in writing.
+Homelands is an independent project with no ads. I will not mention your museum as a partner or adviser unless you agree in writing.
 
 Thank you for your time.
 
