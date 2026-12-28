@@ -1,8 +1,9 @@
 /* Divoká zvířata v osadě: kdo se tu dnes objeví, kde se drží a co dělá. Tělo a chůzi počítá js/beasts.js, ptáky js/birds.js.
    Výběr je pokaždé jiný a řídí se krajinou (seznam `wild` v data/scenes.json), světlem a oblačností; nic se nepočítá ani neukládá. */
 import * as T from '../vendor/three/three.js';
-import { Beast, FUR, KIND, parse, shelled, clamp, mix, smooth, wrap, V, any, pick } from 'nl/beasts';
+import { Beast, FUR, KIND, NAMES, parse, shelled, clamp, mix, smooth, wrap, V, any, pick } from 'nl/beasts';
 import { Flock, BIRDS, hatch } from 'nl/birds';
+import { STRAND, anatomy, flesh, refine, strands } from 'nl/pelt';
 
 const { sin, cos, hypot, PI, max, min, abs, exp, sqrt, atan2, floor } = Math, TAU = 2 * PI;
 export const PUSH = 8, FEET = 16;
@@ -50,10 +51,16 @@ export async function fauna(w, { picks, book, files }) {
   };
   const small = (x, z, m, wet, off) => free(x, z, m, wet, off, 20), world = { scene, height, bank, free: small, camera: w.camera, deep: null };
 
-  const material = tune(std({ side: T.FrontSide, envMapIntensity: 1.1 }), { shiny: true, ...FUR(), pars: FUR().pars + w.sky, uniforms: w.skyU, through: .34, end: FUR().rim + '{float dh=length(vW-cameraPosition);if(dh>50.){vec3 e=normalize(vW-cameraPosition);e.y=max(e.y,.015);outgoingLight=mix(outgoingLight,hazeAt(e),smoothstep(60.,420.,dh)*.42);}}' }); material.alphaToCoverage = true;
+  const material = tune(std({ side: T.FrontSide, envMapIntensity: 1.1 }), { shiny: true, ...FUR(undefined, true), pars: FUR().pars + w.sky, uniforms: w.skyU, through: .34, end: FUR().rim + '{float dh=length(vW-cameraPosition);if(dh>50.){vec3 e=normalize(vW-cameraPosition);e.y=max(e.y,.015);outgoingLight=mix(outgoingLight,hazeAt(e),smoothstep(60.,420.,dh)*.42);}}' }); material.alphaToCoverage = true;
+  const haze = '{float dh=length(vW-cameraPosition);if(dh>50.){vec3 e=normalize(vW-cameraPosition);e.y=max(e.y,.015);outgoingLight=mix(outgoingLight,hazeAt(e),smoothstep(60.,420.,dh)*.42);}}', hair_ = STRAND(NAMES.length);
+  const lock = tune(std({ side: T.DoubleSide, roughness: .8, envMapIntensity: 1.1 }), { ...hair_, flat: true, pars: hair_.pars + w.sky, uniforms: w.skyU, through: .4, end: hair_.end + haze }); lock.alphaToCoverage = true;
   let shells = lite ? 14 : 22;
   for (const [n] of picks) {
-    if (n in KIND) pack[n] = parse(files[n].bin, book[n], n).map((g) => { const full = shelled(g, shells), bare = shelled(g, shells); bare.setDrawRange(0, g.userData.body); trash.push(full, bare); return [bare, full]; });
+    if (n in KIND) {
+      const B = Object.fromEntries(NAMES.map((e, i) => [e, i])), body = parse(files[n].bin, book[n], n), M = anatomy(book[n], B), P = body[0].index.array, at = body[0].attributes.position, len = []; for (let i = 0; i < body[0].userData.body; i += 9) len.push(hypot(at.getX(P[i]) - at.getX(P[i + 1]), at.getY(P[i]) - at.getY(P[i + 1]), at.getZ(P[i]) - at.getZ(P[i + 1]))); len.sort((a, b) => a - b);
+      const all = [refine(body[0], len[floor(len.length * (lite ? .72 : .5))] * 1.15), ...body]; for (const g of all) flesh(g, M);
+      pack[n] = all.map((g) => { const full = shelled(g, shells), bare = shelled(g, shells); bare.setDrawRange(0, g.userData.body); trash.push(full, bare); return [bare, full]; }); pack[n].locks = strands(body[0], lite ? 5000 : 16000, book[n]); if (pack[n].locks) trash.push(pack[n].locks);
+    }
     else pack[n] = hatch(n, book[n], files[n], { ...w, trash });
   }
 
@@ -83,7 +90,7 @@ export async function fauna(w, { picks, book, files }) {
     for (let i = 0; i < count; i++) {
       let x, z, t = 0; do { const r = i ? size * sqrt(rnd()) * (1 + t * .03) : t * .05, q = any(0, TAU), e = hypot(at[0], at[1]), u = r * cos(q) * .75, v = r * sin(q) * 1.25; x = at[0] + (u * at[1] + v * at[0]) / e; z = at[1] + (v * at[1] - u * at[0]) / e; } while (++t < 60 && (!free(x, z, .7) || g.list.some((m) => hypot(m.x - x, m.z - z) < k.space * .8)));
       if (t >= 60) continue; const male = o.males === false ? false : n === 'bison' || n === 'pronghorn' ? rnd() < .8 : n === 'caribou' ? rnd() < .75 : count === 1 || i === 0, female = male ? 1 : .86;
-      const m = new Beast(world, n, book[n], pack[n].map((p) => p[male ? 1 : 0]), material, { x, z, h: PI - lead + any(-.7, .7), male, size: any(.95, 1.04) * female * (count > 3 && i === count - 1 ? .72 : 1) });
+      const m = new Beast(world, n, book[n], pack[n].map((p) => p[male ? 1 : 0]), material, { locks: pack[n].locks, lock, x, z, h: PI - lead + any(-.7, .7), male, size: any(.95, 1.04) * female * (count > 3 && i === count - 1 ? .72 : 1) });
       m.g = g; g.list.push(m); decide(m, true); if (rnd() < k.rest && count > 1 && !globalThis.nlWild) act(m, 'rest', true); if (m.act === 'graze') m.graze.v = m.graze.to = 1;
     }
   }
@@ -158,7 +165,8 @@ export async function fauna(w, { picks, book, files }) {
     const steps = dt > .05 ? 2 : 1, h = min(dt, .12) / steps * (still ? .0 : 1);
     for (let i = 0; i < steps; i++) for (const g of herds) { group(g, h); for (const m of g.list) { brain(m, h); m.x += sin(m.h) * m.v * h; m.z += cos(m.h) * m.v * h; m.h = wrap(m.h + m.w * h); m.step(h); } }
     { let i = 0; const F = U.feet.value; for (const g of herds) for (const m of g.list) if (i < FEET) F[i++].set(m.x, m.z, sin(m.h) / m.s, cos(m.h) / m.s); while (i < FEET) F[i++].set(0, 0, 0, 0); }
-    let p = 0; const P = U.push.value; for (const g of herds) for (const m of g.list) { m.pose(min(dt, .12) * (still ? .25 : 1)); m.show(eyeAt, shells); if (p < PUSH && m.far < 60) P[p++].set(m.x, m.z, m.s * mix(.55, .8, m.lie.v), 1); } for (const f of flocks) for (const b of f.casters()) if (p < PUSH && b.far < 24) P[p++].set(b.pos.x, b.pos.z, b.s * .9 + .12, 1); while (p < PUSH) P[p++].set(0, 0, 0, 0);
+    { const all = herds.flatMap((g) => g.list).sort((a, b) => a.far - b.far); all.forEach((m, i) => { m.rank = i; }); }
+    let p = 0; const P = U.push.value; for (const g of herds) for (const m of g.list) { m.pose(min(dt, .12) * (still ? .25 : 1)); m.show(eyeAt, shells, w.tall?.()); if (p < PUSH && m.far < 60) P[p++].set(m.x, m.z, m.s * mix(.55, .8, m.lie.v), 1); } for (const f of flocks) for (const b of f.casters()) if (p < PUSH && b.far < 24) P[p++].set(b.pos.x, b.pos.z, b.s * .9 + .12, 1); while (p < PUSH) P[p++].set(0, 0, 0, 0);
     for (const f of flocks) f.update(min(dt, .12) * (still ? .3 : 1), cam);
     shadow();
   }
@@ -167,6 +175,6 @@ export async function fauna(w, { picks, book, files }) {
     whereabouts() { const all = {}; for (const g of herds) for (const m of g.list) { const r = hypot(m.x, m.z); if (!(all[g.sp]?.[3] < r)) all[g.sp] = [g.sp, m.x, m.z, r]; } for (const f of flocks) for (const b of f.list) { const p = b.pos, r = hypot(p.x, p.z); if (!b.away && !(all[f.sp]?.[3] < r) || !all[f.sp] && r < 160) all[f.sp] = [f.sp, p.x, p.z, r]; } return Object.values(all); },
     update, herds, flocks, names: [...new Set([...herds, ...flocks].filter((g) => g.list.length).map((g) => g.sp))],
     lighten() { shells = max(7, shells - 4); },
-    dispose() { for (const g of herds) for (const m of g.list) m.remove(); for (const f of flocks) f.dispose(); trash.forEach((t) => t.dispose()); map.dispose(); depth.dispose(); U.crop.value.set(0, 0, 0, 0); },
+    dispose() { for (const g of herds) for (const m of g.list) m.remove(); for (const f of flocks) f.dispose(); trash.forEach((t) => t.dispose()); material.dispose(); lock.dispose(); map.dispose(); depth.dispose(); U.crop.value.set(0, 0, 0, 0); },
   });
 }

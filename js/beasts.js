@@ -2,6 +2,7 @@
    Každá noha má vlastní krok: ve stoji zůstává kopyto na jednom místě země, v kroku se přenese tam, kam tělo směřuje,
    a klouby nohy se k němu dopočítají (inverzní kinematika). Tělo jede na nohách, dýchá, přenáší váhu a drží terén. */
 import * as T from '../vendor/three/three.js';
+import { SWELL, CELLS, anatomy, flex } from 'nl/pelt';
 
 const { sin, cos, hypot, PI, max, min, abs, exp, sqrt, atan2, floor, acos } = Math, TAU = 2 * PI;
 const clamp = (v, a, b) => max(a, min(b, v)), mix = (a, b, t) => a + (b - a) * t, smooth = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
@@ -77,8 +78,9 @@ const shelled = (g, n) => { const h = new T.InstancedBufferGeometry(); for (cons
 /* Srst: povrch těla se vykreslí v mnoha vrstvách nad sebou a z každé zbudou jen konečky chlupů, takže obrys zvířete není hladký.
    Prameny běží podél směru růstu (šum se rozmaže po srsti) a jejich tloušťka se řídí tím, jak velký je obrazový bod, proto jsou vidět zblízka i z dálky.
    Kořínky jsou tmavé, konečky světlejší a lesk se láme napříč chlupy. Oči a kopyta jsou lesklé, víčko se při mrknutí zavře přes oko. */
-export const FUR = (n = DATA) => ({
-  vertex: `attribute float shell;attribute vec4 hair,coat,shade;varying vec3 vR,vH,vM,vT;varying vec4 vC,vP;varying vec3 vF;varying float vLid;varying vec3 vTint;`,
+export const FUR = (n = DATA, flex_ = false) => ({
+  turn: flex_ ? SWELL(DATA + 1).turn : '',
+  vertex: `${flex_ ? SWELL(DATA + 1).pars : ''}attribute float shell;attribute vec4 hair,coat,shade;varying vec3 vR,vH,vM,vT;varying vec4 vC,vP;varying vec3 vF;varying float vLid;varying vec3 vTint;`,
   begin: `mat4 nlD=getBoneMatrix(${n}.);float fl=max(hair.w,0.);float sh=min(1.,shell*nlD[2].w);vF=vec3(sh,fl,shade.x);vC=coat;vLid=nlD[0].w;vTint=nlD[0].xyz;
     vec3 rs=(position*nlD[1].x+nlD[2].xyz-hair.xyz*sh*fl*nlD[1].y*.8)*nlD[1].w;vR=rs;vH=hair.xyz;vM=position*nlD[1].x+nlD[2].xyz;vP=nlD[3];
     #ifdef USE_SKINNING
@@ -87,7 +89,7 @@ export const FUR = (n = DATA) => ({
     vT=normal;
     #endif
 
-    transformed+=(normal*sh*(1.-.25*sh)+hair.xyz*sh*sh*.62)*fl*nlD[1].z;`,
+    transformed+=(normal*sh*(1.-.25*sh)+hair.xyz*sh*sh*.62)*fl*nlD[1].z;${flex_ ? SWELL(DATA + 1).move : ''}`,
   pars: `float fSt=.5,fLen=0.;varying vec3 vR,vH,vM,vT;varying vec4 vC,vP;varying vec3 vF;varying float vLid;varying vec3 vTint;
     float fh(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
     float fn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(fh(i),fh(i+vec3(1,0,0)),f.x),mix(fh(i+vec3(0,1,0)),fh(i+vec3(1,1,0)),f.x),f.y),mix(mix(fh(i+vec3(0,0,1)),fh(i+vec3(1,0,1)),f.x),mix(fh(i+vec3(0,1,1)),fh(i+1.),f.x),f.y),f.z);}`,
@@ -107,10 +109,21 @@ export const FUR = (n = DATA) => ({
       float tone=mix(.52,1.10,pow(hs,.8))*mix(.46,1.50,st)*mix(mix(.92,1.06,tuft),mix(.76,1.20,tuft),shag);k_=mix(k_,mix(vec3(dot(k_,vec3(.3,.6,.1))),k_,mix(1.25,.80,st*hs)),fLen);k_*=mix(1.,tone,fLen)*vTint;}
     else if(vC.a>.6){vec3 e_=normalize(vH+vec3(0.,0.,1e-5));float px=max(length(fwidth(e_)),.004),x=e_.x-.03,w2=1.-x*x/.66,wu=max(w2,0.),shut=1.-vLid;
       float hi=mix(.60*pow(wu,.62)+.05*x,-.20*wu,shut),lo=-.44*pow(wu,.85)-.06*x,in_=min(hi-e_.y,e_.y-lo);eye_=smoothstep(-px,px,in_)*smoothstep(-px,px,e_.z-.05);
-      vec2 c_=e_.xy-vec2(.02,.04);float d_=length(c_),R_=.60,an=atan(c_.y,c_.x);
+      /* rohovka: vypouklá čočka s vodou za ní. Pohled se na ní zalomí a teprve potom dopadne na duhovku, která leží hlouběji, proto se zornička při pohledu ze strany posune a oko má hloubku */
+      vec3 ea=dFdx(e_),eb=dFdy(e_),pa=dFdx(-vViewPosition),pb=dFdy(-vViewPosition),vn=normalize(vViewPosition);float aa=dot(pa,pa),bb=dot(pb,pb),ab=dot(pa,pb),dt_=max(aa*bb-ab*ab,1e-20),R0=sqrt(max(aa+bb,1e-16)/max(dot(ea,ea)+dot(eb,eb),1e-12));
+      #define NL_EYE(v) (R0*(((bb*dot(v,pa)-ab*dot(v,pb))/dt_)*ea+((aa*dot(v,pb)-ab*dot(v,pa))/dt_)*eb)+max(dot(v,normalize(vNormal)),0.)*e_)
+      vec3 ve=normalize(NL_EYE(vn)+e_*1e-4),rr=refract(-ve,normalize(e_+vec3(0.,0.,.25)),.7267);float dome=.13*max(0.,1.-dot(e_.xy,e_.xy)/.42);vec2 in2=e_.xy+rr.xy*clamp((e_.z+dome-.74)/max(-rr.z,.35),0.,.6);
+      vec2 c_=mix(e_.xy,in2,smoothstep(.85,.50,length(e_.xy)))-vec2(.02,.04);float d_=length(c_),R_=.60,an=atan(c_.y,c_.x);
       float ray=fn(vec3(cos(an)*9.,sin(an)*9.,d_*3.))*.6+fn(vec3(cos(an)*23.,sin(an)*23.,d_*5.))*.4;
       vec3 ir=k_*mix(.55,1.55,ray)*mix(1.05,.42,smoothstep(.15,R_,d_))*mix(.62,.30,vF.z);ir*=mix(1.,.16,smoothstep(R_-.13,R_-.01,d_));
-      float pu=mix(length(c_)/.185,length(c_*vec2(1./.33,1./.145)),vF.z);pu=smoothstep(1.+px*4.,1.-px*4.-.06,pu);ir=mix(ir,vec3(.004,.005,.009),pu*.97);
+      vec3 le=vec3(0.,1.,0.);float day_=0.;
+      #if NUM_DIR_LIGHTS>0
+      le=normalize(NL_EYE(directionalLights[0].direction)+vec3(0.,.02,0.));day_=clamp(dot(directionalLights[0].color,vec3(.3,.6,.1))*.45,0.,1.);
+      ir*=1.+.75*day_*smoothstep(-.1,.55,dot(c_,-le.xy))*smoothstep(R_,.25,d_);          // rohovka soustředí světlo na protější stranu duhovky
+      #endif
+      /* zornička se v šeru rozšíří, proti slunci stáhne a stále se nepatrně chvěje */
+      float wide_=mix(1.75,.82,smoothstep(.02,.75,day_))*mix(1.,.80,day_*smoothstep(0.,.8,le.z))*(1.+.035*sin(clock*1.7)+.02*sin(clock*4.1));
+      float pu=mix(length(c_)/(.235*wide_),length(c_*vec2(1./(.33*mix(1.,wide_,.45)),1./(.145*wide_))),vF.z);pu=smoothstep(1.+px*4.,1.-px*4.-.06,pu);ir=mix(ir,vec3(.004,.005,.009),pu*.97);
       vec3 wh=mix(mix(vec3(.105,.080,.066),vec3(.060,.040,.032),vF.z),vec3(.050,.026,.021),smoothstep(.62,.80,abs(e_.x)));vec3 ball=mix(ir,wh,smoothstep(R_-px,R_+px+.02,d_));
       ball*=mix(.30,1.,smoothstep(.0,.30,hi-e_.y))*mix(.55,1.,smoothstep(0.,.10,e_.y-lo));
       float lash=smoothstep(.30,.0,hi-e_.y)*smoothstep(.45,.75,fn(vec3(e_.x*34.+e_.y*10.,2.,7.)))*.75;ball*=1.-lash;
@@ -138,13 +151,15 @@ export class Beast {
     Object.assign(this, { world, sp, kind: KIND[sp], info });
     const s = this.s = info.scale * (o.size ?? any(.94, 1.05)), J = this.J = info.joints.map((j) => V(...j));
     this.p = NAMES.map(() => V()); this.q = NAMES.map(() => Q());
-    const bones = [...NAMES, 'data'].map(() => { const b = new T.Bone(); b.matrixAutoUpdate = b.matrixWorldAutoUpdate = false; return b; }); this.bones = bones;
-    this.meshes = geos.map((g) => {
-      const l = g.userData, inv = J.map((j) => new T.Matrix4().makeScale(l.s, l.s, l.s).setPosition(l.c[0] - j.x, l.c[1] - j.y, l.c[2] - j.z)); inv.push(new T.Matrix4());
-      const m = new T.SkinnedMesh(g, material); m.bind(new T.Skeleton(bones, inv), new T.Matrix4()); m.castShadow = false; m.receiveShadow = true; m.matrixAutoUpdate = m.matrixWorldAutoUpdate = false; m.boundingSphere = new T.Sphere(V(), 1); m.visible = false; m.layers.enable(2); m.onBeforeRender = (r, sc, cam) => { g.instanceCount = cam === world.camera ? this.shells : 1; }; world.scene.add(m); return m;
-    });
+    const bones = [...NAMES, 'data', ...Array(CELLS).fill('flesh')].map(() => { const b = new T.Bone(); b.matrixAutoUpdate = b.matrixWorldAutoUpdate = false; return b; }); this.bones = bones;
+    const dress = (g, mat, many) => {
+      const l = g.userData, inv = J.map((j) => new T.Matrix4().makeScale(l.s, l.s, l.s).setPosition(l.c[0] - j.x, l.c[1] - j.y, l.c[2] - j.z)); for (let i = 0; i <= CELLS; i++) inv.push(new T.Matrix4());
+      const m = new T.SkinnedMesh(g, mat); m.bind(new T.Skeleton(bones, inv), new T.Matrix4()); m.castShadow = false; m.receiveShadow = true; m.matrixAutoUpdate = m.matrixWorldAutoUpdate = false; m.boundingSphere = new T.Sphere(V(), 1); m.visible = false; if (many) m.onBeforeRender = () => { g.instanceCount = many(); }; else { m.layers.enable(2); m.onBeforeRender = (r, sc, cam) => { g.instanceCount = cam === world.camera ? this.shells : 1; }; } world.scene.add(m); return m;
+    };
+    this.meshes = geos.map((g) => dress(g, material)); this.locks = o.locks ? dress(o.locks, o.lock, () => this.count) : null; this.rank = 9; this.count = 0;
     const f = info.fur * s, D = bones[DATA].matrixWorld.elements, tone = any(.88, 1.1); this.D = D; D.fill(0);
     D[0] = tone * any(.98, 1.03); D[1] = tone; D[2] = tone * any(.95, 1.02); D[3] = 1; this.fur = info.fur; D[12] = f; if (sp === 'bison') { D[13] = J[B.loin].z; D[14] = J[B.chest].z; D[15] = J[B.chest].y; }
+    this.cells = bones.slice(DATA + 1).map((b) => b.matrixWorld.elements.fill(0)); this.muscles = anatomy(info, B);
     this.x = o.x ?? 0; this.z = o.z ?? 0; this.h = o.h ?? 0; this.v = 0; this.w = 0; this.phase = rnd(); this.age = any(0, 50); this.male = !!o.male;
     this.graze = new Spring(0, 2.6); this.lie = new Spring(0, 1.7); this.turn = new Spring(0, 3.2); this.nod = new Spring(0, 3); this.roll = new Spring(0, 4); this.sway = new Spring(0, 2.6); this.dy = new Spring(0, 7); this.pt = new Spring(0, 6); this.rl = new Spring(0, 5); this.crouch = new Spring(0, 5); this.bend = new Spring(0, 3); this.reach = new Spring(0, 2.4);
     this.ears = [new Spring(0, 14), new Spring(0, 14)]; this.tail = [new Spring(0, 7), new Spring(0, 5)]; this.lift = new Spring(0, 5); this.lid = 1; this.blink = any(1, 5); this.tilt = new Spring(0, 5);
@@ -252,14 +267,19 @@ export class Beast {
     this.blink -= dt; if (this.blink < 0) this.blink = rnd() < .2 ? .35 : any(2, 7); this.lid = this.blink < .16 ? abs(this.blink - .08) / .08 : 1; this.D[3] = this.lid * 1.02;
     // matice kostí
     const br = 1 + .014 * breath; for (let i = 0; i < DATA; i++) { ts.setScalar(s); if (i === 1) { ts.x *= br; ts.y *= br; } this.bones[i].matrixWorld.compose(p[i], q[i], ts); }
+    if (!(this.near > 44)) flex(this, this.cells, dt);          // zblízka svaly
   }
 
-  /* podle vzdálenosti: počet vrstev srsti a hrubost sítě, mimo záběr nic */
-  show(eye, shells) {
-    const d = hypot(this.x - eye.x, this.z - eye.z), near = d * (this.world.camera?.fov ?? 50) / 50, i = near < 36 ? 0 : 1, D = this.D; this.far = d; this.shells = near < 18 ? shells : near < 32 ? max(8, shells - 5) : near < 60 ? 9 : 5;
-    this.meshes.forEach((m, k) => { m.visible = k === i; if (k !== i) return; m.boundingSphere.center.copy(this.p[2]).lerp(this.p[0], .4); m.boundingSphere.radius = this.s * 1.15; const l = m.geometry.userData; D[4] = l.s; D[5] = this.fur; D[6] = this.fur * 1.25 / l.s; D[7] = this.s / (this.info.clump ?? 1); D[8] = l.c[0]; D[9] = l.c[1]; D[10] = l.c[2]; D[11] = (shells - 1) / (this.shells - 1); }); this.mesh = this.meshes[i];
+  /* podle velikosti na obrazovce: jak jemná síť, kolik vrstev srsti a kolik jednotlivých pramenů; mimo záběr nic. tall = výška obrazu v bodech */
+  show(eye, shells, tall = 900) {
+    const d = hypot(this.x - eye.x, this.z - eye.z), fov = this.world.camera?.fov ?? 50, near = d * fov / 50, fine = this.meshes.length > 2, i = fine && near < 17 && this.rank < 3 ? 0 : (near < 36 ? 0 : 1) + (fine ? 1 : 0), D = this.D, big = this.s * tall / (2 * d * Math.tan(fov * PI / 360)); this.far = d; this.near = near;
+    const L = this.locks, g = L?.geometry.userData; this.count = L && this.rank < 6 && big > 60 ? min(g.count, floor(big * big * .16 * this.info.scale ** .2)) : 0; if (L) L.visible = this.count > 0;
+    this.shells = near < 18 ? (this.count ? max(8, Math.round(shells * .68)) : shells) : near < 32 ? max(8, shells - 5) : near < 60 ? 9 : 5;
+    const set = (m) => { m.boundingSphere.center.copy(this.p[2]).lerp(this.p[0], .4); m.boundingSphere.radius = this.s * 1.15; }; if (this.count) set(L);
+    this.meshes.forEach((m, k) => { m.visible = k === i; if (k !== i) return; set(m); const l = m.geometry.userData; D[4] = l.s; D[5] = this.fur; D[6] = this.fur * 1.25 / l.s; D[7] = this.s / (this.info.clump ?? 1); D[8] = l.c[0]; D[9] = l.c[1]; D[10] = l.c[2]; D[11] = (shells - 1) / (this.shells - 1); }); this.mesh = this.meshes[i];
+    if (this.count) { const E = this.cells[CELLS - 1]; E[0] = g.reach * .62; E[2] = .10 + .12 * min(1, this.v); E[3] = smooth(.05, .105, this.info.fur * this.info.scale * (this.sp === 'elk' ? .62 : 1)); E[1] = mix(1, 1.5, E[3]); }
   }
-  remove() { for (const m of this.meshes) { this.world.scene.remove(m); m.skeleton.dispose(); } }
+  remove() { for (const m of this.locks ? [...this.meshes, this.locks] : this.meshes) { this.world.scene.remove(m); m.skeleton.dispose(); } }
 }
 const tv = V(), tv2 = V(), ts = V(), pool = Array.from({ length: 24 }, Q); let pi = 0; const next = () => pool[pi = (pi + 1) % 24];
 const QX = (a) => next().setFromAxisAngle(X, a), QY = (a) => next().setFromAxisAngle(Y, a), QZ = (a) => next().setFromAxisAngle(Z, a), ev = new T.Euler(), QE = (x, y, z) => next().setFromEuler(ev.set(x, y, z, 'YXZ')), tm = new T.Matrix4(), QM = (x, y, z) => next().setFromRotationMatrix(tm.makeBasis(x, y, z));
