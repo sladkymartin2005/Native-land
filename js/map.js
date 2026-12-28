@@ -432,7 +432,7 @@ export async function initMap() {
   if (!layersOn.relief) st.layers.forEach((l) => { if (GROUP.relief.includes(l.id)) l.layout = { visibility: 'none' }; });
   try {
     map = new M.Map({ container: 'map', style: st, attributionControl: false, ...homeView(), minZoom: 0.8, maxZoom: 11, maxPitch: 72, dragRotate: true, pitchWithRotate: true, touchPitch: true, fadeDuration: 250, renderWorldCopies: false, canvasContextAttributes: { antialias: !isPhone() } });
-  } catch (e) { map = null; emit('toast', t('noGl')); return; }
+  } catch (e) { map = null; document.body.classList.add('nogl'); const say = () => { document.getElementById('map').innerHTML = `<p>${t('noGl')}</p>`; }; say(); on('lang', say); return; }
   window.nlMap = map;
   map.touchZoomRotate.disableRotation();
   map.addControl(new M.ScaleControl({ unit: S.lang === 'en' ? 'imperial' : 'metric', maxWidth: 90 }), 'bottom-right');

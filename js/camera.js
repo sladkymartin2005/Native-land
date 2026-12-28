@@ -214,7 +214,7 @@ export async function visit(id, indoors) {
     root.querySelector('[data-cam=zoom]').hidden = true;
     root.querySelector('[data-cam=save]').hidden = true;
     root.querySelector('.look-times').hidden = true;
-    const away = !scene || !navigator.onLine || e instanceof TypeError; if (away || !sound) root.querySelector('.look-ear').hidden = true; if (away) { foot.querySelector('.in-door')?.remove(); sound?.close(); }
+    const away = !scene || !navigator.onLine || e instanceof TypeError; if (away || !sound) root.querySelector('.look-ear').hidden = true; if (away || String(e?.message ?? e) === 'WebGL') foot.querySelector('.in-door')?.remove(); if (away) sound?.close();
     foot.insertAdjacentHTML('beforeend', `<p><small>${away ? esc(t('offCampNo')) : label('Statický pohled', 'Still view')}</small></p>`);
   }
   load().catch(fallback);

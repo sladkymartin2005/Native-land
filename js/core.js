@@ -39,6 +39,10 @@ export function tidy(root) { if (S.lang !== 'cs' || !root) return root; const w 
 export const t = (k, ...a) => { const s = STR[k]; if (!s) return k; const v = s[S.lang === 'en' ? 1 : 0]; return glue(typeof v === 'function' ? v(...a) : v); };
 export const L = (o) => (o == null ? '' : typeof o === 'string' ? o : Array.isArray(o) ? o[S.lang === 'en' ? 1 : 0] : o[S.lang] ?? o.cs);
 const NF = {}; export const num = (n) => (NF[S.lang] ??= new Intl.NumberFormat(S.lang === 'en' ? 'en-US' : 'cs-CZ')).format(n);
+/* vzdálenost: česky kilometry, anglicky míle a kilometry; zaokrouhlená podle velikosti */
+export const far = (km) => { const r = (v) => (v < 20 ? Math.max(1, Math.round(v)) : v < 200 ? Math.round(v / 5) * 5 : Math.round(v / 10) * 10); return S.lang === 'en' ? `${num(r(km / 1.609))} mi (${num(r(km))} km)` : `${num(r(km))}\u00a0km`; };
+/* rozloha: česky km², anglicky čtvereční míle */
+export const wide = (km2) => { const v = S.lang === 'en' ? km2 / 2.59 : km2, k = 10 ** Math.max(0, Math.floor(Math.log10(Math.max(1, v))) - 1); return `${num(Math.round(v / k) * k)}\u00a0${S.lang === 'en' ? 'sq\u00a0mi' : 'km²'}`; };
 export const norm = (s) => String(s || '').toLocaleLowerCase('cs').normalize('NFD').replace(/[\u0300-\u036f\u0331ʼ'’]/g, '');
 
 /* ---------- data ---------- */

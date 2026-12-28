@@ -1,5 +1,5 @@
 /* Kvíz: osm otázek z dat aplikace. */
-import { S, D, L, t, esc, nation, nName, profile, people, store, num, distTo, isPhone, emit, V, today, streak } from 'nl/core';
+import { S, D, L, t, esc, nation, nName, profile, people, store, num, distTo, far, isPhone, emit, V, today, streak } from 'nl/core';
 import { icon, houseIcon } from 'nl/art';
 import { landPic } from 'nl/scene';
 import { discovery } from 'nl/shapes';
@@ -72,7 +72,7 @@ addView('play', () => {
   return { title: t('quizH'), tab: 'quiz', html: `<div class="body top qz" data-mini><div class="qtop"><span>${esc(t('question', G.i + 1, G.qs.length))}</span><span class="qd">${G.qs.map((_, i) => `<i class="${i < G.i ? 'was' : i === G.i ? 'on' : ''}"></i>`).join('')}</span></div>
     ${a && isPhone() ? '' : pic}<h2>${esc(TXT[q.k](q))}</h2>${q.k === 'person' && !a ? `<p class="note">${esc(q.p[1])}</p>` : ''}
     ${choices.length ? `<div class="qo">${choices.map(([id, l, r]) => `<button type="button" data-ans="${esc(id)}"${a ? ' disabled' : ''} class="${a ? (r ? 'ok' : a.v === id ? 'no' : 'dim') : ''}">${a && r ? icon('check') : a && a.v === id ? icon('close') : ''}${esc(l)}</button>`).join('')}</div>` : ''}
-    ${a ? `<div class="qa ${a.ok ? 'ok' : 'no'}" role="status"><p><b>${esc(t(a.ok ? 'right' : 'wrong'))}.</b> ${a.ok ? '' : esc(q.k === 'where' ? t('offBy', num(Math.round(a.d / 10) * 10)) : t('itWas', q.k === 'fam' ? L(D.families[q.n.family].name) : nName(q.n)))} ${q.k === 'person' ? esc(q.p[2]) : esc(fact)}</p><div class="two"><button type="button" class="btn rev" data-act="nextq">${icon('next')}<span>${esc(t(G.i + 1 < G.qs.length ? 'next' : 'finish'))}</span></button></div></div>` : ''}</div>` };
+    ${a ? `<div class="qa ${a.ok ? 'ok' : 'no'}" role="status"><p><b>${esc(t(a.ok ? 'right' : 'wrong'))}.</b> ${a.ok ? '' : esc(q.k === 'where' ? t('offBy', far(a.d)) : t('itWas', q.k === 'fam' ? L(D.families[q.n.family].name) : nName(q.n)))} ${q.k === 'person' ? esc(q.p[2]) : esc(fact)}</p><div class="two"><button type="button" class="btn rev" data-act="nextq">${icon('next')}<span>${esc(t(G.i + 1 < G.qs.length ? 'next' : 'finish'))}</span></button></div></div>` : ''}</div>` };
 });
 addView('score', () => {
   if (!LAST) return { title: t('quizH'), tab: 'quiz', html: '' };

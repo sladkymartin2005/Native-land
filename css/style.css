@@ -1043,3 +1043,7 @@ input::placeholder { text-overflow: ellipsis; } input:placeholder-shown { text-o
 .phone #panel:has(#p-back:not([hidden])):not(.has-hero) .body.top:has(> :first-child:is(.evk, .kick, .big)) { padding-top: 12px; }
 #panel:has(#p-back:not([hidden])):not(.has-hero) .body.top > :first-child:is(.evk, .kick) { display: flex; align-items: center; min-height: 44px; margin: 0 48px 0 44px; }
 #panel:has(#p-back:not([hidden])):not(.has-hero) .body.top > .big:first-child { min-height: 44px; margin: 0; padding: 4px 48px 0 44px; }
+/* prohlížeč bez WebGL: místo mapy vysvětlení, bez ovládání, které by nic nedělalo */
+.nogl #tools, .nogl #modes, .nogl #focus-map, .nogl #attr, .nogl #ruler { display: none !important; }
+.nogl #map { display: grid; place-items: center; } .nogl #map p { max-width: 300px; margin: 0 24px; text-align: center; text-wrap: balance; color: #dfe7dc; }
+body.nogl:not(.phone) #map { padding-left: 36vw; }

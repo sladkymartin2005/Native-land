@@ -30,7 +30,7 @@ const HOME = {
       ['smoke', [0, 50], [0, 62], 1, ['Malým otvorem v klenbě. Dřevo se skoro nepálilo: bylo ho málo a v uzavřeném domě by bylo příliš kouře.', 'Through a small hole in the dome. Wood was rarely burned: it was scarce and made too much smoke in a closed house.'], ['Kudy odcházel vzduch', 'Where the air escaped']],
     ],
   },
-  hogan: {
+  hogan: { lit: 7,
     name: ['Uvnitř hoganu', 'Inside a hogan'], note: ['Hogan je i místem obřadů. Tady vidíš jen všední den.', 'A hogan is also a place of ceremony. Here you see only everyday life.'],
     spots: [
       ['sleep', [-44, -8], [-46, -24], 1.4, ['Na ovčích kůžích rozložených na udusané zemi. Věci rodiny ležely na hliněném stupni podél stěn.', 'On sheepskins spread over the packed earth floor. The family’s things were kept on the earth ledge along the walls.']],
@@ -81,7 +81,7 @@ const LIGHT = { dawn: [[.60, .47, .40], 1.05, 2.5], day: [[1, 1, 1], .9, 2.2], d
 const VS = '#version 300 es\nin vec2 p;out vec2 s;void main(){s=p;gl_Position=vec4(p,0.,1.);}';
 const FS = (b, m) => `#version 300 es
 precision highp float;precision highp sampler2D;in vec2 s;out vec4 o;
-uniform sampler2D A,D,F,M,Q,K;uniform mat3 R;uniform vec2 lens;uniform vec3 day,fire,hole;uniform vec4 front;uniform float glow,expo,clock,size,amb,wake;
+uniform sampler2D A,D,F,M,Q,K;uniform mat3 R;uniform vec2 lens;uniform vec3 day,fire,hole;uniform vec4 front;uniform float glow,expo,clock,size,amb,wake,lit;
 const float PI=3.14159265;
 vec3 lin(vec3 c){return mix(c/12.92,pow((c+.055)/1.055,vec3(2.4)),step(.04045,c));}
 vec3 lum(sampler2D t,vec2 u){return (exp2(texture(t,u).rgb*9.)-1.)/60.;}
@@ -91,7 +91,7 @@ float puff(vec2 p,float t){float a=mod(floor(t),${m.n}.),k=fract(t);vec2 n=vec2(
 vec3 film(vec3 c){c=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777)*c;c=(c*(c+.0245786)-.000090537)/(c*(.983729*c+.432951)+.238081);c=clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*c,0.,1.);return mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));}
 void main(){
   vec3 d=normalize(R*vec3(s.x*lens.x,1.,s.y*lens.y));vec2 u=vec2(.5+atan(d.x,d.y)/(2.*PI),.5-asin(clamp(d.z,-1.,1.))/PI);
-  vec3 a=lin(textureLod(A,u,0.).rgb),c=a*(lum(D,u)*day+textureLod(F,u,0.).rgb*0.+lum(F,u)*glow);
+  vec3 a=lin(textureLod(A,u,0.).rgb),e0=lum(D,u),c=a*(e0*mix(vec3(lit),vec3(1.),smoothstep(vec3(.3),vec3(1.3),e0))*day+lum(F,u)*glow);   // lit: oko si na šero uvnitř zvykne, průhled do nebe zůstane, jak je
   if(size>0.){
     vec2 n=normalize(fire.xy),r=vec2(n.y,-n.x);float D0=length(fire.xy),q=dot(d.xy,n);
     if(q>.04){
@@ -121,11 +121,11 @@ export async function inside(host, kind, time, { small, progress }) {
   const b = book ?? { n: 1, cols: 1, rows: 1, rise: [0, 0], w: 1, h: 1, y0: 0, fps: 1 }, prog = gl.createProgram();
   for (const [t, src] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS(b, book?.smoke ?? { n: 1, cols: 1, rows: 1, rise: '0.0' })]]) { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s) || 'shader'); gl.attachShader(prog, s); }
   gl.linkProgram(prog); gl.useProgram(prog); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const at = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
-  const U = (n) => gl.getUniformLocation(prog, n), u = Object.fromEntries(['R', 'lens', 'day', 'fire', 'hole', 'front', 'glow', 'expo', 'clock', 'size', 'amb', 'wake'].map((n) => [n, U(n)]));
+  const U = (n) => gl.getUniformLocation(prog, n), u = Object.fromEntries(['R', 'lens', 'day', 'fire', 'hole', 'front', 'glow', 'expo', 'clock', 'size', 'amb', 'wake', 'lit'].map((n) => [n, U(n)]));
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
   pics.forEach((p, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB8, gl.RGB, gl.UNSIGNED_BYTE, p); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, i < 3 ? gl.REPEAT : gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); });
   ['A', 'D', 'F', 'M', 'Q', 'K'].slice(0, pics.length).forEach((n, i) => gl.uniform1i(U(n), i)); if (gl.isContextLost()) throw Error('webglcontextlost');
-  if (data.fire) { gl.uniform3fv(u.fire, data.fire); gl.uniform4fv(u.front, data.front); gl.uniform1f(u.size, data.size); } gl.uniform3fv(u.hole, data.hole ?? [0, 0, 1]);
+  if (data.fire) { gl.uniform3fv(u.fire, data.fire); gl.uniform4fv(u.front, data.front); gl.uniform1f(u.size, data.size); } gl.uniform3fv(u.hole, data.hole ?? [0, 0, 1]); gl.uniform1f(u.lit, home.lit ?? 1);
 
   /* značky */
   const D = PI / 180; marks.innerHTML = home.spots.map(([k, , , , , n = NAMES[k]], i) => `<button type="button" data-spot="${i}" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${DOT[k]}</svg><span>${esc(L(n))}</span></button>`).join('');

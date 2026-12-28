@@ -20,7 +20,7 @@ def main():
     need, scenes = J('scripts/offline/camps.json'), J('data/scenes.json')['camps']; inner = J('data/inside.json') if os.path.exists(os.path.join(R, 'data/inside.json')) else {}; snd = J('data/sounds.json') if os.path.exists(os.path.join(R, 'data/sounds.json')) else None; camps = {}
     for k, c in scenes.items():
         l = ['media/camera/' + n for n in need[k]] + [f'data/lines/{k}.json']
-        if c.get('inside') in inner: l += [f"media/camera/in-{c['inside']}{s}.webp" for s in ('', '-day', '-fire', '-front')] + ['media/camera/flame.webp', 'media/camera/flame.json', 'media/camera/smoke.webp']
+        if c.get('inside') in inner: fire = 'fire' in inner[c['inside']]; l += [f"media/camera/in-{c['inside']}{s}.webp" for s in ('', '-day', '-fire') + (('-front',) if fire else ())] + (['media/camera/flame.webp', 'media/camera/flame.json', 'media/camera/smoke.webp'] if fire else [])   # iglú svítí jen lampou
         if snd: l += [f'media/sounds/{n}.mp3' for n in sounds(snd, c)]
         miss = [p for p in l if not os.path.exists(os.path.join(R, p))]
         if miss: print('CHYBÍ', k, miss)

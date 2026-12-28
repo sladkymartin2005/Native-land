@@ -1,6 +1,6 @@
 /* Plán skutečné cesty: stát nebo krajina → trasa po muzeích a místech, kam se dá přijet.
    Data vyrábí scripts/build_trips.py z content/visits.txt a silnic Natural Earth. Počítá se v telefonu, nic se nikam neposílá. */
-import { gone, S, D, L, $, t, esc, num, store, V, isPhone, on, emit } from 'nl/core';
+import { gone, far, S, D, L, $, t, esc, num, store, V, isPhone, on, emit } from 'nl/core';
 import { addView, setDetent, rerender, current } from 'nl/panel';
 import { icon } from 'nl/art';
 import { placeIcon } from 'nl/ink';
@@ -70,7 +70,6 @@ function start(a) {
 function change(s, keep = true) { now = { ...now, s, own: true }; if (keep) store.set('trip', { a: now.a, s }); shown = false; rerender(); }
 
 /* ---------- obrazovky ---------- */
-const far = (km) => { const r = (v) => (v < 20 ? Math.max(1, Math.round(v)) : v < 200 ? Math.round(v / 5) * 5 : Math.round(v / 10) * 10); return S.lang === 'en' ? `${num(r(km / 1.609))} mi (${num(r(km))} km)` : `${num(r(km))}\u00a0km`; };
 const busy = () => ({ title: t('tpH'), tab: 'explore', html: `<div class="body top" data-mini><h2 class="big">${esc(t('tpH'))}</h2><p class="${T === false ? 'empty' : 'note'}">${esc(t(T === false ? 'tpFail' : 'tpWait'))}</p></div>` });
 addView('trips', () => {
   if (!T) { load(); return busy(); }

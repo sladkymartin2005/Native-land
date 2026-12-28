@@ -1,5 +1,5 @@
 /* Obrazovky v panelu: objevování, národy, profil, oblast, jazyková rodina, místo, porovnání, deník, nastavení. */
-import { S, D, L, t, esc, gone, num, nation, profile, nName, search, matches, anyFilter, byName, people, norm, span, period, periodText, popNow, inside, distTo, dist, favs, seen, toggleFav, markSeen, store, V, YEAR_MAX, landPhoto, headPic, isPhone, emit, today, streak } from 'nl/core';
+import { S, D, L, t, esc, gone, far, wide, num, nation, profile, nName, search, matches, anyFilter, byName, people, norm, span, period, periodText, popNow, inside, distTo, dist, favs, seen, toggleFav, markSeen, store, V, YEAR_MAX, landPhoto, headPic, isPhone, emit, today, streak } from 'nl/core';
 import { HOUSES, PIGNAME, ECO, ECOLOR, FLAGS } from 'nl/strings';
 import { houseIcon, icon, PIGMENT } from 'nl/art';
 import { addView, open, setDetent, detent, rerender, current } from 'nl/panel';
@@ -155,7 +155,7 @@ addView('nation', (id) => {
       <nav class="hs snav" aria-label="${esc(t('sect'))}">${nav.map(([k, l]) => `<button type="button" data-jump="s-${k}">${esc(t(l))}</button>`).join('')}</nav>
       <div class="body"><p class="lead">${esc(L(n.text))}</p>
       <div class="plate"><figure class="p-home">${houseIcon(n.house)}<figcaption><small>${esc(t('dwelling'))}</small><button type="button" data-filter="house" data-v="${n.house}">${esc(L(HOUSES[n.house]))}</button></figcaption></figure>
-        <figure class="p-size">${scalePair(n, like)}<figcaption><small>${esc(t('area'))}</small><b>≈ ${num(landArea(n))} km²</b><span>${like ? esc(sizeOf(landArea(n), like)) + ', ' : ''}${esc(t('areaNote'))}</span></figcaption></figure></div>
+        <figure class="p-size">${scalePair(n, like)}<figcaption><small>${esc(t('area'))}</small><b>≈ ${wide(landArea(n))}</b><span>${like ? esc(sizeOf(landArea(n), like)) + ', ' : ''}${esc(t('areaNote'))}</span></figcaption></figure></div>
       <dl class="facts">
         ${n.own ? `<div><dt>${esc(t('ownName'))}</dt><dd>${esc(L(n.endonym))}</dd></div>` : ''}
         ${pop ? `<div><dt>${esc(t('popToday'))}</dt><dd>${pop.approx === false ? '' : '≈ '}${num(pop.value)} <small>(${pop.year})</small></dd></div>` : ''}
@@ -211,7 +211,7 @@ addView('place', (a) => {
   const near = hit.length ? [] : D.terr.filter((T) => T.n.main.includes(T.i)).map((T) => ({ T, d: distTo(p, T) })).sort((x, y) => x.d - y.d).slice(0, 4);
   const deg = (v) => Math.abs(v).toFixed(1).replace('.', S.lang === 'en' ? '.' : ','), ll = `${deg(p[1])}° ${p[1] >= 0 ? (S.lang === 'en' ? 'N' : 's. š.') : (S.lang === 'en' ? 'S' : 'j. š.')}; ${deg(p[0])}° ${p[0] < 0 ? (S.lang === 'en' ? 'W' : 'z. d.') : (S.lang === 'en' ? 'E' : 'v. d.')}`;
   return { title: name, tab: 'explore', html: `<div class="body top"><h2 class="big">${esc(name)}</h2><p class="note">${c ? esc(t('placeH')) : ll}</p>${said(c, p)}
-    ${hit.length ? `<div class="rows">${hit.map((T) => row(T.n, { sub: `${span(T)}, ${L(T.label)}` })).join('')}</div>` : `<p>${esc(t('placeNone'))}</p><div class="rows">${near.map(({ T, d }) => row(T.n, { sub: t('kmAway', num(Math.max(10, Math.round(d / 10) * 10))) })).join('')}</div>`}
+    ${hit.length ? `<div class="rows">${hit.map((T) => row(T.n, { sub: `${span(T)}, ${L(T.label)}` })).join('')}</div>` : `<p>${esc(t('placeNone'))}</p><div class="rows">${near.map(({ T, d }) => row(T.n, { sub: t('kmAway', far(Math.max(10, d))) })).join('')}</div>`}
     <p class="note">${esc(t('placeNote'))}</p></div>` };
 });
 
@@ -232,7 +232,7 @@ addView('spot', (id) => {
   return { title: L(x.n), tab: 'explore', html: `<div class="body top" data-mini><p class="evk">${placeIcon(x.k)}${esc(t('pl_' + x.k))}</p><h2 class="big">${esc(L(x.n))}</h2><p class="lead">${esc(L(x.x))}</p></div>
     <div class="body">${said({ cs: x.n[0], en: x.n[1] }, x.p)}${x.k === 'sacred' ? `<p class="care">${esc(t('sacredNote'))}</p>` : x.k === 'battle' ? `<p class="care">${esc(t('battleNote'))}</p>` : ''}${x.u ? `<p class="exts">${ext(x.u, t('placeWeb'))}</p>` : ''}
     ${ns.length ? `<div class="rows">${ns.map((n) => row(n)).join('')}</div>` : ''}
-    <section class="sec"><h3>${esc(t('nearPlaces'))}</h3><div class="rows">${near.map(({ q, d }) => spotRow(q, t('kmAway', num(Math.max(5, Math.round(d / 5) * 5))))).join('')}</div></section>${btn('btn line', go('places'), null, t('allPlaces'))}</div>` };
+    <section class="sec"><h3>${esc(t('nearPlaces'))}</h3><div class="rows">${near.map(({ q, d }) => spotRow(q, t('kmAway', far(Math.max(5, d))))).join('')}</div></section>${btn('btn line', go('places'), null, t('allPlaces'))}</div>` };
 });
 addView('animal', (id) => {
   const f = D.fauna.find((q) => q.id === id); if (!f) return gone();
@@ -254,10 +254,10 @@ addView('compare', (arg) => {
   const pa = popNow(a), pb = popNow(b), ar = (n) => +(n.main.reduce((s, i) => s + n.terr[i].area, 0)).toPrecision(2);
   const bars = (x, y, f) => { const m = Math.max(x || 0, y || 0, 1); return [x, y].map((v) => (v ? `<span class="cb"><i style="width:${Math.max(3, (v / m) * 100)}%"></i></span>${f(v)}` : '–')); };
   const line = (l, x, y) => `<tr><th colspan="2">${esc(l)}</th></tr><tr><td>${x}</td><td>${y}</td></tr>`;
-  const [p1, p2] = bars(pa && pa.value, pb && pb.value, (v) => '≈ ' + num(v)), [r1, r2] = bars(ar(a), ar(b), (v) => `≈ ${num(v)} km²`);
+  const [p1, p2] = bars(pa && pa.value, pb && pb.value, (v) => '≈ ' + num(v)), [r1, r2] = bars(ar(a), ar(b), (v) => `≈ ${wide(v)}`);
   const P1 = profile(a.id) || {}, P2 = profile(b.id) || {}, TL = twoLands(a, b);
   return { title: t('compareH'), tab: 'nations', html: `<div class="cmp"><h2 class="big">${esc(t('compareH'))}</h2><div class="ctop">${[a, b].map((n, i) => `<div class="cside c${i}"><button type="button" ${go('nation', n.id)}>${nationPic(n)}<b>${esc(nName(n))}</b></button>${btn('lnk', go('pick', (i ? a : b).id), null, t('change'))}</div>`).join('')}</div>
-    <div class="body"><p class="lead">${esc(touch ? t('cTouch') : t('cDist', num(Math.round(d / 50) * 50)))} ${esc(a.family === b.family && a.family !== 'other' ? t('cSameFam') : t('cDiffFam'))}</p>
+    <div class="body"><p class="lead">${esc(touch ? t('cTouch') : t('cDist', far(Math.round(d / 50) * 50)))} ${esc(a.family === b.family && a.family !== 'other' ? t('cSameFam') : t('cDiffFam'))}</p>
     <table class="ct">${a.own || b.own ? line(t('ownName'), esc(a.own || '–'), esc(b.own || '–')) : ''}${line(t('fRegion'), esc(L(D.regions[a.region].name)), esc(L(D.regions[b.region].name)))}${line(t('dwelling'), houseIcon(a.house) + esc(L(HOUSES[a.house])), houseIcon(b.house) + esc(L(HOUSES[b.house])))}${line(t('fEco'), ecos(a), ecos(b))}${line(t('language'), esc(L(a.lang)), esc(L(b.lang)))}${line(t('cPop'), p1, p2)}${line(t('cArea'), TL[0] + r1, TL[1] + r2)}${line(t('countries'), esc(L(a.countries)), esc(L(b.countries)))}${P1.food && P2.food ? line(t('secFood'), esc([].concat(P1.food)[0]), esc([].concat(P2.food)[0])) : ''}</table></div></div>` };
 });
 

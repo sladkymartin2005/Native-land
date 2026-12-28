@@ -14,6 +14,8 @@ A = pick('DiffCol', 'DiffuseColor') + pick('TransCol', 'TransmissionColor') + .3
 bare = A.max(2) < 1e-4; A = np.clip(A, .018, 1); A[bare] = .5                                                        # průhled do nebe a na plameny nemá barvu povrchu
 def ratio(what):
     L = np.maximum(read(what)['Combined'], 0); h, w = L.shape[:2]; low = cv2.resize(A, (w, h), interpolation=cv2.INTER_AREA); E = L / low
+    if what == 'day':                                                                                                # škvírky mezi kládami, kterými prosvítá nebe, byly ve skutečnosti ucpané a kryté hlínou
+        m = E.max(2); r = max(9, w // 170) | 1; near = cv2.dilate(cv2.morphologyEx(m, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (r, r))), np.ones((5, 5))); spot = cv2.dilate((m > 5 * near + .12).astype('u1'), np.ones((3, 3))) > 0; E[spot] = np.minimum(E[spot], near[spot][:, None]); print('škvírky', int(spot.sum()))
     v = np.log2(1 + E * K) / TOP; print(what, 'světlo', *np.percentile(E, [1, 50, 99, 99.9]).round(3), 'nad rozsah', round(float((v > 1).mean()) * 100, 3), '%'); return np.clip(v, 0, 1)
 def save(v, f, q): Image.fromarray((np.clip(v, 0, 1) * 255 + .5).astype('u1')).save(f, quality=q, method=6); print(f.split('/')[-1], v.shape[1::-1], os.path.getsize(f) // 1000, 'kB')
 save(np.where(A <= .0031308, A * 12.92, 1.055 * A ** (1 / 2.4) - .055), OUT + f'in-{name}.webp', 84)

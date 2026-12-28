@@ -233,7 +233,7 @@ function photo(ref) {
 }
 
 /* ---------- jazyk ---------- */
-async function setLang(l) { if (S.lang === l) return; S.lang = l; store.set('lang', l); await loadProfiles(); chrome(); map.redraw(); if (current()) rerender(); layout(); }
+async function setLang(l) { if (S.lang === l) return; S.lang = l; store.set('lang', l); await loadProfiles(); chrome(); emit('lang'); map.redraw(); if (current()) rerender(); layout(); }
 
 /* ---------- adresa: #cherokee, #story/trail, #region/plains, #compare/a/b ---------- */
 let own = '';
