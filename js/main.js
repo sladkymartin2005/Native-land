@@ -255,7 +255,10 @@ async function visitCamp(id, previous, indoors) {
   finally {
     atlas.inert = false;
     visiting = false;
-    if (campOf(location.hash)) history.replaceState(null,'',previous);
+    const next = campOf(location.hash);
+    if (next && next !== id) visitCamp(next, previous, location.hash.endsWith('/inside'));                                    // během návštěvy přišla adresa jiné osady nebo jiné stránky
+    else if (next) history.replaceState(null,'',previous);
+    else if (location.hash && location.hash !== own) fromHash();
     prior?.focus({preventScroll:true});
   }
 }
