@@ -10,17 +10,16 @@
   "aridamerica": "Northern & Western Mexico", "mesoamerica": "Mesoamerica"
 },
 "sources": [
-    {"name": "Wikipedia (English and Czech)", "url": "https://en.wikipedia.org/wiki/Classification_of_Indigenous_peoples_of_the_Americas", "note": "descriptions, present-day population figures from infoboxes, key events"},
+    {"name": "Wikipedia (English and Czech)", "url": "https://en.wikipedia.org/wiki/Classification_of_Indigenous_peoples_of_the_Americas", "note": "checking facts, present-day population figures, key events; the texts are our own"},
     {"name": "Wikidata", "url": "https://www.wikidata.org", "note": "Czech names"},
     {"name": "Wikimedia Commons", "url": "https://commons.wikimedia.org", "note": "gallery photographs; the author and license are given with each picture"},
-    {"name": "National Park Service, NPGallery", "url": "https://npgallery.nps.gov", "note": "landscape photographs in the headers and the intro photograph (public domain, photographers are in the photo list)"},
+    {"name": "National Park Service, NPGallery", "url": "https://npgallery.nps.gov", "note": "some of the landscape photographs (public domain, photographers are in the photo list)"},
     {"name": "The Metropolitan Museum of Art – Open Access", "url": "https://www.metmuseum.org/about-the-met/policies-and-documents/open-access", "note": "works in the nation galleries (CC0)"},
     {"name": "The Cleveland Museum of Art – Open Access", "url": "https://www.clevelandart.org/open-access", "note": "works in the nation galleries (CC0)"},
     {"name": "Art Institute of Chicago – Open Access", "url": "https://www.artic.edu/open-access/open-access-images", "note": "works in the nation galleries (CC0)"},
     {"name": "Minneapolis Institute of Art", "url": "https://collections.artsmia.org", "note": "works in the nation galleries (public domain)"},
     {"name": "James Mooney: The Aboriginal Population of America North of Mexico (1928)", "url": "https://repository.si.edu/handle/10088/23978", "note": "most historical population estimates (marked as estimates)"},
     {"name": "Natural Earth", "url": "https://www.naturalearthdata.com", "note": "land outlines, lakes, rivers and borders (public domain)"},
-    {"name": "Ecoregions 2017, RESOLVE", "url": "https://ecoregions.appspot.com", "note": "distribution of forests, prairies, deserts and tundra for the painted base map (CC BY 4.0, simplified and redrawn)"},
     {"name": "GeoNames", "url": "https://www.geonames.org", "note": "names, positions and size of present-day cities and towns (CC BY 4.0, a selection with rounded positions)"},
     {"name": "PhyloPic", "url": "https://www.phylopic.org", "note": "animal silhouettes on the map and the eagle emblem by Andy Wilson (public domain and CC0; authors are given with each animal)"},
     {"name": "Tilezen Joerd / Mapzen Terrain Tiles", "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md", "note": "elevation and depth for the map relief and the Denali contours in the headers; terrain from USGS 3DEP and SRTM, NRCan CDEM, INEGI and GMTED2010 among others, seafloor from NOAA ETOPO1; via AWS Open Data"},
@@ -138,7 +137,7 @@
  "terr": ["Northern Mississippi and western Tennessee", "Chickasaw Nation (Oklahoma)"]},
 
 "seminole": {"endonym": "yat’siminoli (“free people”)", "lang": "Muskogean family", "countries": "U.S. (Oklahoma, Florida)", "lifeway": "farmers and herders; open-sided chickee houses in the swamps",
- "text": "A nation that formed in Florida in the 18th century from Creek migrants, remnants of local tribes, and people who had escaped slavery. The three Seminole Wars (1817–1858) were the longest and costliest Indian wars the United States fought; the Florida Seminole never signed a peace treaty.",
+ "text": "A nation that formed in Florida in the 18th century from Creek migrants, remnants of local tribes, and people who had escaped slavery. The three Seminole Wars (1817–1858) were the longest and costliest wars the United States fought against Native nations; the Florida Seminole never signed a peace treaty.",
  "pop": ["estimate", "estimate of those who remained in Florida", "Seminole Nation of Oklahoma, Seminole Tribe of Florida, and Miccosukee"],
  "events": ["First Seminole War.", "Second Seminole War; the leader Osceola.", "Most Seminole are removed to Oklahoma.", "End of the third war – a few hundred people remain in the Everglades."],
  "terr": ["Northern and central Florida", "Seminole Nation (Oklahoma)", "Everglades and Big Cypress (Florida)"]},
@@ -248,7 +247,7 @@
  "terr": ["Dinétah", "Internment at Bosque Redondo", "Navajo Nation"]},
 
 "apache": {"endonym": "Ndé / Inde (“the people”)", "lang": "Na-Dene (Athabaskan branch)", "countries": "U.S. (Arizona, New Mexico, Oklahoma)", "lifeway": "hunters, gatherers, and raiders; wickiup dwellings",
- "text": "A group of related Athabaskan nations (Chiricahua, Mescalero, Jicarilla, Western Apache, Lipan). For a quarter of a millennium they resisted the Spanish, Mexicans, and Americans; Geronimo’s surrender in 1886 ended the Indian Wars in the United States.",
+ "text": "A group of related Athabaskan nations (Chiricahua, Mescalero, Jicarilla, Western Apache, Lipan). For a quarter of a millennium they resisted the Spanish, Mexicans, and Americans; Geronimo’s surrender in 1886 ended the large-scale wars between the United States and Native nations.",
  "pop": ["estimate (Mooney)", "U.S. census"],
  "events": ["The Bascom Affair – start of the wars with Cochise.", "The San Carlos and Fort Apache reservations are established.", "Geronimo surrenders; the Chiricahua are deported to Florida."],
  "terr": ["Apachería", "San Carlos and Fort Apache (Arizona)", "Mescalero (New Mexico)", "Jicarilla (New Mexico)"]},
@@ -379,7 +378,7 @@
  "terr": ["Nitassinan"]},
 
 "gwichin": {"endonym": "Dinjii Zhuh / Gwich’in (“people of a place”)", "lang": "Na-Dene (Athabaskan branch)", "countries": "U.S. (Alaska), Canada (Yukon, Northwest Territories)", "lifeway": "hunters of the Porcupine caribou herd",
- "text": "The northernmost American Indian nation, living above the Arctic Circle from the Yukon River to the Mackenzie Delta. Their life is bound to the Porcupine caribou herd, whose calving grounds on the Alaska coast they have long defended against oil drilling.",
+ "text": "The northernmost First Nation, living above the Arctic Circle from the Yukon River to the Mackenzie Delta. Their life is bound to the Porcupine caribou herd, whose calving grounds on the Alaska coast they have long defended against oil drilling.",
  "pop": ["estimate before the epidemics", "according to censuses in Canada and Alaska; the Gwich’in Council cites about 9,000"],
  "events": ["The Hudson’s Bay Company founds Fort Yukon.", "The Gwich’in Comprehensive Land Claim Agreement in Canada."],
  "terr": ["Porcupine and Peel river basins"]},

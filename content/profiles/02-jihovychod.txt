@@ -57,7 +57,7 @@ mvto = děkuji = thank you
 [lidé]
 Alexander McGillivray (Hoboi-Hili-Miko) | asi 1750–1793 | diplomat, který uzavřel smlouvu s Washingtonem | diplomat who made a treaty with Washington
 William Weatherford (Red Eagle) | asi 1765–1824 | vůdce Rudých holí | leader of the Red Sticks
-Joy Harjo | nar. 1951 | básnířka, první indiánská Poet Laureate USA | poet, first Native American US Poet Laureate
+Joy Harjo | nar. 1951 | básnířka, první Poet Laureate USA z původních národů | poet, first Native American US Poet Laureate
 [dnes]
 Muscogee Nation sídlí v Okmulgee v Oklahomě a má kolem 100 tisíc občanů. V Alabamě zůstal kmen Poarch Band. Roku 2020 Nejvyšší soud USA v případu McGirt potvrdil, že rezervace Kríků nikdy nezanikla.
 The Muscogee Nation is based in Okmulgee, Oklahoma, and has about 100,000 citizens. The Poarch Band remained in Alabama. In 2020 the US Supreme Court confirmed in the McGirt case that the Creek reservation was never abolished.
@@ -81,7 +81,7 @@ Patřili k nejlepším zemědělcům jihovýchodu a kukuřici prodávali soused�
 They were among the best farmers of the Southeast and sold corn to their neighbors. Tanchi labona, corn cooked with pork, is still made today.
 [kultura]
 Hra ishtaboli, předchůdce lakrosu se dvěma hůlkami, řešila i spory mezi městy. Říkalo se jí „malý bratr války“. Mistrovství světa se hraje každý červenec v Mississippi.
-Ishtaboli, a forerunner of lacrosse with two sticks, could settle disputes between towns. It was called the “little brother of war”. Its World Series is played every July in Mississippi.
+Ishtaboli, a forerunner of lacrosse with two sticks, could settle disputes between towns. It was called the “little brother of war.” Its World Series is played every July in Mississippi.
 [jazyk]
 Čoktština patří k západním muskogejským jazykům a je blízká čikasavštině. V Mississippi se jí děti stále učí doma, v Oklahomě se vysílá i po internetu.
 Choctaw is a Western Muskogean language closely related to Chickasaw. In Mississippi some children still learn it at home, and in Oklahoma it is also taught online.
@@ -188,8 +188,8 @@ They grew corn, beans, squash and sunflowers. The months of their calendar were 
 Vládl Velké slunce, jehož nástupcem byl syn jeho sestry. V chrámu hořel oheň, který nesměl vyhasnout. Lidé z rodu Sluncí se museli ženit a vdávat mezi obyčejné lidi.
 The Great Sun ruled, and his sister’s son succeeded him. A fire that must never go out burned in the temple. Members of the Sun lineage had to marry commoners.
 [jazyk]
-Načez je izolovaný jazyk, možná vzdáleně příbuzný muskogejským. Poslední dva plynní mluvčí Watt Sam a Nancy Raven zemřeli v letech 1944 a 1957.
-Natchez is an isolate, possibly distantly related to Muskogean. Its last two fluent speakers, Watt Sam and Nancy Raven, died in 1944 and 1957.
+Načez je izolovaný jazyk, možná vzdáleně příbuzný muskogejským. Jako poslední jím plynně mluvili Watt Sam (zemř. 1944) a Nancy Raven (zemř. 1957).
+Natchez is an isolate, possibly distantly related to Muskogean. The last people known to speak it fluently were Watt Sam (d. 1944) and Nancy Raven (d. 1957).
 [lidé]
 Tattooed Serpent (Potetovaný had) || Tattooed Serpent | zemř. 1725 | bratr Velkého slunce, vojevůdce a přítel Francouzů | brother of the Great Sun, war chief and friend of the French
 Watt Sam | asi 1876–1944 | poslední vypravěč, zaznamenal jazyk na voskové válečky | last storyteller, who recorded the language on wax cylinders
@@ -276,7 +276,7 @@ Estimates of its population range from 10,000 to 20,000 and more. After 1200 the
 Fertile floodplains of the great rivers from Wisconsin to the Gulf of Mexico. Thatched houses of posts and clay stood in rows around plazas, with mounds rising above them.
 [obživa]
 Základem byla kukuřice, k ní fazole, dýně, slunečnice, ryby a jeleni. Motyky z pazourku se vozily stovky kilometrů.
-Corn was the staple, with beans, squash, sunflowers, fish and deer. Flint hoes were carried hundreds of kilometers.
+Corn was the staple, with beans, squash, sunflowers, fish and deer. Flint hoes were carried hundreds of miles.
 [kultura]
 Města si vyměňovala měď od Hořejšího jezera, lastury z Mexického zálivu a slídu z Apalačí. Oblíbená hra chunkey spočívala v házení oštěpů na místo, kde se zastaví kutálející se kamenný kotouč.
 Towns exchanged copper from Lake Superior, shells from the Gulf of Mexico and mica from the Appalachians. In the popular game of chunkey, players threw spears at the spot where a rolling stone disk would stop.
@@ -288,6 +288,6 @@ K dědicům této kultury se hlásí Kríkové, Čikasavové, Čoktové, Čerok�
 The Muscogee, Chickasaw, Choctaw, Cherokee, Osage and others count themselves among its heirs. Cahokia Mounds has been a UNESCO World Heritage Site since 1982.
 [zajímavosti]
 Monks Mound v Cahokii je vysoká asi 30 metrů a její základna je srovnatelná s Cheopsovou pyramidou. Všechnu hlínu přinesli lidé v koších.
-Monks Mound at Cahokia is about 30 meters high, with a base comparable to that of the Great Pyramid of Giza. All the soil was carried in baskets.
+Monks Mound at Cahokia is about 100 feet high, with a base comparable to that of the Great Pyramid of Giza. All the soil was carried in baskets.
 [odkazy]
 Cahokia Mounds = https://cahokiamounds.org/

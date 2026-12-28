@@ -28,7 +28,7 @@ Přes 350 tisíc lidí ve více než stovce prvních národů. Kríové z Jameso
 More than 350,000 people in over a hundred First Nations. The James Bay Cree won Canada’s first modern treaty in 1975 and stopped another giant dam project in the 1990s.
 [zajímavosti]
 Jméno Winnipeg je z kríjštiny a znamená „kalná voda“.
-The name Winnipeg comes from Cree and means “muddy water”.
+The name Winnipeg comes from Cree and means “muddy water.”
 [odkazy]
 Grand Council of the Crees (Eeyou Istchee) = https://www.cngov.ca/
 
@@ -72,7 +72,7 @@ V 50. a 60. letech 20. století je vlády usadily ve vesnicích a jejich lovišt
 In the 1950s and 1960s governments settled them in villages, and dams flooded their hunting grounds. The fate of Davis Inlet in Labrador was especially harsh. The nation’s bands and filmmakers have shown that its language and life go on.
 [krajina]
 Nitassinan, „naše země“, je kraj smrků, lišejníků a tisíců jezer mezi řekou svatého Vavřince a Labradorem. Stany se dnes šijí z plátna a podlaha se stele čerstvými jedlovými větvičkami.
-Nitassinan, “our land”, is a country of spruce, lichen and thousands of lakes between the St. Lawrence and Labrador. Tents are now sewn of canvas, their floors laid with fresh fir boughs.
+Nitassinan, “our land,” is a country of spruce, lichen and thousands of lakes between the St. Lawrence and Labrador. Tents are now sewn of canvas, their floors laid with fresh fir boughs.
 [obživa]
 V zimě lovili ve vnitrozemí karibu, v létě u moře lososy a tuleně. Z chleba se dělá bannock, pečený v horkém písku.
 In winter they hunted caribou inland, in summer salmon and seals at the coast. Bannock bread is baked in hot sand.
@@ -128,7 +128,7 @@ Asi 9 tisíc lidí žije v jedenácti vesnicích, například Old Crow, Fort McP
 About 9,000 people live in eleven villages, including Old Crow, Fort McPherson and Arctic Village. No road leads to Old Crow, only the plane and the river.
 [zajímavosti]
 Pobřežní nížině, kde se rodí mláďata karibu, říkají „posvátné místo, kde začíná život“. Lidé z národa tam proto nechodí.
-They call the coastal plain where the calves are born “the sacred place where life begins”, and by custom do not go there.
+They call the coastal plain where the calves are born “the sacred place where life begins,” and by custom do not go there.
 [odkazy]
 Gwich’in Steering Committee = https://ourarcticrefuge.org/
 
@@ -143,7 +143,7 @@ Zátoky Newfoundlandu a vnitrozemí kolem velkého jezera, které se dnes jmenuj
 The bays of Newfoundland and the interior around the great lake now called Beothuk Lake. The winter house, mamateek, was sunk into the ground and lined with moss; each person had a hollowed sleeping place.
 [obživa]
 V létě tuleni, losos a vejce ptáků z ostrovů, na podzim karibu. Stáda naváděly k řece ploty z poražených stromů dlouhé i desítky kilometrů.
-Seals, salmon and eggs from bird islands in summer, caribou in fall. Fences of felled trees up to tens of kilometers long steered the herds to the river.
+Seals, salmon and eggs from bird islands in summer, caribou in fall. Fences of felled trees up to dozens of miles long steered the herds to the river.
 [kultura]
 Každé jaro si potírali tělo, oděv i nástroje červeným okrem a při té slavnosti přijímali děti mezi své. Z kostí vyřezávali přívěsky s jemnými geometrickými vzory.
 Each spring they covered body, clothing and tools with red ochre, and at this ceremony received the children into the community. They carved bone pendants with fine geometric patterns.
@@ -212,7 +212,7 @@ Sopečné ostrovy bez stromů, mlha a stálý vítr. Dům ulax̂ byl pod zemí, 
 Treeless volcanic islands, fog and constant wind. The ulax̂ was a house below ground, covered with sod and entered by ladder through the roof.
 [obživa]
 Lachtani, tuleni, velryby, platýzi, mořští ježci a ptačí vejce. Lovilo se z dvoumístných kajaků i desítky kilometrů od břehu.
-Sea lions, seals, whales, halibut, sea urchins and bird eggs. Hunters worked from two-seat kayaks tens of kilometers offshore.
+Sea lions, seals, whales, halibut, sea urchins and bird eggs. Hunters worked from two-seat kayaks dozens of miles offshore.
 [kultura]
 Ohýbané dřevěné klobouky s dlouhým štítem chránily oči před odlesky a ozdoby vypovídaly o úspěších lovce. Košíky z trávy mají přes tisíc stehů na čtvereční palec. Plášť z tuleních střev váží pár set gramů a nepromokne.
 Bentwood hats with long visors shaded the eyes, and their ornaments told of a hunter’s success. Grass baskets can have over a thousand stitches per square inch. A coat of sea mammal gut is light and waterproof.
@@ -275,13 +275,13 @@ Předky Inuitů možná ještě potkali: vyprávění mluví o Tuniitech. Geneti
 They may still have met the ancestors of the Inuit, whose stories speak of the Tuniit. Genetic research published in 2014 found almost no mixing. Why they vanished is unclear.
 [krajina]
 Zamrzlé pobřeží od Viktoriina ostrova po Newfoundland a Grónsko. Zimní domy byly zapuštěné do země, v pozdní době stavěli i dlouhé kamenné ohrady, někdy přes čtyřicet metrů.
-Frozen coasts from Victoria Island to Newfoundland and Greenland. Winter houses were sunk into the ground; in late times they also built long stone enclosures, some over forty meters.
+Frozen coasts from Victoria Island to Newfoundland and Greenland. Winter houses were sunk into the ground; in late times they also built long stone enclosures, some over 130 feet.
 [obživa]
 Lovili tuleně u dýchacích otvorů v ledu, mrože a ryby. Na rozdíl od Inuitů neměli luky, velké čluny ani psí spřežení.
 They hunted seals at breathing holes, walrus and fish. Unlike the Inuit they had no bows, large boats or dog teams.
 [kultura]
 Zanechali drobné řezby z mrožoviny a parohu, často velké jen pár centimetrů: letící lední medvědi, labutě a lidské tváře. Svítili a topili v kamenných lampách na tulení tuk.
-They left small carvings of ivory and antler, often only a few centimeters long: flying polar bears, swans and human faces. Soapstone lamps burning seal oil gave light and heat.
+They left small carvings of ivory and antler, often only an inch or two long: flying polar bears, swans and human faces. Soapstone lamps burning seal oil gave light and heat.
 [jazyk]
 O jejich jazyce nevíme nic.
 Nothing is known of their language.

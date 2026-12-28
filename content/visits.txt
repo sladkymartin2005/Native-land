@@ -7,7 +7,7 @@
 # jak:  open  = přijedeš a jdeš (muzeum, park, zpřístupněné místo)
 #       guide = jen s průvodcem nebo s povolením
 #       fly   = bez silnice, jen letadlem nebo lodí; do trasy po silnicích se nedává, ukáže se zvlášť
-#       no    = v plánu není; na místě oficiální stránky je důvod: closed (uzavřené), sacred (posvátné, výlety sem nenabízíme), gone (zatopené přehradou),
+#       no    = v plánu není; na místě oficiální stránky je důvod: closed (uzavřené), sacred (posvátné, výlety sem nenabízíme), home (obydlená vesnice), gone (zatopené přehradou),
 #               nosite (nenašli jsme oficiální stránku pro návštěvníky)
 # Prázdná oficiální stránka = použije se odkaz z content/places.txt. Otevírací dobu a ceny sem nepiš, mění se.
 # Mexické památky mají odkaz do úředního seznamu INAH, `inah:slovo` = vyhledání podle jména.
@@ -20,7 +20,7 @@ chelly | guide | https://www.nps.gov/cach/planyourvisit/index.htm | Na dno kaňo
 monumentvalley | open | | Mimo vyhlídkovou silnici jen s navažským průvodcem. | Beyond the scenic drive, you need a Navajo guide.
 navajomuseum | open | | |
 navajonm | guide | https://www.nps.gov/nava/index.htm | K obydlím ve skále se chodí jen se strážcem parku a jen část roku. Vyhlídka je volná. | The cliff dwellings can only be reached with a ranger, and only part of the year. The overlook is free to visit.
-oraibi | no | sacred | |
+oraibi | no | home | |
 wupatki | open | | |
 peaks | no | sacred | |
 shiprock | no | sacred | |

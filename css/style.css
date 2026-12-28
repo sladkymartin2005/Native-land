@@ -21,6 +21,8 @@ button { border: 0; background: none; padding: 0; cursor: pointer; text-align: l
 button:disabled { cursor: default; }
 :focus { outline: none; }
 :focus-visible { outline: 3px solid var(--maize2); outline-offset: 2px; }
+[tabindex="-1"]:focus-visible { outline: none; }
+#view :focus-visible:not([tabindex="-1"]), #zoom .cap :focus-visible { outline-color: var(--s700); box-shadow: 0 0 0 2px var(--maize); }
 h2, h3, h4 { margin: 0; font-family: var(--disp); font-weight: 650; line-height: 1.08; text-wrap: balance; }
 p { margin: 0; text-wrap: pretty; }
 a { color: #1c5f63; text-underline-offset: 3px; text-decoration-thickness: 1px; }
@@ -1048,3 +1050,13 @@ body.nogl:not(.phone) #map { padding-left: 36vw; }
   .step .two { position: sticky; bottom: 0; z-index: 1; margin: 8px -20px 0; padding: 8px 20px calc(12px + var(--sab)); background: var(--fog); } #panel.v-story #view { padding-bottom: 0; }
 }
 .hs .tale .scene { flex: 1 0 168px; height: auto; min-height: 0; } .hs .tale .tt { flex: none; }          /* karty vedle sebe jsou stejně vysoké: rozdíl vyplní obrázek, ne prázdná barva */
+
+/* Stránka zvětšená v prohlížeči na dvojnásobek: místo pro text mají přednost před obrázky. */
+@media (max-width: 300px) {
+  .row .hl-s, .visit img, .fig-s { display: none; }
+  #view .big, #view h2 { font-size: 21px; padding-left: 0; padding-right: 0; margin-left: 0; margin-right: 0; } #view div:not(.hero) > .big { font-size: 15px; line-height: 44px; }
+  .row .nm b, .btn, .cside b { overflow-wrap: anywhere; hyphens: auto; } .seg button { padding: 0 4px; } .seg .i, .seg small { display: none; }
+  .ctop, .rband { flex-wrap: wrap; } .ctop { display: grid; grid-template-columns: 1fr; }
+  .phone #tabs button { font-size: 0; }
+  #searchbtn span { overflow: hidden; }
+}

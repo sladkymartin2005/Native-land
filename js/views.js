@@ -125,10 +125,10 @@ export function neighbors(n) {
   const a = mainT(n);
   return D.nations.filter((x) => x !== n && (x.era === 'ancient') === (n.era === 'ancient')).map((x) => ({ x, d: Math.min(dist(a.center, mainT(x).center) - Math.sqrt(mainT(x).area / Math.PI) - Math.sqrt(a.area / Math.PI), 1e9) })).sort((p, q) => p.d - q.d).slice(0, 5).map((p) => p.x);
 }
-const PLACES = [['nps.gov', 'galerie amerických národních parků', 'NPGallery, National Park Service'], ['metmuseum.org', 'Metropolitní muzeum v New Yorku', 'The Metropolitan Museum of Art'], ['clevelandart.org', 'Clevelandské muzeum umění', 'The Cleveland Museum of Art'], ['artic.edu', 'Institut umění v Chicagu', 'Art Institute of Chicago'], ['artsmia.org', 'Institut umění v Minneapolis', 'Minneapolis Institute of Art'], ['loc.gov', 'Knihovna Kongresu', 'Library of Congress'], ['nps.gov', 'Správa národních parků USA', 'US National Park Service'], ['', 'Wikimedia Commons', 'Wikimedia Commons']];
+const PLACES = [['nps.gov', 'galerie amerických národních parků', 'NPGallery, National Park Service'], ['metmuseum.org', 'Metropolitní muzeum v New Yorku', 'The Metropolitan Museum of Art'], ['clevelandart.org', 'Clevelandské muzeum umění', 'The Cleveland Museum of Art'], ['artic.edu', 'Institut umění v Chicagu', 'Art Institute of Chicago'], ['artsmia.org', 'Institut umění v Minneapolis', 'Minneapolis Institute of Art'], ['loc.gov', 'Knihovna Kongresu', 'Library of Congress'], ['', 'Wikimedia Commons', 'Wikimedia Commons']];
 /* kdo snímek nebo dílo vytvořil, kde je uložené a pod jakou licencí */
 export function credit(p) {
-  const m = PLACES.find((x) => p.s.includes(x[0])), a = Array.isArray(p.a) ? L(p.a) : p.a, l = p.l === 'CC0' ? 'CC0' : p.l === 'Public Domain' ? t('pubdom') : p.l;
+  const m = PLACES.find((x) => p.s.includes(x[0])), a = Array.isArray(p.a) ? L(p.a) : p.a, l = p.l === 'CC0' ? 'CC0' : p.l === 'Public Domain' ? t('pubdom') : p.l === 'No known restrictions' ? t('norestr') : p.l;
   const cc = p.l.match(/^CC (BY(?:-SA)?) ([\d.]+)$/), url = cc ? `https://creativecommons.org/licenses/${cc[1].toLowerCase()}/${cc[2]}/` : p.l === 'CC0' ? 'https://creativecommons.org/publicdomain/zero/1.0/' : '';
   return { who: a[0].toUpperCase() + a.slice(1), place: L([m[1], m[2]]), lic: l, licA: url ? `<a href="${url}" target="_blank" rel="noopener">${esc(l)}</a>` : esc(l) };
 }

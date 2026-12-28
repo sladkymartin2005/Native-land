@@ -7,3 +7,6 @@ Co se nepodařilo potvrdit u zdroje, je označené **neověřeno**. Text není p
 |---|---|
 | 0. Dokončené drobné požadavky | [00-drobnosti.md](00-drobnosti.md) |
 | 1. Nový název | [01-nazev.md](01-nazev.md) |
+| 2. Právní rizika | [02-pravni-rizika.md](02-pravni-rizika.md), soupis děl [02a-licence.md](02a-licence.md) |
+| 3. Právní stránky | [03-pravni-stranky.md](03-pravni-stranky.md) |
+| 4. Fakta a úcta | [04-fakta.md](04-fakta.md) |

@@ -27,7 +27,7 @@ Annie Dodge Wauneka | 1910–1997 | bojovnice proti tuberkulóze, nositelka Meda
 Chester Nez | 1921–2014 | poslední z původních 29 šifrantů | last of the original 29 code talkers
 [dnes]
 Navajo Nation má kolem 400 tisíc občanů a rezervaci o rozloze asi 70 tisíc km² v Arizoně, Novém Mexiku a Utahu. To je o něco víc než celá Západní Virginie. Hlavní město je Window Rock.
-The Navajo Nation has around 400,000 citizens and a reservation of about 27,000 square miles (70,000 km²) in Arizona, New Mexico and Utah, slightly larger than West Virginia. The capital is Window Rock.
+The Navajo Nation has around 400,000 citizens and a reservation of about 27,000 square miles in Arizona, New Mexico and Utah, slightly larger than West Virginia. The capital is Window Rock.
 [zajímavosti]
 Šifru navažských vojáků z druhé světové války se nikdy nepodařilo rozluštit. Letadla v ní měla jména ptáků a lodě jména ryb.
 The Navajo code of the Second World War was never broken. Planes were named after birds and ships after fish.
@@ -93,7 +93,7 @@ askwalí = děkuji (říkají ženy) = thank you (said by women)
 [lidé]
 Nampeyo | asi 1859–1942 | hrnčířka, která proslavila hopijskou keramiku | potter who made Hopi ceramics famous
 Lewis Tewanima | asi 1888–1969 | stříbrný olympionik v běhu na 10 000 metrů z roku 1912 | silver medalist in the 10,000 meters at the 1912 Olympics
-Lori Piestewa | 1979–2003 | první indiánská žena padlá v bojích v armádě USA | first Native American woman killed in combat serving in the US military
+Lori Piestewa | 1979–2003 | první žena z původních národů padlá v boji v armádě USA | first Native American woman killed in combat serving in the US military
 [dnes]
 Asi 14 tisíc Hopiů má dvanáct vesnic a rezervaci, kterou celou obklopuje území Navahů. Mladí lidé běhají na dlouhé tratě stejně jako jejich předkové.
 Some 14,000 Hopi have twelve villages and a reservation entirely surrounded by the Navajo Nation. Young people run long distances just as their ancestors did.
@@ -158,7 +158,7 @@ Several languages are spoken: Tiwa, Tewa and Towa belong to the Kiowa-Tanoan fam
 Popé (Po’pay) | asi 1630 – asi 1688 | vůdce povstání, jeho socha stojí v Kapitolu ve Washingtonu | leader of the revolt; his statue stands in the US Capitol
 Maria Martinez (Poveka) | 1887–1980 | hrnčířka ze San Ildefonsa | potter of San Ildefonso
 Pablita Velarde | 1918–2006 | malířka ze Santa Clary | painter from Santa Clara
-Deb Haaland | nar. 1960 | z puebla Laguna, první indiánská ministryně vlády USA | of Laguna Pueblo, first Native American US cabinet secretary
+Deb Haaland | nar. 1960 | z puebla Laguna, první ministryně vlády USA z původních národů | of Laguna Pueblo, first Native American US cabinet secretary
 [dnes]
 V Novém Mexiku je devatenáct samosprávných pueblo, další je Ysleta v Texasu. Každé má vlastní vládu a společně jednají ve Všepueblanské radě guvernérů.
 New Mexico has nineteen self-governing pueblos, and Ysleta is in Texas. Each has its own government, and together they meet in the All Pueblo Council of Governors.
@@ -173,7 +173,7 @@ Indian Pueblo Cultural Center = https://indianpueblo.org/
 == tohono
 [historie]
 O’odhamové se hlásí k lidu Hohokam, kterému říkají Huhugam, „ti, kdo odešli“. Pouštní Tohono O’odham se podle ročního období stěhovali mezi „poli“ v údolí a „studnami“ v horách, zatímco říční Akimel O’odham žili u řeky Gila trvale.
-The O’odham trace their descent from the Hohokam, whom they call Huhugam, “those who have gone”. The desert Tohono O’odham moved with the seasons between “fields” in the valley and “wells” in the hills, while the river Akimel O’odham lived year-round on the Gila.
+The O’odham trace their descent from the Hohokam, whom they call Huhugam, “those who have gone.” The desert Tohono O’odham moved with the seasons between “fields” in the valley and “wells” in the hills, while the river Akimel O’odham lived year-round on the Gila.
 Od roku 1687 mezi nimi působil jezuita Kino a zakládal misie. Roku 1853 si USA koupily část Sonory a hranice rozdělila národ, kterého se nikdo neptal. Velká rezervace vznikla až roku 1916.
 From 1687 the Jesuit Kino worked among them and founded missions. In 1853 the United States bought part of Sonora, and the border divided a people nobody had asked. The large reservation was created only in 1916.
 [krajina]
@@ -198,7 +198,7 @@ Tohono O’odham Nation má kolem 30 tisíc členů a rezervaci velkou jako Conn
 The Tohono O’odham Nation has around 30,000 members and a reservation the size of Connecticut. Kitt Peak observatory stands on its land. The border complicates family visits and pilgrimages.
 [zajímavosti]
 Když astronomové v 50. letech 20. století žádali o svolení stavět na Kitt Peaku, starší národa je pojmenovali „lidé s dlouhýma očima“.
-When astronomers asked to build on Kitt Peak in the 1950s, the elders named them “the people with long eyes”.
+When astronomers asked to build on Kitt Peak in the 1950s, the elders named them “the people with long eyes.”
 [odkazy]
 Tohono O’odham Nation = https://www.tonation-nsn.gov/
 
@@ -258,7 +258,7 @@ kuira = ahoj = hello
 kórima = sdílení = sharing
 [lidé]
 Teporaca (Gabriel Tepórame) | zemř. 1653 | vůdce povstání proti Španělům | leader of the uprising against the Spanish
-Victoriano Churro | nar. asi 1938 | v 55 letech vyhrál 100mílový závod v Leadville (1993) | won the Leadville 100-mile race at 55 (1993)
+Victoriano Churro | vítěz 1993 | v 55 letech vyhrál závod na 100 mil v Leadville | won the Leadville 100-mile race at the age of 55
 Lorena Ramírez | nar. 1995 | ultramaratonkyně, která závodí v sukni a sandálech | ultrarunner who races in a skirt and sandals
 [dnes]
 Patří k největším původním národům severního Mexika. Trápí je sucho, kácení lesů a násilí drogových skupin, mnoho rodin proto odchází do měst Chihuahua a Ciudad Juárez.
@@ -267,7 +267,7 @@ They are one of the largest Indigenous nations of northern Mexico. Drought, logg
 Sandály huaraches se dnes vyrábějí ze starých pneumatik a kožených řemínků. Inspirovaly i výrobce minimalistických běžeckých bot.
 Huarache sandals are now made from old tires and leather straps. They inspired makers of minimalist running shoes.
 [odkazy]
-Atlas de los Pueblos Indígenas (INPI): Tarahumaras = http://atlas.inpi.gob.mx/tarahumaras-ubicacion/
+Atlas de los Pueblos Indígenas (INPI): Tarahumaras = https://atlas.inpi.gob.mx/tarahumaras-ubicacion/
 
 == seri
 [historie]
@@ -323,7 +323,7 @@ Jejich potomci jsou Hopiové, Zuniové a Pueblané z Nového Mexika. Kaňony a s
 Their descendants are the Hopi, the Zuni and the Pueblo peoples of New Mexico. To them the canyons and cliff towns are not ruins but places of the ancestors that they still visit.
 [zajímavosti]
 Pueblo Bonito v Chacu mělo přes 600 místností a až čtyři patra. Trámy se nosily z hor vzdálených přes 75 kilometrů, bez koní a bez kol.
-Pueblo Bonito at Chaco had more than 600 rooms and up to four stories. Its beams were carried from mountains more than 75 kilometers away, without horses or wheels.
+Pueblo Bonito at Chaco had more than 600 rooms and up to four stories. Its beams were carried from mountains more than 45 miles away, without horses or wheels.
 [odkazy]
 Mesa Verde National Park = https://www.nps.gov/meve/
 Chaco Culture National Historical Park = https://www.nps.gov/chcu/
@@ -351,6 +351,6 @@ Za potomky se považují Tohono O’odham a Akimel O’odham. Část starých ka
 The Tohono O’odham and Akimel O’odham regard themselves as descendants. In 1868 new settlers cleaned out some old canals and named their town Phoenix because it rose from an earlier civilization.
 [zajímavosti]
 V údolí řeky Salt bylo přes 800 kilometrů kanálů. Největší měly šířku přes deset metrů a všechny vykopali lidé dřevěnými holemi a kamennými motykami.
-The Salt River Valley had more than 800 kilometers of canals. The largest were over ten meters wide, and all were dug with wooden sticks and stone hoes.
+The Salt River Valley had more than 500 miles of canals. The largest were over thirty feet wide, and all were dug with wooden sticks and stone hoes.
 [odkazy]
 Casa Grande Ruins National Monument = https://www.nps.gov/cagr/

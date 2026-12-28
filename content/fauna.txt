@@ -17,14 +17,14 @@ The Inuit call it nanuq. Its fur was highly prized, and hunters respected the be
 Dřív žil i na pláních a daleko na jihu v Mexiku. Dnes ho potkáš hlavně na Aljašce, v západní Kanadě a v severních Skalnatých horách.
 It once lived out on the plains and as far south as Mexico. Today its strongholds are Alaska, western Canada and the northern Rockies.
 == elk | Jelen wapiti | Elk | 36 | -106.9,40.6 -121.6,44.7 | shawnee,ute,crow | b960d496-81f5-43a1-9acd-159bfa3d7b79 | Richard Rich
-Druhé jméno wapiti je z šavanského slova pro bílý zadek. Zubům jelena dávali Vraní indiáni přednost před korálky: šaty jimi pošité ukazovaly schopnosti lovce v rodině.
+Druhé jméno wapiti je z šavanského slova pro bílý zadek. Zubům jelena dávali Absarokové přednost před korálky: šaty jimi pošité ukazovaly schopnosti lovce v rodině.
 Its other name, wapiti, comes from a Shawnee word for white rump. The Crow prized elk teeth: a dress covered in them showed the skill of the hunters in the family.
 == wolf | Vlk | Wolf | 40 | -98.8,41.9 -107.2,57.6 -75.8,51.6 | pawnee | 11658f8c-e0c2-4612-85ef-bdc44acdae0b | Margot Michaud
 Ve znakové řeči plání znamenalo gesto pro vlka také národ Póníů. Jejich zvědové si oblékali vlčí kůži, aby se dostali blíž k nepříteli nebo ke stádu.
 In Plains sign language the sign for wolf also meant the Pawnee. Their scouts wore wolf skins to get closer to an enemy or a herd.
 == pronghorn | Vidloroh | Pronghorn | 40 | -105.2,42.6 -115.2,40.3 | shoshone,paiute | 7983e259-a465-4209-9a16-d470e451e5d8 | Margot Michaud
 Nejrychlejší savec Ameriky, uběhne přes 80 kilometrů za hodinu. Pajutové a Šošoni ho lovili společně: stádo naháněli do ohrady z pelyňku.
-The fastest mammal in the Americas, running at more than 80 km/h (50 mph). The Paiute and Shoshone hunted it together, driving herds into corrals built of sagebrush.
+The fastest mammal in the Americas, running at more than 50 miles an hour. The Paiute and Shoshone hunted it together, driving herds into corrals built of sagebrush.
 == panther | Puma floridská | Florida panther | 40 | -81.6,28.4 | seminole | ee40e166-219a-48bf-bdfb-3ec97d67661d | Margot Michaud
 Seminolové se dělí na klany, které se dědí po matce, a klan Pantera je z nich největší. Ve volné přírodě na jihu Floridy dnes žije jen kolem dvou set pum.
 Seminole families belong to clans passed down through the mother, and the Panther Clan is the largest. Only around two hundred panthers live wild in southern Florida today.
@@ -51,13 +51,13 @@ Seminolové ho lovili z kánoí v noci při světle loučí. Na přelomu 19. a 2
 The Seminole hunted it from canoes at night by torchlight. Around 1900, selling hides was their main source of income.
 == condor | Kondor kalifornský | California condor | 46 | -120.4,36.7 -123.9,41.5 | chumash,pomo | 4d8c62f3-f57e-45e7-85e2-8cb9265e62d8 | Andy Wilson
 Rozpětí křídel má téměř tři metry. V roce 1987 už ve volné přírodě nežil žádný. Od roku 2022 ho na severu Kalifornie znovu vypouští národ Juroků.
-Its wings span almost three meters (nearly ten feet). By 1987 none were left in the wild. Since 2022 the Yurok Tribe has been releasing condors in northern California.
+Its wings span nearly ten feet. By 1987 none were left in the wild. Since 2022 the Yurok Tribe has been releasing condors in northern California.
 == turkey | Krocan | Turkey | 28 | -80.9,37.6 -107.9,36.2 | pueblo,anasazi | 5bab0109-903c-4026-8c2b-9bec66ab07d9 |
 Na jihozápadě ho předkové Pueblanů ochočili nezávisle na Mexiku, možná už před dvěma tisíci lety. Chovali ho hlavně pro peří, ze kterého tkali teplé přikrývky.
 In the Southwest, ancestors of the Pueblo people domesticated it separately from Mexico, perhaps two thousand years ago. They kept it mainly for its feathers, woven into warm blankets.
 == narwhal | Narval | Narwhal | 48 | -66.5,71.6 | inuit | d2616332-2584-4504-a463-2bf6f9fc6412 |
 Jeho kel je zub dlouhý až tři metry. Syrová kůže s tukem, inuitsky maktaaq, chránila lovce před kurdějemi, protože obsahuje vitamin C.
-Its tusk is a tooth up to three meters (ten feet) long. The raw skin and blubber, called maktaaq, protected hunters from scurvy because it contains vitamin C.
+Its tusk is a tooth up to ten feet long. The raw skin and blubber, called maktaaq, protected hunters from scurvy because it contains vitamin C.
 == walrus | Mrož | Walrus | 42 | -171.8,63.2 -78.6,65.8 | yupik,inuit | d2575005-1fcb-4a86-8c83-e3bda619adf2 | Margot Michaud
 Mroží kůží potahují Jupikové na ostrově Svatého Vavřince velké otevřené čluny, se kterými vyplouvají na moře. Jeden člun potřebuje dvě až tři kůže.
 On St. Lawrence Island the Yupik stretch walrus hide over the large open boats they take out to sea. One boat needs two or three hides.

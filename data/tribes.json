@@ -22,10 +22,10 @@
   "aridamerica": {"name": "Severní a západní Mexiko"}, "mesoamerica": {"name": "Mezoamerika"}
 },
 "sources": [
-    {"name": "Wikipedia (anglická a česká)", "url": "https://en.wikipedia.org/wiki/Classification_of_Indigenous_peoples_of_the_Americas", "note": "popisy, současné počty obyvatel z infoboxů, klíčové události"},
+    {"name": "Wikipedia (anglická a česká)", "url": "https://en.wikipedia.org/wiki/Classification_of_Indigenous_peoples_of_the_Americas", "note": "ověřování údajů, současné počty obyvatel, klíčové události; texty jsou vlastní"},
     {"name": "Wikidata", "url": "https://www.wikidata.org", "note": "české názvy"},
     {"name": "Wikimedia Commons", "url": "https://commons.wikimedia.org", "note": "fotografie v galeriích; autor a licence jsou u každého snímku"},
-    {"name": "National Park Service, NPGallery", "url": "https://npgallery.nps.gov", "note": "fotografie krajin v hlavičkách a fotografie v úvodu (volná díla, autoři jsou v seznamu fotografií)"},
+    {"name": "National Park Service, NPGallery", "url": "https://npgallery.nps.gov", "note": "část fotografií krajin (volná díla, autoři jsou v seznamu fotografií)"},
     {"name": "The Metropolitan Museum of Art – Open Access", "url": "https://www.metmuseum.org/about-the-met/policies-and-documents/open-access", "note": "díla v galeriích národů (CC0)"},
     {"name": "The Cleveland Museum of Art – Open Access", "url": "https://www.clevelandart.org/open-access", "note": "díla v galeriích národů (CC0)"},
     {"name": "Art Institute of Chicago – Open Access", "url": "https://www.artic.edu/open-access/open-access-images", "note": "díla v galeriích národů (CC0)"},
@@ -38,7 +38,6 @@
     {"name": "xeno-canto XC71575 – Jonathon Jongsma", "url": "https://xeno-canto.org/71575", "note": "hlas káně rudoocasé v úvodní animaci (CC BY-SA 3.0, zkráceno a upraveno, upravená verze má stejnou licenci)"},
     {"name": "Native Land Digital", "url": "https://native-land.ca", "note": "další mapa tradičních území, vhodná k porovnání (v aplikaci její data nejsou)"},
     {"name": "Natural Earth", "url": "https://www.naturalearthdata.com", "note": "obrysy pevniny, jezera, řeky a hranice (volné dílo)"},
-    {"name": "Ecoregions 2017, RESOLVE", "url": "https://ecoregions.appspot.com", "note": "rozložení lesů, prérií, pouští a tundry pro malovaný podklad mapy (CC BY 4.0, zjednodušeno a překresleno)"},
     {"name": "GeoNames", "url": "https://www.geonames.org", "note": "jména, polohy a velikost dnešních měst a obcí (CC BY 4.0, výběr a zaokrouhlení)"},
     {"name": "PhyloPic", "url": "https://www.phylopic.org", "note": "siluety zvířat na mapě a znak orla, autor Andy Wilson (volná díla a CC0; autor je u každého zvířete)"},
     {"name": "Tilezen Joerd / Mapzen Terrain Tiles", "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md", "note": "výšky a hloubky pro reliéf mapy a vrstevnice Denali v záhlaví; výškopis mimo jiné z USGS 3DEP a SRTM, NRCan CDEM, INEGI a GMTED2010, mořské dno NOAA ETOPO1; přes AWS Open Data"},
@@ -142,7 +141,7 @@
 {"id": "miami", "name": "Miamiové", "en": "Miami", "endonym": "Myaamiaki („lidé po proudu“)", "region": "northeast", "family": "algic", "lang": "algonkinská rodina", "countries": "USA (Oklahoma, Indiana)", "lifeway": "zemědělci (pověstná bílá kukuřice) a lovci bizonů",
  "wikiEn": "Miami people", "wikiCs": null,
  "flag": null,
- "text": "Národ z dnešní Indiany a západního Ohia. Pod vedením náčelníka Malé želvy uštědřil roku 1791 americké armádě jednu z jejích nejtěžších porážek v indiánských válkách.",
+ "text": "Národ z dnešní Indiany a západního Ohia. Pod vedením náčelníka Malé želvy uštědřil roku 1791 americké armádě jednu z jejích nejtěžších porážek ve válkách o pláně.",
  "population": [{"year": 1650, "value": 4500, "note": "odhad (Mooney)"}, {"year": 2011, "value": 3908, "approx": false, "note": "zapsaní členové Miami Tribe of Oklahoma"}],
  "events": [{"year": 1791, "text": "Malá želva poráží armádu generála St. Claira."}, {"year": 1794, "text": "Porážka konfederace u Fallen Timbers."}, {"year": 1846, "text": "Nucené přesídlení z Indiany do Kansasu, později do Oklahomy."}],
  "territories": [
@@ -173,12 +172,12 @@
   {"from": 1867, "to": null, "kind": "res", "label": "Citizen Potawatomi Nation (Oklahoma)", "poly": [[35.5,-97.14],[35.5,-96.75],[35.0,-96.75],[35.0,-97.14]]}
  ]},
 
-{"id": "hochunk", "name": "Vinnebagové", "en": "Ho-Chunk / Winnebago", "endonym": "Hoocąk („lid velkého hlasu“)", "aka": ["Ho-Chunk", "Hočankové"], "region": "northeast", "family": "siouan", "lang": "siouxská rodina", "countries": "USA (Wisconsin, Nebraska)", "lifeway": "zemědělci, lovci, sběrači divoké rýže",
+{"id": "hochunk", "name": "Hočankové", "en": "Ho-Chunk / Winnebago", "endonym": "Hoocąk („lid velkého hlasu“)", "aka": ["Ho-Chunk", "Winnebago", "Vinnebagové"], "region": "northeast", "family": "siouan", "lang": "siouxská rodina", "countries": "USA (Wisconsin, Nebraska)", "lifeway": "zemědělci, lovci, sběrači divoké rýže",
  "wikiEn": "Ho-Chunk", "wikiCs": null,
  "flag": null,
  "text": "Siouxsky mluvící národ z Wisconsinu, obklopený algonkinskými sousedy. V 19. století byl několikrát násilně stěhován (Iowa, Minnesota, Dakota, Nebraska), mnozí se však tajně vraceli domů – proto dnes existují dva kmeny, ve Wisconsinu a v Nebrasce.",
  "population": [{"year": 1620, "value": 8000, "note": "odhad (5–20 tisíc)"}, {"year": 1665, "value": 500, "note": "odhad po epidemiích a válkách"}, {"year": 2024, "value": 12055, "approx": false}],
- "events": [{"year": 1634, "text": "Jean Nicolet se jako první Evropan setkává s Vinnebagy u Green Bay."}, {"year": 1837, "text": "Smlouva o postoupení veškeré půdy ve Wisconsinu."}, {"year": 1865, "text": "Vznik rezervace v Nebrasce."}],
+ "events": [{"year": 1634, "text": "Jean Nicolet se jako první Evropan setkává s Hočanky u Green Bay."}, {"year": 1837, "text": "Smlouva o postoupení veškeré půdy ve Wisconsinu."}, {"year": 1865, "text": "Vznik rezervace v Nebrasce."}],
  "territories": [
   {"from": null, "to": 1837, "kind": "home", "label": "Wisconsin – Green Bay a řeka Wisconsin", "poly": [[45.0,-90.7],[44.9,-88.0],[43.8,-87.9],[42.6,-88.8],[42.6,-90.6],[43.6,-91.2]]},
   {"from": 1865, "to": null, "kind": "res", "label": "Winnebago Reservation (Nebraska)", "poly": [[42.36,-96.85],[42.36,-96.35],[42.1,-96.35],[42.1,-96.85]]},
@@ -234,7 +233,7 @@
 {"id": "seminole", "name": "Seminolové", "en": "Seminole", "endonym": "yat’siminoli („svobodní lidé“)", "region": "southeast", "family": "muskogean", "lang": "muskogejská rodina", "countries": "USA (Oklahoma, Florida)", "lifeway": "zemědělci a pastevci, v bažinách otevřené chýše chickee",
  "wikiEn": "Seminole", "wikiCs": "Seminolové",
  "flag": null,
- "text": "Národ, který vznikl v 18. století na Floridě z kríkských přistěhovalců, zbytků místních kmenů a uprchlých otroků. Tři seminolské války (1817–1858) byly nejdelšími a nejdražšími indiánskými válkami USA; floridští Seminolové nikdy nepodepsali mír.",
+ "text": "Národ, který vznikl v 18. století na Floridě z kríkských přistěhovalců, zbytků místních kmenů a uprchlých otroků. Tři seminolské války (1817–1858) byly nejdelšími a nejdražšími válkami USA proti původním národům; floridští Seminolové nikdy nepodepsali mír.",
  "population": [{"year": 1820, "value": 5000, "note": "odhad"}, {"year": 1858, "value": 300, "note": "odhad těch, kdo zůstali na Floridě"}, {"year": 2020, "value": 20000, "note": "Seminole Nation of Oklahoma, Seminole Tribe of Florida a Miccosukee"}],
  "events": [{"year": 1817, "text": "První seminolská válka."}, {"year": 1835, "text": "Druhá seminolská válka; náčelník Osceola."}, {"year": 1842, "text": "Většina Seminolů odsunuta do Oklahomy."}, {"year": 1858, "text": "Konec třetí války – několik set lidí zůstává v Everglades."}],
  "territories": [
@@ -336,10 +335,10 @@
   {"from": 1867, "to": null, "kind": "res", "label": "Kiowa Tribe (Carnegie, Oklahoma)", "poly": [[35.35,-99.1],[35.35,-98.2],[34.95,-98.2],[34.95,-99.1]]}
  ]},
 
-{"id": "crow", "name": "Vraní indiáni", "en": "Crow", "endonym": "Apsáalooke („děti velkozobého ptáka“)", "aka": ["Absarokové", "Vrány"], "region": "plains", "family": "siouan", "lang": "siouxská rodina", "countries": "USA (Montana)", "lifeway": "lovci bizonů na koních",
+{"id": "crow", "name": "Absarokové", "en": "Crow", "endonym": "Apsáalooke („děti velkozobého ptáka“)", "aka": ["Vraní indiáni", "Vrány"], "region": "plains", "family": "siouan", "lang": "siouxská rodina", "countries": "USA (Montana)", "lifeway": "lovci bizonů na koních",
  "wikiEn": "Crow people", "wikiCs": null,
  "flag": null,
- "text": "Národ z údolí Yellowstonu, který se kdysi oddělil od usedlých Hidatsů. Obklíčeni silnějšími nepřáteli – Lakoty, Šajeny a Černonožci – volili Vraní indiáni spojenectví s americkou armádou a sloužili jí jako zvědové, mimo jiné u Little Bighornu.",
+ "text": "Národ z údolí Yellowstonu, který se kdysi oddělil od usedlých Hidatsů. Obklíčeni silnějšími nepřáteli – Lakoty, Šajeny a Černonožci – volili Absarokové spojenectví s americkou armádou a sloužili jí jako zvědové, mimo jiné u Little Bighornu.",
  "population": [{"year": 1780, "value": 4000, "note": "odhad (Mooney)"}, {"year": 2020, "value": 12000, "note": "zapsaní občané"}],
  "events": [{"year": 1825, "text": "První smlouva o přátelství s USA."}, {"year": 1868, "text": "Smlouva z Fort Laramie vymezuje rezervaci v Montaně."}, {"year": 1876, "text": "Vraní zvědové doprovázejí Custera."}],
  "territories": [
@@ -430,7 +429,7 @@
 {"id": "apache", "name": "Apačové", "en": "Apache", "endonym": "Ndé / Inde („lidé“)", "aka": ["Čirikavové", "Mescalerové", "Jicarillové"], "region": "southwest", "family": "nadene", "lang": "na-dené (athabaská větev)", "countries": "USA (Arizona, Nové Mexiko, Oklahoma)", "lifeway": "lovci, sběrači a nájezdníci; chýše wickiup",
  "wikiEn": "Apache", "wikiCs": "Apačové",
  "flag": null,
- "text": "Skupina příbuzných athabaských národů (Čirikavové, Mescalerové, Jicarillové, Západní Apačové, Lipanové). Čtvrt tisíciletí odolávali Španělům, Mexičanům i Američanům; kapitulací Geronima roku 1886 skončily indiánské války v USA.",
+ "text": "Skupina příbuzných athabaských národů (Čirikavové, Mescalerové, Jicarillové, Západní Apačové, Lipanové). Čtvrt tisíciletí odolávali Španělům, Mexičanům i Američanům; kapitulací Geronima roku 1886 skončily velké války USA s původními národy.",
  "population": [{"year": 1680, "value": 5000, "note": "odhad (Mooney)"}, {"year": 2010, "value": 111810, "approx": false, "note": "sčítání lidu USA"}],
  "events": [{"year": 1861, "text": "Aféra Bascom – začátek válek s Cochisem."}, {"year": 1872, "text": "Zřízení rezervací San Carlos a Fort Apache."}, {"year": 1886, "text": "Geronimo se vzdává; Čirikavové deportováni na Floridu."}],
  "territories": [
@@ -463,7 +462,7 @@
 {"id": "pueblo", "name": "Pueblané", "en": "Puebloans", "endonym": "Tiwa, Tewa, Towa, Keres", "aka": ["Pueblo", "Taos", "Acoma"], "region": "southwest", "family": "pueblo", "lang": "tanoské a keresanské jazyky", "countries": "USA (Nové Mexiko)", "lifeway": "zemědělci se zavlažováním; vícepatrové domy z adobe",
  "wikiEn": "Puebloans", "wikiCs": "Pueblo",
  "flag": {"note": "Devatenáct pueblí v Novém Mexiku má vlastní vlajky; společná vlajka neexistuje."},
- "text": "Usedlí zemědělci z údolí Rio Grande, potomci stavitelů z Chaco Canyonu a Mesa Verde. Roku 1680 se pod vedením Popého vzbouřili a na dvanáct let vyhnali Španěly z Nového Mexika – šlo o nejúspěšnější indiánské povstání v dějinách Severní Ameriky.",
+ "text": "Usedlí zemědělci z údolí Rio Grande, potomci stavitelů z Chaco Canyonu a Mesa Verde. Roku 1680 se pod vedením Popého vzbouřili a na dvanáct let vyhnali Španěly z Nového Mexika – šlo o nejúspěšnější povstání původních obyvatel v dějinách Severní Ameriky.",
  "population": [{"year": 1600, "value": 60000, "note": "odhad (40–80 tisíc)"}, {"year": 1700, "value": 14000, "note": "odhad po znovudobytí"}, {"year": 2020, "value": 75000}],
  "events": [{"year": 1598, "text": "Juan de Oñate zakládá španělskou kolonii Nové Mexiko."}, {"year": 1680, "text": "Povstání Pueblanů."}, {"year": 1692, "text": "Španělské znovudobytí pod Diegem de Vargas."}],
  "territories": [
@@ -539,7 +538,7 @@
 {"id": "paiute", "name": "Pajutové", "en": "Northern Paiute", "endonym": "Numu („lidé“)", "region": "plateau", "family": "utoaztecan", "lang": "uto-aztécká rodina", "countries": "USA (Nevada, Oregon, Kalifornie, Idaho)", "lifeway": "lovci a sběrači polopouště (piniové oříšky, ryby, králíci)",
  "wikiEn": "Northern Paiute people", "wikiCs": null,
  "flag": null,
- "text": "Lovci a sběrači z vyprahlé Velké pánve. Pajutský prorok Wovoka roku 1889 založil hnutí Tance duchů, které se rozšířilo mezi kmeny plání; Sarah Winnemucca byla první indiánskou ženou, která anglicky vydala knihu.",
+ "text": "Lovci a sběrači z vyprahlé Velké pánve. Pajutský prorok Wovoka roku 1889 založil hnutí Tance duchů, které se rozšířilo mezi kmeny plání; Sarah Winnemucca byla první ženou z původních národů, která anglicky vydala knihu.",
  "population": [{"year": 1845, "value": 7500, "note": "odhad (Mooney, všichni Pajutové)"}, {"year": 2010, "value": 13000, "note": "všichni Pajutové (severní i jižní) podle sčítání; přibližný údaj"}],
  "events": [{"year": 1860, "text": "Válka u Pyramid Lake."}, {"year": 1883, "text": "Sarah Winnemucca vydává „Život mezi Pajuty“."}, {"year": 1889, "text": "Wovokova vize a vznik Tance duchů."}],
  "territories": [
@@ -655,7 +654,7 @@
 {"id": "gwichin", "name": "Kučinové", "en": "Gwich’in", "endonym": "Dinjii Zhuh / Gwich’in („lidé místa“)", "region": "subarctic", "family": "nadene", "lang": "na-dené (athabaská větev)", "countries": "USA (Aljaška), Kanada (Yukon, Severozápadní teritoria)", "lifeway": "lovci karibu stáda Porcupine",
  "wikiEn": "Gwichʼin", "wikiCs": "Kučinové",
  "flag": null,
- "text": "Nejsevernější indiánský národ Ameriky, žijící za polárním kruhem od řeky Yukon po deltu Mackenzie. Jejich život je spjat se stádem karibu Porcupine, jehož rodiště na aljašském pobřeží dlouhodobě brání před těžbou ropy.",
+ "text": "Nejsevernější z národů, kterým se v Kanadě říká První národy, žijící za polárním kruhem od řeky Yukon po deltu Mackenzie. Jejich život je spjat se stádem karibu Porcupine, jehož rodiště na aljašském pobřeží dlouhodobě brání před těžbou ropy.",
  "population": [{"year": 1840, "value": 5400, "note": "odhad před epidemiemi"}, {"year": 2016, "value": 4400, "note": "podle sčítání v Kanadě a na Aljašce; Rada Gwich’in uvádí asi 9 000"}],
  "events": [{"year": 1847, "text": "Společnost Hudsonova zálivu zakládá Fort Yukon."}, {"year": 1992, "text": "Dohoda o územních nárocích Gwich’in v Kanadě."}],
  "territories": [

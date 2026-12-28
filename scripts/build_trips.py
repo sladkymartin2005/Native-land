@@ -41,7 +41,7 @@ for line in open(ROOT / 'content/visits.txt', encoding='utf-8'):
     if i not in places: sys.exit(f'Neznámé místo {i}')
     if bool(cs) != bool(en): sys.exit(f'{i}: poznámka jen v jednom jazyce')
     if how == 'no':
-        if url not in ('closed', 'sacred', 'nosite', 'gone'): sys.exit(f'{i}: neznámý důvod {url}')
+        if url not in ('closed', 'sacred', 'home', 'nosite', 'gone'): sys.exit(f'{i}: neznámý důvod {url}')
         off[i] = url; continue
     if how not in ('open', 'guide', 'fly'): sys.exit(f'{i}: neznámý způsob {how}')
     if url.startswith('inah:'): url = 'https://lugares.inah.gob.mx/en/zonas-arqueologicas?title=' + quote(url[5:])

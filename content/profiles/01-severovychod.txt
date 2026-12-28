@@ -9,7 +9,7 @@ V 17. a 18. století drželi Haudenosaunee rovnováhu mezi Francouzi a Angličan
 In the 17th and 18th centuries the Haudenosaunee held the balance between the French and the English. The American Revolution split the league: most Mohawk, Cayuga, Onondaga and Seneca sided with Britain, the Oneida and Tuscarora with the colonists. After the Sullivan Expedition of 1779, some followed Joseph Brant to the Grand River in Ontario.
 [krajina]
 Lesy, dlouhá úzká jezera a úrodná údolí dnešního státu New York. V dlouhém domě z kůry bydlelo několik příbuzných rodin, obvykle ze strany matky. Některé domy měřily přes šedesát metrů a vesnici chránila palisáda.
-Forests, long narrow lakes and fertile valleys of present-day New York State. A bark longhouse held several related families, usually linked through the mother. Some measured more than 60 meters, and a palisade protected the village.
+Forests, long narrow lakes and fertile valleys of present-day New York State. A bark longhouse held several related families, usually linked through the mother. Some were more than 200 feet long, and a palisade protected the village.
 [obživa]
 Ženy pěstovaly „tři sestry“: kukuřici, fazole a dýně, které si na poli navzájem pomáhají. Muži lovili jeleny, rybařili a obchodovali s kožešinami.
 Women grew the “Three Sisters”: corn, beans and squash, which support one another in the field. Men hunted deer, fished and traded furs.
@@ -64,14 +64,14 @@ Huronsko-wendatský národ sídlí ve Wendake u Québeku. Wyandotte Nation je v 
 The Huron-Wendat Nation is based at Wendake near Quebec City. The Wyandotte Nation is in Oklahoma, with other communities in Kansas and Michigan. In 1999 their representatives met again and renewed the confederacy.
 [zajímavosti]
 Jméno Huron je francouzská přezdívka. Sami si říkají Wendat, což se obvykle vykládá jako „lidé ostrova“.
-“Huron” is a French nickname. Their own name, Wendat, is usually explained as “people of the island”.
+“Huron” is a French nickname. Their own name, Wendat, is usually explained as “people of the island.”
 [odkazy]
 Nation huronne-wendat = https://wendake.ca/
 
 == lenape
 [historie]
 Lenapové nebyli jeden stát, ale mnoho samostatných vesnic mluvících dvěma jazyky, munsee a unami. Sousední algonkinské národy jim z úcty říkaly „dědové“. S Holanďany, Švédy i Angličany obchodovali s kožešinami.
-The Lenape were not a single state but many independent villages speaking two languages, Munsee and Unami. Neighboring Algonquian nations respectfully called them “grandfathers”. They traded furs with the Dutch, Swedes and English.
+The Lenape were not a single state but many independent villages speaking two languages, Munsee and Unami. Neighboring Algonquian nations respectfully called them “grandfathers.” They traded furs with the Dutch, Swedes and English.
 S Williamem Pennem vycházeli dobře, jeho synové je ale roku 1737 připravili podvodem o údolí Lehigh. Následovalo víc než sto let stěhování přes pět států. Roku 1867 si Lenapové z Kansasu museli koupit půdu na území Čerokíů.
 They got on well with William Penn, but in 1737 his sons defrauded them of the Lehigh Valley. More than a century of moves across five states followed. In 1867 the Kansas Lenape had to buy land within the Cherokee Nation.
 [krajina]
@@ -199,7 +199,7 @@ Alanis Obomsawin | nar. 1932 | filmařka, autorka dokumentu o odporu v Kanesatak
 V Québeku sídlí Conseil des Abénakis v Odanaku a Wôlinaku. Čtyři skupiny uznává stát Vermont, québecké komunity ale s jejich uznáním nesouhlasí.
 In Quebec the Abenaki councils sit at Odanak and Wôlinak. The state of Vermont recognizes four groups, a recognition the Quebec communities dispute.
 [zajímavosti]
-Muzeum v Odanaku z roku 1965 bylo prvním indiánským muzeem v Québeku.
+Muzeum v Odanaku z roku 1965 bylo prvním muzeem původních národů v Québeku.
 The museum at Odanak, opened in 1965, was the first Indigenous museum in Quebec.
 [odkazy]
 Conseil des Abénakis d’Odanak = https://caodanak.com/
@@ -212,7 +212,7 @@ Jeho bratr Opechancanough vedl roku 1622 a 1644 dva velké útoky, které měly 
 His brother Opechancanough led two great attacks, in 1622 and 1644, to drive the English out. After the treaty of 1677 the tribes kept only small reservations. Two of them, Pamunkey and Mattaponi, are among the oldest in the United States.
 [krajina]
 Tsenacommacah, „hustě obydlená země“, ležela v nížině mezi řekami Potomac a James. Domy yihakan měly oblou střechu z rohoží nebo kůry a stály rozptýlené mezi poli.
-Tsenacommacah, the “densely inhabited land”, lay in the lowlands between the Potomac and James rivers. Houses called yihakan had rounded roofs of mats or bark and stood scattered among the fields.
+Tsenacommacah, the “densely inhabited land,” lay in the lowlands between the Potomac and James rivers. Houses called yihakan had rounded roofs of mats or bark and stood scattered among the fields.
 [obživa]
 Pole patřila ženám. Z řek se brali jeseteři, sledi a ústřice, z bažin kořeny tuckahoe, které nasytily lidi v době sucha.
 The fields belonged to the women. The rivers gave sturgeon, herring and oysters, and the marshes tuckahoe roots that fed people in times of drought.
@@ -268,7 +268,7 @@ V Oklahomě jsou tři federálně uznané kmeny: Absentee Shawnee, Eastern Shawn
 There are three federally recognized tribes in Oklahoma: the Absentee Shawnee, Eastern Shawnee and Shawnee Tribe. The Shawnee today help protect and interpret earthworks in Ohio such as Serpent Mound and Newark.
 [zajímavosti]
 Tecumsehovo jméno se obvykle překládá jako „puma, která přeskočí“ nebo „padající hvězda“. V roce jeho narození byla podle tradice na nebi vidět jasná kometa nebo meteor.
-Tecumseh’s name is usually translated as “panther passing across” or “shooting star”. Tradition says a bright comet or meteor was seen when he was born.
+Tecumseh’s name is usually translated as “panther passing across” or “shooting star.” Tradition says a bright comet or meteor was seen when he was born.
 [odkazy]
 Shawnee Tribe = https://www.shawnee-nsn.gov/
 
@@ -309,7 +309,7 @@ Miami Tribe of Oklahoma = https://miamination.com/
 == ojibwe
 [historie]
 Vyprávění o Sedmi ohních líčí, jak předkové putovali od Atlantiku na západ, dokud nenašli „jídlo, které roste na vodě“, divokou rýži. Středisky se staly ostrov Madeline a Sault Ste. Marie.
-The story of the Seven Fires tells how the ancestors traveled west from the Atlantic until they found “the food that grows on water”, wild rice. Madeline Island and Sault Ste. Marie became their centers.
+The story of the Seven Fires tells how the ancestors traveled west from the Atlantic until they found “the food that grows on water,” wild rice. Madeline Island and Sault Ste. Marie became their centers.
 Ve smlouvách z let 1837, 1842 a 1854 postoupili půdu, ponechali si však právo na ní lovit a rybařit. Roku 1850 zemřelo při pokusu o vysídlení k Sandy Lake asi 400 lidí. Soudy smluvní práva potvrdily v 80. a 90. letech 20. století.
 In treaties of 1837, 1842 and 1854 they ceded land but kept the right to hunt and fish on it. In 1850 about 400 people died in an attempted removal to Sandy Lake. Courts confirmed the treaty rights in the 1980s and 1990s.
 [krajina]
@@ -320,7 +320,7 @@ Na konci léta se z kánoe sklepává do lodi divoká rýže, manoomin. V březn
 In late summer wild rice, manoomin, is knocked from the stalks into canoes. Maple sugar is boiled in March, blueberries are picked and whitefish netted in summer, and moose and deer hunted in winter.
 [kultura]
 Společnost Midewiwin uchovává léčitelské znalosti a příběhy na svitcích z březové kůry. Lidé se dělí do klanů neboli doodem, odkud pochází slovo totem. Květinové vzory z korálků patří k nejkrásnějším v Severní Americe.
-The Midewiwin society keeps healing knowledge and stories on birchbark scrolls. People belong to clans, or doodem, the source of the word “totem”. Their floral beadwork is among the finest in North America.
+The Midewiwin society keeps healing knowledge and stories on birchbark scrolls. People belong to clans, or doodem, the source of the word “totem.” Their floral beadwork is among the finest in North America.
 [jazyk]
 Anishinaabemowin má desítky tisíc mluvčích od Québeku po Saskatchewan. V Minnesotě a Wisconsinu fungují školy, kde se učí jen v odžibvejštině.
 Anishinaabemowin has tens of thousands of speakers from Quebec to Saskatchewan. In Minnesota and Wisconsin there are schools that teach only in Ojibwe.
@@ -338,7 +338,7 @@ Přes sto prvních národů v Kanadě a dvacet uznaných kmenů v USA. Rezervace
 More than a hundred First Nations in Canada and about twenty recognized tribes in the United States. The Red Lake Reservation in Minnesota was never split into private allotments and is still held in common.
 [zajímavosti]
 Jméno Mississippi pochází z odžibvejského misi-ziibi, „velká řeka“.
-The name Mississippi comes from the Ojibwe misi-ziibi, “great river”.
+The name Mississippi comes from the Ojibwe misi-ziibi, “great river.”
 [odkazy]
 Great Lakes Indian Fish & Wildlife Commission = https://glifwc.org/
 
@@ -398,13 +398,13 @@ Hoocąk is a Siouan language close to Iowa-Otoe. Its first-language speakers are
 pinagigi = děkuji = thank you
 [lidé]
 Red Bird | asi 1788–1828 | vůdce povstání z roku 1827, který se obětoval, aby zabránil válce | leader of the 1827 uprising who gave himself up to prevent war
-Mountain Wolf Woman | 1884–1960 | vypravěčka jedné z prvních autobiografií indiánské ženy | narrator of one of the first autobiographies of a Native woman
+Mountain Wolf Woman | 1884–1960 | vypravěčka jednoho z prvních životopisů ženy z původních národů | narrator of one of the first autobiographies of a Native woman
 Mitchell Red Cloud Jr. | 1925–1950 | hrdina korejské války, držitel Medaile cti | Korean War hero and Medal of Honor recipient
 [dnes]
 Ho-Chunk Nation ve Wisconsinu má asi 8 tisíc občanů a půdu roztroušenou ve více než třinácti okresech. Winnebago Tribe má rezervaci v Nebrasce. Oba národy vrací na svou půdu bizony.
 The Ho-Chunk Nation in Wisconsin has about 8,000 citizens and land scattered over more than thirteen counties. The Winnebago Tribe has a reservation in Nebraska. Both nations are bringing bison back to their land.
 [zajímavosti]
 Jméno Vinnebagové je cizí, algonkinské, a znamenalo zhruba „lidé od páchnoucí vody“. Vlastní jméno Hoocąk znamená „lidé velkého hlasu“.
-“Winnebago” is an outsiders’ Algonquian name meaning roughly “people of the smelly water”. Their own name, Hoocąk, means “people of the big voice”.
+“Winnebago” is an outsiders’ Algonquian name meaning roughly “people of the smelly water.” Their own name, Hoocąk, means “people of the big voice.”
 [odkazy]
 Ho-Chunk Nation = https://ho-chunknation.com/

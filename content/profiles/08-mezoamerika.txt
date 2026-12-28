@@ -12,7 +12,7 @@ Na chinampách, umělých políčkách v mělkém jezeře, se sklízelo i někol
 Chinampas, artificial plots in the shallow lake, gave several harvests a year: corn, beans, tomatoes, chile, avocado. There were turkeys, and cacao beans also served as money.
 [kultura]
 Děti chodily povinně do školy: urození do calmecacu, ostatní do telpochcalli. Básníkům říkali „květ a zpěv“. Obřady zahrnovaly i lidské oběti; jejich počty jsou ve španělských zprávách nejspíš nadsazené.
-All children had to attend school: nobles the calmecac, others the telpochcalli. Poetry was called “flower and song”. Ceremonies included human sacrifice, though Spanish accounts probably exaggerate the numbers.
+All children had to attend school: nobles the calmecac, others the telpochcalli. Poetry was called “flower and song.” Ceremonies included human sacrifice, though Spanish accounts probably exaggerate the numbers.
 [jazyk]
 Nahuatl má asi 1,6 milionu mluvčích a je nejrozšířenějším původním jazykem Mexika. Jejich nářečí se od Mexického údolí po Veracruz dost liší.
 Nahuatl has about 1.6 million speakers and is Mexico’s most widely spoken Indigenous language. Its dialects vary considerably between the Valley of Mexico and Veracruz.
@@ -75,7 +75,7 @@ FAMSI (Maya research) = http://www.famsi.org/
 == purepecha
 [historie]
 Stát Purépečů založil podle kroniky Relación de Michoacán vládce Tariácuri ve 14. století. Sídlil v Pátzcuaru, Ihuatziu a nakonec v Tzintzuntzanu, „místě kolibříků“.
-According to the chronicle Relación de Michoacán, the Purépecha state was founded by the ruler Tariácuri in the 14th century. Its seats were Pátzcuaro, Ihuatzio and finally Tzintzuntzan, “the place of hummingbirds”.
+According to the chronicle Relación de Michoacán, the Purépecha state was founded by the ruler Tariácuri in the 14th century. Its seats were Pátzcuaro, Ihuatzio and finally Tzintzuntzan, “the place of hummingbirds.”
 Roku 1478 odrazili Aztéky, kteří ztratili přes 20 tisíc mužů. Posledního vládce Tangaxuana II. dal Nuño de Guzmán roku 1530 popravit. Biskup Vasco de Quiroga pak založil v obcích řemeslné tradice, které trvají dodnes.
 In 1478 they repelled the Aztecs, who lost more than 20,000 men. Nuño de Guzmán had the last ruler, Tangaxuan II, executed in 1530. Bishop Vasco de Quiroga then encouraged craft traditions in the towns that last to this day.
 [krajina]
@@ -104,7 +104,7 @@ In 2011 the town of Cherán drove out armed loggers and politicians and has gove
 Santa Clara del Cobre dodnes vyrábí nádoby vytepané z jediného kusu mědi.
 Santa Clara del Cobre still makes vessels hammered from a single piece of copper.
 [odkazy]
-Atlas de los Pueblos Indígenas (INPI): Purépechas = http://atlas.inpi.gob.mx/purhepecha-ubicacion/
+Atlas de los Pueblos Indígenas (INPI): Purépechas = https://atlas.inpi.gob.mx/purhepecha-ubicacion/
 
 == zapotec
 [historie]
@@ -116,8 +116,8 @@ In 1497 the ruler Cosijoeza withstood a seven-month Aztec siege at Guiengola and
 Tři údolí kolem města Oaxaca, hory Sierra Norte a horká šíje Tehuantepec. Domy z vepřovic mají dvůr, kde se vaří, tká a pěstují květiny.
 Three valleys around the city of Oaxaca, the Sierra Norte mountains and the hot Isthmus of Tehuantepec. Adobe houses have a courtyard for cooking, weaving and flowers.
 [obživa]
-Kukuřice, fazole, dýně, chilli a kakao. V jeskyni u Mitly našli semena dýně stará asi 10 tisíc let, nejstarší doklad pěstování rostlin v Americe. Hosty čeká omáčka mole a pečená agáve.
-Corn, beans, squash, chile and cacao. Squash seeds about 10,000 years old from a cave near Mitla are the oldest evidence of farming in the Americas. Guests are offered mole sauce and roasted agave.
+Kukuřice, fazole, dýně, chilli a kakao. V jeskyni u Mitly našli semena dýně stará asi 10 tisíc let, jeden z nejstarších dokladů pěstování rostlin v Americe. Hosty čeká omáčka mole a pečená agáve.
+Corn, beans, squash, chile and cacao. Squash seeds about 10,000 years old from a cave near Mitla are among the oldest evidence of farming in the Americas. Guests are offered mole sauce and roasted agave.
 [kultura]
 Kamenné mozaiky na palácích v Mitle jsou složené bez malty z desítek tisíc kousků. V Teotitlánu se tkají vlněné koberce barvené košenilou. V Juchitánu ženy řídí trh a uznávají se tu i muxe, lidé třetího rodu.
 The stone mosaics on the palaces of Mitla are fitted without mortar from tens of thousands of pieces. Teotitlán weaves wool rugs dyed with cochineal. In Juchitán women run the market, and muxe, people of a third gender, are recognized.
@@ -203,8 +203,8 @@ UNESCO: Otomí-Chichimecas of Tolimán = https://ich.unesco.org/en/RL/00174
 
 == totonac
 [historie]
-Totonakové sami hlásí, že postavili El Tajín, a mnozí archeologové s nimi souhlasí, jisté to ale není. Město vrcholilo mezi lety 800 a 1150 a mělo nejméně sedmnáct hřišť na míčovou hru.
-The Totonac say they built El Tajín, and many archaeologists agree, though it is not certain. The city peaked between 800 and 1150 and had at least seventeen ball courts.
+Totonakové sami hlásí, že postavili El Tajín, a mnozí archeologové s nimi souhlasí, jisté to ale není. Město vrcholilo mezi lety 800 a 1150 a mělo kolem dvaceti hřišť na míčovou hru.
+The Totonac say they built El Tajín, and many archaeologists agree, though it is not certain. The city peaked between 800 and 1150 and had about twenty ball courts.
 Kolem roku 1450 je začali ovládat Aztékové a žádali tribut. Vládce Cempoaly proto roku 1519 nabídl Cortésovi spojenectví a nosiče. Po dobytí obyvatel ubylo o víc než tři čtvrtiny, hlavně kvůli nemocem.
 Around 1450 the Aztecs began to dominate them and demand tribute. In 1519 the ruler of Cempoala therefore offered Cortés an alliance and porters. After the conquest the population fell by more than three quarters, mainly from disease.
 [krajina]
@@ -279,7 +279,7 @@ Zavlažovaná kukuřice, fazole, chilli a amarant, k tomu agáve. Město žilo z
 Irrigated corn, beans, chile and amaranth, along with agave. The city thrived on making blades of green obsidian from Pachuca.
 [kultura]
 Na pyramidě stojí čtyři kamenní válečníci vysocí 4,6 metru, kteří kdysi nesli střechu. Toltécké dílny a obchod sahaly daleko: našla se tu keramika ze Střední Ameriky i tyrkys ze severu.
-On the pyramid stand four stone warriors 4.6 meters tall that once held up a roof. Toltec workshops and trade reached far: pottery from Central America and turquoise from the north have been found here.
+On the pyramid stand four stone warriors 15 feet tall that once held up a roof. Toltec workshops and trade reached far: pottery from Central America and turquoise from the north have been found here.
 [jazyk]
 Zřejmě se tu mluvilo nahuatlem a otomijštinou. Přímý zápis nemáme.
 Nahuatl and Otomi were probably spoken here. No direct record survives.

@@ -30,7 +30,7 @@
   <meta name="apple-mobile-web-app-title" content="Landfarer">
   <!-- Verze: číslo z version.json (bez mezipaměti) se přidá za adresy stylů a skriptů, aby se změny projevily hned po nahrání. -->
   <script>
-    window.APP_V = '69';
+    window.APP_V = '70';
     try { var vx = new XMLHttpRequest(); vx.open('GET', 'version.json?t=' + Date.now(), false); vx.send(); if (vx.status === 200) window.APP_V = String(JSON.parse(vx.responseText).v || window.APP_V); } catch (e) { /* bez připojení – výchozí verze */ }
     (function (v) {
       var im = { imports: { 'nl/maplibre': './vendor/maplibre/maplibre-gl.js?v=' + v } };
@@ -43,6 +43,7 @@
 </head>
 <body>
   <main id="atlas" inert>
+    <nav id="tabs"></nav>
     <div id="map" aria-label="Mapa"></div>
     <div id="tip" hidden></div>
 
@@ -65,7 +66,6 @@
       <div id="view"></div>
     </section>
 
-    <nav id="tabs"></nav>
     <div id="toast" role="status" aria-live="polite" hidden></div>
     <dialog id="zoom"></dialog>
 

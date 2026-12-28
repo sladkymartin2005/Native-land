@@ -98,7 +98,7 @@ Pyramid Lake Paiute Tribe = https://plpt.nsn.us/
 Nimíipuu žijí v soutěskách řek Snake a Clearwater přes jedenáct tisíc let. Roku 1805 zachránili hladovou výpravu Lewise a Clarka a pohlídali jí koně.
 The Nimíipuu have lived in the canyons of the Snake and Clearwater for more than eleven thousand years. In 1805 they saved the starving Lewis and Clark expedition and looked after its horses.
 Smlouva z roku 1863 zmenšila jejich zemi o devět desetin; skupiny, které ji nepodepsaly, jí říkají „zlodějská“. Roku 1877 je armáda chtěla násilím přestěhovat. Asi 750 lidí ujelo za 15 týdnů kolem 1 800 kilometrů, než je vojáci obklíčili 60 kilometrů od Kanady.
-The treaty of 1863 cut their land by nine tenths; the bands that did not sign call it the “thief treaty”. In 1877 the army tried to move them by force. About 750 people covered some 1,800 kilometers in fifteen weeks before being surrounded 60 kilometers from Canada.
+The treaty of 1863 cut their land by nine tenths; the bands that did not sign call it the “thief treaty.” In 1877 the army tried to move them by force. About 750 people covered more than 1,100 miles in fifteen weeks before being surrounded 40 miles from Canada.
 [krajina]
 Kolumbijská plošina: hluboké kaňony, louky a borové lesy Idaha, Oregonu a Washingtonu. V zimě se bydlelo v dlouhém domě z rohoží, kde mohlo topit i dvacet ohňů. Na cesty bylo týpí.
 The Columbia Plateau: deep canyons, meadows and pine forests of Idaho, Oregon and Washington. In winter people lived in long mat-covered lodges that could hold twenty fires. Tipis served for travel.
@@ -123,7 +123,7 @@ Nez Perce Tribe v Idahu má kolem 3 500 členů a vede jeden z největších pro
 The Nez Perce Tribe in Idaho has about 3,500 members and runs one of the largest salmon recovery programs. Joseph’s band lives on the Colville Reservation. In 2021 the nation ceremonially returned to land of its own in the Wallowa Valley.
 [zajímavosti]
 Jméno Nez Percé je francouzsky „propíchnutý nos“. Většina národa ale nosy nikdy nepropichovala.
-Nez Percé is French for “pierced nose”, although most of the nation never pierced their noses.
+Nez Percé is French for “pierced nose,” although most of the nation never pierced their noses.
 [odkazy]
 Nez Perce Tribe = https://nezperce.org/
 
@@ -135,7 +135,7 @@ Od roku 1772 vzniklo na jejich území pět misií. Nemoci a tvrdý režim zabil
 From 1772 five missions were founded in their territory. Disease and a harsh regime killed most people. In 1824 three missions rose at once, and some of the rebels left for the interior.
 [krajina]
 Teplé pobřeží, ostrovy a hory jižní Kalifornie. Polokulovitý dům ap měl kostru z vrbových prutů, rákosový kryt a někdy až patnáct metrů v průměru.
-The warm coast, islands and mountains of southern California. The domed ap had a frame of willow poles with a reed cover and could reach fifteen meters across.
+The warm coast, islands and mountains of southern California. The domed ap had a frame of willow poles with a reed cover and could reach fifty feet across.
 [obživa]
 Moře dávalo mečouny, tuňáky, mušle a tuleně. Žaludová kaše byla denním jídlem.
 The sea gave swordfish, tuna, shellfish and seals. Acorn mush was the daily food.
@@ -150,13 +150,13 @@ haku = ahoj = hello
 [lidé]
 Fernando Librado (Kitsepawit) | asi 1839–1915 | popsal, jak se staví tomol | described how to build a tomol
 Mary Yee | 1897–1965 | poslední rodilá mluvčí barbareño | last first-language speaker of Barbareño
-Julie Tumamait-Stenslie | nar. asi 1950 | vypravěčka a kulturní poradkyně | storyteller and cultural adviser
+Julie Tumamait-Stenslie | žije dnes | vypravěčka a kulturní poradkyně | storyteller and cultural adviser
 [dnes]
 Federálně uznaná je skupina Santa Ynez. Od roku 2001 členové národa znovu přeplouvají v tomolu na ostrov Limuw (Santa Cruz). Roku 2024 vznikla podél pobřeží mořská rezervace Chumash Heritage.
 The Santa Ynez Band is federally recognized. Since 2001 members have again crossed in a tomol to Limuw (Santa Cruz Island). In 2024 the Chumash Heritage National Marine Sanctuary was created along the coast.
 [zajímavosti]
 Město Malibu nese čumašské jméno Humaliwo, „kde hlasitě zní příboj“.
-The city of Malibu bears the Chumash name Humaliwo, “where the surf sounds loudly”.
+The city of Malibu bears the Chumash name Humaliwo, “where the surf sounds loudly.”
 [odkazy]
 Santa Ynez Band of Chumash Indians = https://chumash.gov/
 

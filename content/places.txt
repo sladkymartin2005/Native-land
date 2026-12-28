@@ -77,13 +77,13 @@ About forty rooms in caves, built by Mogollon people in the late 1200s. The moun
 Boj o průsmyk a jeho pramen začal v roce 1861 zradou na náčelníku Cochisovi. V roce 1886 odtud armáda odvezla Geronima a jeho lidi do vyhnanství na Floridu.
 The fight over the pass and its spring began in 1861 with the betrayal of Cochise. In 1886 the army sent Geronimo and his people from here into exile in Florida.
 == baboquivari | sacred | Baboquivari | Baboquivari Peak | -111.595,31.771 | tohono | https://en.wikipedia.org/wiki/Baboquivari_Peak_Wilderness | Baboquivari Peak
-Nejposvátnější hora národa Tohono Oʼodham, dřív zvaného Papagové. Podle vyprávění v jeskyni pod vrcholem přebývá Iʼitoi, Starší bratr.
-The most sacred mountain of the Tohono Oʼodham. Tradition says Iʼitoi, Elder Brother, lives in a cave below the summit.
+Nejposvátnější hora národa Tohono Oʼodham, dřív zvaného Papagové. Podle vyprávění tu přebývá Iʼitoi, Starší bratr.
+The most sacred mountain of the Tohono Oʼodham. Tradition says it is the home of Iʼitoi, Elder Brother.
 == bosque | site | Bosque Redondo | Bosque Redondo Memorial | -104.193,34.402 | navajo,apache | https://www.nmhistoricsites.dca.nm.gov/ | Fort Sumner
 Sem armáda v letech 1863 až 1868 zavřela tisíce Navahů a Mescalerů. Památník stojí v místě, kde v roce 1868 Navahové podepsali smlouvu o návratu domů.
 Between 1863 and 1868 the army held thousands of Navajo and Mescalero Apache here. The memorial stands where the Navajo signed the 1868 treaty that let them go home.
 == heard | museum | Muzeum Heard | Heard Museum | -112.072,33.472 | hopi,navajo,tohono,apache | https://heard.org | Heard Museum
-Ve Phoenixu od roku 1929. Umění národů jihozápadu a silná stálá výstava o indiánských internátních školách.
+Ve Phoenixu od roku 1929. Umění národů jihozápadu a silná stálá výstava o internátních školách pro děti původních národů.
 In Phoenix since 1929. Art of the nations of the Southwest and a powerful permanent exhibition on Indian boarding schools.
 == ipcc | museum | Pueblanské kulturní centrum | Indian Pueblo Cultural Center | -106.659,35.107 | pueblo,zuni | https://indianpueblo.org | Indian Pueblo Cultural Center
 Společné centrum devatenácti pueblo národů Nového Mexika v Albuquerque, založené v roce 1976.
@@ -109,14 +109,14 @@ In Lakota, Matȟó Thípila, bear lodge. The Kiowa tell of seven sisters lifted 
 Přirozený otvor, ze kterého fouká vítr, je podle Lakotů místem, kudy lidé a bizoni vyšli na povrch země.
 The Lakota tell that people and bison came up onto the earth through this natural opening, where the cave breathes out wind.
 == littlebighorn | battle | Little Bighorn | Little Bighorn | -107.427,45.570 | sioux,cheyenne,arapaho,crow | https://www.nps.gov/libi | Little Bighorn Battlefield National Monument
-25. a 26. června 1876 tu Lakotové, Šajeni a Arapahové porazili podplukovníka Custera. Vedle jeho pomníku dnes stojí i památník indiánských bojovníků.
+25. a 26. června 1876 tu Lakotové, Šajeni a Arapahové porazili podplukovníka Custera. Vedle jeho pomníku dnes stojí i památník bojovníků z původních národů.
 On June 25 and 26, 1876, the Lakota, Cheyenne and Arapaho defeated Lt. Col. Custer. An Indian Memorial now stands beside his monument.
 == rosebud | battle | Rosebud | Rosebud Battlefield | -106.98,45.22 | cheyenne,sioux,crow,shoshone | https://fwp.mt.gov/stateparks/rosebud-battlefield | Rosebud Battlefield State Park
 Osm dní před Little Bighornem tu Šajeni a Lakotové zastavili generála Crooka. Šajenka Buffalo Calf Road Woman zachránila z boje svého bratra a bitva nese její čin ve jméně.
 Eight days before Little Bighorn the Cheyenne and Lakota stopped General Crook here. Buffalo Calf Road Woman rescued her brother, and the Cheyenne named the battle for her deed.
 == woundedknee | battle | Wounded Knee | Wounded Knee | -102.365,43.143 | sioux | https://en.wikipedia.org/wiki/Wounded_Knee_Massacre | Wounded Knee
-29. prosince 1890 tu vojáci postříleli asi 250 až 300 Lakotů, většinou žen, dětí a starých lidí. Společný hrob leží na návrší nad osadou.
-On December 29, 1890, soldiers shot some 250 to 300 Lakota here, most of them women, children and elders. Their mass grave lies on the hill above the settlement.
+29. prosince 1890 tu vojáci postříleli asi 250 až 300 Lakotů, většinou žen, dětí a starých lidí. V roce 2022 dva siouxské národy půdu koupily zpět, aby zůstala místem památky.
+On December 29, 1890, soldiers shot some 250 to 300 Lakota here, most of them women, children and elders. In 2022 two Sioux nations bought the land back so that it stays a place of remembrance.
 == sandcreek | battle | Sand Creek | Sand Creek | -102.515,38.546 | cheyenne,arapaho | https://www.nps.gov/sand | Sand Creek Massacre National Historic Site
 29. listopadu 1864 vojsko přepadlo mírový tábor pod americkou i bílou vlajkou. Zahynulo asi 230 Šajenů a Arapahů, hlavně žen, dětí a starců.
 On November 29, 1864, troops attacked a peaceful camp flying an American and a white flag. About 230 Cheyenne and Arapaho were killed, mostly women, children and elders.
@@ -195,7 +195,7 @@ Vast earthen circles and squares about two thousand years old, on the UNESCO lis
 Hliněný had dlouhý přes čtyři sta metrů. O jeho stáří se odborníci přou, odhady sahají od roku 300 př. n. l. do roku 1100. Na val se nevstupuje.
 An earthen snake more than 1,300 feet (400 m) long. Its age is debated, with estimates from 300 BC to AD 1100. Please stay off the mound.
 == effigy | sacred | Valy ve tvaru zvířat | Effigy Mounds | -91.186,43.089 | hochunk | https://www.nps.gov/efmo | Effigy Mounds National Monument
-Přes dvě stě hliněných valů nad Mississippi, některé v podobě medvědů a ptáků. Hlásí se k nim Ho-Chunkové (Vinnebagové) a další národy okolí.
+Přes dvě stě hliněných valů nad Mississippi, některé v podobě medvědů a ptáků. Hlásí se k nim Hočankové a další národy okolí.
 More than two hundred mounds above the Mississippi, some shaped like bears and birds. The Ho-Chunk and other nations of the region trace ties to them.
 == tippecanoe | battle | Tippecanoe | Tippecanoe | -86.844,40.506 | shawnee,miami,potawatomi | https://en.wikipedia.org/wiki/Battle_of_Tippecanoe | Tippecanoe Battlefield
 7. listopadu 1811 tu guvernér Harrison bojoval s muži proroka Tenskwatawy a vypálil Prophetstown, sídlo Tecumsehova svazu národů.
@@ -241,7 +241,7 @@ Muzeum na břehu jezera připravil spolek Minnesoty společně s odžibvejskou k
 A lakeside museum made together with the Mille Lacs Band of Ojibwe. Life-size scenes lead through the four seasons.
 == pimachiowin | park | Pimachiowin Aki | Pimachiowin Aki | -95.4,51.8 | ojibwe | https://pimaki.ca | Poplar River
 Země, která dává život. Čtyři odžibvejské komunity tu chrání les o rozloze kolem 29 tisíc km², v roce 2018 se dostal na seznam UNESCO.
-The land that gives life. Four Anishinaabe communities protect a forest of about 29,000 km² (11,200 sq mi) here, a UNESCO site since 2018.
+The land that gives life. Four Anishinaabe communities protect a forest of about 11,200 square miles here, a UNESCO site since 2018.
 == canadahistory | museum | Kanadské muzeum historie | Canadian Museum of History | -75.709,45.430 | haida,tlingit,inuit,huron | https://www.historymuseum.ca | Canadian Museum of History
 Gatineau naproti Ottawě. Velká síň s totemovými sloupy a šest domů severozápadního pobřeží, postavených řemeslníky z jejich národů.
 Gatineau, across from Ottawa. The Grand Hall holds totem poles and six Northwest Coast house fronts built by craftspeople of those nations.
@@ -343,8 +343,8 @@ At dawn on August 9, 1877, the army attacked the sleeping camp of the Nez Perce,
 Šedesát kilometrů od kanadské hranice tu po pětidenním obležení 5. října 1877 složil zbraně náčelník Joseph.
 Forty miles from the Canadian border, after a five-day siege, Chief Joseph laid down his arms here on October 5, 1877.
 == nezpercepark | museum | Park Nez Perce ve Spaldingu | Nez Perce Park, Spalding | -116.82,46.446 | nezperce | https://www.nps.gov/nepe | Spalding
-Muzeum v údolí řeky Clearwater. V roce 2021 národ koupil zpět i kus země ve Wallowě, odkud ho v roce 1877 vyhnali.
-A museum in the Clearwater valley. In 2021 the nation also bought back land in the Wallowa country it was driven from in 1877.
+Muzeum v údolí řeky Clearwater. V roce 2020 národ koupil zpět i kus země ve Wallowě, odkud ho v roce 1877 vyhnali.
+A museum in the Clearwater valley. In 2020 the nation also bought back land in the Wallowa country it was driven from in 1877.
 == bearriver | battle | Bear River | Bear River | -111.91,42.09 | shoshone | https://en.wikipedia.org/wiki/Bear_River_Massacre | Bear River Massacre
 29. ledna 1863 pobila armáda v zimním táboře stovky Šošonů. Místo v roce 2018 koupili jejich potomci a obnovují tu mokřad.
 On January 29, 1863, the army killed hundreds of Shoshone in their winter camp. Their descendants bought the site in 2018 and are restoring its wetlands.
@@ -393,8 +393,8 @@ Palm Springs, since 2023. The Cahuilla tell of the hot spring they have lived be
 Neah Bay. Přes 55 tisíc předmětů z vesnice Ozette, kterou asi před pěti sty lety zakonzerval sesuv bahna.
 Neah Bay. More than 55,000 objects from the village of Ozette, sealed by a mudslide about five hundred years ago.
 == suquamish | museum | Suquamišské muzeum | Suquamish Museum | -122.557,47.729 | coastsalish | https://suquamishmuseum.org | Suquamish
-Na břehu naproti Seattlu. Nedaleko je pohřben Siʼahl, náčelník, po kterém se město jmenuje.
-Across the water from Seattle. Nearby lies the grave of Siʼahl, the chief for whom the city is named.
+Na břehu naproti Seattlu. Muzeum národa náčelníka Siʼahla, po kterém se město jmenuje.
+Across the water from Seattle. The museum of the nation of Siʼahl, the chief for whom the city is named.
 == plankhouse | site | Činucký dům Cathlapotle | Cathlapotle Plankhouse | -122.75,45.83 | chinook | https://ridgefieldfriends.org/plankhouse/ | Ridgefield National Wildlife Refuge
 Dům z cedrových prken v plné velikosti u Ridgefieldu, blízko místa, kde v roce 1806 zastavili Lewis a Clark ve městě s asi devíti sty lidmi.
 A full-size cedar plankhouse at Ridgefield, near the site where Lewis and Clark stopped in 1806 at a town of some nine hundred people.
@@ -479,8 +479,8 @@ Sesterské město Tenochtitlánu s největším trhem Ameriky. 13. srpna 1521 tu
 Sister city of Tenochtitlan with the greatest market in the Americas. Here, on August 13, 1521, the Spanish captured the last ruler, Cuauhtémoc.
 == tula | site | Tula | Tula | -99.341,20.064 | toltec | https://en.wikipedia.org/wiki/Tula_(Mesoamerican_site) | Tula de Allende
 Hlavní město Toltéků z 10. až 12. století. Na pyramidě stojí téměř pětimetrové sochy válečníků.
-The Toltec capital of the 900s to 1100s. Stone warriors almost fifteen feet (4.6 m) tall stand on its pyramid.
-== malinalco | site | Malinalco | Malinalco | -99.50,18.953 | aztec | https://en.wikipedia.org/wiki/Malinalco_(archaeological_site) | Malinalco
+The Toltec capital of the 900s to 1100s. Stone warriors fifteen feet tall stand on its pyramid.
+== malinalco | site | Malinalco | Malinalco | -99.50,18.953 | aztec | https://en.wikipedia.org/wiki/Malinalco_(archeological_site) | Malinalco
 Chrám vytesaný přímo do skály kolem roku 1500. Uvnitř jsou kamenní orli a jaguár, znaky dvou řádů aztéckých válečníků.
 A temple carved straight out of the rock around 1500. Inside are stone eagles and a jaguar, emblems of two orders of Aztec warriors.
 == xochicalco | site | Xochicalco | Xochicalco | -99.297,18.804 | toltec | https://whc.unesco.org/en/list/939 | Xochicalco
@@ -516,7 +516,7 @@ Seat of the Snake Kingdom, the rival of Tikal, deep in a rainforest where jaguar
 == tulum | site | Tulum | Tulum | -87.429,20.215 | maya | https://en.wikipedia.org/wiki/Tulum | Tulum
 Opevněný mayský přístav nad Karibikem, obydlený ještě v době příchodu Španělů.
 A walled Maya port above the Caribbean, still lived in when the Spanish arrived.
-== chamula | site | San Juan Chamula | San Juan Chamula | -92.688,16.787 | maya | https://en.wikipedia.org/wiki/San_Juan_Chamula | San Juan Chamula
+== chamula | site | San Juan Chamula | San Juan Chamula | -92.688,16.787 | maya | https://en.wikipedia.org/wiki/Chamula | San Juan Chamula
 Městečko mayských Tzotzilů. Podlahu kostela pokrývá jehličí a svíčky. Uvnitř se nesmí fotografovat.
 A town of the Tzotzil Maya. Pine needles and candles cover the church floor. Photography inside is forbidden.
 == laventa | site | La Venta | La Venta | -94.032,18.103 |  | https://en.wikipedia.org/wiki/La_Venta | La Venta
@@ -527,7 +527,7 @@ Město z hlíny z let 1200 až 1450 na půl cesty mezi Mexikem a Pueblany. Chova
 An adobe city from about 1200 to 1450, halfway between Mexico and the Pueblo world. Macaws were bred here.
 == copper | park | Měděný kaňon | Copper Canyon | -107.75,27.52 | raramuri | https://en.wikipedia.org/wiki/Copper_Canyon | Barranca del Cobre
 Soustava kaňonů místy hlubších než Grand Canyon. Domov Tarahumarů, kteří si říkají Rarámuri a běhají tu stovky kilometrů.
-A network of canyons, in places deeper than the Grand Canyon. Home of the Rarámuri, famous for running hundreds of kilometers.
+A network of canyons, in places deeper than the Grand Canyon. Home of the Rarámuri, famous for running hundreds of miles.
 == wirikuta | sacred | Wirikuta | Wirikuta | -100.95,23.50 | huichol | https://en.wikipedia.org/wiki/Wirikuta | Real de Catorce
 Poušť, kam Huičolové každý rok putují přes pět set kilometrů. Podle nich se tu zrodilo Slunce. Rostlin ani obětin se nedotýkej.
 The desert to which the Wixárika walk more than three hundred miles each year. Here, they say, the sun was born. Leave the plants and offerings alone.

@@ -11,10 +11,10 @@ ti, kdo klestí houštiny | those who clear thickets
 Tak se jmenoval národ, po něm řeka a po řece stát. | It was the name of a people, then of the river, then of the state.
 == alaska | state | -152.5,65.2 | 2.4 | Aljaška | Alaska | alaxsxaq | jazyk Aleutů | Aleut | aleut | ok | Alaska
 pevnina, o kterou se tříští moře | mainland that the sea breaks against
-Doslova „to, k čemu směřuje pohyb moře“. Aleuti tak ze svých ostrovů mluvili o pevnině. | Literally “the object towards which the action of the sea is directed”, said of the mainland from the Aleutian Islands.
+Doslova „to, k čemu směřuje pohyb moře“. Aleuti tak ze svých ostrovů mluvili o pevnině. | Literally “the object toward which the action of the sea is directed,” said of the mainland from the Aleutian Islands.
 == arizona | state | -111.9,34.4 | 3.2 | Arizona | Arizona | alĭ ṣonak | jazyk O’odham | O’odham | tohono | sporne | Arizona
 malý pramen | small spring
-Nejspíš přes španělské Arizonac, jméno kraje kolem stříbrných dolů v Sonoře. Druhý výklad hledá původ v baskičtině: haritz ona, dobrý dub. | Probably through Spanish Arizonac, an area near silver mines in Sonora. Another theory looks to Basque: haritz ona, “good oak”.
+Nejspíš přes španělské Arizonac, jméno kraje kolem stříbrných dolů v Sonoře. Druhý výklad hledá původ v baskičtině: haritz ona, dobrý dub. | Probably through Spanish Arizonac, an area near silver mines in Sonora. Another theory looks to Basque: haritz ona, “good oak.”
 == arkansas | state | -92.6,34.8 | 3.6 | Arkansas | Arkansas | akakaze | jazyk Miamiů a Illinoisů | Miami-Illinois | miami | ok | List of state and territory name etymologies of the United States
 země Kvapů | land of the Quapaw
 Tak národu Kvapů (Quapaw) říkali jeho sousedé Illinoisové. Francouzi jméno zapsali a dali mu dnešní podobu. | It is what the neighboring Illinois called the Quapaw people. The French wrote the name down and shaped its present form.
@@ -23,16 +23,16 @@ u dlouhé řeky s přílivem | beside the long tidal river
 Příliv sahá od ústí řeky Connecticut desítky kilometrů do vnitrozemí. | The tide reaches dozens of miles up the Connecticut River.
 == idaho | state | -114.4,44.2 | 3.4 | Idaho | Idaho | | | | | smysleno | Idaho
 jméno si nejspíš někdo vymyslel | probably an invented name
-Dlouho se tvrdilo, že znamená „klenot hor“ v jazyce Šošonů. Kongres to už v roce 1861 považoval za výmysl, jméno se ale ujalo. | It was long said to be Shoshone for “gem of the mountains”. Congress already suspected in 1861 that it was made up, but the name stuck.
+Dlouho se tvrdilo, že znamená „klenot hor“ v jazyce Šošonů. Kongres to už v roce 1861 považoval za výmysl, jméno se ale ujalo. | It was long said to be Shoshone for “gem of the mountains.” Congress already suspected in 1861 that it was made up, but the name stuck.
 == illinois | state | -89.3,40.1 | 3.4 | Illinois | Illinois | ilenweewa | jazyk Miamiů a Illinoisů | Miami-Illinois | miami | ok | List of state and territory name etymologies of the United States
 mluví obyčejnou řečí | speaks in the ordinary way
 Tak mluvili o lidech stejného jazyka, o svazu národů Illinois. Dnešní podobu dali jménu Francouzi. | Used of people who shared the language, the Illinois confederation. The French gave the name its present form.
 == iowa | state | -93.5,42.1 | 3.6 | Iowa | Iowa | ayúxba | jazyk Siouxů (dakotsky) | Dakota | sioux | sporne | List of state and territory name etymologies of the United States
 podle národa Ajovů | after the Iowa people
-Někdy se překládá jako „ospalí“, badatelé si tím ale nejsou jistí. | It is sometimes translated as “sleepy ones”, but scholars are not sure.
+Někdy se překládá jako „ospalí“, badatelé si tím ale nejsou jistí. | It is sometimes translated as “sleepy ones,” but scholars are not sure.
 == kansas | state | -98.4,38.5 | 3.2 | Kansas | Kansas | kką:ze | jazyk Kansů (Kaw) | Kansa |  | sporne | Kansas
 podle národa Kansů | after the Kansa people
-Často se uvádí „lidé jižního větru“. Původní význam to ale nejspíš není. | Often given as “people of the south wind”, though that was probably not the original meaning.
+Často se uvádí „lidé jižního větru“. Původní význam to ale nejspíš není. | Often given as “people of the south wind,” though that was probably not the original meaning.
 == kentucky | state | -84.9,37.4 | 3.8 | Kentucky | Kentucky | gëdá’geh | irokézské jazyky | Iroquoian | iroquois,shawnee | sporne | Kentucky
 na louce | on the meadow
 Většina badatelů hledá původ v irokézských jazycích. Druhá možnost je jazyk Šavanů. | Most scholars look to an Iroquoian language. Shawnee is the other possibility.
@@ -53,7 +53,7 @@ přítel, spojenec | friend, ally
 Tak si říkají Dakotové, východní část Siouxů. | It is what the Dakota, the eastern Sioux, call themselves.
 == ohio | river | -82.2,38.9 | 3.4 | Ohio | Ohio | ohi:yoʼ | jazyk Seneků (irokézský) | Seneca | iroquois | sporne | Ohio River
 dobrá řeka | good river
-Jiní badatelé překládají „velká řeka“. Senekové tak nazývali i řeku Allegheny. | Others translate it as “great river” or “large creek”. The Seneca used it for the Allegheny as well.
+Jiní badatelé překládají „velká řeka“. Senekové tak nazývali i řeku Allegheny. | Others translate it as “great river” or “large creek.” The Seneca used it for the Allegheny as well.
 == oklahoma | state | -97.3,35.6 | 3.2 | Oklahoma | Oklahoma | okla humma | jazyk Čoktů | Choctaw | choctaw | ok | Oklahoma
 rudí lidé | red people
 Jméno navrhl čoktský náčelník Allen Wright při jednání s vládou USA po občanské válce. | Choctaw chief Allen Wright suggested the name during talks with the U.S. government after the Civil War.
@@ -68,7 +68,7 @@ přítel | friend
 Španělé tak nazývali Kaddy, hlavně svaz Hasinai. | The Spanish used it for the Caddo, mainly the Hasinai confederacy.
 == utah | state | -111.7,39.3 | 3.4 | Utah | Utah | Yuta | nejistý jazyk | uncertain language | ute | sporne | Utah
 podle národa Juteů | after the Ute people
-Často se uvádí „lidé z hor“. Juteové si ale sami říkají Núuchi-u a jméno nejspíš převzali Španělé od jejich sousedů. | Often said to mean “people of the mountains”. The Ute call themselves Núuchi-u, and the Spanish probably took the name from their neighbors.
+Často se uvádí „lidé z hor“. Juteové si ale sami říkají Núuchi-u a jméno nejspíš převzali Španělé od jejich sousedů. | Often said to mean “people of the mountains.” The Ute call themselves Núuchi-u, and the Spanish probably took the name from their neighbors.
 == wisconsin | state | -89.9,44.6 | 3.4 | Wisconsin | Wisconsin | Meskonsing | jazyk Miamiů a Illinoisů | Miami-Illinois | miami | sporne | List of state and territory name etymologies of the United States
 řeka, která teče rudým místem | river running through a red place
 Nejdřív jméno řeky, kterou lemují rudé pískovcové skály. Možný je i původ v jazyce Odžibvejů. | First the name of the river, lined with red sandstone bluffs. An Ojibwe origin is also possible.
@@ -91,7 +91,7 @@ podle vesnice Patawomeck | after the village of Patawomeck
 Vesnice stála na jižním břehu. Význam jména je nejistý. | The village stood on the southern bank. The meaning of its name is uncertain.
 == susquehanna | river | -76.9,40.9 | 4.8 | Susquehanna | Susquehanna | siskëwahane | jazyk Lenapů | Lenape | lenape | sporne | Susquehanna River
 bahnitá řeka | muddy river
-Další výklady: „řeka ústřic“ nebo „dlouhá křivá řeka“. | Other readings are “oyster river” and “long crooked river”.
+Další výklady: „řeka ústřic“ nebo „dlouhá křivá řeka“. | Other readings are “oyster river” and “long crooked river.”
 == allegheny | river | -79.5,41.6 | 5 | Allegheny | Allegheny | welhik hane | jazyk Lenapů | Lenape | lenape | sporne | Allegheny River
 nejlepší řeka mezi kopci | best-flowing river of the hills
 == monongahela | river | -79.95,39.6 | 5.8 | Monongahela | Monongahela | Mënaonkihëla | jazyk Lenapů (unami) | Unami Lenape | lenape | ok | Monongahela River
@@ -108,10 +108,10 @@ původ je nejistý | origin uncertain
 Může to být zkomolené španělské San Juan, nebo jméno Šavanů. Timukuové řece říkali Guacara. | It may be a worn-down form of Spanish San Juan, or come from the Shawnee. The Timucua called the river Guacara.
 == klamath | river | -123.2,41.5 | 5.2 | Klamath | Klamath | łámał | jazyk Činuků | Upper Chinook | chinook | ok | Klamath River
 ti od řeky | they of the river
-Tak Činukové nazývali své sousedy. Karukové, kteří u řeky žijí, mají jméno podle slova „proti proudu“. | It is what the Chinook called their neighbors. The Karuk, who live along the river, take their name from the word for “upriver”.
+Tak Činukové nazývali své sousedy. Karukové, kteří u řeky žijí, mají jméno podle slova „proti proudu“. | It is what the Chinook called their neighbors. The Karuk, who live along the river, take their name from the word for “upriver.”
 == cuyahoga | river | -81.6,41.25 | 6.2 | Cuyahoga | Cuyahoga | Cayagaga | jazyk Mohavků (irokézský) | Mohawk | iroquois | sporne | Cuyahoga River
 křivá řeka | crooked river
-Podobné slovo Seneků znamená „na bradě“. Ani jeden výklad není jistý. | A similar Seneca word means “on your chin”. Neither explanation is certain.
+Podobné slovo Seneků znamená „na bradě“. Ani jeden výklad není jistý. | A similar Seneca word means “on your chin.” Neither explanation is certain.
 == skeena | river | -128.2,54.6 | 4.4 | Skeena | Skeena | X’san | jazyk Gitksanů | Gitxsan |  | ok | List of place names in Canada of Indigenous origin
 řeka mlhy | river of mist
 == stikine | river | -131.8,57.4 | 4.6 | Stikine | Stikine | Shta-KEEN | jazyk Tlingitů | Tlingit | tlingit | ok | List of place names in Canada of Indigenous origin
@@ -147,13 +147,13 @@ největší hora | the greatest mountain
 Nejvyšší hora státu Maine je pro Penobskoty posvátná. | Maine’s highest mountain is sacred to the Penobscot.
 == denali | mount | -151,63.07 | 3.6 | Denali | Denali | Deenaalee | jazyk Kojukonů | Koyukon | | ok | Denali
 vysoká | the tall one
-Nejvyšší hora Severní Ameriky, 6 190 metrů. Úřady ji několikrát přejmenovaly na Mount McKinley a zpět. | North America’s highest peak, 20,310 feet. Officials have renamed it Mount McKinley and back again.
+Nejvyšší hora Severní Ameriky, 6 190 metrů. Od roku 2025 jí americké úřady zase říkají Mount McKinley. | North America’s highest peak, 20,310 feet. Since 2025 U.S. agencies have again called it Mount McKinley.
 == wasatch | mount | -111.6,40.6 | 5 | Wasatch | Wasatch Range | wasattsi | jazyk Šošonů | Shoshone | ute,shoshone | sporne | Wasatch Range
 volavka | blue heron
-Podle lingvisty Williama Brighta to bylo jméno šošonského vůdce. Jiní překládají „horský průsmyk“ v jazyce Juteů. | According to the linguist William Bright it was the name of a Shoshone leader. Others translate it as Ute for “mountain pass”.
+Podle lingvisty Williama Brighta to bylo jméno šošonského vůdce. Jiní překládají „horský průsmyk“ v jazyce Juteů. | According to the linguist William Bright it was the name of a Shoshone leader. Others translate it as Ute for “mountain pass.”
 == yosemite | site | -119.56,37.74 | 4.6 | Yosemite | Yosemite | yohhe’meti | jazyk Mivoků | Miwok |  | ok | Yosemite National Park
 jsou to zabijáci | they are killers
-Tak Mivokové nazývali obyvatele údolí. Ti sami údolí říkali Ahwahnee, velká ústa. | It is what the Miwok called the valley’s people. They themselves called the valley Ahwahnee, “big mouth”.
+Tak Mivokové nazývali obyvatele údolí. Ti sami údolí říkali Ahwahnee, velká ústa. | It is what the Miwok called the valley’s people. They themselves called the valley Ahwahnee, “big mouth.”
 == chelly | site | -109.47,36.13 | 5.4 | Kaňon de Chelly | Canyon de Chelly | Tséyiʼ | jazyk Navahů | Navajo | navajo | ok | Canyon de Chelly National Monument
 uvnitř skály | inside the rock
 Španělé slovo zapsali jako Chelly. Spojení s „kaňonem“ tak znamená dvakrát skoro totéž. | The Spanish wrote the word as Chelly, so “Canyon de Chelly” says nearly the same thing twice.
@@ -164,10 +164,10 @@ divoký česnek | wild garlic
 Rostl tu hojně ještě v roce 1687, jak si zapsal francouzský cestovatel Henri Joutel. | It still grew here in plenty in 1687, as the French traveler Henri Joutel noted.
 == milwaukee | city | -87.95,43.06 | 5.4 | Milwaukee | Milwaukee | mino-akking | jazyk Odžibvejů | Ojibwe | ojibwe,potawatomi | sporne | Milwaukee
 dobrá země | good land
-Jiní uvádějí slovo Mesquakiů s významem „místo setkávání“. | Others point to a Meskwaki word meaning “gathering place”.
+Jiní uvádějí slovo Mesquakiů s významem „místo setkávání“. | Others point to a Meskwaki word meaning “gathering place.”
 == seattle | city | -122.33,47.61 | 4 | Seattle | Seattle | siʔaɫ | lushootseed | Lushootseed | coastsalish | ok | Seattle
 podle náčelníka Siʼahla | after Chief Seattle
-Vedl národy Duwamish a Suquamish. Osada, která tu stála dřív, se jmenovala „malé místo, kde se přechází“. | He led the Duwamish and Suquamish. An earlier village here was called “little crossing-over place”.
+Vedl národy Duwamish a Suquamish. Osada, která tu stála dřív, se jmenovala „malé místo, kde se přechází“. | He led the Duwamish and Suquamish. An earlier village here was called “little crossing-over place.”
 == tacoma | city | -122.44,47.25 | 6.4 | Tacoma | Tacoma | təˡqʷuʔbəʔ | lushootseed | Lushootseed | coastsalish | ok | Tacoma, Washington
 původní jméno hory Rainier | the original name of Mount Rainier
 == spokane | city | -117.42,47.66 | 4.8 | Spokane | Spokane | Spokane | jazyk vnitrozemských Sališů | Interior Salish |  | sporne | Spokane, Washington
@@ -183,7 +183,7 @@ podle města Kalusů | after a Calusa town
 Zapsal ho Hernando de Escalante Fontaneda, který byl sedmnáct let jejich zajatcem. Význam se neví. | Written down by Hernando de Escalante Fontaneda, their captive for seventeen years. The meaning is unknown.
 == tallahassee | city | -84.28,30.44 | 5 | Tallahassee | Tallahassee | | jazyk Kríků | Muscogee | muscogee,seminole | ok | Tallahassee, Florida
 staré město | old town
-Překládá se i jako „stará pole“. | Also translated as “old fields”.
+Překládá se i jako „stará pole“. | Also translated as “old fields.”
 == pensacola | city | -87.22,30.42 | 5.6 | Pensacola | Pensacola | Panzacola | jazyk blízký čoktskému | a language close to Choctaw | choctaw | ok | Pensacola people
 lidé s dlouhými vlasy | long-haired people
 == mobile | city | -88.04,30.69 | 5.4 | Mobile | Mobile | Mabila | jazyk Mobilů | Mobile |  | nezname | Mobile, Alabama
@@ -221,7 +221,7 @@ rákosový přístřešek u malé vody | reed-covered lodge by the little water 
 říční vodopád | river fall
 == kalamazoo | city | -85.59,42.29 | 6 | Kalamazoo | Kalamazoo | | algonkinské jazyky | Algonquian | | sporne | Kalamazoo, Michigan
 výkladů je víc | several readings
-„Vroucí voda“, „kouří se“, „vydry pod hladinou“. Badatel Virgil Vogel je odmítl a navrhl „teče rychle“ nebo „hluboká tichá voda“. | “Boiling water”, “it smokes”, “otters beneath the surface”. The scholar Virgil Vogel dismissed these and favored “it runs fast” or “deep, still water”.
+„Vroucí voda“, „kouří se“, „vydry pod hladinou“. Badatel Virgil Vogel je odmítl a navrhl „teče rychle“ nebo „hluboká tichá voda“. | “Boiling water,” “it smokes,” “otters beneath the surface.” The scholar Virgil Vogel dismissed these and favored “it runs fast” or “deep, still water.”
 == saginaw | city | -83.95,43.42 | 6 | Saginaw | Saginaw | sag + ong | jazyk Odžibvejů | Ojibwe | ojibwe | sporne | Saginaw, Michigan
 u ústí | place of the outlet
 Častěji se uvádí „kde žili Saukové“. Vzniklo to nejspíš chybou na starých mapách. | “Where the Sauk were” is quoted more often, but it probably comes from an error on old maps.
@@ -244,7 +244,7 @@ lidé na okraji Shee | people on the edge of Shee
 Shee je tlingitské jméno Baranovova ostrova. | Shee is the Tlingit name of Baranof Island.
 == ketchikan | city | -131.65,55.34 | 5.6 | Ketchikan | Ketchikan | Kitschk-hin | jazyk Tlingitů | Tlingit | tlingit | sporne | Ketchikan, Alaska
 řeka, která patřila Kitschkovi | the river belonging to Kitschk
-Jiní vyprávějí o „hřmících křídlech orla“. | Others tell of the “thundering wings of an eagle”.
+Jiní vyprávějí o „hřmících křídlech orla“. | Others tell of the “thundering wings of an eagle.”
 == kodiak | city | -152.4,57.79 | 4.8 | Kodiak | Kodiak | qikertaq | jazyk Alutiiqů | Alutiiq | yupik | ok | Kodiak, Alaska
 ostrov | island
 == utqiagvik | city | -156.79,71.29 | 4 | Utqiaġvik | Utqiaġvik | utqiq | iñupiaq (jazyk Inuitů) | Iñupiaq | inuit | ok | Utqiagvik, Alaska
@@ -257,13 +257,13 @@ vesnice | village
 Dva mladíci tak v roce 1535 ukazovali Jacquesi Cartierovi cestu do osady Stadacona, dnešního Quebecu. | In 1535 two young men used the word to show Jacques Cartier the way to Stadacona, today’s Quebec City.
 == manitoba | state | -98.3,54.6 | 3.2 | Manitoba | Manitoba | manito-wapâw | jazyk Kríů | Cree | cree,ojibwe,assiniboine | sporne | Manitoba
 průliv ducha | strait of the spirit
-Myslí se úzké místo jezera Manitoba. Druhý výklad je z jazyka Assiniboinů: „jezero prérie“. | This is the narrows of Lake Manitoba. The other reading is from Assiniboine: “lake of the prairie”.
+Myslí se úzké místo jezera Manitoba. Druhý výklad je z jazyka Assiniboinů: „jezero prérie“. | This is the narrows of Lake Manitoba. The other reading is from Assiniboine: “lake of the prairie.”
 == nunavut | state | -94,66.4 | 2.8 | Nunavut | Nunavut | ᓄᓇᕗᑦ | inuktitut (jazyk Inuitů) | Inuktitut | inuit | ok | List of place names in Canada of Indigenous origin
 naše země | our land
 Samostatné území vzniklo v roce 1999 po dlouhém vyjednávání Inuitů s vládou. | The territory was created in 1999 after long negotiations between the Inuit and the government.
 == ontario | state | -86.6,50.6 | 3.2 | Ontario | Ontario | onitariio | irokézské jazyky | Iroquoian | huron,iroquois | sporne | Ontario
 krásné jezero | beautiful lake
-Jiní překládají „velké jezero“ nebo „třpytivá voda“. Jméno se poprvé objevuje v roce 1641. | Others translate it as “great lake” or “sparkling water”. It first appears in 1641.
+Jiní překládají „velké jezero“ nebo „třpytivá voda“. Jméno se poprvé objevuje v roce 1641. | Others translate it as “great lake” or “sparkling water.” It first appears in 1641.
 == quebec | city | -71.25,46.82 | 3.6 | Quebec | Quebec | kepék | algonkinské jazyky | Algonquian | mikmaq,innu | ok | Quebec
 kde se řeka zužuje | where the river narrows
 Pod útesem ve městě se Řeka svatého Vavřince náhle zúží. | Below the cliff in the city the St. Lawrence suddenly narrows.
@@ -272,7 +272,7 @@ rychle tekoucí řeka | swift flowing river
 Podle řeky dostala jméno celá provincie. | The whole province is named after the river.
 == yukon | river | -138.6,63.6 | 3 | Yukon | Yukon | chųų gąįį han | jazyk Kučinů | Gwich’in | gwichin | sporne | Yukon River
 řeka bílé vody | white water river
-Vodu bělí jemný kal z ledovců. Holikačukové naopak jméno vysvětlovali jako „velká řeka“. | Fine glacial silt whitens the water. The Holikachuk, by contrast, explained the name as “big river”.
+Vodu bělí jemný kal z ledovců. Holikačukové naopak jméno vysvětlovali jako „velká řeka“. | Fine glacial silt whitens the water. The Holikachuk, by contrast, explained the name as “big river.”
 == athabasca | lake | -110.3,59.1 | 4 | Athabasca | Lake Athabasca | aðapaskāw | jazyk lesních Kríů | Woods Cree | cree | ok | Athabasca River
 kde rostou rostliny jedna za druhou | where there are plants one after another
 Nejspíš podle porostů v deltě a na březích. | Probably after the vegetation in the delta and along the banks.
@@ -282,7 +282,7 @@ u vody | at the water
 jeskyně ducha | cave of the spirit
 == ottawa | city | -75.69,45.42 | 4.2 | Ottawa | Ottawa | adawe | jazyk Algonkinů | Algonquin |  | ok | Ottawa
 obchodovat | to trade
-Řeka Ottawa byla hlavní obchodní cestou. Algonkinové jí říkají Kichisìpi, velká řeka. | The Ottawa River was the main trade route. The Algonquin call it Kichisìpi, “great river”.
+Řeka Ottawa byla hlavní obchodní cestou. Algonkinové jí říkají Kichisìpi, velká řeka. | The Ottawa River was the main trade route. The Algonquin call it Kichisìpi, “great river.”
 == toronto | city | -79.38,43.68 | 4 | Toronto | Toronto | tkaronto | jazyk Mohavků (irokézský) | Mohawk | iroquois,huron | ok | Toronto
 kde stojí stromy ve vodě | where there are trees standing in the water
 Původně tak nazývali úžinu u dnešního města Orillia. Huroni tam do dna zatloukali kůly a chytali mezi ně ryby. | It was first the name of a narrows near today’s Orillia, where the Huron drove stakes into the lake bed to trap fish.
@@ -314,7 +314,7 @@ Stékají se tu Severní a Jižní Thompson. Historka o „vlčím táboře“ z
 podle národa Snuneymuxw | after the Snuneymuxw people
 == chilliwack | city | -121.95,49.16 | 6.6 | Chilliwack | Chilliwack | Ts’elxwéyeqw | jazyk pobřežních Sališů | Halqʼeméylem | coastsalish | sporne | Chilliwack
 údolí mnoha potoků | valley of many streams
-Uvádí se i „zpátky proti proudu“ nebo „klidnější voda“. | Also given as “going back up” or “quieter water”.
+Uvádí se i „zpátky proti proudu“ nebo „klidnější voda“. | Also given as “going back up” or “quieter water.”
 == klondike | river | -138.9,64.05 | 4.6 | Klondike | Klondike | Tr’ondëk | jazyk Hänů | Hän |  | ok | List of place names in Canada of Indigenous origin
 kameny na zatloukání kůlů | hammer stones
 Zatloukaly se jimi kůly, na kterých držely sítě na lososy. | They were used to drive in the stakes that held salmon nets.
@@ -340,7 +340,7 @@ Po řece Saguenay sem doplují velké lodě, dál už ne. | Large ships can come
 kde se lámou větve | where branches are torn off
 == kejimkujik | site | -65.25,44.39 | 6.2 | Kejimkujik | Kejimkujik | Kejimkujik | jazyk Mikmaků | Mi’kmaq | mikmaq | sporne | List of place names in Canada of Indigenous origin
 unavené svaly | tired muscles
-Tak jméno překládá národní park. Jinde se uvádí „vzdutá voda“. | This is the national park’s translation. Elsewhere it is given as “swollen waters”.
+Tak jméno překládá národní park. Jinde se uvádí „vzdutá voda“. | This is the national park’s translation. Elsewhere it is given as “swollen waters.”
 
 # --- Mexiko ---
 == mexiko | state | -102.6,24 | 2.4 | Mexiko | Mexico | Mēxihco | nahuatl (jazyk Aztéků) | Nahuatl | aztec | sporne | List of Mexican state name etymologies
@@ -353,7 +353,7 @@ Aztécké hlavní město, dnes Ciudad de México. Tradiční výklad zpochybňuj
 suché písečné místo | dry, sandy place
 == coahuila | state | -102.1,27.2 | 4 | Coahuila | Coahuila | kwawitl + -tlan | nahuatl (jazyk Aztéků) | Nahuatl | aztec | sporne | Coahuila
 kde je hodně stromů | place where trees abound
-Dnes nejčastější výklad. Starší říká „místo, kde se plazí hadi“. | The reading most accepted today. An older one is “place where snakes crawl”.
+Dnes nejčastější výklad. Starší říká „místo, kde se plazí hadi“. | The reading most accepted today. An older one is “place where snakes crawl.”
 == sonora | state | -110.4,29.4 | 3.8 | Sonora | Sonora | xunuta | jazyk Opatů | Opata |  | sporne | Sonora
 místo kukuřice | place of the corn
 Podle jiných jde o zkomolené španělské Nuestra Señora, Naše Paní. | Others see it as a worn-down form of Spanish Nuestra Señora, Our Lady.
@@ -373,7 +373,7 @@ Tak Aztékové nazývali zemi Purépečů kolem jezera Pátzcuaro. | It is what 
 místo boha Tola | place of the god Tolo
 == cuernavaca | city | -99.23,18.92 | 6 | Cuernavaca | Cuernavaca | Cuauhnāhuac | nahuatl (jazyk Aztéků) | Nahuatl | aztec | ok | Cuernavaca
 blízko stromů | close to the trees
-Španělé si slovo upravili tak, aby jim něco říkalo. Dnes zní jako „kravský roh“. | The Spanish bent the word into something familiar. Today it sounds like “cow horn”.
+Španělé si slovo upravili tak, aby jim něco říkalo. Dnes zní jako „kravský roh“. | The Spanish bent the word into something familiar. Today it sounds like “cow horn.”
 == tlaxcala | city | -98.24,19.32 | 6 | Tlaxcala | Tlaxcala | Tlaxcallān | nahuatl (jazyk Aztéků) | Nahuatl | aztec | ok | List of Mexican state name etymologies
 místo kukuřičných placek | place of tortillas
 == popocatepetl | mount | -98.62,19.02 | 5.4 | Popocatépetl | Popocatépetl | popōca + tepētl | nahuatl (jazyk Aztéků) | Nahuatl | aztec | ok | Popocatépetl
@@ -404,7 +404,7 @@ země jelenů | land of deer
 místo Kolhuů | place of the Colhua
 == acapulco | city | -99.88,16.86 | 4.8 | Acapulco | Acapulco | Aca-pōl-co | nahuatl (jazyk Aztéků) | Nahuatl | aztec | ok | Acapulco
 u velkého rákosu | at the big reeds
-Překládá se i jako „kde voda odnesla rákos“. | Also translated as “where the reeds were washed away”.
+Překládá se i jako „kde voda odnesla rákos“. | Also translated as “where the reeds were washed away.”
 == papaloapan | river | -96,18.35 | 5.4 | Papaloapan | Papaloapan | Papaloāpan | nahuatl (jazyk Aztéků) | Nahuatl | aztec | ok | Papaloapan River
 řeka motýlů | river of the butterflies
 == oaxaca | city | -96.72,17.06 | 4.8 | Oaxaca | Oaxaca | Huāxyacac | nahuatl (jazyk Aztéků) | Nahuatl | aztec | ok | Oaxaca City
@@ -412,7 +412,7 @@ mezi stromy huaje | among the huaje trees
 Huaje je strom s jedlými lusky. Aztékové údolí pojmenovali, když do něj v 15. století přišli. | The huaje is a tree with edible pods. The Aztecs named the valley when they entered it in the 1400s.
 == mitla | site | -96.36,16.93 | 6.4 | Mitla | Mitla | Mictlān | nahuatl (jazyk Aztéků) | Nahuatl | aztec,zapotec | ok | Mitla
 místo mrtvých | place of the dead
-Zapotékové mu říkají Lyobaa, místo odpočinku. | The Zapotec call it Lyobaa, “place of rest”.
+Zapotékové mu říkají Lyobaa, místo odpočinku. | The Zapotec call it Lyobaa, “place of rest.”
 == chiapas | state | -92.6,16.5 | 4.4 | Chiapas | Chiapas | Chiapan | nahuatl (jazyk Aztéků) | Nahuatl | aztec | ok | List of Mexican state name etymologies
 kde roste šalvěj chia | place where the chia sage grows
 == palenque | site | -91.99,17.48 | 5.6 | Palenque | Palenque | Lakamhaʼ | jazyk Mayů | Maya | maya | ok | Palenque
@@ -422,7 +422,7 @@ Tak se město jmenovalo maysky, podle mnoha pramenů. Palenque je španělské s
 místo hadů a klíšťat | place of snakes and ticks
 == uxmal | site | -89.77,20.36 | 6 | Uxmal | Uxmal | Oxmal | jazyk Mayů | Maya | maya | sporne | Uxmal
 třikrát postavené | built three times
-Druhý výklad je „co má přijít, budoucnost“. | The other reading is “what is to come, the future”.
+Druhý výklad je „co má přijít, budoucnost“. | The other reading is “what is to come, the future.”
 == chichenitza | site | -88.57,20.68 | 5 | Chichén Itzá | Chichén Itzá | Chichʼen Itzaʼ | jazyk Mayů | Maya | maya | ok | Chichen Itza
 u ústí studny Itzů | at the mouth of the well of the Itzá
 Studna je velký posvátný cenote. | The well is the great sacred cenote.

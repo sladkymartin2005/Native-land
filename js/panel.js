@@ -68,6 +68,9 @@ export function open(name, arg, o = {}) {
   if (o.root) stack.length = 0;
   else if (top && top.name === name && (o.replace || JSON.stringify(top.arg) === JSON.stringify(arg))) stack.pop();
   else if (top) { top.scroll = B().scrollTop; top.det = det; }
+  const on = document.activeElement, key = on?.closest?.('[data-go]');
+  if (top) top.from = key && P().contains(key) ? [key.dataset.go, key.dataset.arg || ''] : null;
+  if ((!top || o.root) && on !== document.body && !P().contains(on)) opener = on;
   stack.push({ name, arg });
   if (stack.length > 30) stack.shift();
   // Ve výběru příběhů, v kvízu a v deníku se musí dát hned listovat.
@@ -78,9 +81,9 @@ export function back() {
   if (stack.length < 2) return close();
   stack.pop();
   const previous = current();
-  show(previous.det && previous.det !== 'closed' ? previous.det : 'half', previous.scroll || 0);
+  show(previous.det && previous.det !== 'closed' ? previous.det : 'half', previous.scroll || 0, previous.from);
 }
-export function close() { stack.length = 0; S.sel = null; S.terr = null; S.compare = null; S.place = null; setDetent('closed'); mark(null); emit('closed'); emit('changed'); }
+export function close() { const inside = P().contains(document.activeElement); stack.length = 0; S.sel = null; S.terr = null; S.compare = null; S.place = null; setDetent('closed'); mark(null); emit('closed'); emit('changed'); if (inside) (opener?.isConnected && !opener.closest('[inert]') ? opener : $('searchbtn')).focus({ preventScroll: true }); opener = null; }
 export const current = () => stack[stack.length - 1] || null;
 export function rerender() { const c = current(); if (c) { const s = pos; paint(c); if (s) seek(s); } }
 /* návrat na místo, kde člověk skončil: delší seznamy se kvůli přesné poloze vykreslí celé */
@@ -98,9 +101,15 @@ function paint(c, fresh = false) {
   mark(v.tab); if (fresh) { if (pos) B().scrollTop = 0; pos = 0; } solid();
   return v;
 }
-function show(d, scroll) {
+/* Čtečka obrazovky a klávesnice pokračují od nadpisu nové obrazovky, po návratu od tlačítka, kterým se odešlo. */
+let opener = null;
+function land(from) {
+  const v = B(), to = from && [...v.querySelectorAll('[data-go]')].find((b) => b.dataset.go === from[0] && (b.dataset.arg || '') === from[1]) || v.querySelector('h1,h2,h3') || (document.activeElement === document.body && v);
+  if (!to) return; if (!to.matches('button,a')) to.tabIndex = -1; to.focus({ preventScroll: true });
+}
+function show(d, scroll, from) {
   const c = current(); S.compare = null; paint(c, true);
-  setDetent(d); if (det === 'full' && scroll) seek(scroll);
+  setDetent(d); if (det === 'full' && scroll) seek(scroll); land(from);
   afterFrame(() => { if (current() !== c) return; emit('changed'); emit('route', c); });
 }
 /* nejdřív se panel pohne, mapa se překreslí hned po prvním snímku */

@@ -66,7 +66,7 @@ save('stories.json', st)
 
 # profily národů: řádky v části se střídají česky a anglicky
 SEC = {'historie': 'history', 'krajina': 'land', 'obživa': 'food', 'kultura': 'culture', 'jazyk': 'language', 'dnes': 'today', 'zajímavosti': 'facts'}
-EN_YEARS = [('asi ', 'c. '), ('nar. ', 'b. '), ('zemř. ', 'd. '), ('tradice', 'tradition'), ('století', 'century'), ('př. n. l.', 'BC')]
+EN_YEARS = [('vítěz ', 'won '), ('žije dnes', 'living today'), ('asi ', 'c. '), ('nar. ', 'b. '), ('zemř. ', 'd. '), ('tradice', 'tradition'), ('století', 'century'), ('př. n. l.', 'BC')]
 def years_en(y):
     for a, b in EN_YEARS: y = y.replace(a, b)
     return re.sub(r'(\d+)\. century', lambda m: m[1] + ('st' if m[1] in ('1', '21') else 'th') + ' century', y)

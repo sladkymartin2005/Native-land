@@ -54,7 +54,7 @@ The Cherokee Nation today has more than 450,000 citizens. Descendants of those w
 == dlouhypochod | 1863–1868 | southwest | hogan | navajo
 T: Dlouhý pochod Navahů | The Long Walk of the Navajo
 S: Pět let ve vyhnanství a návrat domů | Five years of exile and the return home
-I: Celý národ byl vyhnán pěšky stovky kilometrů daleko. Po čtyřech letech si vyjednal, co se povedlo málokomu: směl se vrátit. | A whole nation was marched hundreds of kilometers from home. After four years it negotiated something few others ever did: it was allowed to return.
+I: Celý národ byl vyhnán pěšky stovky kilometrů daleko. Po čtyřech letech si vyjednal, co se povedlo málokomu: směl se vrátit. | A whole nation was marched hundreds of miles from home. After four years it negotiated something few others ever did: it was allowed to return.
 R: -109.47,36.13 -109.08,35.74 -107.87,35.11 -106.65,35.08 -105.70,34.95 -104.24,34.40 -105.60,35.15 -106.70,35.25 -108.00,35.40 -109.05,35.68
 W: Wikipedia: Long Walk of the Navajo=https://en.wikipedia.org/wiki/Long_Walk_of_the_Navajo ; Bosque Redondo Memorial=https://nmhistoricsites.org/bosque-redondo
 -- -109.47,36.13 | 6.6 | 0
@@ -66,9 +66,9 @@ Colonel Kit Carson destroys fields, flocks and peach orchards to starve the Nava
 -- -106.65,35.08 | 6 | 3
 D: 1864 | 1864
 L: Albuquerque | Albuquerque
-N: Skoro 500 kilometrů pěšky | Nearly 500 kilometers on foot
-Armáda žene na jihovýchod kolem devíti tisíc lidí v desítkách skupin. Kdo nestačil, zůstal u cesty. Cesta trvala podle trasy a počasí asi 18 dní i déle.
-The army drives about 9,000 people southeast in dozens of groups. Those who could not keep up were left by the road. Depending on route and weather the walk took around 18 days or more.
+N: Skoro 500 kilometrů pěšky | About 300 miles on foot
+Armáda žene na jihovýchod přes osm tisíc lidí v desítkách skupin. Kdo nestačil, zůstal u cesty. Cesta trvala podle trasy a počasí asi 18 dní i déle.
+The army drives more than 8,000 people southeast in dozens of groups. Those who could not keep up were left by the road. Depending on route and weather the walk took around 18 days or more.
 -- -104.24,34.40 | 7 | 5
 D: 1864–1868 | 1864–1868
 L: Bosque Redondo | Bosque Redondo
@@ -110,7 +110,7 @@ A few young men kill settlers in revenge for old wrongs. The army attacks at Whi
 D: Červenec 1877 | July 1877
 L: Průsmyk Lolo | Lolo Pass
 N: Přes hory k bizonům | Over the mountains to the buffalo country
-Náčelníci volí starou stezku přes průsmyk Lolo. Doufají, že u spřátelených Vraních indiánů najdou klid. V údolí Bitterroot s nimi osadníci v míru obchodují.
+Náčelníci volí starou stezku přes průsmyk Lolo. Doufají, že u spřátelených Absaroků najdou klid. V údolí Bitterroot s nimi osadníci v míru obchodují.
 The leaders choose the old trail over Lolo Pass, hoping to find peace with their Crow friends. In the Bitterroot Valley the settlers trade with them peacefully.
 -- -113.64,45.64 | 7 | 5
 D: 9. srpna 1877 | August 9, 1877
@@ -122,7 +122,7 @@ Soldiers fire into the sleeping camp. Between 60 and 90 people died, mostly wome
 D: Konec srpna 1877 | Late August 1877
 L: Yellowstone | Yellowstone
 N: Přes první národní park | Through the first national park
-Průvod prochází Yellowstonem a potkává tu turisty. Vraní indiáni odmítají pomoc, protože sami spolupracují s armádou. Zbývá Kanada, kam rok předtím odešel Sedící býk.
+Průvod prochází Yellowstonem a potkává tu turisty. Absarokové odmítají pomoc, protože sami spolupracují s armádou. Zbývá Kanada, kam rok předtím odešel Sedící býk.
 The column crosses Yellowstone and runs into tourists. The Crow refuse to help because they are allied with the army. What remains is Canada, where Sitting Bull had gone after Little Bighorn.
 -- -109.21,48.38 | 7 | 10
 D: 30. září – 5. října 1877 | September 30 – October 5, 1877
@@ -247,7 +247,7 @@ T: Kůň mění pláně | The Horse Transforms the Plains
 S: Od Santa Fe až ke kanadským prériím | From Santa Fe to the Canadian prairies
 I: Během sotva dvou století se z pěších lovců a zemědělců stali nejlepší jezdci světa. | In barely two centuries hunters and farmers on foot became some of the finest riders in the world.
 R: -105.94,35.69 -105.55,36.44 -107.50,39.00 -110.20,41.40 -113.50,43.80 -116.80,46.30 -112.80,49.20 -107.50,45.60 -103.50,44.00
-W: Wikipedia: Horses in Native American culture=https://en.wikipedia.org/wiki/Horses_in_Native_American_culture ; Taylor a kol. 2023 (Science)=https://doi.org/10.1126/science.adc9691
+W: Wikipedia: Plains Indians=https://en.wikipedia.org/wiki/Plains_Indians ; Taylor a kol. 2023 (Science)=https://doi.org/10.1126/science.adc9691
 -- -105.94,35.69 | 6 | 0
 D: 1598–1680 | 1598–1680
 L: Santa Fe | Santa Fe
@@ -308,7 +308,7 @@ D: 1737 | 1737
 L: Lehigh | Lehigh Valley
 N: Podvod zvaný Walking Purchase | The Walking Purchase
 Pennovi synové tvrdí, že mají nárok na zemi, kterou člověk obejde za den a půl. Najali běžce a připravili stezku. Lenapové tak přišli o téměř 5 000 km².
-Penn’s sons claim a right to as much land as a man can walk in a day and a half. They hired runners and cleared a path. The Lenape lost nearly 5,000 km² (over 1,900 square miles).
+Penn’s sons claim a right to as much land as a man can walk in a day and a half. They hired runners and cleared a path. The Lenape lost about 1,900 square miles.
 -- -81.86,40.27 | 6.6 | 5
 D: 1778–1782 | 1778–1782
 L: Ohio | Ohio
@@ -504,13 +504,13 @@ D: 1. dubna 1999 | April 1, 1999
 L: Iqaluit | Iqaluit
 N: Nunavut, naše země | Nunavut, our land
 Inuité získávají vlastní teritorium o rozloze dvou milionů km². Nunavut znamená v inuktitutu „naše země“.
-The Inuit gain their own territory of two million square kilometers. In Inuktitut, Nunavut means “our land”.
+The Inuit gain their own territory of about 800,000 square miles. In Inuktitut, Nunavut means “our land.”
 -- -100.63,46.42 | 6.4 | 0
 D: 2016 | 2016
 L: Standing Rock | Standing Rock
 N: Voda je život | Water is life
-Mladí Lakotové běží přes kontinent, aby upozornili na ropovod pod řekou Missouri. Přidávají se k nim tisíce lidí. Ropovod byl dostavěn, ale spory pokračují.
-Young Lakota run across the country to draw attention to an oil pipeline under the Missouri River. Thousands join them. The pipeline was completed, but the legal disputes continue.
+Mladí Lakotové běží přes kontinent, aby upozornili na ropovod pod řekou Missouri. Přidávají se k nim tisíce lidí. Ropovod byl dostavěn, ale soudní spory se táhly další roky.
+Young Lakota run across the country to draw attention to an oil pipeline under the Missouri River. Thousands join them. The pipeline was completed, but the legal disputes went on for years.
 -- -95.97,35.62 | 6.6 | 0
 D: 9. července 2020 | July 9, 2020
 L: Okmulgee | Okmulgee
@@ -583,7 +583,7 @@ The family returns to the Hidatsa. Charbonneau was paid 500 dollars and given la
 T: Černé hory nejsou na prodej | The Black Hills are not for sale
 S: Smlouva, zlato a odmítnuté peníze | A treaty, gold and refused money
 I: Spojené státy slíbily Černé hory Siouxům. Slib vydržel devět let. Odškodné národy dodnes odmítají, protože chtějí zpátky zemi. | The United States promised the Black Hills to the Sioux. The promise lasted nine years. The nations still refuse the compensation, because they want the land back.
-W: Wikipedia: Black Hills land claim=https://en.wikipedia.org/wiki/Black_Hills_land_claim ; National Park Service: Fort Laramie=https://www.nps.gov/fola/index.htm ; MPR News: Pe’ Sla=https://www.mprnews.org/story/2012/12/01/regional/pe-sla-land-dakota
+W: Wikipedia: Seizure of the Black Hills=https://en.wikipedia.org/wiki/Seizure_of_the_Black_Hills ; National Park Service: Fort Laramie=https://www.nps.gov/fola/index.htm ; MPR News: Pe’ Sla=https://www.mprnews.org/story/2012/12/01/regional/pe-sla-land-dakota
 -- -104.55,42.20 | 6 | 0
 D: 1868 | 1868
 L: Fort Laramie | Fort Laramie

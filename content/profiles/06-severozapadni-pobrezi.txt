@@ -35,18 +35,18 @@ Sealaska Heritage Institute = https://www.sealaskaheritage.org/
 == haida
 [historie]
 Lidé žijí na Haida Gwaii přes 13 tisíc let. Haidské kánoe plavaly stovky kilometrů na jih za obchodem i kořistí. Od konce 18. století bohatli z prodeje kožešin mořské vydry.
-People have lived on Haida Gwaii for more than 13,000 years. Haida canoes traveled hundreds of kilometers south for trade and plunder. From the late 18th century the sale of sea otter furs made them rich.
+People have lived on Haida Gwaii for more than 13,000 years. Haida canoes traveled hundreds of miles south for trade and plunder. From the late 18th century the sale of sea otter furs made them rich.
 Neštovice roku 1862 a další nemoci snížily počet lidí z více než 10 tisíc na necelých 600. Přeživší se sešli ve dvou vesnicích. Roku 1985 zablokovali těžbu na ostrově Lyell a zachránili starý prales, dnešní rezervaci Gwaii Haanas.
 Smallpox in 1862 and other diseases cut the population from more than 10,000 to fewer than 600. The survivors gathered in two villages. In 1985 they blockaded logging on Lyell Island and saved the old forest, now the Gwaii Haanas reserve.
 [krajina]
 Deštivé souostroví sto kilometrů od pevniny. Domy z cedrových trámů stály v řadě čelem k moři a před nimi vztyčené sloupy s erby rodin.
-A rainy archipelago a hundred kilometers from the mainland. Houses of cedar beams stood in a row facing the sea, with carved poles of family crests in front.
+A rainy archipelago some sixty miles from the mainland. Houses of cedar beams stood in a row facing the sea, with carved poles of family crests in front.
 [obživa]
 Platýzi, lososi, mušle, vejce mořských ptáků a bobule. Pěstovali i tabák.
 Halibut, salmon, shellfish, seabird eggs and berries. They also grew tobacco.
 [kultura]
 Lidé se dělí na Havrany a Orly a erb se dědí po matce. Z jediného kmene cedru vysekali kánoi dlouhou i osmnáct metrů. Drobné sošky z černého argilitu se od 19. století vyřezávaly pro námořníky a patří k vrcholům umění pobřeží.
-People are Ravens or Eagles, and crests pass through the mother. From a single cedar log they carved canoes up to eighteen meters long. Small sculptures of black argillite were made for sailors from the 19th century and rank among the finest art of the coast.
+People are Ravens or Eagles, and crests pass through the mother. From a single cedar log they carved canoes up to sixty feet long. Small sculptures of black argillite were made for sailors from the 19th century and rank among the finest art of the coast.
 [jazyk]
 X̱aad kíl nemá prokázané příbuzné. Mluvčích, kteří se ho naučili doma, je jen asi dvacet. Roku 2018 v něm vznikl celovečerní film Edge of the Knife.
 X̱aad kíl has no proven relatives. Only about twenty people who learned it at home remain. In 2018 the feature film “Edge of the Knife” was made in it.
@@ -77,7 +77,7 @@ Zálivy a ostrovy severu Vancouverova ostrova, kde kolem břehu plavou kosatky. 
 Inlets and islands of northern Vancouver Island, where orcas swim close to shore. A big house could have its whole front painted and carved posts inside.
 [obživa]
 Losos, platýz a hlavně tuk z malých rybek eulachon, který se vozil daleko do vnitrozemí po „mastných stezkách“. Na pobřeží si z kamenů stavěli zahrady na mušle.
-Salmon, halibut and above all the oil of the small eulachon fish, carried far inland along “grease trails”. On the beaches they built terraces of stone as clam gardens.
+Salmon, halibut and above all the oil of the small eulachon fish, carried far inland along “grease trails.” On the beaches they built terraces of stone as clam gardens.
 [kultura]
 Při potlači se předávají jména, sňatky i práva a hostitel své postavení potvrzuje tím, kolik rozdá. Zimní tance vyprávějí dějiny rodů. Obřadní předměty tu proto neukazujeme, najdeš je v muzeích, která spravuje sám národ.
 At a potlatch names, marriages and rights are passed on, and hosts confirm their standing by how much they give away. Winter dances tell family histories. We do not show ceremonial objects here; you can see them in museums run by the nations themselves.
@@ -95,7 +95,7 @@ Ellen Neel | 1916–1966 | první známá profesionální řezbářka totemů | 
 They number about 8,000. The U’mista centre in Alert Bay holds returned treasures, and in recent years the nations have won the closure of many salmon farms in their waters.
 [zajímavosti]
 V Alert Bay stojí totem vysoký 53 metrů, jeden z nejvyšších na světě.
-Alert Bay has a totem pole 53 meters tall, one of the tallest in the world.
+Alert Bay has a totem pole 173 feet tall, one of the tallest in the world.
 [odkazy]
 U’mista Cultural Centre = https://www.umista.ca/
 
@@ -107,7 +107,7 @@ V letech 1854–1855 podepsali v USA smlouvy, ve kterých si ponechali právo ry
 In treaties of 1854–1855 with the United States they kept the right to fish at their usual places. Washington State was still arresting them for it in the 1960s. In 1974 Judge Boldt awarded them half the catch.
 [krajina]
 Mírné, zelené pobřeží mezi horami a mořem. Prkenné domy s pultovou střechou se daly prodlužovat; nejdelší, v dnešním Washingtonu, měl kolem 180 metrů.
-A mild green coast between mountains and sea. Plank houses with shed roofs could be extended; the longest, in today’s Washington State, was about 180 meters long.
+A mild green coast between mountains and sea. Plank houses with shed roofs could be extended; the longest, in today’s Washington State, was about 600 feet long.
 [obživa]
 Losos chytaný do sítí zavěšených mezi kánoemi, mušle, platýzi a cibulky kamasie z luk, které lidé vypalovali, aby zůstaly otevřené.
 Salmon caught in nets hung between canoes, clams, flatfish and camas bulbs from meadows that people burned to keep open.
@@ -156,7 +156,7 @@ The last first-language speaker of Upper Chinook, Gladys Thompson, died in 2012.
 hayu masi = mnohokrát děkuji (chinuk wawa) = many thanks (Chinuk Wawa)
 [lidé]
 Concomly | asi 1765–1830 | nejmocnější náčelník dolní Columbie | most powerful chief of the lower Columbia
-Ranald MacDonald | 1824–1894 | Concomlyho vnuk, první učitel angličtiny v Japonsku | Concomly’s grandson, first teacher of English in Japan
+Ranald MacDonald | 1824–1894 | Concomlyho vnuk, první rodilý mluvčí, který učil angličtinu v Japonsku | Concomly’s grandson, first native speaker to teach English in Japan
 [dnes]
 Chinook Indian Nation má kolem 3 tisíc členů a o federální uznání žádá přes sto let. Roku 2001 ho získal, ale o osmnáct měsíců později mu ho nová vláda odebrala. Jiní potomci patří ke kmenům Grand Ronde, Warm Springs a Yakama.
 The Chinook Indian Nation has about 3,000 members and has sought federal recognition for more than a century. It won it in 2001, but eighteen months later a new administration took it away. Other descendants belong to the Grand Ronde, Warm Springs and Yakama tribes.
