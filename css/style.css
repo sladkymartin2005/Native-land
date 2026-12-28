@@ -667,11 +667,11 @@ body.ready.phone #panel.drag { transition: none; }
 #view { container-type: inline-size; }
 .vista .vp { position: absolute; left: 0; top: 0; width: 100%; height: auto; max-width: none; }
 .vista::after { content: ""; position: absolute; inset: 52% 0 0; background: linear-gradient(to top, var(--s900) 4%, #10282b00); }
-.vista .big { position: absolute; left: 0; right: 0; top: 10.1cqw; margin: 0; padding: 0; text-align: center; font-size: 16.4cqw; line-height: .92; letter-spacing: -.012em; white-space: nowrap; color: var(--s900); }
+.vista .big { --brand-size: min(16.4cqw, (100cqw - 112px) / 5.35); position: absolute; left: 0; right: 0; top: calc(23.6cqw - .8 * var(--brand-size)); margin: 0; padding: 0; text-align: center; font-size: var(--brand-size); line-height: .92; letter-spacing: -.012em; white-space: nowrap; color: var(--s900); }
 .vista .vf { z-index: 1; } .vista::after { z-index: 2; }
 /* tablet na výšku: hora se posune nahoru, aby byla vidět, a velký obrázek kvízu nezabere celou obrazovku */
 @container (min-width: 520px) {
-  .vista { height: 330px; } .vista .vp { top: -56px; } .vista .big { top: calc(10.1cqw - 56px); }
+  .vista { height: 330px; } .vista .vp { top: -56px; } .vista .big { top: calc(23.6cqw - .8 * var(--brand-size) - 56px); }
   .v-quiz .qk .q-mix .scene { height: 260px; }
 }
 
@@ -743,7 +743,7 @@ body.ready.phone #panel.drag { transition: none; }
 .phone .hero { --hh: 206px; height: auto; } .phone[data-det="half"] .hero { --hh: 126px; } .phone[data-det="mini"] .hero { --hh: 92px; height: auto; } .phone .hero h2 { font-size: 38px; } .phone[data-det="mini"] .hero h2 { font-size: 30px; } .phone[data-det="mini"] .hero-t { padding-block: 9px 10px; }
 @media (max-height: 500px) and (orientation: landscape) {
   .hero { --hh: 140px; height: auto; } .hero h2 { font-size: 30px; } .hero-t { padding-block: 9px 11px; }
-  .vista { height: 150px; } .vista .big { font-size: 15.5cqw; } .p-size b { font-size: min(20px, 4.8cqw); } .tale .scene, .tale.big1 .scene { height: 132px; } .gh.band, .gh.band button { height: 54px; min-height: 54px; } .gh.band button { font-size: 21px; }
+  .vista { height: 150px; } .p-size b { font-size: min(20px, 4.8cqw); } .tale .scene, .tale.big1 .scene { height: 132px; } .gh.band, .gh.band button { height: 54px; min-height: 54px; } .gh.band button { font-size: 21px; }
   .plate figure { min-height: 176px; } .v-quiz .qk button { min-height: 176px; } .v-quiz .qt b { font-size: 21px; } .v-quiz .qk .q-mix { min-height: 190px; }
 }
 

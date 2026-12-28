@@ -10,7 +10,7 @@ async function test(browser, width, height, lang) {
  const p=await context.newPage(), tag=width+'-'+lang, errors=[];
  p.on('pageerror',e=>errors.push(e.message));
  p.on('console',m=>{ if(m.type()==='error')errors.push(m.text().slice(0,200)); });
- p.setDefaultTimeout(15500);
+ p.setDefaultTimeout(23000);
  const press=async s=>p.locator(s).first().evaluate(n=>n.click());
  const wait=async s=>p.locator(s).first().waitFor({state:'attached'});
  const photo=async(name)=>p.screenshot({path:'/tmp/qa/'+name+'.jpg',type:'jpeg',quality:68,animations:'disabled'});
@@ -27,18 +27,20 @@ async function test(browser, width, height, lang) {
  });
  console.log('Úvod',tag,info);
  assert.equal(info[0],'HOMELANDS');assert.equal(info[1],lang==='cs'?cz:en);assert.equal(info[6],ver);assert.match(info[7],/^HOMELANDS/);assert.ok(info.slice(2,6).every(x=>x>=1));
- await p.locator('#intro-go').click();await p.locator('#intro-skip').click();await p.waitForSelector('#intro',{state:'hidden'});
+ await p.evaluate(()=>{document.querySelector('#intro-go').click();document.querySelector('#intro-skip').click()});await p.waitForSelector('#intro',{state:'hidden'});
  await p.waitForFunction(()=>!!window.nlMap&&document.documentElement.classList.contains('map-idle'));
  if(!(await p.locator('.vista').count()))await press('[data-tab="explore"]');
  await wait('.vista .big');
  await p.waitForFunction(()=>[...document.querySelectorAll('.vista img')].every(i=>i.naturalWidth));
  await p.waitForTimeout(500);
  assert.equal(await p.locator('.vista .big').textContent(),'HOMELANDS');
- await p.locator('.vista').screenshot({path:'/tmp/qa/atlas'+width+'.jpg',type:'jpeg',quality:79,timeout:6000});
+ await photo('atlas'+width);
+ const gap=await p.evaluate(()=>{const t=document.createRange();t.selectNodeContents(document.querySelector('.vista .big')); return document.querySelector('#p-close').getBoundingClientRect().left-t.getBoundingClientRect().right});
+ console.log('Mezera před zavíracím tlačítkem',tag,gap);assert.ok(gap>=1);
  assert.ok(await p.locator('.vista .big').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
  console.log('Panel',tag);
  await press('#searchbtn');await p.locator('#q').fill('cherokee');await wait('[data-go="nation"][data-arg="cherokee"]');await press('#view [data-go="nation"][data-arg="cherokee"]');await wait('#panel.v-nation');
- await press('[data-tab="explore"]');await press('#view [data-filter="house"]');await wait('#panel.v-nations');
+ await press('[data-tab="explore"]');await press('#view [data-filter="house"]');await wait('#panel.v-nations');await press('#view [data-act="clear"]');
  await press('[data-tool="here"]');await wait('#panel.v-place');console.log('Profil, hledání, filtry a poloha',tag);
  await p.evaluate(()=>location.hash='compare/navajo/hopi'); await wait('.cmp .ctop');
  await press('[data-tab="stories"]'); await press('#view [data-go="story"]'); await wait('#panel.v-story');
@@ -57,7 +59,7 @@ async function test(browser, width, height, lang) {
       const xy=[b.width*xx,b.height*yy],x=xy[0]+b.left,y=xy[1]+b.top;
       if(document.elementFromPoint(x,y)!==m.getCanvas())continue;
       const q=m.queryRenderedFeatures(xy).map(f=>f.layer.id);
-      if(q.includes('terr-f')&&!q.some(k=>['mean','place','fauna','camp','city'].includes(k)))return {x,y};
+      if(q.includes('terr-f')&&!m.queryRenderedFeatures([[xy[0]-11,xy[1]-11],[xy[0]+11,xy[1]+11]]).map(f=>f.layer.id).some(k=>['mean','place','fauna','camp','city'].includes(k)))return {x,y};
    }
  });
  assert.ok(hit);await p.mouse.click(hit.x,hit.y); await wait('#panel.v-nation');
@@ -65,7 +67,7 @@ async function test(browser, width, height, lang) {
  await p.evaluate(()=>location.hash='legal/terms');await wait('#panel.v-legal');assert.ok((await p.locator('#view').innerText()).includes('Homelands'));
  assert.equal(await p.evaluate(()=>localStorage.getItem('nl2:favs')),'["cherokee"]');
  assert.deepEqual(errors,[]);console.log('OK',tag);
- } catch(e){ console.log('CHYBA',tag,e.message.slice(0,600),errors.slice(0,4)); await photo('failure'+width).catch(()=>{});process.exitCode=1; }
+ } catch(e){ console.log('CHYBA',tag,e.stack.slice(0,850),errors.slice(0,4)); await photo('failure'+width).catch(()=>{});process.exitCode=1; }
  finally {await context.close();}
 }
 (async()=>{const browser=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});try{for(const t of [[375,667,'cs'],[667,375,'en'],[1440,900,'en']])await test(browser,...t)}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

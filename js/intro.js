@@ -17,7 +17,7 @@ function placeTitle() {
   const tall = portrait.matches, [w, h, x, y] = PIC[tall ? 'tall' : 'wide'], W = innerWidth, H = innerHeight, s = Math.max(W / w, H / h), el = $('intro-title');
   const free = W - w * s, px = free > -1 ? 50 : Math.min(100, Math.max(0, (W / 2 - x * s) / free * 100));
   $('intro').style.setProperty('--px', px + '%');
-  const base = (y + (tall ? 26 : 20)) * s, k = .74, size = Math.min(tall ? W / 5.5 : Math.min(284 * s, W / 7.1), (base - 15) / k), top = base - size * k;
+  const base = (y + (tall ? 26 : 20)) * s, k = .74, size = Math.min(tall ? W / 5.95 : Math.min(284 * s, W / 7.1), (base - 15) / k), top = base - size * k;
   el.style.setProperty('--fs', size + 'px'); el.style.setProperty('--ty', top + 'px');
 }
 addEventListener('resize', () => { if (active) finish(); else if (!$('intro').hidden) placeTitle(); });
