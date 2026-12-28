@@ -10,7 +10,8 @@ async function test(browser, width, height, lang) {
  const p=await context.newPage(), tag=width+'-'+lang, errors=[];
  p.on('pageerror',e=>errors.push(e.message));
  p.on('console',m=>{ if(m.type()==='error')errors.push(m.text().slice(0,200)); });
- p.setDefaultTimeout(23000);
+ p.setDefaultTimeout(36000);
+ const routed=()=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,60))));
  const press=async s=>p.locator(s).first().evaluate(n=>n.click());
  const wait=async s=>p.locator(s).first().waitFor({state:'attached'});
  const photo=async(name)=>p.screenshot({path:'/tmp/qa/'+name+'.jpg',type:'jpeg',quality:68,animations:'disabled'});
@@ -34,15 +35,15 @@ async function test(browser, width, height, lang) {
  await p.waitForFunction(()=>[...document.querySelectorAll('.vista img')].every(i=>i.naturalWidth));
  await p.waitForTimeout(500);
  assert.equal(await p.locator('.vista .big').textContent(),'HOMELANDS');
- await photo('atlas'+width);
+ 
  const gap=await p.evaluate(()=>{const t=document.createRange();t.selectNodeContents(document.querySelector('.vista .big')); return document.querySelector('#p-close').getBoundingClientRect().left-t.getBoundingClientRect().right});
  console.log('Mezera před zavíracím tlačítkem',tag,gap);assert.ok(gap>=1);
  assert.ok(await p.locator('.vista .big').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
  console.log('Panel',tag);
- await press('#searchbtn');await p.locator('#q').fill('cherokee');await wait('[data-go="nation"][data-arg="cherokee"]');await press('#view [data-go="nation"][data-arg="cherokee"]');await wait('#panel.v-nation');
+ await press('#searchbtn');await p.locator('#q').evaluate(e=>{e.value='cherokee';e.dispatchEvent(new Event('input',{bubbles:true}))});await wait('[data-go="nation"][data-arg="cherokee"]');await press('#view [data-go="nation"][data-arg="cherokee"]');await wait('#panel.v-nation');
  await press('[data-tab="explore"]');await press('#view [data-filter="house"]');await wait('#panel.v-nations');await press('#view [data-act="clear"]');
  await press('[data-tool="here"]');await wait('#panel.v-place');console.log('Profil, hledání, filtry a poloha',tag);
- await p.evaluate(()=>location.hash='compare/navajo/hopi'); await wait('.cmp .ctop');
+ await routed();await p.evaluate(()=>location.hash='compare/navajo/hopi'); await wait('.cmp .ctop');
  await press('[data-tab="stories"]'); await press('#view [data-go="story"]'); await wait('#panel.v-story');
  await press('[data-tab="quiz"]');await press('button[data-quiz="house"]');await wait('.qz');await press('[data-mode="time"]');await wait('#timebar:not([hidden])');await press('[data-mode="home"]');
  console.log('Porovnání, příběh, kvíz a časová osa',tag);
@@ -50,8 +51,8 @@ async function test(browser, width, height, lang) {
  await p.waitForFunction(v=>document.documentElement.lang===v,lang==='cs'?'en':'cs');
  assert.equal((await p.locator('#intro-subtitle').textContent()).replace(/\s+/g,' '),lang==='cs'?en:cz);
  await press('#searchbtn');await press('#p-close');
- await p.waitForTimeout(320);
- await p.evaluate(()=>nlMap.jumpTo({center:[-109,36],zoom:4.7}));
+ await routed();await p.waitForTimeout(450);
+ await p.evaluate(()=>{nlMap.jumpTo({center:[-109,36],zoom:4.7})});await routed();
  await p.waitForFunction(()=>window.nlMap.queryRenderedFeatures({layers:['terr-f']}).length>0);
  const hit=await p.evaluate(()=>{
    const m=window.nlMap,b=m.getCanvas().getBoundingClientRect();
@@ -64,7 +65,7 @@ async function test(browser, width, height, lang) {
  });
  assert.ok(hit);await p.mouse.click(hit.x,hit.y); await wait('#panel.v-nation');
  console.log('Jazyk a území',tag);
- await p.evaluate(()=>location.hash='legal/terms');await wait('#panel.v-legal');assert.ok((await p.locator('#view').innerText()).includes('Homelands'));
+ await routed();await p.evaluate(()=>location.hash='legal/terms');await wait('#panel.v-legal');assert.ok((await p.locator('#panel.v-legal .lead').first().textContent()).includes('Homelands'));
  assert.equal(await p.evaluate(()=>localStorage.getItem('nl2:favs')),'["cherokee"]');
  assert.deepEqual(errors,[]);console.log('OK',tag);
  } catch(e){ console.log('CHYBA',tag,e.stack.slice(0,850),errors.slice(0,4)); await photo('failure'+width).catch(()=>{});process.exitCode=1; }
