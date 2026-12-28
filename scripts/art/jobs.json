@@ -82,7 +82,7 @@
  {"o": "r-southeast", "id": "cherokee", "time": "day", "bare": 1, "yaw": 4.102, "pitch": 0.05, "band": 0.3, "quick": 1, "w": 1280},
  {"o": "r-aridamerica", "id": "seri", "time": "day", "bare": 1, "yaw": 3.403, "pitch": 0.05, "band": 0.28, "quick": 1, "w": 1280},
  {"o": "r-mesoamerica", "id": "maya", "time": "day", "bare": 1, "yaw": 1.047, "pitch": 0.05, "band": 0.3, "quick": 1, "w": 1280},
- {"o": "s-slzy", "id": "cherokee", "time": "dusk", "bare": 1, "yaw": 1.047, "quick": 1, "w": 1280, "chroma": 0.5, "lift": 0.15, "light": 0.96},
+ {"o": "s-slzy", "id": "cherokee", "time": "dawn", "bare": 1, "yaw": 0, "quick": 1, "w": 1600, "chroma": 0.7, "lift": 0.1, "light": 0.95, "fine": 0.8},
  {"o": "s-dlouhypochod", "id": "navajo", "time": "dusk", "quick": 1, "w": 1280, "chroma": 0.74, "lift": 0.2, "light": 0.96},
  {"o": "s-nezperce", "id": "nezperce", "time": "dawn", "quick": 1, "w": 1280, "chroma": 0.74, "lift": 0.15, "light": 0.96},
  {"o": "s-sajeni", "id": "cheyenne", "time": "dusk", "quick": 1, "w": 1280, "chroma": 0.74, "lift": 0.15, "light": 0.96},
@@ -96,5 +96,5 @@
  {"o": "s-navraty", "id": "haida", "time": "dawn", "quick": 1, "w": 1280, "chroma": 0.74, "lift": 0.15, "light": 0.96},
  {"o": "s-sacagawea", "id": "mandan", "time": "dawn", "quick": 1, "w": 1280, "chroma": 0.74, "lift": 0.15, "light": 0.96},
  {"o": "s-cernehory", "id": "sioux", "time": "dusk", "yaw": 0.436, "quick": 1, "w": 1280, "chroma": 0.74, "lift": 0.15, "light": 0.96},
- {"o": "s-bizoni", "id": "blackfoot", "time": "day", "bare": 1, "wild": [["bison", [8, 9], 9]], "quick": 1, "w": 1600, "chroma": 0.8, "lift": 0.08, "light": 0.93, "aim": 1, "fov": 15, "pitch": 0.012, "fine": 0.4}
+ {"o": "s-bizoni", "id": "blackfoot", "time": "day", "bare": 1, "wild": [["bison", [8, 9], 9]], "quick": 1, "w": 1600, "chroma": 0.8, "lift": 0.12, "light": 0.93, "aim": 1, "fov": 15, "pitch": 0.012, "fine": 0.65}
 ]

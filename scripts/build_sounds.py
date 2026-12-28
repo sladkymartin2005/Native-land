@@ -44,19 +44,19 @@ BEDS = {
 VOICES = {
     'bison': ('bison', .1, 2.5, 90, 5000, -21), 'wolf': ('wolf', 3.2, 12.6, 220, 9000, -24), 'elk': ('elk', .05, 4.4, 300, 12000, -25), 'raven': ('raven', 3.7, 9.0, 300, 11000, -26), 'crow': ('crow', 2.0, 5.2, 600, 11000, -24),
     'geese': ('geese', 12.5, 21, 260, 11000, -27), 'baldeagle': ('baldeagle', 1.7, 6.6, 1500, 12000, -27), 'gull': ('gull1', 5.9, 9.2, 500, 12000, -25), 'gull2': ('gull1', 0.02, 3.2, 500, 12000, -26),
-    'goldeneagle': ('goldeneagle', .5, 4.4, 1300, 12000, -32), 'cranes': ('cranes', 8.3, 13.3, 350, 11000, -25), 'swan': ('swan', 3, 9, 480, 11000, -26), 'gobbler': ('gobbler', 4.15, 5.5, 300, 11000, -25), 'owl': ('owl', .8, 4.2, 170, 900, -25), 'coyote': ('coyote', 1, 9, 350, 11000, -25), 'redtail': ('redtail', .05, 4.6, 900, 12000, -27),
+    'goldeneagle': ('goldeneagle', .5, 4.4, 1300, 12000, -32), 'cranes': ('cranes', 8.3, 13.3, 350, 11000, -25), 'swan': ('swan', 3, 9, 480, 11000, -26), 'gobbler': ('gobbler', 4.15, 5.5, 300, 11000, -25), 'owl': ('owl', .8, 4.2, 170, 900, -25), 'redtail': ('redtail', .05, 4.6, 900, 12000, -27),
     'loon': ('loon', 64.3, 71.2, 600, 9000, -25), 'loon2': ('loons', 11.9, 15.2, 420, 9000, -26), 'meadowlark': ('meadowlark', 34.8, 36.6, 1300, 13000, -28), 'meadowlark2': ('meadowlark', 24.0, 26.4, 1300, 13000, -28), 'robin': ('robin', 7.8, 13.6, 1300, 13000, -28), 'chickadee': ('chickadee', .1, 1.5, 2300, 14000, -29), 'sparrow': ('sparrow', 12.0, 15.6, 2200, 13000, -28),
     'thrush': ('thrush', 1.0, 2.7, 1600, 14000, -28), 'blackbird': ('blackbird', 9.0, 11.0, 1300, 13000, -29), 'magpie': ('magpie', 1, 5, 900, 13000, -27), 'killdeer': ('killdeer', 31, 36, 2000, 13000, -30),
-    'cardinal': ('cardinal', .5, 4.0, 1300, 13000, -28), 'wren': ('wren', 0, 5, 600, 12000, -28), 'dove': ('dove', 0, 5, 250, 4000, -27),
+    'cardinal': ('cardinal', .5, 4.0, 1300, 13000, -28), 'dove': ('dove', 2.2, 7.0, 380, 900, -30), 'tipdove': ('tipdove', 3.6, 5.5, 300, 700, -30),
 }
 # kdy se které zvíře ozývá, jak dlouhá je přestávka v sekundách a jak je hlasité; druhy bez nahrávky jsou v osadě potichu
 CALLS = {
     'bison': (['bison'], 'dawn day dusk', [25, 70], .75), 'wolf': (['wolf'], 'dusk night', [45, 120], .8), 'elk': (['elk'], 'dawn dusk', [35, 90], .8), 'raven': (['raven'], 'dawn day dusk', [18, 50], .7), 'crow': (['crow'], 'dawn day dusk', [18, 50], .6),
     'goose': (['geese'], 'dawn day dusk', [35, 80], .6), 'geese': (['geese'], 'dawn day dusk', [30, 70], .7), 'baldeagle': (['baldeagle'], 'dawn day dusk', [30, 80], .7), 'gull': (['gull', 'gull2'], 'dawn day dusk', [16, 45], .6), 'gulls': (['gull2', 'gull'], 'dawn day dusk', [16, 45], .6), 'goldeneagle': (['goldeneagle'], 'dawn day', [40, 90], .5),
-    'cranes': (['cranes'], 'dawn day dusk', [30, 70], .7), 'swan': (['swan'], 'dawn day dusk', [30, 70], .6), 'turkey': (['gobbler'], 'dawn day', [30, 80], .65), 'coyote': (['coyote'], 'dusk night', [40, 100], .7), 'redtail': (['redtail'], 'dawn day', [40, 90], .6),
+    'cranes': (['cranes'], 'dawn day dusk', [30, 70], .7), 'swan': (['swan'], 'dawn day dusk', [30, 70], .6), 'turkey': (['gobbler'], 'dawn day', [30, 80], .65), 'redtail': (['redtail'], 'dawn day', [40, 90], .6),
 }
 # zpěv ptáků, kteří v dané krajině žijí, i když zrovna nejsou vidět; at = jen u vody daného druhu
-SONGS = {'loon': dict(g=.6, at=['lake', 'sea', 'river']), 'meadowlark': dict(g=.5), 'meadowlark2': dict(g=.5), 'loon2': dict(g=.6, at=['lake', 'sea', 'river']), 'robin': dict(g=.45), 'chickadee': dict(g=.4), 'sparrow': dict(g=.45), 'thrush': dict(g=.45), 'blackbird': dict(g=.4, at=['river', 'lake']), 'magpie': dict(g=.35), 'killdeer': dict(g=.35, at=['river', 'lake']), 'owl': dict(g=.55), 'cardinal': dict(g=.45), 'wren': dict(g=.4), 'dove': dict(g=.45)}
+SONGS = {'loon': dict(g=.6, at=['lake', 'sea', 'river']), 'meadowlark': dict(g=.5), 'meadowlark2': dict(g=.5), 'loon2': dict(g=.6, at=['lake', 'sea', 'river']), 'robin': dict(g=.45), 'chickadee': dict(g=.4), 'sparrow': dict(g=.45), 'thrush': dict(g=.45), 'blackbird': dict(g=.4, at=['river', 'lake']), 'magpie': dict(g=.35), 'killdeer': dict(g=.35, at=['river', 'lake']), 'owl': dict(g=.55), 'cardinal': dict(g=.45), 'dove': dict(g=.5), 'tipdove': dict(g=.5)}
 LANDS = {
     'plains': dict(wind=['wind', .55], day=['meadowlark', 'meadowlark2', 'killdeer'], dawn=['meadowlark', 'meadowlark2', 'robin', 'blackbird'], dusk=['meadowlark2'], night=['owl'], insects=dict(dusk=['crickets', .22], night=['crickets', .3])),
     'steppe': dict(wind=['wind', .55], day=['meadowlark', 'meadowlark2', 'magpie'], dawn=['meadowlark', 'meadowlark2'], dusk=['magpie'], night=['owl'], insects=dict(night=['crickets', .2])),
@@ -64,7 +64,7 @@ LANDS = {
     'boreal': dict(wind=['wind', .35], day=['sparrow', 'chickadee'], dawn=['sparrow', 'loon'], dusk=['loon', 'loon2', 'thrush'], night=['loon2', 'owl']),
     'south': dict(wind=['wind', .25], day=['cardinal', 'chickadee'], dawn=['cardinal', 'robin', 'dove'], dusk=['cardinal'], night=['owl'], insects=dict(night=['crickets', .3])),
     'swamp': dict(wind=['wind', .22], day=['cardinal', 'blackbird'], dawn=['cardinal', 'blackbird', 'dove'], dusk=['cardinal'], night=['owl'], insects=dict(dusk=['crickets', .2], night=['crickets', .32])),
-    'desert': dict(wind=['wind', .4], day=['cardinal', 'wren', 'dove'], dawn=['cardinal', 'wren', 'dove'], dusk=['dove', 'cardinal'], night=['owl'], insects=dict(night=['crickets', .22])),
+    'desert': dict(wind=['wind', .4], day=['cardinal', 'dove'], dawn=['cardinal', 'dove'], dusk=['dove', 'cardinal'], night=['owl'], insects=dict(night=['crickets', .22])),
     'canyon': dict(wind=['wind', .45], day=['magpie', 'dove'], dawn=['dove', 'magpie'], dusk=['dove'], night=['owl'], insects=dict(night=['crickets', .18])),
     'basin': dict(wind=['wind', .5], day=['meadowlark', 'magpie'], dawn=['meadowlark', 'blackbird'], dusk=['meadowlark'], night=['owl'], insects=dict(night=['crickets', .2])),
     'pines': dict(wind=['wind', .45], day=['chickadee', 'robin'], dawn=['robin', 'thrush'], dusk=['thrush'], night=['owl']),
@@ -72,13 +72,13 @@ LANDS = {
     'rain': dict(wind=['wind', .28], day=['robin'], dawn=['robin', 'thrush'], dusk=['thrush', 'loon'], night=['owl']),
     'tundra': dict(wind=['wind', .6], day=[], dawn=['loon', 'loon2'], dusk=['loon2'], night=[]),
     'ice': dict(wind=['wind', .65], day=[], dawn=[], dusk=[], night=[]),
-    'maize': dict(wind=['wind', .25], day=['dove'], dawn=['dove'], dusk=['dove'], night=['owl'], insects=dict(dusk=['crickets', .2], night=['crickets', .28])),
-    'agaves': dict(wind=['wind', .35], day=['wren', 'dove'], dawn=['wren', 'dove'], dusk=['dove'], night=['owl'], insects=dict(night=['crickets', .24])),
+    'maize': dict(wind=['wind', .25], day=['tipdove'], dawn=['tipdove'], dusk=['tipdove'], night=['owl'], insects=dict(dusk=['crickets', .2], night=['crickets', .28])),
+    'agaves': dict(wind=['wind', .35], day=['tipdove', 'dove'], dawn=['tipdove', 'dove'], dusk=['tipdove'], night=['owl'], insects=dict(night=['crickets', .24])),
 }
 WHAT = {'wind': ('vítr', 'wind'), 'stream': ('potok', 'stream'), 'lake': ('vlny na jezeře', 'lake waves'), 'sea': ('mořský příboj', 'sea surf'), 'fire': ('táborák', 'campfire'), 'night': ('noční cvrčci', 'night crickets'), 'bison': ('bizon', 'bison'), 'wolf': ('vlk', 'wolf'), 'elk': ('wapiti', 'elk'),
     'raven': ('krkavec', 'raven'), 'crow': ('vrána americká', 'American crow'), 'geese': ('bernešky velké', 'Canada geese'), 'baldeagle': ('orel bělohlavý', 'bald eagle'), 'goldeneagle': ('orel skalní', 'golden eagle'), 'gull1': ('racek', 'gull'), 'cranes': ('jeřábi', 'sandhill cranes'), 'swan': ('labutě', 'tundra swans'), 'gobbler': ('krocan', 'turkey'), 'owl': ('výr virginský', 'great horned owl'),
     'loon': ('potáplice', 'common loon'), 'loons': ('potáplice (druhá nahrávka)', 'common loons (second recording)'), 'meadowlark': ('vlhovec západní', 'western meadowlark'), 'robin': ('drozd stěhovavý', 'American robin'), 'chickadee': ('sýkora černohlavá', 'black-capped chickadee'), 'sparrow': ('strnadec bělohrdlý', 'white-throated sparrow'), 'thrush': ('drozd poustevník', 'hermit thrush'), 'blackbird': ('vlhovec červenokřídlý', 'red-winged blackbird'),
-    'magpie': ('straka americká', 'black-billed magpie'), 'killdeer': ('kulík křiklavý', 'killdeer'), 'cardinal': ('kardinál červený', 'northern cardinal'), 'wren': ('střízlík kaktusový', 'cactus wren'), 'dove': ('hrdlička karolinská', 'mourning dove'), 'coyote': ('kojot', 'coyote'), 'redtail': ('káně rudoocasá', 'red-tailed hawk')}
+    'magpie': ('straka americká', 'black-billed magpie'), 'killdeer': ('kulík křiklavý', 'killdeer'), 'cardinal': ('kardinál červený', 'northern cardinal'), 'dove': ('hrdlička karolinská', 'mourning dove'), 'tipdove': ('holub Leptotila verreauxi', 'white-tipped dove'), 'redtail': ('káně rudoocasá', 'red-tailed hawk')}
 
 def main():
     src, only = sys.argv[1], sys.argv[2:]; meta = json.load(open(os.path.join(src, 'meta.json'), encoding='utf-8')); have = {f.rsplit('.', 1)[0]: os.path.join(src, f) for f in sorted(os.listdir(src)) if not f.endswith('.json')}; p = os.path.join(ROOT, 'data/sounds.json')

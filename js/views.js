@@ -150,7 +150,7 @@ addView('nation', (id) => {
     title: nName(n), tab: 'nations', hero: true, pig,
     html: `<header class="hero" data-mini>${nationPic(n, true)}<div class="hero-t"><h2>${esc(nName(n)).replace(' /', '\u00a0/')}</h2><p>${esc(n.own)}</p></div></header>
       <div data-mini class="under">${stepper(n)}${ov.length ? `<div class="hs over"><span>${esc(t('overlap'))}:</span>${ov.map((x) => `<button type="button" class="chip" ${go('nation', x)}>${esc(nName(nation(x)))}</button>`).join('')}</div>` : ''}</div>
-      ${D.camps && D.camps[id] ? `<a class="visit" href="#camera/${id}"><img src="media/thumb/${id}.webp?v=${V}" width="560" height="350" alt="" decoding="async"><span><b>${esc(t('visitCamp'))}</b><small>${esc(L(D.camps[id].n))}</small></span>${icon('next')}</a>${D.camps[id].in ? `<a class="visit-in" href="#camera/${id}/inside">${esc(t('lookIn'))}${icon('next')}</a>` : ''}` : ''}
+      ${D.camps && D.camps[id] ? `<a class="visit" href="#camera/${id}"><img src="media/thumb/${id}.webp?v=${V}" width="560" height="350" alt="" decoding="async"><span><b>${esc(t('visitCamp'))}</b>${L(D.camps[id].n).split(' · ').map((x) => `<small>${esc(x)}</small>`).join('')}</span>${icon('next')}</a>${D.camps[id].in ? `<a class="visit-in" href="#camera/${id}/inside">${esc(t('lookIn'))}${icon('next')}</a>` : ''}` : ''}
       <div class="acts">${btn(`act${favs().includes(id) ? ' on' : ''}`, `data-act="fav" data-arg="${id}" aria-pressed="${favs().includes(id)}"`, 'heart', t(favs().includes(id) ? 'faved' : 'fav'))}${btn('act', go('pick', id), 'compare', t('compare'))}${btn('act', 'data-act="share"', 'share', t('share'))}</div>
       <nav class="hs snav" aria-label="${esc(t('sect'))}">${nav.map(([k, l]) => `<button type="button" data-jump="s-${k}">${esc(t(l))}</button>`).join('')}</nav>
       <div class="body"><p class="lead">${esc(L(n.text))}</p>
@@ -246,6 +246,7 @@ const zoo = (l) => `<div class="zoo">${l.map((f) => `<button type="button" ${go(
 
 /* ---------- porovnání ---------- */
 addView('pick', (id) => ({ title: t('compare'), tab: 'nations', html: `<div class="body top"><h2 class="big">${esc(t('pickSecond'))}</h2><p class="note">${esc(nName(nation(id)))} + …</p>${Object.keys(D.regions).map((r) => { const l = D.nations.filter((n) => n.region === r && n.id !== id).sort(byName); return l.length ? `<h4 class="gh" style="${pigStyle(r)}">${esc(L(D.regions[r].name))}</h4><div class="chips">${l.map((n) => `<button type="button" class="chip" ${go('compare', id + '/' + n.id)}>${esc(nName(n))}</button>`).join('')}</div>` : ''; }).join('')}</div>` }));
+const ecos = (n) => n.eco.map((e, i) => { const w = t('eco_' + e); return esc(i ? w.toLowerCase() : w); }).join(', ');
 addView('compare', (arg) => {
   const [a, b] = arg.split('/').map(nation); if (!a || !b) return { title: '', html: '' };
   S.sel = null; S.terr = null; setTimeout(() => { S.compare = [a.id, b.id]; map.redraw(); map.fit([...a.main.map((i) => a.terr[i].box), ...b.main.map((i) => b.terr[i].box)], { maxZoom: 5 }); }, 0);
@@ -255,9 +256,9 @@ addView('compare', (arg) => {
   const line = (l, x, y) => `<tr><th colspan="2">${esc(l)}</th></tr><tr><td>${x}</td><td>${y}</td></tr>`;
   const [p1, p2] = bars(pa && pa.value, pb && pb.value, (v) => '≈ ' + num(v)), [r1, r2] = bars(ar(a), ar(b), (v) => `≈ ${num(v)} km²`);
   const P1 = profile(a.id) || {}, P2 = profile(b.id) || {}, TL = twoLands(a, b);
-  return { title: t('compareH'), tab: 'nations', html: `<div class="cmp"><div class="ctop">${[a, b].map((n, i) => `<div class="cside c${i}"><button type="button" ${go('nation', n.id)} style="${pigStyle(n.region)}">${nationPic(n)}<b>${esc(nName(n))}</b></button>${btn('lnk', go('pick', (i ? a : b).id), null, t('change'))}</div>`).join('')}</div>
+  return { title: t('compareH'), tab: 'nations', html: `<div class="cmp"><h2 class="big">${esc(t('compareH'))}</h2><div class="ctop">${[a, b].map((n, i) => `<div class="cside c${i}"><button type="button" ${go('nation', n.id)}>${nationPic(n)}<b>${esc(nName(n))}</b></button>${btn('lnk', go('pick', (i ? a : b).id), null, t('change'))}</div>`).join('')}</div>
     <div class="body"><p class="lead">${esc(touch ? t('cTouch') : t('cDist', num(Math.round(d / 50) * 50)))} ${esc(a.family === b.family && a.family !== 'other' ? t('cSameFam') : t('cDiffFam'))}</p>
-    <table class="ct">${line(t('ownName'), esc(a.own), esc(b.own))}${line(t('fRegion'), esc(L(D.regions[a.region].name)), esc(L(D.regions[b.region].name)))}${line(t('dwelling'), houseIcon(a.house) + esc(L(HOUSES[a.house])), houseIcon(b.house) + esc(L(HOUSES[b.house])))}${line(t('fEco'), a.eco.map((e) => esc(t('eco_' + e))).join(', '), b.eco.map((e) => esc(t('eco_' + e))).join(', '))}${line(t('language'), esc(L(a.lang)), esc(L(b.lang)))}${line(t('cPop'), p1, p2)}${line(t('cArea'), TL[0] + r1, TL[1] + r2)}${line(t('countries'), esc(L(a.countries)), esc(L(b.countries)))}${P1.food && P2.food ? line(t('secFood'), esc([].concat(P1.food)[0]), esc([].concat(P2.food)[0])) : ''}</table></div></div>` };
+    <table class="ct">${line(t('ownName'), esc(a.own), esc(b.own))}${line(t('fRegion'), esc(L(D.regions[a.region].name)), esc(L(D.regions[b.region].name)))}${line(t('dwelling'), houseIcon(a.house) + esc(L(HOUSES[a.house])), houseIcon(b.house) + esc(L(HOUSES[b.house])))}${line(t('fEco'), ecos(a), ecos(b))}${line(t('language'), esc(L(a.lang)), esc(L(b.lang)))}${line(t('cPop'), p1, p2)}${line(t('cArea'), TL[0] + r1, TL[1] + r2)}${line(t('countries'), esc(L(a.countries)), esc(L(b.countries)))}${P1.food && P2.food ? line(t('secFood'), esc([].concat(P1.food)[0]), esc([].concat(P2.food)[0])) : ''}</table></div></div>` };
 });
 
 /* ---------- příběhy a události ---------- */

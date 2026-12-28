@@ -145,9 +145,11 @@ export function search(q) {
   return D.nations.filter(matches).map((n) => [n, score(n)]).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1] || byName(a[0], b[0])).map((x) => x[0]);
 }
 export const people = () => D.nations.flatMap((n) => ((profile(n.id) || {}).people || []).map((p) => ({ n, p })));
-export const span = (T) => `${T.from == null ? t('before') : T.from} – ${T.to == null ? t('now') : T.to}`;
+/* rozmezí let se nikdy nezalomí; mezi dvěma čísly je pomlčka bez mezer, vedle slov s mezerami */
+const range = (a, b) => (a != null && b != null ? `${a}–${b}` : `${a ?? t('before')} – ${b ?? t('now')}`.replace(/ /g, '\u00a0'));
+export const span = (T) => range(T.from, T.to);
 export function period(n) { const f = n.terr.some((x) => x.from == null) ? null : Math.min(...n.terr.map((x) => x.from)), o = n.terr.some((x) => x.to == null) ? null : Math.max(...n.terr.map((x) => x.to)); return [f, o]; }
-export const periodText = (n) => { const [a, b] = period(n); return `${a == null ? t('before') : a} – ${b == null ? t('now') : b}`; };
+export const periodText = (n) => range(...period(n));
 export const popNow = (n) => [...n.pop].reverse().find((p) => p.year >= 1990 && p.value > 0);
 
 /* ---------- deník ---------- */

@@ -436,6 +436,7 @@ export async function initMap() {
   await new Promise((ok) => { let d = false; const f = () => { if (!d) { d = true; ok(); } }; map.once('style.load', f); setTimeout(f, 8000); });
   map._nlReady = true;
   map.on('zoom', nearShore); nearShore();
+  const ruler = () => document.body.classList.toggle('far', map.getZoom() < 3.4); map.on('zoom', ruler); ruler();   // na celé zeměkouli měřítko v jednom místě nic neříká
   addIcons(map); redraw(); drawFauna(); drawCamps();
   for (const k of KEEP) if (!layersOn[k] && k !== 'names') GROUP[k].forEach((id) => map.setLayoutProperty(id, 'visibility', 'none'));
   if (layersOn.events) setLayer('events', true); if (layersOn.borders) setLayer('borders', true);

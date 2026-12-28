@@ -12,7 +12,7 @@ export const STR = {
   noGl: ['Tento prohlížeč neumí zobrazit mapu (chybí WebGL). Seznam národů, příběhy i kvíz fungují dál.', 'This browser cannot draw the map (WebGL is missing). The list of nations, stories and quiz still work.'],
   /* lišta */
   tabExplore: ['Objevuj', 'Explore'], tabNations: ['Národy', 'Nations'], tabStories: ['Příběhy', 'Stories'], tabQuiz: ['Kvíz', 'Quiz'], tabJournal: ['Deník', 'Journal'],
-  searchPh: ['Hledat národ, město, místo', 'Search nations, towns, places'], searchPhList: ['Národ, město, místo', 'Nation, town, place'],
+  searchPh: ['Hledat národ, město, místo', 'Search nations, towns, places'], searchPhList: ['Národ nebo místo', 'Nation or place'],
   close: ['Zavřít', 'Close'], back: ['Zpět', 'Back'], more: ['Více', 'More'], menu: ['Nastavení', 'Settings'], before: ['před 1000', 'before 1000'], now: ['dnes', 'today'],
   modeHome: ['Domoviny', 'Homelands'], modeToday: ['Dnes', 'Today'], modeTime: ['V čase', 'In time'],
   modeHomeTip: ['Území před vysídlením', 'Lands before displacement'], modeTodayTip: ['Kde národy žijí dnes', 'Where nations live today'],
@@ -60,7 +60,7 @@ export const STR = {
   legend: ['Vysvětlivky', 'Legend'], attr: ['Zdroje mapy', 'Map sources'],
   /* příběhy */
   trips: ['Výpravy', 'Journeys'], historical: ['Události', 'Events'],
-  findHistory: ['Hledat název, národ nebo rok', 'Search by title, nation or year'],
+  findHistory: ['Název, národ nebo rok', 'Title, nation or year'],
   nothingHere: ['Nic tu neodpovídá hledání. Zkus jiný název nebo rok.', 'No matches here. Try a different name or year.'],
   storiesH: ['Příběhy', 'Stories'], storiesP: ['Cesty, vysídlení i návraty krok za krokem na mapě.', 'Journeys, removals and returns, step by step on the map.'], start: ['Spustit', 'Start'], step: [(a, b) => `${a} z ${b}`, (a, b) => `${a} of ${b}`], next: ['Dál', 'Next'], prev: ['Zpět', 'Back'], done: ['Hotovo', 'Done'], stopsN: [(n) => `${n} ${pl(n, 'zastavení', 'zastavení', 'zastavení')}`, (n) => `${n} stops`], who: ['Koho se týká', 'Nations involved'], endStory: ['Ukončit příběh', 'End story'], routeNote: ['Trasa je zjednodušená.', 'The route is simplified.'], readN: ['Přečteno', 'Read'],
   evEpidemic: ['Epidemie', 'Epidemic'], evBattle: ['Boj nebo masakr', 'Battle or massacre'], evTreaty: ['Smlouva', 'Treaty'], evRemoval: ['Vysídlení', 'Removal'], evLaw: ['Zákon a soud', 'Law and courts'], evCulture: ['Kultura', 'Culture'], evContact: ['Setkání', 'Contact'], evRights: ['Boj za práva', 'Rights movement'],
