@@ -16,7 +16,7 @@ Interaktivní mapa domovin původních národů USA, Kanady a Mexika: 72 národ�
 2. **Úplně nakonec spusť `python3 scripts/release.py`**. Zvýší číslo ve `version.json` i `index.html` a znovu sestaví `data/offline.json` (seznam souborů a jejich otisků pro použití bez internetu).
    Po něm už soubory neměň, jinak otisky nesedí. Podle čísla přidá `index.html` `?v=` ke stylům, skriptům i datům a otevřená
    aplikace se sama přenačte (kontrola každých 15 s, na úvodní obrazovce hned).
-3. Commit a push na `main`. GitHub Pages nasadí za ~30–60 s.
+3. Commit a push na `main`. GitHub Pages nasadí za ~30–60 s. Ověř, že se nasadil právě poslední commit (`gh api "repos/sladkymartin2005/native-land/actions/runs?per_page=2"`): 28. 12. 2026 GitHub po nahrání znovu sestavil předchozí verzi a pomohlo až další nahrání.
 4. Majiteli potvrď, že je to nahrané, a co přesně se změnilo.
 
 ## Struktura (bez sestavování, čisté ES moduly)
