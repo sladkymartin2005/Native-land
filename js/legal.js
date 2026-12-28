@@ -6,7 +6,7 @@ import { addView } from 'nl/panel';
 
 /* Kontakt na provozovatele. Dokud je prázdný, stránky říkají, že se doplní. Vyplnit jen se souhlasem majitele. */
 const CONTACT = { name: '', email: '' };
-const VALID = ['Platné od 27. prosince 2026', 'Effective December 27, 2026'];
+const VALID = ['Platné od 28. prosince 2026', 'Effective December 28, 2026'];
 
 /* všechno, co aplikace ukládá v prohlížeči: klíč, [co], [k čemu] */
 const KEYS = [
@@ -39,7 +39,7 @@ const LINKS = {
 
 const DOC = {
   privacy: { name: ['Ochrana osobních údajů', 'Privacy policy'], short: ['Kdo a co o tobě vidí', 'Who sees what about you'], html: [() => `
-    <p>Rekonstrukce osad nepoužívají fotoaparát ani mikrofon. Snímek se na přání stáhne do zařízení. Nikam ho neposíláme.</p>
+    <p>Osady nepoužívají fotoaparát ani mikrofon. Snímek osady se na přání stáhne do zařízení a nikam se neposílá.</p>
     <p class="lead">Aplikace nemá účty, reklamy, formuláře ani měření návštěvnosti. Deník, oblíbené a nastavení včetně vzhledu mapy zůstávají v tvém zařízení a provozovatel je nevidí.</p>
     <h3>Provozovatel</h3>${contact()}
     <h3>Jaké údaje se zpracovávají</h3>
@@ -50,7 +50,7 @@ const DOC = {
     <p>Bez adresy IP by server neměl kam aplikaci poslat. Právním základem je oprávněný zájem na tom, aby aplikace šla otevřít a byla v bezpečí (článek 6 odst. 1 písm. f) GDPR). Údaje nikomu poskytovat nemusíš, bez spojení se serverem se ale aplikace nenačte.</p>
     <h3>Kdo údaje dostává</h3>
     <ul><li><strong>GitHub</strong> (GitHub, Inc., USA, a GitHub B.V., Nizozemsko). Na jeho službě GitHub Pages aplikace běží. GitHub ${a(LINKS.pages, 'uvádí')}, že adresu IP návštěvníků zaznamenává a uchovává kvůli bezpečnosti. Dokud je aplikace otevřená, ptá se ho každých 15 sekund, jestli nevyšla nová verze.</li>
-    <li><strong>Amazon Web Services</strong> (USA). Ze serveru s3.amazonaws.com se stahují výšky hor a hloubky moří pro reliéf mapy. Jde o ${a(LINKS.tiles, 'veřejnou sadu Terrain Tiles')}, kterou spravuje projekt Mapzen. Server vidí adresu IP a podle stažených dílků i to, kterou část mapy si prohlížíš. Když v nastavení mapy vypneš „Reliéf hor a mořského dna“ a nemáš zapnutou 3D krajinu, nic se z něj nestahuje.</li></ul>
+    <li><strong>Amazon Web Services</strong> (USA). Ze serveru s3.amazonaws.com se při velkém přiblížení mapy stahují podrobné výšky hor. Jde o ${a(LINKS.tiles, 'veřejnou sadu Terrain Tiles')}, kterou spravuje projekt Mapzen. Server vidí adresu IP a podle stažených dílků i to, kterou část mapy si prohlížíš. Základní mapa i hory ve 3D mají výšky přímo v aplikaci. Když v nastavení mapy vypneš „Podrobný reliéf zblízka“ a nemáš zapnutou 3D krajinu, nic se z tohoto serveru nestahuje.</li></ul>
     <p>Obrázky, písma, mapová knihovna, zvuk a ostatní data jsou přímo v aplikaci. Z jiných serverů se nic nenačítá. Odkazy na Wikipedii, muzea nebo stránky národů se otevřou, až když na ně klepneš, a platí na nich pravidla těch webů. Aplikace jim neposílá, odkud přicházíš.</p>
     <h3>Předávání mimo Evropskou unii</h3>
     <p>GitHub i Amazon Web Services zpracovávají údaje také v USA. Obě firmy uvádějí, že jsou zapojené do ${a(LINKS.dpf, 'rámce ochrany údajů mezi EU a USA')} (Data Privacy Framework). Podrobnosti jsou v ${a(LINKS.gh, 'zásadách GitHubu')} a ${a(LINKS.aws, 'zásadách AWS')}.</p>
@@ -71,7 +71,7 @@ const DOC = {
     <p>Without an IP address a server would not know where to send the app. The legal basis is the legitimate interest in making the app available and keeping it secure (Article 6(1)(f) GDPR). You are not obliged to provide any data, but the app cannot load without contacting the server.</p>
     <h3>Who receives the data</h3>
     <ul><li><strong>GitHub</strong> (GitHub, Inc., USA, and GitHub B.V., Netherlands). The app runs on its GitHub Pages service. GitHub ${a(LINKS.pages, 'states')} that it logs and stores visitors’ IP addresses for security purposes. While the app is open, it asks GitHub every 15 seconds whether there is a new version.</li>
-    <li><strong>Amazon Web Services</strong> (USA). Mountain heights and sea depths for the map relief are downloaded from s3.amazonaws.com. This is the ${a(LINKS.tiles, 'public Terrain Tiles dataset')} managed by the Mapzen project. The server sees your IP address and, from the tiles requested, which part of the map you are viewing. If you turn off “Relief of mountains and seafloor” in the map settings and 3D terrain is not on, nothing is downloaded from it.</li></ul>
+    <li><strong>Amazon Web Services</strong> (USA). When you zoom in closely, detailed mountain heights are downloaded from s3.amazonaws.com. This is the ${a(LINKS.tiles, 'public Terrain Tiles dataset')} managed by the Mapzen project. The server sees your IP address and, from the tiles requested, which part of the map you are viewing. The basic map and the 3D mountains use heights included in the app. If you turn off “Detailed relief up close” in the map settings and 3D terrain is not on, nothing is downloaded from this server.</li></ul>
     <p>Images, fonts, the map library, sound and all other data are part of the app. Nothing is loaded from any other server. Links to Wikipedia, museums or the nations’ own websites open only when you tap them, and those sites’ rules apply there. The app does not tell them where you came from.</p>
     <h3>Transfers outside the European Union</h3>
     <p>GitHub and Amazon Web Services also process data in the USA. Both companies state that they take part in the ${a(LINKS.dpf, 'EU–U.S. Data Privacy Framework')}. Details are in the ${a(LINKS.gh, 'GitHub Privacy Statement')} and the ${a(LINKS.aws, 'AWS Privacy Notice')}.</p>
@@ -83,7 +83,7 @@ const DOC = {
     <h3>Changes</h3><p>If what the app does with data changes, this page and the date at the top will change too.</p>`] },
 
   storage: { name: ['Cookies a úložiště', 'Cookies and storage'], short: ['Co je uložené v prohlížeči a jak to smazat', 'What your browser stores and how to delete it'], html: [() => `
-    <p>Rekonstrukce osad nepoužívají fotoaparát ani mikrofon. Snímek se na přání stáhne do zařízení. Nikam ho neposíláme.</p>
+    <p>Osady nepoužívají fotoaparát ani mikrofon. Snímek osady se na přání stáhne do zařízení a nikam se neposílá.</p>
     <p class="lead">Aplikace nepoužívá žádné cookies. Do prohlížeče si ukládá jen údaje z tohoto seznamu, aby fungoval deník a tvoje nastavení.</p>
     <p>Nic z toho neslouží ke sledování a nikam se to neposílá. Proto se aplikace na souhlas neptá. Dokud nic neotevřeš ani nenastavíš, neukládá se nic.</p>
     <h3>Co se ukládá</h3>${table()}
@@ -171,11 +171,12 @@ const CC = { by2: ['CC BY 2.0', 'https://creativecommons.org/licenses/by/2.0/'],
 const PD = ['volné dílo', 'public domain'];
 /* [co], autor, licence, zdroj, [poznámka] */
 const CREDITS = [
-  [['Rekonstrukce osad', 'Settlement reconstructions'], [
+  [['Osady', 'Settlement reconstructions'], [
     [['3D zobrazení', '3D rendering'], 'Three.js Authors r160', ['MIT', 'MIT'], 'https://github.com/mrdoob/three.js/tree/r160'],
     [['Obloha a sluneční světlo (skutečné fotografie z jiných míst světa)', 'Sky and sunlight (real photographs from other parts of the world)'], 'Greg Zaal, Dimitrios Savva, Jarod Guest, Andreas Mischok, Sergej Majboroda, Poly Haven', 'cc0', 'https://polyhaven.com/hdris', ['retušováno', 'retouched']],
     [['Ranní a večerní obloha (skutečné fotografie: The Sky Is On Fire, Kiara 1 Dawn, Umhlanga Sunrise)', 'Morning and evening skies (real photographs: The Sky Is On Fire, Kiara 1 Dawn, Umhlanga Sunrise)'], 'Greg Zaal, Poly Haven', 'cc0', 'https://polyhaven.com/hdris/skies', ['retušováno', 'retouched']],
     [['Mléčná dráha: Deep Star Maps 2020', 'Milky Way: Deep Star Maps 2020'], ['NASA/Goddard Space Flight Center Scientific Visualization Studio; mapa z družice Gaia: ESA/Gaia/DPAC', 'NASA/Goddard Space Flight Center Scientific Visualization Studio; Gaia satellite map: ESA/Gaia/DPAC'], PD, 'https://svs.gsfc.nasa.gov/4851', ['tlumeno, upraveno', 'toned down, adapted']],
+    [['Měsíc: CGI Moon Kit', 'Moon: CGI Moon Kit'], ['NASA/Goddard Space Flight Center Scientific Visualization Studio; mapa povrchu a výšek ze sondy LRO', 'NASA/Goddard Space Flight Center Scientific Visualization Studio; surface and elevation maps from LRO'], PD, 'https://svs.gsfc.nasa.gov/4720', ['nasvíceno ze strany', 'lit from the side']],
     [['Polohy, jasnosti a barvy hvězd', 'Star positions, brightness and colours'], ['katalog Hipparcos, ESA, v úpravě d3-celestial, Olaf Frohn', 'Hipparcos catalogue, ESA, as prepared for d3-celestial, Olaf Frohn'], ['BSD-3-Clause', 'BSD-3-Clause'], 'https://github.com/ofrohn/d3-celestial'],
     [['Hory na obzoru: tvary v USA', 'Mountains on the horizon: shapes in the USA'], 'U.S. Geological Survey, 3D Elevation Program', PD, 'https://www.usgs.gov/3d-elevation-program', ['převýšeno a seskupeno, umělecký odhad', 'exaggerated and rearranged, artistic estimate']],
     [['Hory na obzoru: tvary v Kanadě a Mexiku', 'Mountains on the horizon: shapes in Canada and Mexico'], '© DLR e.V. 2010–2014, © Airbus Defence and Space GmbH 2014–2018, Copernicus WorldDEM-30, EU, ESA', ['volná data, podmínky v odkazu', 'open data, terms in the link'], 'https://registry.opendata.aws/copernicus-dem/', ['převýšeno a seskupeno, umělecký odhad', 'exaggerated and rearranged, artistic estimate']],
@@ -205,7 +206,7 @@ const CREDITS = [
   ]],
   [['Mapa', 'Map'], [
     [['Pevnina, jezera, řeky, hranice', 'Land, lakes, rivers, borders'], 'Natural Earth', PD, 'https://www.naturalearthdata.com'],
-    [['Lesy, prérie, pouště a tundra', 'Forests, prairies, deserts and tundra'], 'Ecoregions 2017, RESOLVE', 'by4', 'https://ecoregions.appspot.com', ['zjednodušeno a překresleno', 'simplified and redrawn']],
+    [['Barvy lesů, prérií a pouští', 'Colours of forests, prairies and deserts'], 'Blue Marble Next Generation, NASA Earth Observatory (Reto Stöckli)', PD, 'https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/', ['družicový snímek z července 2004, barvy upravené podle výšky', 'satellite image from July 2004, colours adjusted by elevation']],
     [['Města a obce', 'Cities and towns'], 'GeoNames', 'by4', 'https://www.geonames.org', ['výběr', 'selection']],
     [['Výšky a hloubky pro reliéf a vrstevnice', 'Elevation for the relief and contour lines'], 'Tilezen Joerd, Mapzen Terrain Tiles', ['volná data, autoři v odkazu', 'open data, credits in the link'], 'https://github.com/tilezen/joerd/blob/master/docs/attribution.md'],
     [['Rezervace v USA', 'Reservations in the USA'], 'U.S. Census Bureau', PD, 'https://www.census.gov/geographies/mapping-files.html', ['zjednodušeno', 'simplified']],

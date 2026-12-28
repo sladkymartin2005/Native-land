@@ -30,8 +30,8 @@ Interaktivní mapa domovin původních národů USA, Kanady a Mexika: 72 národ�
 - `js/art.js` – barevné obrázky obydlí, ikony, znak orla `eagleMark()` (SVG v kódu, barvy `--eb` a `--ew`) a barvy oblastí `PIGMENT`.
 - `js/scene.js` – kreslené krajiny 11 oblastí s obydlími (SVG kódem): `landPic`, `bandPic` (pruh v Národech), `nationPic`, `storyPic`. Denní dobu příběhu určuje `TIME`, Kolumbus má vlastní moře `carib`.
 - `js/ink.js` – značky na mapě: siluety zvířat (`beast`), města, místa (`placeIcon`), ikona osady a směrovka s orlem.
-- `js/eagle.js` – orel shora: mávání (`pose`), průvodce příběhem (`guide`), let k náhodnému objevu (`flight`).
-- `js/shapes.js` – malé mapky v panelu ve stejnoplochém zobrazení: tvar domoviny (`homeland`), srovnání rozlohy s Českem, anglicky s ostrovem Irsko (`scalePair`), dvě domoviny v porovnání (`twoLands`),
+- `js/eagle.js` – orel shora: mávání (`pose`), průvodce příběhem (`guide`).
+- `js/shapes.js` – malé mapky v panelu ve stejnoplochém zobrazení: tvar domoviny (`homeland`), srovnání rozlohy s americkým státem nejbližší velikosti, v obou jazycích stejně (`nearState`, `scalePair`), dvě domoviny v porovnání (`twoLands`),
   trasa příběhu (`routeMark`) a mapa objevů v Deníku (`discovery`). Kreslí se jen z dat aplikace.
 - `js/legal.js` – právní stránky (soukromí, úložiště, podmínky, licence, respekt), řádek dole a mazání uložených dat.
 - `js/intro.js` – úvod, orel, hlas dravce. `js/main.js` – start, klepnutí, adresy `#cherokee`, `#story/slzy`, `#region/plains`, `#compare/navajo/hopi`, `#legal/privacy`, aktualizace.
@@ -40,9 +40,11 @@ Interaktivní mapa domovin původních národů USA, Kanady a Mexika: 72 národ�
   `data/facets.json` (obživa, obydlí, hlavní domovina), `data/base/` (podklad z Natural Earth, `scripts/build_base.py`), rezervace.
 - `content/places.txt` (místa na mapě) a `content/fauna.txt` (zvířata) mají vlastní skripty `scripts/build_places.py` a `scripts/build_fauna.py`.
 - `data/towns/` – města a obce z GeoNames po čtvercích 4°; `base.json` se načte první, čtverce až po přiblížení (`needTowns`, `loadTowns` v `js/map.js`).
-- `data/base/biomes.webp`, `glow.geojson`, `sea.geojson` – tlumený podklad mapy se stínovanými horami, lem území a poledníky (`scripts/build_land.py`, `build_glow.py`).
-- `data/base/ocean.webp` a `ocean.geojson` – mořské dno podle skutečných hloubek (`scripts/build_ocean.py`; `k: 1` = výřez pod obrázkem, `k: 0` = zbytek světa v barvě pozadí).
-- `data/base/outline.json` – zjednodušené obrysy Severní Ameriky, Česka a ostrova Irsko pro malé mapky (`scripts/build_outline.py`).
+- `js/base.js` + `data/tiles/` + `data/heights/` – podklad mapy: vlastní dlaždice 512 bodů na 256 bodů obrazovky (úrovně 2–7: barvy podle družicového snímku a výšky, stínované hory a mořské dno, ostré pobřeží)
+  a výšky pro 3D (úrovně 2–6, moře = 0). Obojí vyrábí `scripts/build_tiles.py` (zdroje a postup jsou v jeho záhlaví), seznam existujících dlaždic je v `index.json`. Zblízka (od přiblížení 6,2) dokreslují svahy podrobné výšky
+  z `s3.amazonaws.com` a břeh `data/base/shore.json` (`scripts/build_coast.py`); když server neodpoví, výšky se dopočítají z vlastních. **Nikdy se nevracet k jednomu obrázku přes celý světadíl, byl rozmazaný.**
+- `data/base/glow.geojson`, `sea.geojson` – barevný lem uvnitř hranic území (jen na pevnině) a poledníky (`scripts/build_glow.py`).
+- `data/base/outline.json` – zjednodušený obrys Severní Ameriky; `data/base/states.json` – tvary a rozlohy 50 amerických států pro srovnání (`scripts/build_outline.py`).
 - `media/icon.svg` – zdroj ikony; `icon-512.png`, `apple-touch-icon.png` a `favicon.png` jsou z něj vykreslené. `media/contours.webp` – vrstevnice Denali do tmavých záhlaví.
 - `content/*.txt` – texty profilů, příběhů, událostí a oblastí v obou jazycích. **Po úpravě spusť `python3 scripts/build_content.py`**,
   vyrobí `data/profiles.*.json`, `stories.json`, `events.json`, `topics.json` (texty 11 krajin a 13 jazykových rodin jsou v `content/topics.txt`).
@@ -56,13 +58,14 @@ Interaktivní mapa domovin původních národů USA, Kanady a Mexika: 72 národ�
 ## Dohodnutá pravidla (neměnit bez výslovného přání majitele)
 
 - **Hlavní je mapa a objevování národů.** Časová osa je jen doplněk, který si člověk zapne tlačítkem „V čase“. Ve výchozím stavu není vidět, nedominuje obrazovce a **nikdy se sama nespouští**.
-- **Mapa je střízlivý atlas, ne dětská mapa** (přání majitele 26. 12. 2026): tlumené přírodní barvy, skutečný stínovaný reliéf a mořské dno, tenké linky území, popisky písmem BC Sans,
-  nenápadná směrovka s orlem. **Žádné kreslené hory, stromy ani kaktusy, bílé obrysy, záře a syté barvy.** Města a místa přibývají při přibližování; při kvízu a časové ose se schovají.
+- **Mapa je střízlivý atlas, ne dětská mapa** (přání majitele 26. 12. 2026): tlumené přírodní barvy, skutečný stínovaný reliéf a mořské dno, popisky písmem BC Sans,
+  nenápadná směrovka s orlem. **Žádné kreslené hory, stromy ani kaktusy, bílé obrysy, záře a syté barvy.** **Území národů** má uvnitř hranice měkký barevný lem, který se ztrácí dovnitř, a tečkovanou čáru: hory zůstanou vidět, překryvy taky a je poznat, že hranice je přibližná (vybráno 28. 12. 2026 z šesti způsobů porovnaných na snímcích). U moře a jezer tvoří hranici břeh.
+  **3D:** náklon 58°, převýšení podle přiblížení od 13násobku po 1,8násobek (`HIGH` v `js/map.js`), po zapnutí se hory zvednou z roviny. Města a místa přibývají při přibližování; při kvízu a časové ose se schovají.
 - **Zvířata jsou na mapě jako malé siluety** a klepnutím se otevře jejich příběh. **Nic se nesbírá:** žádné počítání nalezených zvířat, žádné odznaky, medaile ani oznámení o nich.
 - **Obrazový atlas v panelu:** Objevuj začíná horou z úvodu s nápisem za štítem (`media/smith-head*.webp`), oblasti v Národech mají kreslený pruh krajiny, každý národ domeček a tvar domoviny,
   příběhy jsou kreslené karty se skutečnou trasou, kvíz má obrázky z dat aplikace a Deník mapu objevů, která se vybarvuje.
-- **Orel je symbol aplikace:** znak v liště, ikona, růžice na mapě, průvodce příběhy, let k náhodnému objevu, řádek dole. Nikdy ne orlí pera jako odměna ani ozdoba.
-- **Vzhled:** tmavý smrk s vrstevnicemi v záhlaví, šedozelená mlha, akcent kukuřičná žlutá; ohnivá `--ember` jen pro Náhodný objev a ikonu; jinak má barvu jen národ a krajina.
+- **Orel je symbol aplikace:** znak v liště, ikona, růžice na mapě, průvodce příběhy, řádek dole. Nikdy ne orlí pera jako odměna ani ozdoba.
+- **Vzhled:** tmavý smrk s vrstevnicemi v záhlaví, šedozelená mlha, akcent kukuřičná žlutá; ohnivá `--ember` jen pro ikonu; jinak má barvu jen národ a krajina.
   Nadpisy Grenze, text BC Sans. Žádné přechodové tapety, emoji ani cizí ikony.
 - **Úvod:** fotka skal Smith Rock ve večerním světle (Oregon, Patrick Bösiger, CC0; `media/smith-wide*.webp` na šířku a `smith-tall*.webp` na výšku vyrábí `scripts/build_intro.py`) s nápisem za vrcholky, Vstoupit, přelet orla (na výšku zdola nahoru), který odkrývá mapu. Klepnutím se dá přeskočit,
   v Nastavení vypnout. Orel letí i při „Omezit pohyb“. Fotku Smith Rocku si vybral majitel 26. 12. 2026; na fotce nechce sníh a má rád večerní světlo.
@@ -85,7 +88,7 @@ Interaktivní mapa domovin původních národů USA, Kanady a Mexika: 72 národ�
 - **Při každé nové funkci, která něco ukládá nebo volá cizí server, uprav `js/legal.js`**: seznam `KEYS`, texty Soukromí a Úložiště
   v obou jazycích a datum `VALID`. Totéž při změně zdrojů a licencí (`CREDITS`). Texty jen podle toho, co aplikace opravdu dělá.
 - Současný stav: žádné cookies, analytika, účty ani formuláře. Ukládá se jen `localStorage` s předponou `nl2:` a na okamžik `nl-update` v `sessionStorage`.
-  Cizí servery: GitHub Pages (hosting) a `s3.amazonaws.com` (výšky pro reliéf). Dokud člověk nic neotevře, neukládá se nic.
+  Cizí servery: GitHub Pages (hosting) a `s3.amazonaws.com` (podrobné výšky, jen při velkém přiblížení mapy). Dokud člověk nic neotevře, neukládá se nic.
 - **Lišta se souhlasem není potřeba**, dokud se ukládá jen to, co je nutné pro funkci. **Kdyby se přidala analytika, reklama, vložené video
   nebo jiné měření, musí být předem souhlas** a nic se nesmí načíst, dokud ho člověk nedá.
 - Všechny ukládané klíče musí mít předponu `nl2:`, aby je smazalo tlačítko „Smazat moje uložená data“ (nikdy `localStorage.clear()`, adresu sdílí i jiné projekty).
@@ -103,7 +106,12 @@ Playwright s Chromiem potřebuje pro mapu softwarové WebGL:
 Zkoušej 375×667 (iPhone SE na výšku), 667×375 (na šířku), 1440×900 (Mac): úvod, klepnutí na území, profil, hledání, filtry,
 „Kdo tu žil?“, příběh, kvíz, porovnání, časovou osu, angličtinu. Konzole bez chyb.
 
-## Rekonstrukce osad
+## Jazyk a slova (přání majitele 27. 12. 2026)
+- **Letopočty česky vždy „kolem roku 1800“**, nikdy „kolem 1800“ (platí i ve skriptech). „Kolem 300 lidí“ je počet, ten zůstává.
+- **Slovo „rekonstrukce“ se v češtině nepoužívá** (zní jako přestavba domu). V osadě je štítek „Pravděpodobná podoba“, tlačítka a odkazy jsou „Navštívit osadu“. Anglické „Reconstruction“ může zůstat.
+- **Náhodný objev, náhodný národ ani výběr krajiny v aplikaci nejsou** a nevracejí se. V úvodu je jen fotka skal s nápisem, vstup a přelet orla.
+
+## Osady
 - Každý ze 72 národů má osadu `#camera/<id>`: ikona ohně na mapě (vrstva `camps`), karta se snímkem v profilu. Majitel ji schválil a rozšířil na všechny národy 27. 12. 2026.
 - **Skutečný vzhled, nic kresleného:** povrchy, stromy, keře a kameny ze skenů a fotografií CC0 (Poly Haven), obloha a světlo z HDR fotografií, hory na obzoru ze skutečných výšek a družicových barev. Stromy jsou předem vykreslené pohledy na 3D skeny
   (kamera stojí na místě, takže se od modelu neliší, a telefon je utáhne); neměnit je na kreslené ani na hrubé modely.
@@ -122,9 +130,11 @@ Zkoušej 375×667 (iPhone SE na výšku), 667×375 (na šířku), 1440×900 (Mac
 - **Krajina má být pestrá jako v Red Dead Redemption 2** (přání majitele 27. 12. 2026): rozkvetlé louky v pruzích, zlaté osiky, rudé a oranžové javory, žluté keře v poušti, opar v údolích, teplé světlo. Květiny jen druhy, které v daném kraji rostou; u zimních osad žádné.
 - **Denní doby** (přání majitele 27. 12. 2026): ráno, odpoledne, západ a noc (`TIMES` a `compose` v `js/camp.js`, volba v `js/camera.js`). Nic se neukládá, osada se otevře v denní době své krajiny. Oblohy pro ráno a západ vyrábí `scripts/build_times.py`
   (skutečné HDR fotografie s červánky, 8k), nasvícené hory `scripts/horizon/bake.py --time dawn|dusk` (světlo v `scripts/horizon/times.py`). Noc: skutečné hvězdy z katalogu (`scripts/build_stars.py`), Mléčná dráha z družice Gaia
-  (`scripts/build_milkyway.py`), občas padající hvězda. **Žádné čáry ani názvy souhvězdí; Mléčná dráha má být nenápadná a plná jemných detailů, ne jeden světlý flek.**
+  (`scripts/build_milkyway.py`), Měsíc ze skutečných map NASA (`scripts/build_moon.py`, krátery u rozhraní světla a stínu), padající hvězda jen výjimečně: tenká, s krátkou slábnoucí stopou (`meteors` v `js/camp.js`). Hvězdy jsou malé ostré body, u obzoru se jen lehce chvějí a ve vodě se neodrážejí. **Žádné čáry ani názvy souhvězdí; Mléčná dráha má být nenápadná a plná jemných detailů, ne jeden světlý flek.**
 - **Všude nejvyšší rozlišení** (přání majitele 27. 12. 2026): kreslí se v plném rozlišení displeje, povrchy 2048, oblohy 8192, hory 12288 a 16000, rostliny 1400 bodů na výšku, stíny až 8192. Telefon si obrázky při načítání zmenší (`fit` v `js/camp.js`),
   a když mu dojde grafická paměť, osada se sama načte znovu úsporněji (`lean` v `js/camera.js`). Nic neposílat rozmazané, nezmenšovat bez důvodu.
+- **Bílá blikající světýlka jsou chyba.** Příčiny opravené 28. 12. 2026: díry ve stínech (`pcss`), odlesky silnější než okolí (`GLINT` v `tune`), odrazy hvězd ve vodě a osamocené přepálené body (`film`, `down`). Nové materiály proto stav přes `tune`.
+- **Povrchy obydlí mají stejnou kvalitu jako týpí:** kůže `drape`/`hide` se švy a záhyby, dřevo bez hřebíků (`planks` = štípané dřevo), drnové střechy s živou trávou (`sod`).
 - **Tráva jsou jednotlivá stébla** z trojúhelníků (`tuft` v `js/camp.js`), každé ostré a oddělené od ostatních. Nevracet obrázky trsů. Dál od kamery pokračuje louka řádky stébel dopočítanými přímo v povrchu země.
 - **Oheň má být co nejskutečnější** (přání majitele 27. 12. 2026): plameny jsou snímky z vlastní simulace hoření (`scripts/fire/flame.py` → `pack.py` → `media/camera/flame.webp` a `flame.json`), `js/fire.js` je přehrává třikrát přes sebe s jiným posunem; kouř má stejný původ (`smoke.py` → `pack_smoke.py` → `smoke.webp`),
   kreslí polena se žhnoucími puklinami, popel, uhlíky, ojedinělé jiskry a chvění horkého vzduchu; světlo na okolí mihotá přesně podle plamenů. Místo pro oheň si scéna najde sama (`place` v `js/camp.js`): dál od stěn, na suchu a tak, aby na něj bylo od kamery vidět.
@@ -132,7 +142,9 @@ Zkoušej 375×667 (iPhone SE na výšku), 667×375 (na šířku), 1440×900 (Mac
 - **Hory:** `scripts/horizon/fetch.py` stáhne výšky a družicové barvy 17 pohoří, `bake.py` je podle `lands.py` vykreslí dokola do `media/camera/far-<krajina>.webp` (2,6–42 km) a `near-<krajina>.webp` (40 m až 2,6 km)
   a zapíše úhly do `data/horizon.json`; potom spusť `build_scenes.py`. `clean_sky.py` odstranil z fotek oblohy původní kopce (spouštět jen na původní snímky z gitu). U moře a jezer `shore.py` spočítá, jak vysoko nad hladinou začíná protější břeh (`shore.json`), aby hory navazovaly na vodu. Kamera stojí na místě, proto stačí obrázky a telefon to utáhne.
 - Moduly osad a `vendor/three` se načítají až při otevření. Jen místní soubory, do 17 MB na scénu. Nic se neukládá a nepoužívá se skutečná kamera.
-- Vždy označit rekonstrukci, místo, dobu a odhad v obou jazycích. Bez lidí, obřadních předmětů, hrobů, chrámů, kiv a erbovních sloupů; malby na týpí a průčelích nekreslit. Při skrytí pozastavit, při zavření uvolnit prostředky a obnovit mapu.
+- Vždy je vidět štítek „Pravděpodobná podoba“ / “Reconstruction”, místo a doba. Věta, že jde o odhad, je schovaná pod tlačítkem „i“ u štítku (`#look-info` v `js/camera.js`).
+- Přiblížení má jen jeden stupeň (`NEAR` v `js/camera.js`).
+- Bez lidí, obřadních předmětů, hrobů, chrámů, kiv a erbovních sloupů; malby na týpí a průčelích nekreslit. Při skrytí pozastavit, při zavření uvolnit prostředky a obnovit mapu.
 - Ikony se ukážou **až po větším přiblížení** (`CAMPZ` v `js/map.js`, přání majitele 27. 12. 2026), na celé zeměkouli nejsou; 44 bodů pro prst, hustší skupiny se objeví postupně; v kvízu, příběhu a na časové ose skryté, vypínají se v nastavení mapy.
 - Plynulost má přednost: `tick()` v `js/camera.js` při pomalém přístroji sníží rozlišení a potom `lighten()` odraz a vzdálenou trávu. Cíl je 30 snímků za sekundu na iPhonu SE 2020.
 - Kontrolovat čtyři směry, pohyb vody a větví, snížený pohyb, statickou náhradu a obě orientace telefonu.

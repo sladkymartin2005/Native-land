@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Z data/territories.geojson vyrobí data/base/glow.geojson (barevný lem uvnitř hranic území, bez břehů jezer)
+"""Z data/territories.geojson vyrobí data/base/glow.geojson (barevný lem uvnitř hranic území, bez mořských břehů a břehů jezer; tam hranici tvoří sama krajina)
 a z obrysu pevniny data/base/sea.geojson (poledníky a rovnoběžky jen na moři).
 Spusť po změně území: python3 scripts/build_glow.py   (potřebuje shapely)"""
 import json, math, os
@@ -13,15 +13,16 @@ def save(f, feats): json.dump({'type': 'FeatureCollection', 'features': feats}, 
 parts = lambda g: list(g.geoms) if hasattr(g, 'geoms') else [g]
 rnd = lambda g, n: [[round(x, n), round(y, n)] for x, y, *_ in g.coords]
 lakes = unary_union([make_valid(shape(f['geometry'])).buffer(0.05) for f in read('base/lakes.geojson')])
+inland = unary_union([make_valid(shape(f['geometry'])).buffer(-0.12) for f in read('base/land.geojson')]).difference(lakes)
 out = []
 for f in read('territories.geojson'):
     lines = []
     for p in parts(make_valid(shape(f['geometry']))):
         if not isinstance(p, Polygon) or p.area < 0.01: continue
-        q = orient(p.simplify(0.045))
+        q = orient(p.simplify(0.03))
         for r in [q.exterior, *q.interiors]:
-            for ln in parts(LineString(r.coords).difference(lakes)):
-                if ln.length > 0.25: lines.append(rnd(ln, 2))
+            for ln in parts(LineString(r.coords).intersection(inland)):
+                if ln.length > 0.8: lines.append(rnd(ln, 3))
     out.append({'type': 'Feature', 'properties': {k: f['properties'][k] for k in ('id', 'i')}, 'geometry': {'type': 'MultiLineString', 'coordinates': lines}})
 save('glow.geojson', out)
 

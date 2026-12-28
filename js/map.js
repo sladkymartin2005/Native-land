@@ -3,6 +3,7 @@ import * as M from 'nl/maplibre';
 import { S, D, L, t, on, emit, onMap, inside, dist, getJson, calm, isPhone, V, nation, esc, store } from 'nl/core';
 import { PIGMENT } from 'nl/art';
 import { ECOLOR } from 'nl/strings';
+import { serveTiles, shore } from 'nl/base';
 import { addFauna, addRose, addIcons, PLCOL } from 'nl/ink';
 
 M.setWorkerUrl(new URL('vendor/maplibre/maplibre-gl-worker.js?v=' + V, document.baseURI).href);
@@ -15,6 +16,7 @@ const ROSE = [-140, 33];                                                        
 const zi = (...a) => ['interpolate', ['linear'], ['zoom'], ...a];
 const KEEP = ['large', 'names', 'geo', 'events', 'borders', 'cities', 'places', 'fauna', 'camps', 'relief'];                                    // volby, které si aplikace pamatuje
 const noRelief = new URLSearchParams(location.search).has('norelief');
+const TILT = 58;                                                        // náklon mapy ve 3D
 const layersOn = { large: false, names: true, geo: true, events: false, borders: false, cities: true, places: true, resus: false, resca: false, relief: true, fauna: true, camps: true, d3: false, ...store.get('layers', {}) };
 
 /* Barvy podkladu jsou nezávislé na filtru, výběru i době. Při změně
@@ -27,22 +29,19 @@ function pigments(id) {
   const ink = dark ? '#fff5db' : light ? '#342c22' : '#102624';
   const halo = dark ? 'rgba(11,28,37,.96)' : light ? 'rgba(252,244,218,.95)' : 'rgba(244,245,226,.9)';
   const ocean = dark ? '#0c2232' : light ? '#9ebcbe' : '#153b4d';
+  const ground = dark ? '#364d50' : light ? '#f5ebd2' : '#cdd2b6';
   const water = dark ? '#6891a0' : light ? '#5d8991' : '#38768b';
   const label = { 'text-color': ink, 'text-halo-color': halo, 'text-halo-width': 1.55, 'text-halo-blur': .35 };
   const small = { ...label, 'text-halo-width': 1.25, 'text-color': dark ? '#d2e3df' : '#384036' };
   return {
-    bg: { 'background-color': ocean },
-    land: { 'fill-color': dark ? '#364d50' : light ? '#f5ebd2' : '#cdd2b6' },
-    paint: { 'raster-opacity': dark ? .36 : light ? .33 : .96, 'raster-saturation': light ? -.58 : dark ? -.4 : .18,
-      'raster-contrast': light ? .05 : .10, 'raster-brightness-max': dark ? .48 : .99 },
-    hills: { 'hillshade-exaggeration': zi(3.6, 0, 5, light ? .22 : .39, 7, light ? .32 : .54),
-      'hillshade-shadow-color': dark ? '#071723' : '#303e3a', 'hillshade-highlight-color': dark ? '#8ca7a5' : '#fffae5' },
-    ocean: { 'fill-color': ['match', ['get', 'k'], 1, dark ? '#214256' : light ? '#b9cfd0' : '#64969d', ocean] },
-    deep: { 'raster-opacity': dark ? .55 : light ? .26 : .94, 'raster-saturation': light ? -.32 : .17,
-      'raster-contrast': dark ? 0 : .08, 'raster-brightness-max': dark ? .49 : 1 },
-    relief: { 'color-relief-opacity': zi(5, 0, 7, light ? .17 : dark ? .24 : .68) },
+    bg: { 'background-color': zi(6.4, ocean, 7.4, ground) },                                 // zblízka kreslí moře podrobný břeh
+    land: { 'fill-color': ground },
+    paint: { 'raster-opacity': dark ? .62 : light ? .50 : 1, 'raster-saturation': light ? -.52 : dark ? -.45 : 0,
+      'raster-contrast': light ? .06 : 0, 'raster-brightness-max': dark ? .46 : 1 },
+    hills: { 'hillshade-shadow-color': dark ? '#071723' : '#3a3a30', 'hillshade-highlight-color': dark ? '#8ca7a5' : '#fff8e4', 'hillshade-accent-color': dark ? '#0f2430' : '#6d6a55' },
+    shore: { 'fill-color': dark ? '#25465a' : light ? '#a9c4c6' : '#83a8ab' },
     sea: { 'line-color': light ? '#526f75' : '#b5d4d7', 'line-opacity': zi(1, .22, 4, .14, 6, 0) },
-    coast: { 'line-color': dark ? '#86a8b2' : '#315960', 'line-opacity': dark ? .58 : .76 },
+    coast: { 'line-color': dark ? '#86a8b2' : '#35565a', 'line-opacity': zi(5.8, 0, 6.6, dark ? .58 : .7) },
     lakes: { 'fill-color': dark ? '#1b3d51' : light ? '#abc7cc' : '#719fa9' },
     'lakes-l': { 'line-color': water }, rivers: { 'line-color': water, 'line-opacity': zi(2, .54, 4, .89) },
     'terr-l': { 'line-color': dark ? ['get', 'night'] : ['get', 'd'], 'line-opacity': ['*', ['coalesce', ['feature-state', 'v'], 0], dark ? .72 : .85] },
@@ -132,26 +131,23 @@ function style() {
     version: 8, projection: { type: 'globe' },
     sky: { 'sky-color': '#07191e', 'horizon-color': '#93b2b8', 'fog-color': '#1d3a42', 'fog-ground-blend': 0.6, 'horizon-fog-blend': 0.5, 'sky-horizon-blend': 0.8, 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 0.7, 5, 0.35, 7, 0] },
     sources: {
-      dem: { type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, maxzoom: 10 },
-      land: { type: 'geojson', data: 'data/base/land.geojson?v=' + V }, ocean: { type: 'geojson', data: 'data/base/ocean.geojson?v=' + V }, lakes: { type: 'geojson', data: 'data/base/lakes.geojson?v=' + V }, rivers: { type: 'geojson', data: 'data/base/rivers.geojson?v=' + V },
-      paint: { type: 'image', url: 'data/base/biomes.webp?v=' + V, coordinates: [[-180, 84], [-10, 84], [-10, -6], [-180, -6]] }, sea: { type: 'geojson', data: 'data/base/sea.geojson?v=' + V }, deep: { type: 'image', url: 'data/base/ocean.webp?v=' + V, coordinates: [[-180, 84], [-10, 84], [-10, -6], [-180, -6]] },
+      dem: { type: 'raster-dem', tiles: ['nlh://{z}/{x}/{y}'], encoding: 'terrarium', tileSize: 128, minzoom: 2, maxzoom: 12 },
+      land: { type: 'geojson', data: 'data/base/land.geojson?v=' + V }, lakes: { type: 'geojson', data: 'data/base/lakes.geojson?v=' + V }, rivers: { type: 'geojson', data: 'data/base/rivers.geojson?v=' + V },
+      paint: { type: 'raster', tiles: ['nl://{z}/{x}/{y}'], tileSize: 256, minzoom: 2, maxzoom: 7 }, sea: { type: 'geojson', data: 'data/base/sea.geojson?v=' + V }, shore: { type: 'geojson', data: FC() },
       camps: { type: 'geojson', data: FC() }, fauna: { type: 'geojson', data: FC(), promoteId: 'i' }, rose: { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: ROSE } } },
       borders: { type: 'geojson', data: FC() }, resus: { type: 'geojson', data: FC() }, resca: { type: 'geojson', data: FC() },
-      terr: { type: 'geojson', data: FC(), promoteId: 'k' }, pts: { type: 'geojson', data: FC(), promoteId: 'k' }, names: { type: 'geojson', data: FC() }, cities: { type: 'geojson', data: FC(), buffer: 64 }, places: { type: 'geojson', data: FC() }, glow: { type: 'geojson', data: FC(), promoteId: 'k' },
+      terr: { type: 'geojson', data: FC(), promoteId: 'k' }, pts: { type: 'geojson', data: FC(), promoteId: 'k' }, names: { type: 'geojson', data: FC() }, cities: { type: 'geojson', data: FC(), buffer: 64 }, places: { type: 'geojson', data: FC() }, glow: { type: 'geojson', data: FC(), promoteId: 'k', tolerance: 1.6 },
       measure: { type: 'geojson', data: FC() },
       events: { type: 'geojson', data: FC() }, route: { type: 'geojson', data: FC() }, stops: { type: 'geojson', data: FC() }, moves: { type: 'geojson', data: FC() },
     },
     layers: [
       { id: 'bg', type: 'background', paint: { 'background-color': '#254552' } },
       { id: 'land', type: 'fill', source: 'land', paint: { 'fill-color': '#b4b8a3', 'fill-antialias': true } },
-      { id: 'paint', type: 'raster', source: 'paint', paint: { 'raster-fade-duration': 500, 'raster-resampling': 'linear' } },       // barvy krajiny (lesy, prérie, pouště, tundra, led) a stínované hory
-      { id: 'hills', type: 'hillshade', source: 'dem', minzoom: 3.6, paint: { 'hillshade-exaggeration': zi(3.6, 0, 5, 0.34, 7, 0.5), 'hillshade-shadow-color': '#3c4440', 'hillshade-highlight-color': '#fbf8ec', 'hillshade-accent-color': '#66695c', 'hillshade-illumination-direction': 315 } },
-      { id: 'ocean', type: 'fill', source: 'ocean', paint: { 'fill-color': ['match', ['get', 'k'], 1, '#7499a0', '#254552'], 'fill-antialias': false } },                    // ostré pobřeží, mělká voda
-      { id: 'deep', type: 'raster', source: 'deep', paint: { 'raster-fade-duration': 400, 'raster-resampling': 'linear' } },            // mořské dno podle skutečných hloubek (scripts/build_ocean.py)
-      { id: 'relief', type: 'color-relief', source: 'dem', minzoom: 5, paint: { 'color-relief-opacity': zi(5, 0, 7, 0.72), 'color-relief-color': ['interpolate', ['linear'], ['elevation'],
-        -6500, '#1a333f', -4500, '#25424f', -2500, '#305260', -600, '#3f6672', -150, '#537984', -40, '#688e97', -8, '#769ca3', -1, 'rgba(118,156,163,0)', 0, 'rgba(118,156,163,0)', 9000, 'rgba(118,156,163,0)'] } },
+      { id: 'paint', type: 'raster', source: 'paint', paint: { 'raster-fade-duration': 260, 'raster-resampling': 'linear' } },       // barvy krajiny, stínované hory a mořské dno (js/base.js)
+      { id: 'hills', type: 'hillshade', source: 'dem', minzoom: 6.2, paint: { 'hillshade-exaggeration': zi(6.2, 0, 7.6, .3, 9, .45), 'hillshade-illumination-direction': 315 } },       // nad rozlišení dlaždic dokreslují svahy výšková data
+      { id: 'shore', type: 'fill', source: 'shore', filter: ['==', ['geometry-type'], 'Polygon'], minzoom: 6.2, paint: { 'fill-opacity': zi(6.2, 0, 7.4, 1) } },                    // ostré moře zblízka
       { id: 'sea', type: 'line', source: 'sea', paint: { 'line-color': '#c6d5d6', 'line-width': 0.6, 'line-opacity': zi(1, 0.16, 4, 0.12, 6, 0) } },              // poledníky a rovnoběžky
-      { id: 'coast', type: 'line', source: 'land', layout: { 'line-join': 'round' }, paint: { 'line-color': '#2b4248', 'line-width': zi(2, 0.5, 6, 1), 'line-opacity': 0.7 } },
+      { id: 'coast', type: 'line', source: 'shore', filter: ['==', ['geometry-type'], 'LineString'], minzoom: 5.8, layout: { 'line-join': 'round' }, paint: { 'line-width': zi(5.8, .8, 9, 1.3) } },
       { id: 'lakes', type: 'fill', source: 'lakes', filter: ['<=', ['get', 'z'], ['zoom']], paint: { 'fill-color': '#6b909a' } },
       { id: 'lakes-l', type: 'line', source: 'lakes', filter: ['<=', ['get', 'z'], ['zoom']], paint: { 'line-color': '#3d5e69', 'line-width': zi(2, 0.3, 6, 0.8), 'line-opacity': 0.6 } },
       { id: 'rivers', type: 'line', source: 'rivers', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#5c8492', 'line-opacity': zi(2, 0.4, 4, 0.9), 'line-width': zi(2, 0.4, 5, ['interpolate', ['linear'], ['get', 'r'], 1, 1.5, 7, 0.7], 8, ['interpolate', ['linear'], ['get', 'r'], 1, 3.2, 7, 1.6]) } },
@@ -159,9 +155,10 @@ function style() {
       { id: 'resca-l', type: 'line', source: 'resca', paint: { 'line-color': ['match', ['get', 't'], 'c', '#2f6f7d', '#3a2a1c'], 'line-width': zi(3, 0.4, 7, 1), 'line-opacity': 0.8 } },
       { id: 'resus-f', type: 'fill', source: 'resus', paint: { 'fill-color': '#3a2a1c', 'fill-opacity': 0.42 } },
       { id: 'resus-l', type: 'line', source: 'resus', paint: { 'line-color': '#3a2a1c', 'line-width': zi(3, 0.5, 7, 1.2) } },
-      { id: 'terr-f', type: 'fill', source: 'terr', paint: { 'fill-color': ['get', 'c'], 'fill-opacity': ['*', ['coalesce', ['feature-state', 'v'], 0], ['case', ['boolean', ['feature-state', 'h'], false], 0.42, ['get', 'o']]] } },
-      { id: 'terr-g', type: 'line', source: 'glow', layout: { 'line-join': 'round' }, paint: { 'line-color': ['get', 'c'], 'line-width': zi(2, 2, 4, 4, 7, 8), 'line-offset': zi(2, 1, 4, 2, 7, 4), 'line-blur': zi(2, 0.6, 4, 1.4, 7, 3), 'line-opacity': ['*', ['coalesce', ['feature-state', 'v'], 0], ['case', ['boolean', ['feature-state', 'h'], false], 0.6, 0.3]] } },
-      { id: 'terr-l', type: 'line', source: 'terr', layout: { 'line-join': 'round' }, paint: { 'line-color': ['get', 'd'], 'line-width': zi(2, 0.7, 6, 1.3), 'line-opacity': ['*', ['coalesce', ['feature-state', 'v'], 0], 0.85] } },
+      { id: 'terr-f', type: 'fill', source: 'terr', paint: { 'fill-color': ['get', 'c'], 'fill-opacity': ['*', ['coalesce', ['feature-state', 'v'], 0], ['case', ['boolean', ['feature-state', 'h'], false], ['+', ['get', 'o'], 0.14], ['get', 'o']]] } },
+      // hranice jsou přibližné: barva se od nich dovnitř ztrácí a čára je jen tečkovaná; u moře a jezer hranici tvoří sám břeh
+      { id: 'terr-g', type: 'line', source: 'glow', layout: { 'line-join': 'round' }, paint: { 'line-color': ['get', 'c'], 'line-width': zi(2, 3.6, 4, 10, 7, 26), 'line-offset': zi(2, -1.7, 4, -4.6, 7, -12), 'line-blur': zi(2, 1, 4, 5, 7, 14), 'line-opacity': ['*', ['coalesce', ['feature-state', 'v'], 0], ['case', ['boolean', ['feature-state', 'h'], false], 0.95, 0.66]] } },
+      { id: 'terr-l', type: 'line', source: 'glow', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': ['get', 'd'], 'line-width': zi(2, 0.8, 6, 1.5), 'line-dasharray': [0.01, 2.4], 'line-opacity': ['*', ['coalesce', ['feature-state', 'v'], 0], 0.85] } },
       { id: 'terr-s', type: 'line', source: 'terr', filter: ['==', ['get', 'id'], ''], layout: { 'line-join': 'round' }, paint: { 'line-color': '#fbf8ec', 'line-width': zi(2, 1.4, 6, 2.4), 'line-opacity': ['coalesce', ['feature-state', 'v'], 0] } },
       { id: 'borders', type: 'line', source: 'borders', layout: { visibility: 'none', 'line-join': 'round' }, paint: { 'line-color': '#33463f', 'line-width': ['match', ['get', 'k'], 0, 1.6, 0.8], 'line-opacity': ['match', ['get', 'k'], 0, 0.75, 0.45], 'line-dasharray': [3, 2] } },
       { id: 'dots', type: 'circle', source: 'pts', filter: ['==', ['get', 'dot'], 1], maxzoom: 6.5, paint: { 'circle-radius': zi(2, 2.8, 5, 4.6), 'circle-color': ['get', 'd'], 'circle-stroke-color': '#f4f2e6', 'circle-stroke-width': 1.1, 'circle-opacity': ['coalesce', ['feature-state', 'v'], 0], 'circle-stroke-opacity': ['coalesce', ['feature-state', 'v'], 0] } },
@@ -175,7 +172,7 @@ function style() {
       { id: 'city', type: 'symbol', source: 'cities', minzoom: 3.6, filter: ['<=', ['get', 'z'], ['zoom']], layout: { 'icon-image': ['step', ['get', 'p'], 'town0', 2e4, 'town1', 3e5, 'town2'], 'text-field': ['get', 'n'], 'text-font': ['BC Sans Map'], 'text-size': ['interpolate', ['linear'], ['zoom'], 4, ['step', ['get', 'p'], 10.5, 2e4, 11, 3e5, 12], 8, ['step', ['get', 'p'], 11.5, 2e4, 13, 3e5, 16]], 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 0.55, 'text-padding': 3, 'icon-padding': 1, 'text-max-width': 9, 'symbol-sort-key': ['-', 0, ['get', 'p']] }, paint: { 'text-color': '#3a372b', 'text-halo-color': 'rgba(243,240,222,.92)', 'text-halo-width': 1.3, 'text-opacity': zi(3.6, 0, 4, 1), 'icon-opacity': zi(3.6, 0, 4, 1) } },
       { id: 'place', type: 'symbol', source: 'places', minzoom: 3.2, filter: ['<=', ['get', 'z'], ['zoom']], layout: { 'icon-image': ['concat', 'p-', ['get', 'k']], 'icon-size': zi(3.4, 0.66, 6, 0.92, 10, 1.15), 'icon-padding': 1, 'text-field': ['step', ['zoom'], '', 5.4, ['get', 'n']], 'text-font': ['BC Sans Map'], 'text-size': zi(5, 11, 9, 13.5), 'text-anchor': 'top', 'text-offset': [0, 0.75], 'text-max-width': 9, 'text-line-height': 1.1, 'text-optional': true, 'text-padding': 2 }, paint: { 'text-color': ['get', 'c'], 'text-halo-color': 'rgba(244,242,230,.9)', 'text-halo-width': 1.3, 'icon-opacity': zi(3.2, 0, 3.6, 1) } },
       { id: 'label', type: 'symbol', source: 'pts', filter: ['==', ['get', 'k'], ''], layout: { 'text-field': ['get', 'n'], 'text-font': ['BC Sans Bold'], 'text-size': labelScale(), 'text-letter-spacing': 0.03, 'text-max-width': 8, 'text-line-height': 1.12, 'text-padding': 4, 'symbol-sort-key': ['get', 'r'], 'text-variable-anchor': ['center', 'top', 'bottom'], 'text-radial-offset': 0.4 }, paint: { 'text-color': INK, 'text-halo-color': HALO, 'text-halo-width': 1.2, 'text-halo-blur': 0.4 } },
-      { id: 'camp', type: 'symbol', source: 'camps', minzoom: CAMPZ, filter: ['==', ['get', 'id'], ''], layout: { 'icon-image': 'camp', 'icon-size': zi(CAMPZ, 0.8, 7, 1.08), 'icon-padding': 0, 'symbol-sort-key': ['get', 'z'] } },                 // rekonstrukce osad (js/camera.js)
+      { id: 'camp', type: 'symbol', source: 'camps', minzoom: CAMPZ, filter: ['==', ['get', 'id'], ''], layout: { 'icon-image': 'camp', 'icon-size': zi(CAMPZ, 0.8, 7, 1.08), 'icon-padding': 0, 'symbol-sort-key': ['get', 'z'] } },                 // osady k navštívení (js/camera.js)
       { id: 'ev-d', type: 'circle', source: 'events', layout: { visibility: 'none' }, paint: { 'circle-radius': zi(2, 5, 6, 8), 'circle-color': '#fffbe8', 'circle-stroke-color': ['get', 'c'], 'circle-stroke-width': zi(2, 2.6, 6, 4) } },
       { id: 'ev-n', type: 'symbol', source: 'events', minzoom: 4, layout: { visibility: 'none', 'text-field': ['get', 'y'], 'text-font': ['BC Sans Bold'], 'text-size': 11.5, 'text-offset': [0, 1.1], 'text-anchor': 'top' }, paint: { 'text-color': INK, 'text-halo-color': HALO, 'text-halo-width': 1.5 } },
       { id: 'stop-d', type: 'circle', source: 'stops', paint: { 'circle-radius': ['match', ['get', 'on'], 1, 9, 5], 'circle-color': ['match', ['get', 'on'], 1, '#f2b632', '#fffbe8'], 'circle-stroke-color': INK, 'circle-stroke-width': 2 } },
@@ -206,7 +203,7 @@ function terrData() {
   const order = D.terr.slice().sort((a, b) => b.area - a.area);
   order.forEach((T, r) => {
     const ci = S.compare ? S.compare.indexOf(T.n.id) : -1, c = ci === 0 ? '#0f918b' : ci === 1 ? '#b3213d' : colorOf(T.n), d = mix(c, '#0b1c1f', 0.45), big = Math.max(T.box[2] - T.box[0], T.box[3] - T.box[1]);
-    const p = { k: T.k, id: T.n.id, c, d, night: mix(c, '#e1e9d8', .48), o: T.kind === 'res' || T.kind === 'moved' ? 0.53 : 0.29 };
+    const p = { k: T.k, id: T.n.id, c, d, night: mix(c, '#e1e9d8', .48), o: T.kind === 'res' || T.kind === 'moved' ? 0.55 : .10 + .30 * Math.max(0, Math.min(1, (11 - big) / 9)) };        // velké území nese lem, malé výplň
     polys.push({ type: 'Feature', properties: p, geometry: T.geometry });
     pts.push({ type: 'Feature', properties: { ...p, n: keyName(T.n), r, s: T.area > 6e5 ? 3 : T.area > 9e4 ? 2 : 1, dot: big < 2.2 ? 1 : 0 }, geometry: { type: 'Point', coordinates: T.center } });
   });
@@ -329,6 +326,9 @@ async function loadTowns() {
   } catch (e) { /* zkusí se znovu při dalším pohybu */ }
   townJob = false;
 }
+/* podrobný břeh se načte, až když je potřeba */
+let shoreOn = false;
+function nearShore() { if (shoreOn || map.getZoom() < 5.6) return; shoreOn = true; shore().then((f) => map.getSource('shore').setData(FC(f)), () => { shoreOn = false; }); }
 /* při kvízu nic nenapovídá, v příběhu a na časové ose nic neruší */
 function quiet() {
   const off = quizHide || S.mode === 'time', o = (id, v) => map.setLayoutProperty(id, 'visibility', v ? 'visible' : 'none');
@@ -338,7 +338,7 @@ function quiet() {
 /* ---------- vrstvy ---------- */
 const lazy = {};
 async function need(src, url, conv) { if (lazy[src]) return true; try { const d = await getJson(url); map.getSource(src).setData(conv ? conv(d) : d); lazy[src] = 1; return true; } catch (e) { emit('toast', t('layerFail')); return false; } }
-const GROUP = { large: [], names: [], geo: ['n-sea', 'n-land'], events: ['ev-d', 'ev-n'], borders: ['borders'], cities: ['city'], places: ['place'], camps: ['camp'], resus: ['resus-f', 'resus-l'], resca: ['resca-f', 'resca-l'], relief: ['relief', 'hills'], fauna: ['fauna'] };
+const GROUP = { large: [], names: [], geo: ['n-sea', 'n-land'], events: ['ev-d', 'ev-n'], borders: ['borders'], cities: ['city'], places: ['place'], camps: ['camp'], resus: ['resus-f', 'resus-l'], resca: ['resca-f', 'resca-l'], relief: ['hills'], fauna: ['fauna'] };
 export const layerOn = (k) => layersOn[k];
 export async function setLayer(k, v) {
   layersOn[k] = v; if (KEEP.includes(k)) store.set('layers', Object.fromEntries(KEEP.filter((x) => x !== 'relief' || !noRelief).map((x) => [x, layersOn[x]])));
@@ -352,7 +352,26 @@ export async function setLayer(k, v) {
   if (k === 'cities' && v) loadTowns();
   refresh();
 }
-function set3d(v) { if (v && !map.getSource('dem3d')) map.addSource('dem3d', map.getStyle().sources.dem); map.setTerrain(v ? { source: 'dem3d', exaggeration: 1.6 } : null); map.easeTo({ pitch: v ? 52 : 0, bearing: 0, duration: calm() ? 0 : 900 }); }
+/* 3D: z dálky by skutečné hory nebyly poznat, proto je převýšení podle přiblížení od 13násobku (celý světadíl) po 1,8násobek (jedno údolí) */
+const HIGH = [[2, 13], [4, 13], [5.5, 8.5], [7, 5], [9, 2.6], [11, 1.8]];
+function high() {
+  const z = map.getZoom(); let i = 0; while (i < HIGH.length - 2 && z > HIGH[i + 1][0]) i++;
+  const [a, b] = [HIGH[i], HIGH[i + 1]], k = Math.max(0, Math.min(1, (z - a[0]) / (b[0] - a[0]))); return a[1] + (b[1] - a[1]) * k;
+}
+let grow = 1, growing = 0;                                              // po zapnutí se hory zvednou z roviny
+function lift() { const T = map.terrain, e = high() * grow; if (!T || Math.abs(T.exaggeration - e) < .004) return; T.exaggeration = T.coverage.exaggeration = e; T.resetElevationCache(); }
+function set3d(v) {
+  cancelAnimationFrame(growing); map.off('zoom', lift);
+  if (!v) { map.setTerrain(null); map.easeTo({ pitch: 0, bearing: 0, duration: calm() ? 0 : 900 }); return; }
+  if (!map.getSource('dem3d')) map.addSource('dem3d', { ...map.getStyle().sources.dem, tileSize: 256 });
+  grow = calm() ? 1 : .001; map.setTerrain({ source: 'dem3d', exaggeration: high() * grow }); map.on('zoom', lift); map.easeTo({ pitch: TILT, bearing: 0, duration: calm() ? 0 : 900 });
+  if (calm()) return;
+  let from = 0; const due = performance.now() + 3000, step = (now) => {
+    if (!map.terrain) return; if (!from && (now > due || map.isSourceLoaded('dem3d') && now > due - 2750)) from = now;
+    if (from) { const k = Math.min(1, (now - from) / 1300); grow = Math.max(.001, 1 - (1 - k) ** 3); lift(); map.triggerRepaint(); if (k === 1) return; }
+    growing = requestAnimationFrame(step);
+  }; growing = requestAnimationFrame(step);
+}
 
 /* ---------- pohyb kamery ---------- */
 export function homeView() {
@@ -367,7 +386,7 @@ export function fit(boxes, o = {}) {
   const w = innerWidth - pad.left - pad.right, h = innerHeight - pad.top - pad.bottom, m = Math.min(w, h) * 0.12;
   const lat = (b[1] + b[3]) / 2, cos = Math.max(0.2, Math.cos(lat * Math.PI / 180));
   const span = Math.max((b[2] - b[0]) / Math.max(80, w - 2 * m), (b[3] - b[1]) / cos / Math.max(80, h - 2 * m));   // stupňů na pixel
-  const v = { center: [(b[0] + b[2]) / 2, lat], zoom: Math.min(o.maxZoom || 6.2, Math.max(1.2, Math.log2(360 / 512 / span))), pitch: layersOn.d3 ? 50 : 0, bearing: 0, padding: { ...pad } };
+  const v = { center: [(b[0] + b[2]) / 2, lat], zoom: Math.min(o.maxZoom || 6.2, Math.max(1.2, Math.log2(360 / 512 / span))), pitch: layersOn.d3 ? TILT : 0, bearing: 0, padding: { ...pad } };
   if (calm()) map.jumpTo(v); else map.flyTo({ ...v, duration: o.duration || 1500, curve: 1.3, essential: true });
 }
 export const showNation = (n, i = null) => {
@@ -375,7 +394,7 @@ export const showNation = (n, i = null) => {
   const m = S.mode === 'today' ? n.terr.filter((T) => T.to == null) : n.main.map((k) => n.terr[k]);
   fit((m.length ? m : n.terr).map((T) => T.box));
 };
-export function fly(center, zoom, o = {}) { if (!map) return; const v = { center, zoom, pitch: o.pitch ?? (layersOn.d3 ? 50 : 0), bearing: o.bearing || 0, padding: { ...pad } }; if (calm()) map.jumpTo(v); else map.flyTo({ ...v, duration: o.duration || 1700, essential: true }); }
+export function fly(center, zoom, o = {}) { if (!map) return; const v = { center, zoom, pitch: o.pitch ?? (layersOn.d3 ? TILT : 0), bearing: o.bearing || 0, padding: { ...pad } }; if (calm()) map.jumpTo(v); else map.flyTo({ ...v, duration: o.duration || 1700, essential: true }); }
 export function setPad(p, move) { Object.assign(pad, p); if (map && move) map.easeTo({ padding: { ...pad }, duration: calm() ? 0 : 380 }); }
 export const zoomBy = (d) => map && map.easeTo({ zoom: map.getZoom() + d, duration: 260 });
 
@@ -396,18 +415,18 @@ export async function initMap() {
   await Promise.all([document.fonts.load('20px "BC Sans Bold"', 'Čřá A ᐃ'), document.fonts.load('16px "BC Sans Italic"', 'Čřá A'), document.fonts.load('16px "BC Sans Map"', 'Čřá A')]).catch(() => {});
   if (noRelief) layersOn.relief = false;                 // rychlé zkoušení bez výškových dat
   document.body.dataset.paper = paper;
-  const st = style();
+  serveTiles(M); const st = style();
   if (!layersOn.relief) st.layers.forEach((l) => { if (GROUP.relief.includes(l.id)) l.layout = { visibility: 'none' }; });
   try {
-    map = new M.Map({ container: 'map', style: st, attributionControl: false, ...homeView(), minZoom: 0.8, maxZoom: 11, maxPitch: 65, dragRotate: true, pitchWithRotate: true, touchPitch: true, fadeDuration: 250, renderWorldCopies: false, canvasContextAttributes: { antialias: !isPhone() } });
+    map = new M.Map({ container: 'map', style: st, attributionControl: false, ...homeView(), minZoom: 0.8, maxZoom: 11, maxPitch: 72, dragRotate: true, pitchWithRotate: true, touchPitch: true, fadeDuration: 250, renderWorldCopies: false, canvasContextAttributes: { antialias: !isPhone() } });
   } catch (e) { map = null; emit('toast', t('noGl')); return; }
   window.nlMap = map;
   map.touchZoomRotate.disableRotation();
   map.addControl(new M.ScaleControl({ unit: S.lang === 'en' ? 'imperial' : 'metric', maxWidth: 90 }), 'bottom-right');
-  let demErr = false;
-  map.on('error', (e) => { if (e && e.sourceId === 'dem' && !demErr && !navigator.onLine) { demErr = true; emit('toast', t('offline')); } });
+  map.on('error', (e) => { if (!e.sourceId) console.error(e.error); });       // výpadek dlaždice se obejde: ukáže se hrubší
   await new Promise((ok) => { let d = false; const f = () => { if (!d) { d = true; ok(); } }; map.once('style.load', f); setTimeout(f, 8000); });
   map._nlReady = true;
+  map.on('zoom', nearShore); nearShore();
   addIcons(map); redraw(); drawFauna(); drawCamps();
   for (const k of KEEP) if (!layersOn[k] && k !== 'names') GROUP[k].forEach((id) => map.setLayoutProperty(id, 'visibility', 'none'));
   if (layersOn.events) setLayer('events', true); if (layersOn.borders) setLayer('borders', true);
