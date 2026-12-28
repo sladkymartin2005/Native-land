@@ -326,33 +326,44 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
       K.push(1 - smooth(...(G.strand ?? [.6, 3.4]), b + .9 * wob(x * .7, z)), min(1, camp(x, z) * (G.worn ?? .95) + (r < 70 ? trod(x, z) : 0)), r < 90 ? dim(x, z) : 1);
       if (j < N && i < A) { const k = j * (A + 1) + i; I.push(k, k + 1, k + A + 1, k + 1, k + A + 2, k + A + 1); }
     }
+    /* Skvrny a odstíny krajiny se nemění a kamera stojí na místě: spočítají se jednou při načtení do dvou obrázků (vodorovně směr, svisle logaritmus vzdálenosti).
+       Povrch země zabíral 80 % času celého snímku, protože se počítaly znovu pro každý bod. */
+    const LOG = Math.log(RIM / .45).toFixed(6), field = (four) => {
+      const o = keep(new T.WebGLRenderTarget(lite ? 2048 : 4096, 512, { depthBuffer: false, wrapS: T.RepeatWrapping })), q = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ depthTest: false, depthWrite: false, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
+        fragmentShader: `varying vec2 u;${NOISE}void main(){float a=(u.x-.5)*6.2831853,r=.45*exp(u.y*${LOG});vec2 p=vec2(sin(a),-cos(a))*r;gl_FragColor=vec4(${four});}` })), room = new T.Scene();
+      q.frustumCulled = false; room.add(q); renderer.setRenderTarget(o); renderer.render(room, new T.OrthographicCamera(-1, 1, 1, -1, 0, 1)); renderer.setRenderTarget(null); q.geometry.dispose(); q.material.dispose(); return { value: o.texture };
+    };
+    const spots = { fA: field('fbm(p*.11),fbm(p*.021+7.),fbm(p*.052+1.),vnoise(p*.36+3.)'), fB: field('vnoise(p*vec2(.9,1.6)),smoothstep(.36,.50,fbm(p*.045+11.)+.16*(vnoise(p*.55)-.5)),smoothstep(.50,.66,fbm(p*.07+31.)+.2*(vnoise(p*.7+4.)-.5)),vnoise(p*.35)') };
     const mead = d.grass?.n ?? 1, pack = `
-    uniform sampler2D tA,tB,tC,nA,nB,nC;uniform vec3 ga,gb,gc,g1,g2,f1,f2;varying vec3 vK;${NOISE}${MANY}vec3 manyTex(sampler2D s,vec2 u){vec2 x=dFdx(u),y=dFdy(u);return mix(textureGrad(s,u+mA,x,y).rgb,textureGrad(s,u+mB,x,y).rgb,mK);}`;
+    uniform sampler2D tA,tB,tC,nA,nB,nC,fA,fB;uniform vec3 ga,gb,gc,g1,g2,f1,f2;varying vec3 vK;${NOISE}${MANY}
+    vec3 many2(sampler2D s,vec2 u,vec2 x,vec2 y){if(mK<=0.)return textureGrad(s,u+mA,x,y).rgb;if(mK>=1.)return textureGrad(s,u+mB,x,y).rgb;return mix(textureGrad(s,u+mA,x,y).rgb,textureGrad(s,u+mB,x,y).rgb,mK);}`;
     const m = tune(std({ roughness: .95 }), {
       vertex: `attribute vec3 kind;varying vec3 vK;uniform sampler2D nA,nB,nC;${NOISE}${MANY}`,
       begin: `vK=kind;float near=1.-smoothstep(7.,16.,length(position.xz));
         if(near>0.){many(position.xz);float dA=manyLod(nA,position.xz/2.3).b*.055,dB=manyLod(nB,position.xz/2.6).b*.03,dC=textureLod(nC,position.xz/1.7,1.).b*.085;
         transformed+=normal*near*(mix(mix(dA,dB,kind.y),dC,kind.x)-.03);}`,
-      pars: pack + SKY + `uniform vec4 feet[${FEET}];vec3 wA;vec2 far2(vec2 p){return mat2(.8,.6,-.6,.8)*p*.37;}`,
-      uniforms: { ...Object.fromEntries(['a', 'b', 'c'].flatMap((k) => [['t' + k.toUpperCase(), { value: tex[G[k]] }], ['n' + k.toUpperCase(), { value: tex[G[k] + '-n'] }], ['g' + k, { value: new T.Vector3(...(G['t' + k] ?? [1, 1, 1])) }]])), ...Object.fromEntries(['g1', 'g2', 'f1', 'f2'].map((k) => [k, { value: new T.Vector3(...G[k]) }])), ...skyU, feet: U.feet },
+      pars: pack + SKY + `uniform vec4 feet[${FEET}];vec3 wA;const mat2 FAR=mat2(.8,.6,-.6,.8)*.37;`,
+      uniforms: { ...Object.fromEntries(['a', 'b', 'c'].flatMap((k) => [['t' + k.toUpperCase(), { value: tex[G[k]] }], ['n' + k.toUpperCase(), { value: tex[G[k] + '-n'] }], ['g' + k, { value: new T.Vector3(...(G['t' + k] ?? [1, 1, 1])) }]])), ...Object.fromEntries(['g1', 'g2', 'f1', 'f2'].map((k) => [k, { value: new T.Vector3(...G[k]) }])), ...skyU, ...spots, feet: U.feet },
       color: `
         vec2 p=vW.xz;float dw=max(-vW.y,0.),net_=0.;
         if(dw>0.){vec2 q=p*2.3;p+=(vec2(vnoise(q+clock*.8),vnoise(q+9.-clock*.7))-.5)*min(dw,.35)*.5;float c1=1.-abs(2.*vnoise(p*2.1+clock*.42)-1.),c2=1.-abs(2.*vnoise(p*2.7+5.-clock*.36)-1.);net_=pow(max(c1*c2,0.),5.)*smoothstep(0.,.1,dw)*exp(-dw*1.6);}
-        float dist=length(vW-cameraPosition),big=fbm(p*.11),low=fbm(p*.021+7.);
-        many(p);vec3 hA=manyTex(nA,p/2.3),hB=manyTex(nB,p/2.6),hC=texture2D(nC,p/1.7).rgb;
+        vec2 at_=vec2(atan(p.x,-p.y)/6.2831853+.5,log(max(length(p),.45)/.45)/${LOG});vec4 sA=texture2D(fA,at_),sB=texture2D(fB,at_);
+        float dist=length(vW-cameraPosition),big=sA.x,low=sA.y;vec2 px_=dFdx(p),py_=dFdy(p);
         float kC=clamp(vK.x+(big-.5)*.5*step(.02,vK.x)*step(vK.x,.98),0.,1.),kB=clamp(vK.y+(big-.5)*1.1*smoothstep(0.,.2,vK.y),0.,1.);
-        wA=vec3((1.-kB)*(1.-kC),kB*(1.-kC),kC)*1.6+vec3(hA.b,hB.b,hC.b)*.55*step(.02,vec3((1.-kB)*(1.-kC),kB*(1.-kC),kC));
+        wA=vec3((1.-kB)*(1.-kC),kB*(1.-kC),kC);many(p);vec3 hA=vec3(.5,.5,0.),hB=hA,hC=hA;          // čte se jen povrch, který je v tom místě vidět
+        if(wA.x>=.02)hA=many2(nA,p/2.3,px_/2.3,py_/2.3);if(wA.y>=.02)hB=many2(nB,p/2.6,px_/2.6,py_/2.6);if(wA.z>=.02)hC=textureGrad(nC,p/1.7,px_/1.7,py_/1.7).rgb;
+        wA=wA*1.6+vec3(hA.b,hB.b,hC.b)*.55;
         float top=max(wA.x,max(wA.y,wA.z));wA=max(wA-top+.36,0.);wA/=wA.x+wA.y+wA.z;
-        vec3 a=mix(manyTex(tA,p/2.3),texture2D(tA,far2(p)).rgb,.45),b=mix(manyTex(tB,p/2.6),texture2D(tB,far2(p)).rgb,.35),c=mix(texture2D(tC,p/1.7).rgb,texture2D(tC,far2(p)).rgb,.25);
-        a*=ga*mix(g1,g2,low)*(.72+.56*big);b*=gb;c*=gc;
-        {float t1=vnoise(p*vec2(.9,1.6)),t2=vnoise(p*.36+3.),t3=fbm(p*.052+1.);a=mix(a,mix(f1,f2,clamp(big*.5+t3*.6,0.,1.))*(.40+.40*t1+.36*t2)*(.72+.42*t3),smoothstep(22.,75.,dist));}
+        vec3 a=vec3(0.),b=a,c=a;vec2 pf=FAR*p,xf=FAR*px_,yf=FAR*py_;
+        if(wA.y>0.)b=mix(many2(tB,p/2.6,px_/2.6,py_/2.6),textureGrad(tB,pf,xf,yf).rgb,.35)*gb;if(wA.z>0.)c=mix(textureGrad(tC,p/1.7,px_/1.7,py_/1.7).rgb,textureGrad(tC,pf,xf,yf).rgb,.25)*gc;
+        if(wA.x>0.){a=mix(many2(tA,p/2.3,px_/2.3,py_/2.3),textureGrad(tA,pf,xf,yf).rgb,.45)*ga*mix(g1,g2,low)*(.72+.56*big);
+        {float t1=sB.x,t2=sA.w,t3=sA.z;a=mix(a,mix(f1,f2,clamp(big*.5+t3*.6,0.,1.))*(.40+.40*t1+.36*t2)*(.72+.42*t3),smoothstep(22.,75.,dist));}
         ${mead > .3 ? `{float on=smoothstep(9.,26.,dist);
           if(on>.01){vec3 e=normalize(vW-cameraPosition);float px=length(dFdx(e)),az=atan(e.x,-e.z),s=(vW.y+cameraPosition.y*log(dist))/${(.52 * (d.grass?.h ?? 1)).toFixed(3)};
-            s+=2.6*vnoise(vec2(az*83.,s*.11+3.))+1.7*vnoise(vec2(az*260.,s*.17))+1.5*vnoise(vec2(az*760.+7.,s*.21))*(1.-smoothstep(.0011,.0024,px))+.8*vnoise(vec2(az*2100.,s*.3))*(1.-smoothstep(.0004,.0008,px));
-            float w=min(length(vec2(dFdx(s),dFdy(s))),1.),v=fract(s),k=v*(1.-smoothstep(1.-w,1.,v)),n=vnoise(vec2(az*420.+floor(s)*17.3,floor(s)*3.1)),pt=vnoise(vW.xz*.35);k=mix(k,.25+.5*n,.35*pt+.35*smoothstep(35.,110.,dist));
+            float s0=s;s+=2.6*vnoise(vec2(az*83.,s0*.11+3.))+1.7*vnoise(vec2(az*260.,s0*.17));if(px<.0024)s+=1.5*vnoise(vec2(az*760.+7.,s0*.21))*(1.-smoothstep(.0011,.0024,px));if(px<.0008)s+=.8*vnoise(vec2(az*2100.,s0*.3))*(1.-smoothstep(.0004,.0008,px));
+            float w=min(length(vec2(dFdx(s),dFdy(s))),1.),v=fract(s),k=v*(1.-smoothstep(1.-w,1.,v)),n=vnoise(vec2(az*420.+floor(s)*17.3,floor(s)*3.1)),pt=sB.w;k=mix(k,.25+.5*n,.35*pt+.35*smoothstep(35.,110.,dist));
             a*=mix(vec3(1.),mix(vec3(.50,.54,.44),mix(vec3(1.10,1.22,.72),vec3(1.62,1.42,1.06),n),k),on*(1.-smoothstep(.55,1.,w))*${min(1, mead * 1.05).toFixed(2)});
-            float f1_=fbm(p*.045+11.)+.16*(vnoise(p*.55)-.5),f2_=fbm(p*.07+31.)+.2*(vnoise(p*.7+4.)-.5);          // vlhčí a tmavší místa, suchá tráva
-            a*=mix(vec3(1.),mix(vec3(.60,.72,.52),vec3(1.),smoothstep(.36,.50,f1_)),on)*mix(vec3(1.),mix(vec3(1.),vec3(1.42,1.20,.86),smoothstep(.50,.66,f2_)),on);}}` : ''}          // louka v dálce: řady stébel, bližší zakrývá vzdálenější (kamera se nehýbe, stačí úhel a vzdálenost)
+            a*=mix(vec3(1.),mix(vec3(.60,.72,.52),vec3(1.),sB.y),on)*mix(vec3(1.),mix(vec3(1.),vec3(1.42,1.20,.86),sB.z),on);}}` : ''}}          // vlhčí a tmavší místa, suchá tráva          // louka v dálce: řady stébel, bližší zakrývá vzdálenější (kamera se nehýbe, stačí úhel a vzdálenost)
         vec3 col=a*wA.x+b*wA.y+c*wA.z;
         float wet=1.-smoothstep(.02,.3,vW.y+(big-.5)*.2);col*=mix(1.,.42,wet);
         for(int i=0;i<${FEET};i++)if(feet[i].z!=0.||feet[i].w!=0.){vec2 e=p-feet[i].xy,f=feet[i].zw;float a=dot(e,f),b=dot(e,vec2(-f.y,f.x));col*=1.-.5*exp(-(a*a*2.2+b*b*9.));}col*=vK.z*(1.+2.2*net_);
@@ -362,11 +373,11 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
       normal: `
         vec2 nn=(hA.xy*wA.x+hB.xy*wA.y+hC.xy*wA.z)*2.-1.;nn*=1.25*(1.-smoothstep(18.,60.,dist));
         vec3 wn=inverseTransformDirection(normal,viewMatrix);normal=normalize((viewMatrix*vec4(normalize(wn+vec3(nn.x,0.,-nn.y)),0.)).xyz);`,
-      end: `{vec3 e=normalize(vW-cameraPosition);e.y=.012+.02*vnoise(vec2(atan(e.x,e.z)*40.,1.));if(dist>110.)outgoingLight=mix(outgoingLight,hazeAt(e),smoothstep(90.,420.,dist)*.4);}`,
+      end: `if(dist>110.){vec3 e=normalize(vW-cameraPosition);e.y=.012+.02*vnoise(vec2(atan(e.x,e.z)*40.,1.));outgoingLight=mix(outgoingLight,hazeAt(e),smoothstep(90.,420.,dist)*.4);}`,
     });
     const g = geo({ position: [P, 3], normal: [Nn, 3], kind: [K, 3], uv: [new Array(P.length / 3 * 2).fill(0), 2] }, I); g.computeBoundingSphere();
     const cut = Array.from({ length: 8 }, () => []); for (let j = 0; j < N; j++) for (let i = 0; i < A; i++) { const k = (j * A + i) * 6; cut[floor(i / A * 8)].push(I[k], I[k + 1], I[k + 2], I[k + 3], I[k + 4], I[k + 5]); }
-    cut.forEach((ix, q) => { const h = new T.BufferGeometry(); for (const n in g.attributes) h.setAttribute(n, g.attributes[n]); h.setIndex(ix); const a = (q + .5) / 8 * TAU; h.boundingSphere = new T.Sphere(V(sin(a) * RIM * .53, 0, -cos(a) * RIM * .53), RIM * .56); add(h, m, false); });
+    cut.forEach((ix, q) => { const h = new T.BufferGeometry(); for (const n in g.attributes) h.setAttribute(n, g.attributes[n]); h.setIndex(ix); const a = (q + .5) / 8 * TAU; h.boundingSphere = new T.Sphere(V(sin(a) * RIM * .53, 0, -cos(a) * RIM * .53), RIM * .56); add(h, m, false).renderOrder = 1; });          // až po ostatním: co je za trávou a domy, se nepočítá
   }
 
   // kamera se nehýbe, stačí tedy kreslit výseče, které jsou v záběru
@@ -423,7 +434,7 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
   function field(g, m, all) { return slices(all).map((list) => {
     const o = new T.InstancedMesh(g, m, list.length), col = new T.Color();
     list.forEach(([x, z, w, h, t, c, dy = 0], i) => { o.setMatrixAt(i, M.compose(V(x, height(x, z) + dy, z), qt.setFromAxisAngle(UP, t), V(w, h, w))); o.setColorAt(i, col.setRGB(...c)); });
-    o.receiveShadow = true; o.userData.lawn = true; fence(o, .6); scene.add(o); return o;
+    o.receiveShadow = true; fence(o, .6); scene.add(o); return o;
   }); }
   /* Trs jsou jednotlivá stébla z trojúhelníků, žádný obrázek: každé má vlastní výšku, ohyb, šířku, odstín a dvě strany lomené podél žilky, proto jsou od sebe vidět.
      Osa stébla je v position, směr a poloviční šířka v rib. V dálce se stéblo rozšíří tak, aby nikdy nebylo užší než obrazový bod: neblikají a zůstanou ostrá. */
@@ -695,15 +706,17 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
 
   const banner = mast && flag(T, { spec: d.flag, mast, add, std, tune, keep, rand: random(d.seed + 5), lite, lean, still, aniso: renderer.capabilities.getMaxAnisotropy() });
 
-  const under = new T.PerspectiveCamera(); let tick = 0, last = '', thrift = 0;
-  /* úspornější stupeň: 1 = menší a řidší odraz, 2 = polovina vyhlazování hran, 3 = méně vzdálené trávy; false = už není z čeho ubrat */
-  function lighten() { if (thrift > 2) return false; thrift++; life?.lighten(); if (thrift === 3) scene.traverse((o) => { if (o.userData.lawn) o.count = floor(o.count * .62); }); return true; }
+  const under = new T.PerspectiveCamera(); let tick = 0, last = '', thrift = 0, pose = [0, 0, 60, 1];
+  /* úspornější stupeň: řidčeji překreslený odraz a méně vrstev srsti; nic z toho nemění ostrost. false = už není z čeho ubrat */
+  function lighten() { if (thrift > 1) return false; thrift++; life?.lighten(); return true; }
+  /* kolik milisekund trvá jeden snímek (naposledy vykreslený pohled) */
+  function cost() { const px = new Uint8Array(4), read = () => { renderer.setRenderTarget(null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); }; read(); const t = performance.now(); for (let i = 0; i < 2; i++) { render(0, ...pose); read(); } return (performance.now() - t) / 2; }
   function size(w, h, ratio) {
     renderer.setPixelRatio(ratio); renderer.setSize(w, h, false); const W = canvas.width, H = canvas.height, a = max(2, W >> 1), b = max(2, H >> 1);
-    mirror.setSize(max(2, floor(W * (thrift ? .34 : lite ? .5 : .75))), max(2, floor(H * (thrift ? .34 : lite ? .5 : .75)))); waterU.size.value.set(W, H); last = ''; if (stars) stars.material.uniforms.pix.value = clamp(H / 900, .8, 2.2);
+    mirror.setSize(max(2, floor(W * (lite ? .5 : .75))), max(2, floor(H * (lite ? .5 : .75)))); waterU.size.value.set(W, H); last = ''; if (stars) stars.material.uniforms.pix.value = clamp(H / 900, .8, 2.2);
     if (!rich) return;
     for (const t of [main, soft, ...chain]) if (t) { trash.delete(t); t.depthTexture?.dispose(); t.dispose(); }
-    main = target(W, H, { depthBuffer: true, samples: thrift > 1 ? 2 : 4, depthTexture: new T.DepthTexture(W, H, T.UnsignedIntType) }); soft = target(a, b); chain = [];
+    main = target(W, H, { depthBuffer: true, samples: lean ? 2 : 4, depthTexture: new T.DepthTexture(W, H, T.UnsignedIntType) }); soft = target(a, b); chain = [];
     for (let k = 0, x = W, y = H; k < 5; k++) { x = max(2, x >> 1); y = max(2, y >> 1); chain.push(target(x, y)); }
   }
   // do odrazu patří jen to, co je nad hladinou: blízká ořezová rovina leží na vodě
@@ -714,6 +727,7 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
     cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
   }
   function render(dt, yaw, pitch, fov, aspect) {
+    pose = [yaw, pitch, fov, aspect];
     clock.value += dt * (still ? .06 : 1); camera.fov = fov; thin.value = Math.tan(fov * PI / 360) / canvas.height * 1.1; camera.aspect = aspect; camera.updateProjectionMatrix(); camera.rotation.set(pitch, -yaw, 0, 'YXZ'); camera.updateMatrixWorld(); inv.copy(camera.matrixWorld);
     renderer.toneMapping = T.NoToneMapping; renderer.info.reset();
     const key = [yaw.toFixed(3), pitch.toFixed(3), fov].join(); if (water) water.visible = false;
@@ -734,5 +748,5 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
     scene.traverse((o) => { o.geometry?.dispose(); if (o.isInstancedMesh) o.dispose(); }); skyMat.dispose(); sheet.geometry.dispose(); main?.depthTexture?.dispose(); sun.shadow.map?.dispose();
     plantGeos.forEach((g) => g.dispose()); trash.forEach((t) => t.dispose()); renderer.dispose(); renderer.forceContextLoss();
   }
-  return { size, render, dispose, lighten, life, banner, fire, eye, info: renderer.info };
+  return { size, render, cost, dispose, lighten, life, banner, fire, eye, info: renderer.info };
 }

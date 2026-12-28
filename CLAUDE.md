@@ -159,5 +159,7 @@ Zkoušej 375×667 (iPhone SE na výšku), 667×375 (na šířku), 1440×900 (Mac
 - Přiblížení má jen jeden stupeň (`NEAR` v `js/camera.js`).
 - Bez lidí, obřadních předmětů, hrobů, chrámů, kiv a erbovních sloupů; malby na týpí a průčelích nekreslit. Při skrytí pozastavit, při zavření uvolnit prostředky a obnovit mapu.
 - Ikony se ukážou **až po větším přiblížení** (`CAMPZ` v `js/map.js`, přání majitele 27. 12. 2026), na celé zeměkouli nejsou; 44 bodů pro prst, hustší skupiny se objeví postupně; v kvízu, příběhu a na časové ose skryté, vypínají se v nastavení mapy.
-- Plynulost má přednost: `tick()` v `js/camera.js` při pomalém přístroji sníží rozlišení a potom `lighten()` odraz a vzdálenou trávu. Cíl je 30 snímků za sekundu na iPhonu SE 2020.
+- **Obraz osady i vnitřku je celou dobu v plném rozlišení displeje** (přání majitele 28. 12. 2026): za běhu se rozlišení, vyhlazování hran ani tráva nikdy neubírají. Dřív je `tick()` po pár sekundách snižoval a obraz zůstal rozmazaný.
+  Pomalejšímu přístroji `lighten()` jen řidčeji překreslí odraz a ubere vrstvy srsti. Displeje s trojnásobnou hustotou rozhodnou o rozlišení jednou, ještě pod mlhou (`cost`, nejméně 2). Cíl je 30 snímků za sekundu na iPhonu SE 2020;
+  když to nestačí, zrychli výpočet, neubírej na ostrosti. Neměnné skvrny země jsou proto předpočítané (`spots` v `js/camp.js`) a čtou se jen povrchy, které jsou v daném místě vidět.
 - Kontrolovat čtyři směry, pohyb vody a větví, snížený pohyb, statickou náhradu a obě orientace telefonu.

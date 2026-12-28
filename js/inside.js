@@ -135,11 +135,11 @@ export async function inside(host, kind, time, { small, progress }) {
   const tell = (i) => { const s = home.spots[i]; dots.forEach((x, k) => x.setAttribute('aria-pressed', k === i)); foot.innerHTML = `<h2>${esc(L(s[5] ?? NAMES[s[0]]))}</h2><p>${esc(L(s[4]))}</p><button type="button" class="in-door" data-cam="out">${esc(L(['Zpátky ven', 'Back outside']))}</button>`; tidy(foot); level(); az = near(s[2][0] * D, yaw); el = clamp((s[2][1] - (H > W ? 7 : 3)) * D, -1.2, 1.35); };
   const near = (a, b) => b + ((a - b + PI) % (2 * PI) + 2 * PI) % (2 * PI) - PI; intro();
 
-  const still = calm(), top = host.querySelector('.look-times'); let roof = 0, eyes = 1, yaw = 0, pitch = -.3, az = 0, el = pitch, drag, clock = 3, prev = performance.now(), wake = still ? 1 : 0, now = LIGHT[time], mix = now.flat(), W = 1, H = 1, lens = [1, 1], q = min(devicePixelRatio, 3), slow = 0, seen = 0, spin = [0, 0];
+  const still = calm(), top = host.querySelector('.look-times'); let roof = 0, eyes = 1, yaw = 0, pitch = -.3, az = 0, el = pitch, drag, clock = 3, prev = performance.now(), wake = still ? 1 : 0, now = LIGHT[time], mix = now.flat(), W = 1, H = 1, lens = [1, 1], q = min(devicePixelRatio, 3), seen = 0, spin = [0, 0];
   const size = () => { level(); roof = top.getBoundingClientRect().bottom + 24; W = canvas.clientWidth; H = canvas.clientHeight; canvas.width = W * q; canvas.height = H * q; gl.viewport(0, 0, canvas.width, canvas.height); const t = tan((W < H ? 80 : 62) * D / 2); lens = [t * W / H, t]; gl.uniform2fv(u.lens, lens); };
   const flick = (t) => .86 + .09 * sin(t * 7.3) * sin(t * 3.1 + 1) + .07 * sin(t * 13.7 + 2 * sin(t * 2.3)) + .05 * sin(t * 23.1 + 1.7);
   function draw(t) {
-    if (closed || document.hidden) return; const dt = min(.1, (t - prev) / 1000); prev = t; seen += dt; if (++slow >= 40) { if (seen > 40 / 45 && q > 1) { q = max(1, q * .85); size(); } slow = seen = 0; }
+    if (closed || document.hidden) return; const dt = min(.1, (t - prev) / 1000); prev = t; seen += dt;
     if (!drag) { az += spin[0] * dt; el = clamp(el + spin[1] * dt, -1.2, 1.35); spin = spin.map((v) => v * exp(-dt * 4)); }
     const f = still ? 1 : 1 - exp(-dt * (drag ? 18 : 5)); yaw += (az - yaw) * f; pitch += (el - pitch) * f; if (!still) clock += dt; wake += (1 - wake) * (1 - exp(-dt * 2.2));
     const to = LIGHT[time].flat(); mix = mix.map((v, i) => v + (to[i] - v) * (still ? 1 : 1 - exp(-dt * 3)));

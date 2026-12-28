@@ -76,22 +76,19 @@ export async function visit(id, indoors) {
     root.close(); root.remove(); finish();
   }
   const small = Math.min(screen.width, screen.height) < 700 || matchMedia('(pointer:coarse)').matches;
-  let yaw = 0, pitch = -.045, az = 0, el = pitch, zoom = 1, near = 1, drag, pinch = 0, peak = Math.min(devicePixelRatio, 3), quality = Math.min(peak, 2), lean = false, easy = 0, prev = 0, frames = 0, total = 0, aspect = 1, fov = 48;
+  let yaw = 0, pitch = -.045, az = 0, el = pitch, zoom = 1, near = 1, drag, pinch = 0, limit = 3, lean = false, thrifty = false, prev = 0, frames = 0, total = 0, aspect = 1, fov = 48;
+  const sharp = () => Math.min(devicePixelRatio, limit);          // rozlišení displeje; za běhu se nikdy nesnižuje
   const reduce = calm(), wide = () => 2 * Math.atan(Math.tan((aspect < 1 ? 62 : 46) * Math.PI / 360) / zoom) * 180 / Math.PI;
   function resize() {
     aspect = root.clientWidth / root.clientHeight; fov = wide();
-    camp?.size(root.clientWidth, root.clientHeight, quality);
+    camp?.size(root.clientWidth, root.clientHeight, sharp());
   }
   function tick(now) {
     if (closed || document.hidden) return;
     const dt = Math.min(.12, (now - prev) / 1000); prev = now;
     total += dt; frames++;
-    // když přístroj nestíhá, ubere se nejdřív na rozlišení, potom na odrazu a vzdálené trávě; plynulost má přednost
-    if (frames >= 40) {
-      if (total > 40 / (small ? 31 : 45)) { peak = quality * .9; if (quality > .95) quality *= .86; else if (!camp.lighten() && quality > .6) quality *= .88; easy = 0; resize(); }
-      else if (total < 40 / 56 && quality < peak - .01 && ++easy > 1) { quality = Math.min(peak, quality * 1.15); easy = 0; resize(); }          // když přístroj stíhá s rezervou, obraz se zostří až na plné rozlišení displeje
-      total = frames = 0;
-    }
+    // ostrost je po celou dobu plná (přání majitele): pomalejšímu přístroji se jen řidčeji překresluje odraz ve vodě a ubere se vrstev srsti, což není vidět
+    if (frames >= 90) { if (!thrifty && total > 90 / (small ? 31 : 45)) thrifty = !camp.lighten(); total = frames = 0; }
     const f = reduce ? 1 : 1 - Math.exp(-dt * 13);
     yaw += (az - yaw) * f; pitch += (el - pitch) * f; if (zoom !== near) { zoom = reduce || Math.abs(near / zoom - 1) < .002 ? near : zoom * (near / zoom) ** (1 - Math.exp(-dt * 7)); fov = wide(); }
     camp.render(dt, yaw, pitch, fov, aspect); sound?.look(yaw); frame = requestAnimationFrame(tick);
@@ -131,7 +128,7 @@ export async function visit(id, indoors) {
   hands();
   function save() {
     if (!camp) return;
-    camp.size(root.clientWidth, root.clientHeight, Math.max(quality, Math.min(2, 2600 / root.clientWidth))); camp.render(0, yaw, pitch, fov, aspect);              // snímek vždy v plném rozlišení
+    camp.size(root.clientWidth, root.clientHeight, Math.max(sharp(), Math.min(2, 2600 / root.clientWidth))); camp.render(0, yaw, pitch, fov, aspect);              // snímek vždy v plném rozlišení
     const shot = document.createElement('canvas'); shot.width = canvas.width; shot.height = canvas.height;
     const ctx = shot.getContext('2d'), line = L(['Pravděpodobná podoba', 'Reconstruction']) + ': ' + L(scene.title) + ', ' + L(scene.place) + (time === 'day' ? '' : ' · ' + L(DAY[time][2]).toLowerCase()); let size = clamp(shot.height / 26, 12, 40);
     ctx.font = 'bold ' + size + 'px sans-serif'; size *= Math.min(1, (shot.width - size * 2) / ctx.measureText(line).width);
@@ -174,7 +171,9 @@ export async function visit(id, indoors) {
     if (gl.isContextLost()) { made.dispose(); throw Error('webglcontextlost'); }
     camp = made; { const life = made.life; let last = []; sound?.scene(scene, time, () => (camp === made && life ? last = life.whereabouts() : last)); }
     const seen = [...new Set((camp.life?.names ?? []).map((n) => L(NAME[n])))]; if (seen.length) foot.querySelector('p').insertAdjacentHTML('beforeend', ` <small class="near">${label('Teď je tu', 'Here now')}: ${esc(seen.join(', '))}.</small>`);
-    fog.to(.96); resize(); camp.render(0, yaw, pitch, fov, aspect); fog.part();
+    fog.to(.96); resize(); camp.render(0, yaw, pitch, fov, aspect);
+    if (sharp() > 2 && camp.cost() > 36) { limit = 2; resize(); camp.render(0, yaw, pitch, fov, aspect); }          // displeje s trojnásobnou hustotou: o rozlišení se rozhodne jednou, ještě pod mlhou
+    thrifty = false; fog.part();
     root.classList.remove('turning'); root.classList.add('ready'); prev = performance.now(); frames = total = 0; cancelAnimationFrame(frame); frame = requestAnimationFrame(tick);
   }
   /* jiná denní doba: poslední pohled zůstane na pozadí a nová scéna se přes něj rozsvítí; směr pohledu se nemění */
@@ -208,7 +207,7 @@ export async function visit(id, indoors) {
     if (closed || canvas.hidden) return;
     if (room || going) { camp?.dispose(); camp = null; return; }                        // venku došla paměť, zatímco je člověk uvnitř: po návratu se scéna postaví znovu
     // nejdřív zkusit scénu s polovičními podklady; teprve když ani to nejde, zůstane snímek
-    if (!lean && String(e?.message ?? e) !== 'WebGL' && !(e instanceof TypeError)) { lean = true; peak = quality = Math.min(peak, 1.5); camp?.dispose(); camp = null; turn++; return again(); }
+    if (!lean && String(e?.message ?? e) !== 'WebGL' && !(e instanceof TypeError)) { lean = true; limit = 2; camp?.dispose(); camp = null; turn++; return again(); }
     console.warn(e); cancelAnimationFrame(frame); camp?.dispose(); camp = null; root.classList.remove('turning'); root.classList.add('ready');
     canvas.hidden = true; fog.part();
     root.querySelector('[data-cam=zoom]').hidden = true;
