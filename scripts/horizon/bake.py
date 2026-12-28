@@ -1,7 +1,7 @@
 """Hory a lesy v pozadí osad. Ze skutečných výšek a družicových barev (scripts/horizon/fetch.py) vykreslí celý obzor dokola,
    nasvícený sluncem a oblohou dané krajiny, a osází ho stejnými předem vykreslenými stromy, jaké stojí v osadě.
-   python scripts/horizon/bake.py <složka s podklady> <krajina …> [--fast] [--out složka] [--time dawn|dusk] [--tmp složka na mezivýsledky]
-   → media/camera/near-<krajina>.webp (kopce a les od 160 m), far-<krajina>.webp (pohoří) a data/horizon.json (rozsah výšek ve stupních)
+   python scripts/horizon/bake.py <složka s podklady> <osada nebo krajina …> [--fast] [--out složka] [--time dawn|dusk] [--tmp složka na mezivýsledky]
+   → media/camera/near-<krajina>.webp (blízké kopce a les), far-<osada>.webp (skutečné pohoří) a data/horizon.json (rozsah výšek ve stupních)
    Obraz drží jas ve formátu c/(1+c) s gamou 2,2 jako fotografie oblohy; průhlednost je obrys proti nebi. Potřebuje numpy, numba, pillow, scipy."""
 import sys, os, json, math, time
 import numpy as np, numba as nb
@@ -25,10 +25,11 @@ def wrap(N, x, y):                                                            # 
 def noise(n=1024, beta=1.9, seed=1):
     g = np.random.default_rng(seed); f = np.fft.fft2(g.normal(size=(n, n))); k = np.hypot(*np.meshgrid(np.fft.fftfreq(n), np.fft.fftfreq(n))); k[0, 0] = 1; x = np.fft.ifft2(f / k ** (beta / 2)).real; x -= x.mean(); r = np.argsort(np.argsort(x.ravel())).reshape(n, n) / (n * n); return r.astype('f4')
 @njit(fastmath=True, cache=True)
-def ground(P, F, E, W, N, x, y):
+def ground(P, F, E, WX, N, x, y):
     """výška nad vyhlídkou: blízko mírné zvlnění, dál skutečný terén"""
-    r = math.hypot(x, y); m = max(abs(x), abs(y)); w = min(max((m - 3300.) / 600., 0.), 1.); w2 = min(max((m - 18500.) / 1300., 0.), 1.)
+    W, X = WX; r = math.hypot(x, y); m = max(abs(x), abs(y)); w = min(max((m - 3300.) / 600., 0.), 1.); w2 = min(max((m - 18500.) / 1300., 0.), 1.)
     h = tap(F, 4000, 4, x, y) if w <= 0 else tap(E, 20000, 10, x, y) if w >= 1 and w2 <= 0 else tap(W, 40000, 20, x, y) if w2 >= 1 else tap(F, 4000, 4, x, y) * (1 - w) + tap(E, 20000, 10, x, y) * w if w < 1 else tap(E, 20000, 10, x, y) * (1 - w2) + tap(W, 40000, 20, x, y) * w2
+    if m > 37000 and X.shape[0] > 9: w3 = min((m - 37000.) / 2000., 1.); h = h * (1 - w3) + tap(X, 160000, 80, x, y) * w3          # pohoří, která jsou vidět z velké dálky
     t = min(max((r - P[0]) / (P[1] - P[0]), 0.), 1.); t = t * t * (3 - 2 * t); s = min(max((r - 60.) / 500., 0.), 1.)
     base = 1.2 + P[2] * s * (wrap(N, x / 1.1 + 70, y / 1.1 + 30) + .4 * wrap(N, x / .42 + 7, y / .42 + 3) - .62)
     if P[3] > 0: f = min(max((r - 420.) / 1500., 0.), 1.); base += P[3] * f * f * (3 - 2 * f) * max(0., wrap(N, x / 2.7 + 410, y / 2.7 + 222) - .25) * 1.35     # předhůří
@@ -223,8 +224,9 @@ def refine(H, k):
 def crisp(H, g, k): return np.clip(H + (H - gaussian_filter(H, g)) * k, minimum_filter(H, 5), maximum_filter(H, 5))                                   # zvýrazní hrany a hřebeny, které výškový model zaoblil
 
 # ---------- krajiny ----------
-from lands import LANDS
+from lands import LANDS, T, D
 import times
+from own import OWN, HIT, FLAT
 @njit(parallel=True, fastmath=True, cache=True)
 def zoomed(L, n, k):
     O = np.zeros((n, n), np.float32); m = L.shape[0]
@@ -241,10 +243,10 @@ def terrain(src, spot, hero, ex, sky, q, at):
     forest = np.clip((q.get('dark', .075) - lum) / .022, 0, 1) * np.clip((rgb[..., 1] / (rgb[..., 0] + 1e-4) - .92) / .18, 0, 1); water = np.clip((rgb[..., 2] / (rgb[..., 0] + 1e-4) - 1.25) / .3, 0, 1) * (lum < .055); forest = np.ascontiguousarray((forest * (1 - water)).astype('f4'))
     sat, gain = q.get('sat', 1.25), q.get('gain', 1.5); grey = lum[..., None]; alb = np.clip(grey + (rgb - grey) * sat, .004, 1) * gain * np.array(q.get('tone', [1, 1, 1])); fm = (forest * q.get('wood', .8))[..., None]; alb = alb * (1 - fm) + np.array(q.get('woodtone', [.036, .050, .024])) * (.6 + lum[..., None] * 9) * fm; alb = np.ascontiguousarray(np.clip(alb, 0, .62).astype('f4').transpose(2, 0, 1))
     keep = f'{src}/ostre-{spot}-{ex}-{q.get("lift", 0)}-{int(bool(q.get("flat")))}-{q.get("gully", .085)}.npz'
-    if os.path.exists(keep): K_ = np.load(keep); F, E, W = K_['F'], K_['E'], K_['W']
+    if os.path.exists(keep): K_ = np.load(keep); F, E, W, X = K_['F'], K_['E'], K_['W'], K_['X']
     else:
         gu = q.get('gully', .085); hard = q.get('hard', .6); W = gaussian_filter((W - h0) * ex, .7); F = gaussian_filter((F - h0) * ex, .8); c = len(W) // 2; h_ = 20000 // ST_WIDE; W = crisp(W, 2.4, hard); E = refine(W[c - h_:c + h_, c - h_:c + h_], 2); F = refine(crisp(F, 2.6, hard * .6), 2)
-        z = np.array([430., 200, 96, 46, 24], 'f4'); W = erode(W, 20., z[:4], gu, .75); E = erode(E, 10., z, gu, .75); F = erode(F, 4., np.array([190., 92, 44, 21, 11], 'f4'), gu * .8, .6); F, E, W = [np.ascontiguousarray(a.astype('f4')) for a in (F, E, W)]; np.savez(keep + '.tmp.npz', F=F, E=E, W=W); os.replace(keep + '.tmp.npz', keep)
+        z = np.array([430., 200, 96, 46, 24], 'f4'); W = erode(W, 20., z[:4], gu, .75); X = D['vast'].astype('f4') if 'vast' in D else np.zeros((2, 2), 'f4'); X = erode(crisp(gaussian_filter((X - h0) * ex, .6), 2.4, hard), 80., np.array([1500., 760, 390], 'f4'), gu, .75) if len(X) > 9 else X; E = erode(E, 10., z, gu, .75); F = erode(F, 4., np.array([190., 92, 44, 21, 11], 'f4'), gu * .8, .6); F, E, W, X = [np.ascontiguousarray(a.astype('f4')) for a in (F, E, W, X)]; np.savez(keep + '.tmp.npz', F=F, E=E, W=W, X=X); os.replace(keep + '.tmp.npz', keep)
     dl = (sky['sun'] - at + .5) % 1 - .5; dl = dl if sky.get('low') else max(-.265, min(.265, dl)); elev = elev if sky.get('low') else min(elev, math.radians(34)); sh = hero + dl * TAU          # odpoledne svítí na hory slunce ze strany, aby vynikly hřebeny a rokle
     Ls = np.array([math.sin(sh) * math.cos(elev), math.cos(sh) * math.cos(elev), math.sin(elev)], 'f4')
     shF, shW = [shade_grid(a, R, st, math.sin(sh), math.cos(sh), math.tan(elev), d) for a, R, st, d in ((F[::2, ::2].copy(), R_FINE, ST_FINE, 2500), (W, R_WIDE, ST_WIDE, 14000))]
@@ -252,7 +254,7 @@ def terrain(src, spot, hero, ex, sky, q, at):
         k = max(1, int(g / 3)); n = H.shape[0] // k * k; k = next(i for i in range(k, 0, -1) if H.shape[0] % i == 0); n = H.shape[0]; L = gaussian_filter(H.reshape(n // k, k, n // k, k).mean((1, 3)), g / k); return zoomed(L, n, k)
     def svf(H, st): v = np.zeros_like(H); [np.add(v, np.clip((wide(H, s / st) - H) / (s * .38), -.35, 1) * k, out=v) for s, k in ((60, .3), (220, .4), (700, .4))]; return np.ascontiguousarray(np.clip(1 - np.maximum(v, 0) * 1.35, .18, 1).astype('f4'))
     def cave(H, st): b = gaussian_filter(H, 34 / st); c_ = gaussian_filter(H, 100 / st); return np.ascontiguousarray(np.clip(1 - np.maximum((b - H) / 15, 0) * .62 - np.maximum((c_ - H) / 42, 0) * .5 + np.maximum((H - b) / 15, 0) * .32, .34, 1.3).astype('f4'))      # rokle tmavší, hřbítky světlejší
-    return dict(E=E, cvF=cave(F[::2, ::2], ST_FINE), cvE=cave(E[::2, ::2], 20.), F=F, W=W, alb=alb, forest=forest, shF=shF, shW=shW, svF=svf(F[::2, ::2].copy(), ST_FINE), svW=svf(W, ST_WIDE), L=Ls, sh=sh, hdg0=hero - at * TAU)
+    return dict(X=X, h0=h0, dem=D['wide'], E=E, cvF=cave(F[::2, ::2], ST_FINE), cvE=cave(E[::2, ::2], 20.), F=F, W=W, alb=alb, forest=forest, shF=shF, shW=shW, svF=svf(F[::2, ::2].copy(), ST_FINE), svW=svf(W, ST_WIDE), L=Ls, sh=sh, hdg0=hero - at * TAU)
 AT = (.24, .73)                                                                 # místa na obvodu, kam míří první a druhá vyhlídka; první záběr osad je kolem .24, slunce kolem .60
 def sink(im, side):
     """pohoří se na kraji své části obzoru svažuje k zemi: sloupce se posouvají dolů"""
@@ -268,11 +270,25 @@ def low_sun(name, u, day, out=CAM):
         n_ = f'{layer}-{name if layer in J.get(name, {}) else day}.webp'; a = np.asarray(Image.open(f'{out}/{n_}' if os.path.exists(f'{out}/{n_}') else CAM + n_))[..., 3]; H, W = a.shape
         for i, q in enumerate(us): c = a[:, np.arange(int((q - .004) * W), int((q + .004) * W)) % W]; r = np.argmax((c > 128).mean(1) > .3) if (c > 128).any() else H; h[i] = max(h[i], v[1] - r / H * (v[1] - v[0]))
     i = int(np.argmin(h + 60 * abs(us - u))); return round(float(us[i]), 4), round(max(4.2, float(h[i]) + 1.3), 2)
+def over_ridge(name, sun, out):
+    """stejné slunce, jaké má krajina, jen výš, kdyby ho v daném místě zakryl skutečný hřeben (podle už hotového denního pásu)"""
+    p = next(p for p in (f'{out}/far-{name}.webp', f'{CAM}far-{name}.webp') if os.path.exists(p)); a = np.asarray(Image.open(p))[..., 3] > 128; H, W = a.shape; c = a[:, np.arange(int((sun[0] - .012) * W), int((sun[0] + .012) * W)) % W]
+    r = (H - np.argmax(c, 0).min()) / W * 360 - 1 if c.any() else -1; return sun[0], round(max(sun[1], float(r) + 1.4), 2)
+def true_land(name, S, when=None):
+    """skutečný vzdálený obzor jedné osady: stejná krajina a světlo, ale hory z jejího místa a ve skutečné výšce"""
+    o, (_, _, look, top, h0), c = OWN[name], HIT[name], S['camps'][name]; land = c['land']; q = {**LANDS[land], 'far': [(name, look, 1)], 'land': land, 'only': 'far', 'hills': 0, 'roll': 3, 'top': top + 2.2, 'q': o.get('q', 90)}
+    q['at'] = (((c.get('times') or {}).get(when) or {}).get('sky', c.get('sky') or {}).get('turn', S['lands'][land]['sky']['turn']) + (c.get('yaw') or 0) / TAU) % 1; q['snow'] = o['snow'] - h0 if 'snow' in o else 9999; q['treeline'] = o['line'] - h0 if 'line' in o else 9999; q['clear'] = o.get('clear', max(q['clear'], 30000))
+    w = c.get('water') or {}; q['wet'] = (q['at'] + (w['t'] - (c.get('yaw') or 0)) / TAU) % 1 if w.get('k') in ('sea', 'lake') and not w.get('far') else None; q['trees'] = q['trees'] if o.get('line') != 0 else []
+    if 'wood' in o: q['trees'] = {'none': [], 'high': [T(['oak', 'pine_b', 'oak', ('oak', D), 'pine_a', ('sh2_a', D)], (160, 7000), 10, (.55, 1.05), (.02, .50, 2.6, 1.1, .3))]}[o['wood']]
+    return q
 def bake(src, name, fast=False, out=CAM, only=None, when=None, tmp=None):
-    t0 = time.time(); q = LANDS[name]; only = q.get('only', only); sc = json.load(open(ROOT + 'data/scenes.json'))['lands'][q.get('land', name)]; sky = {**sc['sky'], **q.get('sky', {})}; tag = name + ('-' + when if when else ''); q = dict(q)
-    if when: sky.update(times.sky(q.get('land', name), when)); sky['low'] = 1; sky['sun'], sky['height'] = low_sun(name, sky['sun'], q.get('land', name), out); q.update(haze=[1, 1, 1], hazesat=1.15, hz=(1.5, 7), mist=max(q.get('mist', 0) * (1.5 if when == 'dawn' else 1.1), .22 if when == 'dawn' else .08)); print(tag, 'slunce', sky['sun'], sky['height'])
+    S = json.load(open(ROOT + 'data/scenes.json')); own = name in OWN; t0 = time.time(); q = true_land(name, S, when) if own else LANDS[name]; only = q.get('only', only); sc = S['lands'][q.get('land', name)]; sky = {**sc['sky'], **q.get('sky', {})}; tag = name + ('-' + when if when else ''); q = dict(q)
+    HZ = json.load(open(ROOT + 'data/horizon.json'))
+    if when: sky.update(times.sky(q.get('land', name), when)); sky['low'] = 1; sky['sun'], sky['height'] = HZ[f"{q.get('land', name)}-{when}"]['sun'] if f"{q.get('land', name)}-{when}" in HZ else low_sun(name, sky['sun'], q.get('land', name), out); q.update(haze=[1, 1, 1], hazesat=1.15, hz=(1.5, 7), mist=max(q.get('mist', 0) * (1.5 if when == 'dawn' else 1.1), .22 if when == 'dawn' else .08))
+    if when and own: sky['sun'], sky['height'] = over_ridge(name, (sky['sun'], sky['height']), out)
+    if when: print(tag, 'slunce', sky['sun'], sky['height'])
     book = json.load(open(CAM + 'plants.json')); air = np.array(sky.get('air', [0, 0, 0])); light = np.array(sky['light'], 'f4')
-    far = q['far'] or [(q['spot'], 0, 1)]; ground_ = [terrain(src, s, math.radians(h), e, sky, q, at) for (s, h, e), at in zip(far[:1 if only == 'near' else 2], AT)]
+    far = q['far'] or [(q['spot'], 0, 1)]; ground_ = [terrain(src, s, math.radians(h), e, sky, q, at) for (s, h, e), at in zip(far[:1 if only == 'near' else 2], (q['at'],) if own else AT)]
     N, N2, N3 = noise(1024, 3.4, 3), noise(1024, 1.5, 5), np.random.default_rng(9).random((1024, 1024)).astype('f4'); P0 = np.array([*q.get('blend', (900, 2600)), q.get('roll', 9), q.get('hills', 60)], 'f4'); P1 = np.array([1300, 5200, P0[2], P0[3] * .6], 'f4'); eye = 1.2 + 1.66
     # obloha jako barva oparu
     dome, pan = [np.asarray(Image.open(f'{CAM}{n}-{sky["k"]}.webp').convert('RGB'), 'f4') / 255 for n in ('sky', 'pan')]; hz = q.get('hz', (2, 8))
@@ -285,8 +301,8 @@ def bake(src, name, fast=False, out=CAM, only=None, when=None, tmp=None):
         if only and layer != only or layer == 'far' and q.get('nofar'): continue
         t0 = time.time(); layers = []; WD = WD // 3 if fast else WD; ppr = WD / TAU; HT = int(math.ceil(math.radians(e1 - e0) * ppr / 4) * 4); ss = 1 if fast else 2; e0r = math.radians(e0)
         for side, G in enumerate(ground_[:2 if layer == 'far' else 1]):
-            P = P1 if side else P0; F, E, W, sh = G['F'], G['E'], G['W'], G['sh']; hdg0 = G['hdg0']; hdg = hdg0 + (np.arange(WD * ss) + .5) / (WD * ss) * TAU; tans = np.tan(e0r + (np.arange(HT * ss) + .5) / (ppr * ss)); R = np.geomspace(260 if layer == 'far' else ra, rb,                              # vzdálená vrstva začíná blíž, aby u moře byly vidět i paty kopců
-                900 if fast else 3400)
+            P = P1 if side else P0; F, E, W, sh = G['F'], G['E'], (G['W'], G['X']), G['sh']; hdg0 = G['hdg0']; hdg = hdg0 + (np.arange(WD * ss) + .5) / (WD * ss) * TAU; tans = np.tan(e0r + (np.arange(HT * ss) + .5) / (ppr * ss)); R = np.geomspace(260 if layer == 'far' else ra, 150000 if own else rb,                              # vzdálená vrstva začíná blíž, aby u moře byly vidět i paty kopců
+                900 if fast else 4200 if own else 3400)
             haze = np.array([np.interp(((np.arange(WD * ss) + .5) / (WD * ss)) * len(ring), np.arange(len(ring)) + .5, ring[:, i], period=len(ring)) for i in range(3)]).T.astype('f4') * hzc.astype('f4')
             mem = f'{tmp}/{name}-{layer}-{side}.npy' if tmp else ''                      # průsečíky paprsků jsou pro všechny denní doby stejné
             if mem and os.path.exists(mem): rh = np.load(mem)
@@ -294,6 +310,12 @@ def bake(src, name, fast=False, out=CAM, only=None, when=None, tmp=None):
                 rh = march(P, F, E, W, N, hdg, R, tans, eye)
                 if mem: np.save(mem, rh)
             print(' ', layer, 'paprsky', round(time.time() - t0, 1), flush=True); C = np.zeros((HT * ss, WD * ss, 4), 'f4'); paint_land(rh, hdg, P, F, E, W, N, N2, N3, G['alb'], G['forest'], G['shF'], G['shW'], G['svF'], G['svW'], G['cvF'], G['cvE'], G['L'], light, amb, haze, K, M, near, None, C, eye, tans)
+            if own:                                                         # moře a voda před osadou: hladina až k obzoru, ne louka
+                hx, hy = rh * np.sin(hdg)[None], rh * np.cos(hdg)[None]; n = len(G['dem']); ix, iy = np.clip(((hx + R_WIDE) / ST_WIDE).astype(int), 0, n - 1), np.clip(((R_WIDE - hy) / ST_WIDE).astype(int), 0, n - 1); wet = (G['dem'][iy, ix] <= .05) & (np.maximum(abs(hx), abs(hy)) < R_WIDE - 100) & (rh > 2300)
+                if q['wet'] is not None: d_ = abs(((np.arange(WD * ss) + .5) / (WD * ss) - q['wet'] + .5) % 1 - .5); wet |= (d_ < .235)[None] & (rh > 0) & (rh < 2600)
+                wet &= (tans < 0)[:, None]                                  # hladina nikdy není nad obzorem
+                if wet.any(): rip = .9 + .2 * np.random.default_rng(3).random((HT * ss, 1)); C[..., :3] = np.where(wet[..., None], haze[None] * np.array([.50, .62, .70], 'f4') * rip[..., None], C[..., :3])
+                del hx, hy, ix, iy, wet
             C = C.reshape(HT, ss, WD, ss, 4).mean((1, 3)); rh = np.ascontiguousarray(rh[::ss, ::ss]); haze = np.ascontiguousarray(haze[::ss]); print(' ', layer, 'terén', round(time.time() - t0, 1), flush=True)
             # stromy
             g = np.random.default_rng(q.get('seed', 11)); rows_ = []; kinds = []; sp = []; info = []; box = []
@@ -309,7 +331,11 @@ def bake(src, name, fast=False, out=CAM, only=None, when=None, tmp=None):
                     gap = grp['gap'] * (1 if hi <= 700 else 1.12 if hi <= 1600 else 1.4 if hi <= 3200 else 1.9); n = int(math.pi * (hi * hi - lo * lo) / gap ** 2); r = np.sqrt(g.uniform(lo * lo, hi * hi, n)); a_ = g.uniform(0, TAU, n); X, Y = r * np.sin(a_), r * np.cos(a_); rnd = g.random((n, 2)).astype('f4')
                     kp, o = stand(P, F, E, W, N, G['forest'], G['shF'], G['shW'], X, Y, rnd, lo, hi, np.array([*grp['dens']], 'f4'), grp.get('line', 9999)); o = o[kp]
                     if grp['r'][1] > 1000:                                          # ve výhledu za osadou les ustoupí, aby byly vidět hory
-                        d_ = abs(((o[:, 1] - hdg0) / TAU) % 1 - AT[0]); sm = lambda a, b, v: (lambda t: t * t * (3 - 2 * t))(np.clip((v - a) / (b - a), 0, 1)); o = o[g.random(len(o)) > q.get('veil', .86) * (1 - sm(.08, .15, d_)) * (1 - sm(500, 1100, o[:, 0]))]
+                        d_ = abs(((o[:, 1] - hdg0) / TAU) % 1 - q.get('at', AT[0])); sm = lambda a, b, v: (lambda t: t * t * (3 - 2 * t))(np.clip((v - a) / (b - a), 0, 1)); o = o[g.random(len(o)) > q.get('veil', .86) * (1 - sm(.08, .15, d_)) * (1 - sm(500, 1100, o[:, 0]))]
+                    if own:                                                         # stromy jen na souši, ne ve vodě ani na jejím zakresleném okraji
+                        n_ = len(G['dem']); lx, ly = o[:, 0] * np.sin(o[:, 1]), o[:, 0] * np.cos(o[:, 1]); dry = G['dem'][np.clip(((R_WIDE - ly) / ST_WIDE).astype(int), 0, n_ - 1), np.clip(((lx + R_WIDE) / ST_WIDE).astype(int), 0, n_ - 1)] > .8
+                        if q['wet'] is not None: dry &= (o[:, 0] > 2600) | (o[:, 2] > eye) | (abs(((o[:, 1] - hdg0) / TAU - q['wet'] + .5) % 1 - .5) > .235)
+                        o = o[dry]
                     m = len(o); s = g.uniform(*grp['s'], m) * (1 if hi <= 1600 else 1.12 if hi <= 3200 else 1.35)
                     T = np.zeros((m, 10), 'f4'); T[:, 0] = o[:, 0]; T[:, 1] = o[:, 1]; T[:, 2] = s; T[:, 3] = k0 + g.integers(0, len(ks), m); T[:, 4] = np.where(g.random(m) < .5, -1, 1); T[:, 5] = o[:, 2] - eye - o[:, 0] ** 2 * 6.8e-8; T[:, 6] = np.clip(o[:, 3], .04, 1); T[:, 7] = g.uniform(.72, 1.18, m) * q.get('leaf', 1.3); T[:, 8] = grp.get('deep', .35); T[:, 9] = g.random(m); rows_.append(T)
             if rows_:
