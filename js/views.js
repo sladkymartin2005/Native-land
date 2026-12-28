@@ -23,7 +23,7 @@ export function row(n, o = {}) {
     <span class="nm"><b>${esc(nName(n))}</b><small>${esc(o.sub || n.own)}${yrs && !o.sub ? `, ${esc(yrs)}` : ''}</small></span>
     ${favs().includes(n.id) ? icon('heart', 'fav on') : ''}${homeland(n)}</button>`;
 }
-const list = (ns) => `<div class="rows">${ns.map((n) => row(n)).join('')}</div>`;
+const list = (ns) => `<div class="rows" style="--n:${ns.length}">${ns.map((n) => row(n)).join('')}</div>`;
 export const card = (n, cls = '') => `<button type="button" class="ncard ${cls}" ${go('nation', n.id)} style="${pigStyle(n.region)}">${nationPic(n)}<b>${esc(nName(n))}</b><small>${esc(L(D.regions[n.region].name))}</small></button>`;
 
 /* ---------- národ dne ---------- */

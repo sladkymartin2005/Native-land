@@ -4,7 +4,7 @@ import { icon } from 'nl/art';
 import { setPad } from 'nl/map';
 
 const P = () => $('panel'), B = () => $('view');
-let det = 'closed', y = 0, sections = [], highlighted = null;
+let det = 'closed', y = 0, pos = 0, sections = [], highlighted = null;
 function highlightSection() {
   if (!sections.length) return;
   const edge = B().getBoundingClientRect().top + 136;
@@ -24,10 +24,14 @@ export const addView = (name, fn) => { views[name] = fn; };
 export const detent = () => det;
 
 /* ---------- rozměry ---------- */
-const tabsH = () => (isPhone() ? $('tabs').offsetHeight : 0);
-const fullH = () => innerHeight - tabsH() - Math.max(10, parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0) - 2;
-function miniH() { const v = B(); let h = 0; for (const el of v.querySelectorAll(':scope > [data-mini]')) h += el.offsetHeight; return Math.min(Math.max(150, h), innerHeight * 0.6); }
-const visible = (d) => (d === 'closed' ? 0 : d === 'mini' ? miniH() : d === 'half' ? Math.round(innerHeight * 0.52) : fullH());
+/* Míry obrazovky se zjišťují jen při změně velikosti nebo jazyka. Ptát se na ně při každém otevření by nutilo prohlížeč přepočítat celou stránku. */
+let M = null;
+const room = () => M ??= { h: innerHeight, tabs: isPhone() ? $('tabs').offsetHeight : 0, top: Math.max(10, parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0), rail: $('tabs').offsetWidth, panel: P().offsetWidth, peek: $('peek').offsetHeight || 66 };
+export const remeasure = () => { M = null; };
+const tabsH = () => room().tabs;
+const fullH = () => room().h - room().tabs - room().top - 2;
+function miniH() { const v = B(); let h = 0; for (const el of v.querySelectorAll(':scope > [data-mini]')) h += el.offsetHeight; return Math.min(Math.max(150, h), room().h * 0.6); }
+const visible = (d) => (d === 'closed' ? 0 : d === 'mini' ? miniH() : d === 'half' ? Math.round(room().h * 0.52) : fullH());
 export function layout(move = true) {
   const phone = isPhone(), p = P(), root = document.documentElement;
   document.body.classList.toggle('phone', phone); document.body.dataset.det = det;
@@ -39,17 +43,20 @@ export function layout(move = true) {
   } else { p.style.height = ''; p.style.transform = ''; root.style.setProperty('--sheet', '0px'); }
   const tb = $('timebar'), th = tb.hidden ? 0 : tb.offsetHeight + 10;
   if (document.body.classList.contains('map-only')) setPad({ left: 0, right: 0, top: 0, bottom: 0 }, move);
-  else if (phone) setPad({ top: 108, bottom: tabsH() + (det === 'closed' ? ($('peek').hidden ? 14 : $('peek').offsetHeight + 22) : Math.min(visible(det), innerHeight * 0.55)) + th, left: 0, right: det === 'closed' ? 0 : 44 }, move);
+  else if (phone) setPad({ top: 108, bottom: tabsH() + (det === 'closed' ? ($('peek').hidden ? 14 : room().peek + 22) : Math.min(visible(det), Math.round(room().h * 0.52))) + th, left: 0, right: det === 'closed' ? 0 : 44 }, move);
   else {
-    const rail = $('tabs').offsetWidth, left = det === 'closed' ? rail : rail + p.offsetWidth;
+    const rail = room().rail, left = det === 'closed' ? rail : rail + room().panel;
     // Při přeletu ještě není vidět panel. Zachováme přiblížení a vycentrujeme glóbus pod orlem.
     const inset = document.body.classList.contains('at-intro') ? (left + 10) / 2 : 0;
     setPad({ top: innerHeight < 500 ? 56 : 76, bottom: 16 + th, left: inset || left, right: inset || 10 }, move);
   }
 }
+/* doběh po puštění prstu naváže na jeho rychlost: rychlý tah dosedne dřív, pomalý klidněji */
+let back0 = 0;
+function glide(way, speed) { const ms = Math.max(200, Math.min(460, speed > .15 ? 2.2 * way / speed : 400)); P().style.setProperty('--dur', ms + 'ms'); clearTimeout(back0); back0 = setTimeout(() => P().style.removeProperty('--dur'), ms + 60); }
 export function setDetent(d, move = true) {
   const was = det; det = isPhone() || d === 'closed' ? d : 'full';
-  if (det !== 'full') B().scrollTop = 0;
+  if (det !== 'full' && pos) { B().scrollTop = 0; pos = 0; }
   P().inert = det === 'closed';
   layout(move);
   if (was !== det) emit('detent', det);
@@ -75,32 +82,39 @@ export function back() {
 }
 export function close() { stack.length = 0; S.sel = null; S.terr = null; S.compare = null; S.place = null; setDetent('closed'); mark(null); emit('closed'); emit('changed'); }
 export const current = () => stack[stack.length - 1] || null;
-export function rerender() { const c = current(); if (c) { const s = B().scrollTop; paint(c); B().scrollTop = s; } }
-function paint(c) {
+export function rerender() { const c = current(); if (c) { const s = pos; paint(c); if (s) seek(s); } }
+/* návrat na místo, kde člověk skončil: delší seznamy se kvůli přesné poloze vykreslí celé */
+function seek(s) { B().classList.toggle('whole', s > 0); B().scrollTop = s; pos = s; solid(); }
+function paint(c, fresh = false) {
   const v = views[c.name](c.arg) || {};
   const p = P(); p.className = 'v-' + c.name + (v.hero ? ' has-hero' : ''); p.style.cssText = p.style.cssText.replace(/--pig[^;]*;?/g, '');
   if (v.pig) { p.style.setProperty('--pig', v.pig.c); p.style.setProperty('--pig-deep', v.pig.deep); p.style.setProperty('--pig-soft', v.pig.soft); }
   $('p-title').textContent = v.title || ''; $('p-back').hidden = stack.length < 2; $('p-close').hidden = false;
-  B().innerHTML = v.html; v.after && v.after(B());
+  B().classList.remove('whole'); B().classList.toggle('in', fresh && !calm()); B().innerHTML = v.html; v.after && v.after(B());
   sections = [...B().querySelectorAll('.snav [data-jump]')].map(b => [$(b.dataset.jump), b]).filter(([s]) => s);
   highlighted = null;
   if (sections.length) requestAnimationFrame(highlightSection);
   p.setAttribute('aria-label', v.title || '');
-  mark(v.tab); solid();
+  mark(v.tab); if (fresh) { if (pos) B().scrollTop = 0; pos = 0; } solid();
   return v;
 }
 function show(d, scroll) {
-  const c = current(); S.compare = null; paint(c);
-  if (!calm()) { B().classList.remove('in'); void B().offsetWidth; B().classList.add('in'); }
-  setDetent(d); if (det === 'full') B().scrollTop = scroll; emit('changed'); emit('route', c);
+  const c = current(); S.compare = null; paint(c, true);
+  setDetent(d); if (det === 'full' && scroll) seek(scroll);
+  afterFrame(() => { if (current() !== c) return; emit('changed'); emit('route', c); });
 }
+/* nejdřív se panel pohne, mapa se překreslí hned po prvním snímku */
+let late = 0; const afterFrame = (fn) => { const me = ++late; requestAnimationFrame(() => setTimeout(() => { if (me === late) fn(); }, 0)); };
 const mark = (tab) => document.querySelectorAll('#tabs [data-tab]').forEach((b) => b.setAttribute('aria-current', b.dataset.tab === tab ? 'page' : 'false'));
-const solid = () => P().classList.toggle('solid', B().scrollTop > 90);
+const solid = () => P().classList.toggle('solid', pos > 90);
 
 /* ---------- tažení prstem ---------- */
+/* listování po puštění prstu ještě chvíli dojíždí */
+function coast(speed) { const v = B(); let s = Math.min(3, speed), at = performance.now(), run = !calm() && s > .1; const stop = () => { run = false; }; v.addEventListener('touchstart', stop, { once: true, passive: true });
+  const step = (now) => { if (!run || s < .03 || det !== 'full') return; const dt = Math.min(40, now - at); at = now; v.scrollTop += s * dt; s *= Math.exp(-dt / 325); requestAnimationFrame(step); }; requestAnimationFrame(step); }
 export function initPanel() {
   const p = P(), v = B();
-  v.addEventListener('scroll', () => { solid(); highlightSection(); }, { passive: true });
+  v.addEventListener('scroll', () => { pos = v.scrollTop; solid(); highlightSection(); }, { passive: true });
   $('p-back').innerHTML = icon('back'); $('p-close').innerHTML = icon('close');
   $('p-back').addEventListener('click', back); $('p-close').addEventListener('click', close);
   let g = null;
@@ -111,15 +125,16 @@ export function initPanel() {
     if (!g.on) {
       if (Math.abs(dx) > 9 && Math.abs(dx) > Math.abs(dy)) { g = null; return; }
       if (Math.abs(dy) < 7) {                                              // tah dolů z vrcholu patří panelu, prohlížeč ho nesmí začít posouvat
-        if (dy > 0 && dy > Math.abs(dx) && e.cancelable && !(det === 'full' && g.inScroll && v.scrollTop > 0)) e.preventDefault();
+        if (dy > 0 && dy > Math.abs(dx) && e.cancelable && !(det === 'full' && g.inScroll && pos > 0)) e.preventDefault();
         return;
       }
-      if (det === 'full' && g.inScroll && (v.scrollTop > 0 || dy < 0)) { g = null; return; }
+      if (det === 'full' && g.inScroll && (pos > 0 || dy < 0)) { g = null; return; }
       g.on = true; g.y0 = cy; p.classList.add('drag');
     }
     if (e.cancelable) e.preventDefault();
     const now = performance.now(), dt = Math.max(1, now - g.tm); g.vy = g.vy * 0.6 + ((cy - g.last) / dt) * 0.4; g.last = cy; g.tm = now;
-    let ny = g.base + (cy - g.y0); if (ny < 0) ny = ny * 0.25;
+    let ny = g.base + (cy - g.y0);
+    if (ny < 0) { if (g.inScroll) { v.scrollTop = -ny; pos = v.scrollTop; ny = 0; } else ny *= 0.25; } else if (pos > 0 && det !== 'full') v.scrollTop = 0;          // panel je nahoře a prst jede dál: začne se listovat
     y = ny; p.style.transform = `translateY(${ny}px)`;
   };
   const end = () => {
@@ -128,7 +143,8 @@ export function initPanel() {
     const H = fullH(), aim = y + was.vy * 190;                             // kam by list dojel setrvačností
     const opts = ['full', 'half', ...(v.querySelector(':scope > [data-mini]') ? ['mini'] : []), 'closed'];
     let best = opts[0], bd = 1e9; for (const o of opts) { const d = Math.abs((o === 'closed' ? H : H - visible(o)) - aim); if (d < bd) { bd = d; best = o; } }
-    if (best === 'closed') close(); else setDetent(best);
+    glide(Math.abs((best === 'closed' ? H + 40 : H - visible(best)) - y), Math.abs(was.vy)); if (best === 'closed') close(); else setDetent(best);
+    if (best === 'full' && pos > 0) coast(-was.vy);
     const eat = (e) => { e.stopPropagation(); e.preventDefault(); };                 // konec tažení není klepnutí
     addEventListener('click', eat, { capture: true, once: true }); setTimeout(() => removeEventListener('click', eat, { capture: true }), 60);
   };
@@ -138,6 +154,6 @@ export function initPanel() {
   $('grab').addEventListener('click', () => setDetent(det === 'full' ? 'half' : 'full'));
   v.addEventListener('wheel', () => { if (isPhone() && det !== 'full') setDetent('full'); }, { passive: true });
   v.addEventListener('focusin', (e) => { if (isPhone() && det !== 'full' && e.target.matches('input,select')) setDetent('full'); });
-  let rt = 0; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (det !== 'closed') det = isPhone() ? (det === 'full' ? 'full' : det) : 'full'; layout(); }, 60); });
+  let rt = 0; addEventListener('resize', () => { remeasure(); clearTimeout(rt); rt = setTimeout(() => { if (det !== 'closed') det = isPhone() ? (det === 'full' ? 'full' : det) : 'full'; layout(); }, 60); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.querySelector('dialog[open]') && det !== 'closed') (stack.length > 1 ? back : close)(); });
 }

@@ -48,9 +48,23 @@ export function routeMark(s, w = 120, h = 76) {
   return `<svg class="rt" viewBox="0 0 ${w} ${h}" aria-hidden="true">${s.route ? `<path pathLength="1" d="${line(P, f, 1, false)}"/>` : ''}${c.slice(0, -1).map(([x, y]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6"/>`).join('')}<circle class="end" cx="${e[0].toFixed(1)}" cy="${e[1].toFixed(1)}" r="4.6"/></svg>`;
 }
 /* mapa objevů: domoviny otevřených národů svítí barvou své krajiny */
+const frames = new Map(), once = (k, f) => { if (!memo.has(k)) memo.set(k, f()); return memo.get(k); };
+function frame(W) {
+  if (frames.has(W)) return frames.get(W);
+  const pr = laea([-99, 44]), b = boxOf(BASE.na.map((r) => r.map(pr))), s = W / (b[2] - b[0]), H = Math.round((b[3] - b[1]) * s), f = (p) => { const [x, y] = pr(p); return [(x - b[0]) * s, (y - b[1]) * s]; }, v = { H, f, land: BASE.na.map((r) => line(r, f, 0.8)).join('') };
+  frames.set(W, v); return v;
+}
+const inFrame = (n, W, eps) => once(['d', n.id, W, eps].join(), () => rings(n).map((r) => line(r, frame(W).f, eps)).join(''));
 export function discovery(open, o = {}) {
   if (!BASE.na) return '';
-  const pr = laea([-99, 44]), W = o.w || 400, b = boxOf(BASE.na.map((r) => r.map(pr))), s = W / (b[2] - b[0]), H = Math.round((b[3] - b[1]) * s), f = (p) => { const [x, y] = pr(p); return [(x - b[0]) * s, (y - b[1]) * s]; }, set = new Set(open);
+  const W = o.w || 400, { H, land } = frame(W), set = new Set(open);
   const ns = D.nations.filter((n) => n.era !== 'ancient' || set.has(n.id)).sort((x, y) => y.terr[y.main[0]].area - x.terr[x.main[0]].area);
-  return `<svg class="disc" viewBox="0 0 ${W} ${H}"${o.quiet ? ' aria-hidden="true"' : ''}><path class="land" d="${BASE.na.map((r) => line(r, f, 0.8)).join('')}"/>${ns.map((n) => { const on = set.has(n.id); return `<path class="${on ? 'on' : ''}"${on ? ` style="--c:${PIGMENT[n.region].c}"` : ''}${o.quiet ? '' : ` data-go="nation" data-arg="${n.id}"`} d="${rings(n).map((r) => line(r, f, on ? 0.8 : 1.4)).join('')}">${o.quiet ? '' : `<title>${esc(nName(n))}</title>`}</path>`; }).join('')}</svg>`;
+  return `<svg class="disc" viewBox="0 0 ${W} ${H}"${o.quiet ? ' aria-hidden="true"' : ''}><path class="land" d="${land}"/>${ns.map((n) => { const on = set.has(n.id); return `<path class="${on ? 'on' : ''}"${on ? ` style="--c:${PIGMENT[n.region].c}"` : ''}${o.quiet ? '' : ` data-go="nation" data-arg="${n.id}"`} d="${inFrame(n, W, on ? 0.8 : 1.4)}">${o.quiet ? '' : `<title>${esc(nName(n))}</title>`}</path>`; }).join('')}</svg>`;
+}
+
+/* tvary se připraví předem po kouskách, když aplikace nemá nic na práci */
+export function warm(more = []) {
+  const jobs = [() => BASE.na && frame(400), ...D.nations.map((n) => () => { homeland(n); if (BASE.na) { inFrame(n, 400, 1.4); inFrame(n, 400, 0.8); } }), ...more];
+  const step = () => { const t = performance.now(); while (jobs.length && performance.now() - t < 5) jobs.shift()(); if (jobs.length) setTimeout(step, 40); };
+  setTimeout(step, 1500);
 }

@@ -110,7 +110,10 @@ h4 { font-size: 20px; margin: 18px 0 8px; }
 
 /* tlačítka a štítky */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 6px 18px; border-radius: 12px; background: var(--maize); color: #2a1d02; font-weight: 700; text-align: center; transition: background .2s, transform .12s; }
-.btn:active, .chip:active, .ncard:active, .land:active { transform: scale(.975); }
+.btn:active, .chip:active, .ncard:active, .land:active, .day:active, .xask:active, .pk:active, .houses button:active, .ecos button:active, .pkinds button:active { transform: scale(.975); }
+.row:active, .srow:active, .evl button:active, .gantt button:active, .fams button:active, .lnk:active, .sw:active { background: var(--fog2); } #tabs button:active, #modes button:active, #setbtn:active, #searchbtn:active, #p-bar button:active { opacity: .72; }
+/* co není na obrazovce, to se nekreslí; .whole = přesný návrat na uložené místo */
+.v-explore .blk, .v-nations .rows, .v-stories .tale { content-visibility: auto; contain-intrinsic-size: auto 400px; } .v-nations .rows { contain-intrinsic-height: auto calc(var(--n, 6) * 68px); } .v-stories .tale { contain-intrinsic-height: auto 310px; } #view.whole :is(.blk, .rows, .tale) { content-visibility: visible; }
 .btn.quiet { background: var(--fog2); color: var(--ink); }
 .btn.line { background: var(--fog2); color: var(--ink); margin-top: 14px; }
 .btn.rev { flex-direction: row-reverse; }
@@ -553,7 +556,7 @@ body.map-only .maplibregl-ctrl-bottom-right { opacity: 1; left: calc(16px + var(
 body.map-only #focus-map { top: calc(12px + var(--sat)); bottom: auto; }
 .at-intro #atlas :is(#top,#searchbtn,#tabs,#peek,#tools,#focus-map,#panel,#attr,.maplibregl-ctrl-bottom-right) { opacity: 0; }
 body.ready #tabs, body.ready #attr, body.ready #focus-map { transition: opacity .32s ease; }
-body.ready #panel { transition-property: transform, visibility, opacity; transition-duration: .42s, 0s, .32s; }
+body.ready #panel { transition-property: transform, visibility, opacity; transition-duration: var(--dur, .42s), 0s, .32s; }
 body.ready.phone #panel.drag { transition: none; }
 #tip { padding: 10px 14px; box-shadow: var(--float); border-left: 3px solid var(--maize); }
 #tip b { font-size: 20px; }

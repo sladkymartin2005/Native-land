@@ -4,14 +4,14 @@ import { nationPic } from 'nl/scene';
 import { icon, eagleMark, PIGMENT } from 'nl/art';
 import { ECO, ECOLOR } from 'nl/strings';
 import * as map from 'nl/map';
-import { initPanel, open, close, back, rerender, current, setDetent, detent, layout, stack, addView } from 'nl/panel';
+import { initPanel, remeasure, open, close, back, rerender, current, setDetent, detent, layout, stack, addView } from 'nl/panel';
 import { credit, dayNation, frameFilter, swRow } from 'nl/views';
 import { setMode, renderTime, setYear } from 'nl/time';
 import { gotoStep, endStory } from 'nl/story';
 import { startQuiz, answer, answerDay, clickMap, nextQ, endQuiz, quizOn } from 'nl/quiz';
 import { DOCS, wipe } from 'nl/legal';
 import { showIntro, skipIntro } from 'nl/intro';
-import { loadShapes } from 'nl/shapes';
+import { loadShapes, warm } from 'nl/shapes';
 
 // Starší index může po automatické aktualizaci načíst nové moduly z mezipaměti Pages.
 if (!$('atlas')) {
@@ -40,7 +40,7 @@ function chrome() {
   $('intro-go').innerHTML = esc(t('enter')) + icon('arrow');
   $('intro-skip').innerHTML = esc(t('skip')) + icon('next');
   focusButton();
-  peek(); if (S.mode === 'time') renderTime();
+  peek(); remeasure(); if (S.mode === 'time') renderTime();
 }
 function peek() {
   const n = dayNation(), p = PIGMENT[n.region];
@@ -281,7 +281,7 @@ document.addEventListener('visibilitychange', checkUpdate); addEventListener('pa
   layout(false); document.body.classList.add('ready');
   const extra = Promise.all([loadExtra(), loadShapes()]);
   await map.initMap(); map.goHome(true);
-  extra.then(() => { map.redraw(); map.drawFauna(); map.drawCamps(); const c = current(); if (c && ['explore', 'journal', 'nation', 'quiz'].includes(c.name)) rerender(); });
+  extra.then(() => { map.redraw(); map.drawFauna(); map.drawCamps(); const c = current(); if (c && ['explore', 'journal', 'nation', 'quiz'].includes(c.name)) rerender(); warm(D.nations.map((n) => () => nationPic(n))); });
   if (deep && !campOf(start)) fromHash(start);
   if (resumed) toast(t('updated'), 3000);
 })();

@@ -395,7 +395,7 @@ export const showNation = (n, i = null) => {
   fit((m.length ? m : n.terr).map((T) => T.box));
 };
 export function fly(center, zoom, o = {}) { if (!map) return; const v = { center, zoom, pitch: o.pitch ?? (layersOn.d3 ? TILT : 0), bearing: o.bearing || 0, padding: { ...pad } }; if (calm()) map.jumpTo(v); else map.flyTo({ ...v, duration: o.duration || 1700, essential: true }); }
-export function setPad(p, move) { Object.assign(pad, p); if (map && move) map.easeTo({ padding: { ...pad }, duration: calm() ? 0 : 380 }); }
+export function setPad(p, move) { const same = Object.keys(p).every((k) => pad[k] === p[k]); Object.assign(pad, p); if (map && move && !same) map.easeTo({ padding: { ...pad }, duration: calm() ? 0 : 380 }); }
 export const zoomBy = (d) => map && map.easeTo({ zoom: map.getZoom() + d, duration: 260 });
 
 /* ---------- značky a trasa ---------- */
