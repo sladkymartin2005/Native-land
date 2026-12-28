@@ -1,6 +1,6 @@
 /* Skály Smith Rock v Oregonu ve večerním světle. Nápis leží za vrcholem, orel letí před ním a odkrývá mapu. */
 import { $, store, calm } from 'nl/core';
-import { eagle } from 'nl/eagle';
+import { flight } from 'nl/flight';
 
 const cry = new Audio('media/eagle.mp3');
 cry.preload = 'auto'; cry.volume = .78;
@@ -8,7 +8,7 @@ const hush = () => cry.pause();
 document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); });
 addEventListener('pagehide', hush);
 
-let done, active, fadeTimer, frameId, guard;
+let done, active, fadeTimer, frameId, guard, bird;
 /* Fotka má dva výřezy, na šířku a na výšku: [šířka, výška, štít x, štít y] (vypisuje scripts/build_intro.py).
    Je oříznutá jako object-fit: cover, zarovnaná nahoru, na výšku se štítem uprostřed. Účaří nápisu leží těsně pod štítem,
    takže hory zakrývají jen spodek písmen; na šířku končí nápis před stromem. Stejná podmínka jako u <picture> v index.html. */
@@ -39,7 +39,8 @@ export function skipIntro() {
 function finish() {
   if (!active) return;
   active = null; cancelAnimationFrame(frameId); clearTimeout(guard); hush();
-  $('eagle').hidden = true; $('eagle').replaceChildren(); $('intro-skip').hidden = true;
+  bird?.dispose(); bird = null;
+  $('eagle').hidden = true; $('intro-skip').hidden = true;
   const el = $('intro'); el.onclick = null; el.inert = true; el.classList.add('fade');
   fadeTimer = setTimeout(() => { el.hidden = true; el.className = ''; }, 430);
   document.body.classList.remove('at-intro');
@@ -68,12 +69,11 @@ async function go(event) {
 
 function fly() {
   const W = innerWidth, H = innerHeight, up = H > W, short = calm();
-  const span = Math.min(up ? W * .89 : H * .81, 1020);
-  const el = $('eagle'), draw = eagle(el, span, short ? [] : undefined);
-  if (!draw) return finish();
-  const duration = short ? 1950 : 5100, across = up ? W : H;
-  const length = (up ? H : W) + span * .84;
-  const intro = $('intro');
+  const across = up ? W : H, span = Math.min(across * (up ? .9 : .83), 1020);
+  const el = $('eagle'), intro = $('intro');
+  bird = flight(el, span, false, short);
+  const duration = short ? 1950 : 5100, lead = span * .185;
+  const length = (up ? H : W) + lead + span * .32;
   intro.style.setProperty('--soft', Math.min(290, length * .22) + 'px');
   intro.style.setProperty('--edge', '-500px');
   intro.classList.add(up ? 'wipe-up' : 'wipe');
@@ -81,15 +81,22 @@ function fly() {
   function frame(now) {
     if (!active) return;
     t0 ??= now;
-    const t = Math.min(1, (now - t0) / duration), phase = t * Math.PI * 2;
-    const d = length * (t + .022 * Math.sin(phase)) - span * .42;
-    const arc = short ? 0 : across * .061;
-    const v = across * .5 + arc * Math.sin(phase - .52);
-    const heading = (up ? -Math.PI / 2 : 0) + Math.atan2(2 * Math.PI * arc * Math.cos(phase - .52), length * (1 + .138 * Math.cos(phase)));
-    const bank = short ? 0 : -.36 * Math.sin(phase - .22);
-    const height = short ? 1 : .65 + .35 * Math.sin(Math.PI * t);
+    const t = Math.min(1, (now - t0) / duration), time = t * duration / 1000;
+    const phase = t * Math.PI * 2, arc = short ? 0 : across * .082;
+    // Krátký průlet kolem kamery a dlouhý klouzavý oblouk. Směr je tečnou
+    // k dráze a náklon předchází zakřivení, než orel srovná křídla.
+    const d = length * (t + .018 * Math.sin(phase - .8) + .018 * Math.sin(.8)) - lead;
+    const a = phase + .11, v = across * .5 + arc * (Math.sin(a) + .11 * Math.sin(2 * a));
+    const forward = length * (1 + .036 * Math.PI * Math.cos(phase - .8));
+    const side = 2 * Math.PI * arc * (Math.cos(a) + .22 * Math.cos(2 * a));
+    const heading = (up ? -Math.PI / 2 : 0) + Math.atan2(side, forward);
+    const bank = short ? 0 : -.36 * (Math.sin(a + .24) + .37 * Math.sin(2 * a + .48));
+    const near = Math.sin(Math.PI * t);
+    const size = short ? .75 : .65 + .33 * near - .045 * Math.sin(phase + .3);
+    const yaw = short ? 0 : .15 * Math.cos(a) - .08 * bank;
+    const tilt = short ? .26 : .41 + .22 * near;
     el.style.transform = `translate3d(${up ? v : d}px,${up ? H - d : v}px,0) translate(-50%,-50%)`;
-    draw(t * duration / 1000, heading, bank, short ? .75 : .66 + .34 * Math.sin(Math.PI * t), height);
+    bird.draw(time, heading, bank, size, yaw, tilt);
     el.hidden = false;
     intro.style.setProperty('--edge', (d - span * .08) + 'px');
     if (t < 1) frameId = requestAnimationFrame(frame); else finish();

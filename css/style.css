@@ -990,8 +990,9 @@ dialog.lookout { animation: arrive .75s ease-out; transition: opacity .32s ease-
 .look-veil i:nth-child(1) { left: -58%; } .look-veil i:nth-child(2) { right: -58%; transform: scaleX(-1); }
 .look-veil svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #fff; opacity: .72; transition: opacity .5s; -webkit-mask: radial-gradient(ellipse 200px 220px at 50% 48%, #0000 62%, #000); mask: radial-gradient(ellipse 200px 220px at 50% 48%, #0000 62%, #000); }
 .look-veil path { stroke-width: 1; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; } .look-veil path.main { stroke-width: 1.8; } .look-veil path.on { stroke-dashoffset: 0; transition: stroke-dashoffset 1.1s ease-out; }
-.orbit { position: absolute; left: 50%; top: 45%; width: 0; height: 0; animation: orbit 11s linear infinite; transition: opacity .6s; } .orbit div { position: absolute; left: -57px; top: -114px; } .orbit .bird-shadow { display: none; }
-@keyframes orbit { to { transform: rotate(360deg); } }
+.orbit { position: absolute; left: 50%; top: 45%; width: 0; height: 0; transition: opacity .6s; }
+.orbit div { position: absolute; left: 0; top: 0; will-change: transform; }
+.orbit .bird-shadow { display: none; }
 .look-veil p { position: absolute; left: 0; right: 0; top: calc(45% - 17px); font: 650 27px/34px var(--disp); font-variant-numeric: lining-nums tabular-nums !important; text-shadow: 0 1px 10px #10251f8c; transition: opacity .4s; }
 .look-veil small { position: absolute; left: 20px; right: 20px; top: calc(45% + 122px); font-size: 14px; font-weight: 600; text-shadow: 0 1px 6px #10251fb8; transition: opacity .4s; }
 .look-veil.part::before, .look-veil.part svg, .look-veil.part p, .look-veil.part small, .look-veil.part .orbit { opacity: 0; }

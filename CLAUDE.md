@@ -39,7 +39,7 @@ Interaktivní mapa domovin původních národů USA, Kanady a Mexika: 72 národ�
 - `js/inside.js` – pohled dovnitř obydlí, `js/sound.js` – zvuky osad (obojí viz Osady).
 - `js/ink.js` – značky na mapě: siluety zvířat (`beast`), města, místa (`placeIcon`) a ikona osady.
 - `js/compass.js` – kompas (střelka jako tlumená pružina, tažení otáčí mapu, klepnutí ji srovná na sever) a měřítko se souřadnicemi. Obrázky `media/compass-*.webp` vyrábí `scripts/compass/` (`metal.py` pouzdro a střelka v Blenderu, `dial.cjs` číselník česky a anglicky, `pack.py`). V kvízu, na časové ose, v příběhu a při měření je schovaný.
-- `js/eagle.js` – orel shora: mávání (`pose`), průvodce příběhem (`guide`).
+- `js/flight.js` – prostorový orel v úvodu a při načítání osady. Nad osadou letí po elipse kolem procent (`circle` v `js/camera.js`). Při zavření nebo skončení letu uvolnit grafický kontext. `js/eagle.js` – záložní kresba na plátno a průvodce příběhem (`guide`).
 - `js/shapes.js` – malé mapky v panelu ve stejnoplochém zobrazení: tvar domoviny (`homeland`), srovnání rozlohy s americkým státem nejbližší velikosti, v obou jazycích stejně (`nearState`, `scalePair`), dvě domoviny v porovnání (`twoLands`),
   trasa příběhu (`routeMark`) a mapa objevů v Deníku (`discovery`). Kreslí se jen z dat aplikace.
 - `js/legal.js` – právní stránky (soukromí, úložiště, podmínky, licence, přístupnost, opravy a odstranění, respekt), řádek dole a mazání uložených dat.
