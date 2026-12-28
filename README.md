@@ -1,4 +1,4 @@
-# Landfarer
+# Homelands
 
 Interaktivní mapa domovin původních národů USA, Kanady a Mexika. Česky a anglicky.
 
