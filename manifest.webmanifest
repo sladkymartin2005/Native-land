@@ -1,6 +1,6 @@
 {
- "name": "Native Land",
- "short_name": "Native Land",
+ "name": "Landfarer",
+ "short_name": "Landfarer",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

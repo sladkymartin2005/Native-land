@@ -3,8 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Native Land – mapa původních národů</title>
-  <meta name="description" content="Interaktivní mapa domovin původních národů USA, Kanady a Mexika: historie, jazyky, obydlí, osobnosti, příběhy a kvíz.">
+  <title>Landfarer – an atlas of Native homelands</title>
+  <meta name="description" content="Explore the homelands of 72 Native nations and cultures across the United States, Canada and Mexico: history, languages, dwellings, stories and a quiz. Free, no ads, no sign-up. Also in Czech.">
+  <link rel="canonical" href="https://sladkymartin2005.github.io/Native-land/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Landfarer">
+  <meta property="og:title" content="Landfarer – an atlas of Native homelands">
+  <meta property="og:description" content="A map of 72 Native nations and cultures across North America: their homelands, languages, dwellings and stories. Free, in English and Czech.">
+  <meta property="og:url" content="https://sladkymartin2005.github.io/Native-land/">
+  <meta property="og:image" content="https://sladkymartin2005.github.io/Native-land/media/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Rock spires in evening light with the word Landfarer rising behind them">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="cs_CZ">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="referrer" content="same-origin">
   <meta name="theme-color" content="#10282b">
   <link rel="icon" type="image/svg+xml" href="media/icon.svg">
@@ -14,14 +27,14 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Native Land">
+  <meta name="apple-mobile-web-app-title" content="Landfarer">
   <!-- Verze: číslo z version.json (bez mezipaměti) se přidá za adresy stylů a skriptů, aby se změny projevily hned po nahrání. -->
   <script>
-    window.APP_V = '68';
+    window.APP_V = '69';
     try { var vx = new XMLHttpRequest(); vx.open('GET', 'version.json?t=' + Date.now(), false); vx.send(); if (vx.status === 200) window.APP_V = String(JSON.parse(vx.responseText).v || window.APP_V); } catch (e) { /* bez připojení – výchozí verze */ }
     (function (v) {
       var im = { imports: { 'nl/maplibre': './vendor/maplibre/maplibre-gl.js?v=' + v } };
-      ['strings', 'core', 'art', 'scene', 'ink', 'base', 'map', 'panel', 'views', 'names', 'trip', 'time', 'story', 'quiz', 'offline', 'eagle', 'shapes', 'legal', 'intro', 'camera', 'inside', 'sound', 'camp', 'flag', 'fire', 'homes', 'beasts', 'birds', 'fauna'].forEach(function (m) { im.imports['nl/' + m] = './js/' + m + '.js?v=' + v; });
+      ['strings', 'core', 'art', 'scene', 'ink', 'base', 'map', 'panel', 'views', 'names', 'trip', 'time', 'story', 'quiz', 'offline', 'eagle', 'shapes', 'legal', 'intro', 'camera', 'stock', 'inside', 'sound', 'camp', 'flag', 'fire', 'homes', 'beasts', 'birds', 'fauna'].forEach(function (m) { im.imports['nl/' + m] = './js/' + m + '.js?v=' + v; });
       document.write(['vendor/fonts/fonts.css', 'vendor/maplibre/maplibre-gl.css', 'css/style.css'].map(function (h) { return '<link rel="stylesheet" href="' + h + '?v=' + v + '">'; }).join('') +
         '<script type="importmap">' + JSON.stringify(im) + '<\/script><script type="module" src="js/main.js?v=' + v + '"><\/script>');
     })(window.APP_V);
@@ -61,7 +74,7 @@
   <!-- Úvod: nápis je mezi oblohou a horami, takže vrcholky zakrývají jeho spodní část. Prohlížeče pustí zvuk až po klepnutí. -->
   <div id="intro">
     <picture><source media="(max-aspect-ratio: 1/1)" srcset="media/smith-tall.webp"><img class="intro-bg" src="media/smith-wide.webp" alt=""></picture>
-    <h1 id="intro-title"><span>Native</span> <span>Land</span></h1>
+    <h1 id="intro-title">Landfarer</h1>
     <picture><source media="(max-aspect-ratio: 1/1)" srcset="media/smith-tall-front.webp"><img class="intro-fg" src="media/smith-wide-front.webp" alt=""></picture>
     <div class="intro-cta">
       <button id="intro-go" type="button" disabled></button>

@@ -1,4 +1,4 @@
-# Native Land
+# Landfarer
 
 Interaktivní mapa domovin původních národů USA, Kanady a Mexika. Česky a anglicky.
 
@@ -79,8 +79,9 @@ GitHub Pages a `s3.amazonaws.com` (výšky pro reliéf). Texty jsou v `js/legal.
 - **Písma:** Grenze (Omnibus-Type) a BC Sans (Province of British Columbia), obě SIL OFL 1.1.
 - **Díla v galeriích národů:** [The Metropolitan Museum of Art](https://www.metmuseum.org), [The Cleveland Museum of Art](https://www.clevelandart.org), [Art Institute of Chicago](https://www.artic.edu) (CC0) a [Minneapolis Institute of Art](https://collections.artsmia.org) (volná díla) a [Wikimedia Commons](https://commons.wikimedia.org) (volná díla, CC0, CC BY a CC BY-SA). Snímky jsou zmenšené. Autor, licence a odkaz u každého snímku jsou v `data/gallery.json` a v aplikaci.
 - **Fotka v úvodu:** Smith Rock State Park v Oregonu, Patrick Bösiger, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Smith_Rock_State_Park_view.jpg), [CC0](https://creativecommons.org/publicdomain/zero/1.0/); upraveno: výřez, vyhlazená obloha, na výšku doplněná, skály vyříznuté do vlastní vrstvy (`scripts/build_intro.py`).
-- **Malované obrázky** u národů, krajin a příběhů (`media/art`): záběry vlastních 3D osad překreslené jako kvaš (`scripts/art/shot.cjs`, `scripts/build_art.py`). Zdroje povrchů, rostlin, oblohy a hor v osadách jsou níže. V obrázku ke Kolumbovi je i loď od Xrzt, proto má licenci CC BY-SA 4.0.
-- **Skutečné fotky krajin** na stránkách oblastí: [National Park Service, NPGallery](https://npgallery.nps.gov) (volná díla) a Wikimedia Commons. Autor, licence a odkaz u každé jsou v `data/land.json` a v aplikaci.
+- **Malované obrázky** u národů a příběhů (`media/art`): záběry vlastních 3D osad překreslené jako kvaš (`scripts/art/shot.cjs`, `scripts/build_art.py`). Zdroje povrchů, rostlin, oblohy a hor v osadách jsou níže. V obrázku ke Kolumbovi je i loď od Xrzt, proto má licenci CC BY-SA 4.0.
+- **Skutečné fotky 11 krajin** (Národy, Deník, stránky oblastí): jen volná díla a CC0 z [NPGallery](https://npgallery.nps.gov) a [Wikimedia Commons](https://commons.wikimedia.org), stejný druh záběru a sjednocené barvy (`scripts/grade_lands.py`, náhledy `scripts/build_lands.py`). Autor, licence a odkaz u každé jsou v `data/land.json` a v aplikaci.
+- **Sedící orel na konci příběhu:** [Bald eagle in tree](https://commons.wikimedia.org/wiki/File:Bald_eagle_in_tree_(49558277623).jpg), USFWS Pacific Southwest Region, volné dílo, vyříznuto (`scripts/eagle_perch.py`).
 - **Obrázky obydlí a ikony:** vytvořené pro tuto aplikaci (`js/art.js`).
 - **Orel:** Casey Helton, [Bald eagle, Cannon Beach](https://commons.wikimedia.org/wiki/File:Bald_eagle_-_Cannon_Beach,_Oregon,_5-2026_3.jpg), CC BY-SA 4.0, upraveno na pohled shora (`scripts/eagle_topview.py`).
 - **Hlas v úvodu:** káně rudoocasá, Jonathon Jongsma, [xeno-canto XC71575](https://xeno-canto.org/71575), CC BY-SA 3.0, upraveno.

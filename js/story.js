@@ -25,7 +25,7 @@ addView('story', (id) => {
     title: L(s.title), tab: 'stories', hero: true, pig,
     html: `<header class="hero" data-mini>${storyPic(s, true)}<div class="hero-t go"><div><h2>${esc(L(s.title))}</h2><p>${esc(L(s.years))}</p></div><button type="button" class="btn" data-st="0">${icon('play')}<span>${esc(t('start'))}</span></button></div></header>
       <div class="body" data-mini><p class="lead">${esc(L(s.intro))}</p></div>
-      <div class="body">${(s.nations || []).length ? `<h4>${esc(t('who'))}</h4><div class="chips">${s.nations.map((n) => `<button type="button" class="chip" data-go="nation" data-arg="${n}">${esc(nName(nation(n)))}</button>`).join('')}</div>` : ''}<p class="note">${s.route ? esc(t('routeNote')) + ' ' : ''}${esc(t('source'))}: ${(s.src || []).map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join(', ')}</p></div>`,
+      <div class="body">${(s.nations || []).length ? `<h3 class="sm">${esc(t('who'))}</h3><div class="chips">${s.nations.map((n) => `<button type="button" class="chip" data-go="nation" data-arg="${n}">${esc(nName(nation(n)))}</button>`).join('')}</div>` : ''}<p class="note">${s.route ? esc(t('routeNote')) + ' ' : ''}${esc(t('source'))}: ${(s.src || []).map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join(', ')}</p></div>`,
     after: () => { if (s.route) map.setRoute(null, path, []); map.fit([box(s)], { maxZoom: 5 }); },
   };
   const st = s.steps[at], last = at === s.steps.length - 1;
@@ -57,9 +57,11 @@ function way([a, b]) { const p = map.map.project(a), q = map.map.project(b), dx 
 /* příběh bez trasy: orel přeletí obloukem od minulé zastávky k další */
 function hop(to) {
   if (!bird) return; const g = head.getLngLat(), from = [g.lng, g.lat], arc = map.arc(from, to, 0.12, 40), t0 = performance.now(), D2 = calm() ? 1 : 1900, me = cur;
-  const step = (now) => { if (cur !== me || !head) return; const k = Math.min(1, (now - t0) / D2), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2, v = e * (arc.length - 1), i = Math.min(arc.length - 2, Math.floor(v)), f = v - i, a = arc[i], b = arc[i + 1], h = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; head.setLngLat(h); bird.turn(way([a, b]), k, now); if (k < 1) raf = requestAnimationFrame(step); };
+  const step = (now) => { if (cur !== me || !head) return; const k = Math.min(1, (now - t0) / D2), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2, v = e * (arc.length - 1), i = Math.min(arc.length - 2, Math.floor(v)), f = v - i, a = arc[i], b = arc[i + 1], h = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; head.setLngLat(h); bird.turn(way([a, b]), k, now); if (k < 1) raf = requestAnimationFrame(step); else rest(); };
   raf = requestAnimationFrame(step);
 }
+/* poslední zastávka: orel si sedne */
+const rest = () => { if (bird && at === cur.steps.length - 1) bird.sit(calm()); };
 function stops() { return cur.steps.map((x, i) => ({ p: x.p, n: i === at ? L(x.l || x.t) : '', on: i === at })).filter((_, i) => i <= at); }
 function draw(to) {
   cancelAnimationFrame(raf);
@@ -78,7 +80,7 @@ function draw(to) {
       const segment = [path[Math.max(0, i - 1)], path[Math.min(i + 1, path.length - 1)]];
       bird.turn(way(to < from ? segment.reverse() : segment), k, now);
     }
-    shown = v; if (k < 1) raf = requestAnimationFrame(step);
+    shown = v; if (k < 1) raf = requestAnimationFrame(step); else rest();
   };
   raf = requestAnimationFrame(step);
 }

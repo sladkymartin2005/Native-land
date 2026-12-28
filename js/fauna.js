@@ -30,7 +30,7 @@ export async function choose(d, load, lite, still) {
   const herd = draw(beasts.filter((e) => !KIND[e[0]].hunter && !KIND[e[0]].forage), 1), more = still && herd.length ? [] : draw(beasts.filter((e) => e !== herd[0]), dusk || rnd() < .65 || !herd.length ? 1 : 0);
   const picks = only ? only.map((n) => wild.find((e) => e[0] === n) ?? [n, [3, 4], 1]) : [...herd, ...more, ...draw(ground, lite ? 1 : rnd() < .5 ? 2 : 1), ...draw(air, lite ? 1 : 2)];
   const book = picks.length ? await load.json('fauna.json') : {}, files = {};
-  await Promise.all(picks.map(async ([n]) => { try { const [bin, map] = await Promise.all([load.bytes('f-' + n + '.bin'), book[n].ground ? load.texture('t-' + n + '.webp') : null]); files[n] = { bin, map }; } catch (e) { console.warn(e); } }));
+  await Promise.all(picks.map(async ([n]) => { try { const [bin, map] = await Promise.all([load.bytes('f-' + n + '.bin'), book[n].ground ? load.image('t-' + n + '.webp', new T.Texture()) : null]); files[n] = { bin, map }; } catch (e) { console.warn(e); } }));
   return { picks: picks.filter((e) => files[e[0]]), book, files };
 }
 

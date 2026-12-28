@@ -13,6 +13,7 @@ import { DOCS, wipe } from 'nl/legal';
 import { setMeans } from 'nl/names';
 import { tripTap } from 'nl/trip';
 import { drop, renew, saved } from 'nl/offline';
+import { ahead } from 'nl/stock';
 import { showIntro, skipIntro } from 'nl/intro';
 import { loadShapes, warm } from 'nl/shapes';
 
@@ -100,7 +101,7 @@ function route(name, arg, fromMap) {
 }
 const ACT = {
   fav(id) { const onN = toggleFav(id); rerender(); return onN; },
-  async share() { const url = location.href.split('?')[0], n = nation(S.sel); try { if (navigator.share && matchMedia('(hover: none)').matches) await navigator.share({ title: n ? nName(n) : 'Native Land', url }); else { await navigator.clipboard.writeText(url); toast(t('copied')); } } catch (e) { /* zrušeno */ } },
+  async share() { const url = location.href.split('?')[0], n = nation(S.sel); try { if (navigator.share && matchMedia('(hover: none)').matches) await navigator.share({ title: n ? nName(n) + ' · ' + t('app') : t('app'), url }); else { await navigator.clipboard.writeText(url); toast(t('copied')); } } catch (e) { /* zrušeno */ } },
   showmap() { frameFilter(); if (isPhone()) setDetent('closed'); }, clear() { for (const k of ['region', 'family', 'eco', 'house', 'era']) S.filter[k] = null; rerender(); emit('changed'); map.goHome(); },
   means() { setMeans(true); }, unmean() { setMeans(false); }, nextq: nextQ, intro() { close(); showIntro(() => layout()); },
   reset() { if (confirm(t('resetQ'))) { for (const k of ['seen', 'favs', 'read', 'spots']) store.set(k, []); store.set('best', null); store.set('daily', null); rerender(); } },
@@ -241,12 +242,16 @@ let own = '';
 on('route', (c) => { const h = c && c.name === 'nation' ? c.arg : c && ['story', 'region', 'family', 'compare', 'legal', 'name', 'trip'].includes(c.name) ? c.name + '/' + c.arg : ''; own = '#' + h; history.replaceState(null, '', h ? own : location.pathname + location.search); });
 on('closed', () => { own = '#'; history.replaceState(null, '', location.pathname + location.search); });
 let visiting = false;
+/* příprava osady předem: v profilu se načte program, při doteku nebo najetí myší i první podklady */
+const ready = (id, n) => { if (visiting || !('WebGL2RenderingContext' in window)) return; if (id) ahead(id, n); import('./camera.js?v=' + V).then((m) => m.warm()).catch(() => {}); };
+on('route', (c) => { if (c?.name === 'nation' && D.camps?.[c.arg]) setTimeout(ready, 900); }); on('nearcamps', () => ready());
+for (const g of ['pointerdown', 'pointerover']) document.addEventListener(g, (e) => { const a = e.target.closest?.('a[href^="#camera/"]'); if (a) ready(campOf(a.hash), 9); }, { passive: true });
 const campOf = (h) => (/^#camera\/([a-z]+)(\/inside)?$/.exec(h) || [])[1];
 async function visitCamp(id, previous, indoors) {
   if (visiting) return;
   visiting = true;
   const atlas = $('atlas'), prior = document.activeElement;
-  window.nlMap?.stop();
+  window.nlMap?.stop(); ahead(id);
   atlas.inert = true;
   try {
     const { visit } = await import('./camera.js?v=' + V);

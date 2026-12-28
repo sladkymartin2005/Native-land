@@ -1,13 +1,12 @@
 /* Okno osady: pohled do krajiny, ovládání a uložení snímku. Scénu kreslí js/camp.js, zvuky přírody přehrává js/sound.js. */
 import { L, t, calm, V, esc, tidy } from 'nl/core';
-import { TextureLoader } from '../vendor/three/three.js';
 import { createCamp, compose, TIMES } from 'nl/camp';
+import { file, fetcher, prints, phone } from 'nl/stock';
 import { NAME } from 'nl/fauna';
 import { eagle } from 'nl/eagle';
 import { inside, nameOf } from 'nl/inside';
 import { nature } from 'nl/sound';
 
-const file = (n) => 'media/camera/' + n + '?v=' + V;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 const svg = (p) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">' + p + '</svg>';
@@ -38,11 +37,15 @@ function veil(root, id) {
   return {
     to(p) { if (p <= at) return; at = p; text.textContent = Math.round(p * 100) + ' %'; box.setAttribute('aria-valuenow', Math.round(p * 100)); draw(); },
     again() { at = shown = 0; for (const l of lines) l.classList.remove('on'); box.hidden = false; void box.offsetWidth; box.classList.remove('part'); },
-    part() { this.to(1); box.classList.add('part'); setTimeout(() => { if (box.classList.contains('part')) box.hidden = true; }, 1900); },
+    part() { this.to(1); box.classList.add('part'); setTimeout(() => { if (box.classList.contains('part')) box.hidden = true; }, 1400); },
   };
 }
 const SOUND = ['<path d="M4 9.5v5h3.5L12 18.500v-13L7.500 9.500Z"/><path d="m16 9.500 5 5m0-5-5 5"/>', '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500Z"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18.300 6.500a7.800 7.800 0 0 1 0 11"/>'].map(svg);
 const NEAR = 3, ZOOM = ['<path d="M12 5v14M5 12h14"/>', '<path d="M5 12h14"/>'].map(svg);          // přiblížení má jediný stupeň
+
+let book = null;
+const scenes = () => (book ??= fetch('data/scenes.json?v=' + V).then((r) => { if (!r.ok) throw Error('scenes'); return r.json(); }).catch((e) => { book = null; throw e; }));
+export const warm = () => scenes();                    // v profilu národa se předem načte program a popis scén
 
 export async function visit(id, indoors) {
   const root = document.createElement('dialog');
@@ -60,7 +63,7 @@ export async function visit(id, indoors) {
   ${button('zoom', label('Přiblížit', 'Zoom in'), ZOOM[0])}
   ${button('exit', label('Zavřít', 'Close'), svg('<path d="M6 6l12 12M18 6 6 18"/>'))}</div>
   <div class="look-controls look-ear">${button('sound', '', '')}</div>
-  <div class="look-times" role="group" aria-label="${label('Denní doba', 'Time of day')}">${TIMES.map((t) => `<button type="button" data-time="${t}" aria-pressed="${t === time}" aria-label="${esc(L(DAY[t][2]))}" title="${esc(L(DAY[t][2]))}">${svg(DAY[t][1])}<span>${esc(L(DAY[t][0]))}</span></button>`).join('')}</div>
+  <div class="look-times" role="group" aria-label="${label('Denní doba', 'Time of day')}">${TIMES.map((t) => `<button type="button" data-time="${t}" aria-pressed="${t === time}" aria-label="${esc(L(DAY[t][0]) + ', ' + L(DAY[t][2]).toLowerCase())}" title="${esc(L(DAY[t][2]))}">${svg(DAY[t][1])}<span>${esc(L(DAY[t][0]))}</span></button>`).join('')}</div>
   <div class="in-wait" hidden><p></p></div>
   <footer></footer>`;
   root.style.backgroundImage = `url(${file(id + '.webp')}), url(media/thumb/${id}.webp?v=${V})`;                          // než se scéna načte, je vidět její snímek
@@ -75,7 +78,7 @@ export async function visit(id, indoors) {
     room?.close(); camp?.dispose();
     root.close(); root.remove(); finish();
   }
-  const small = Math.min(screen.width, screen.height) < 700 || matchMedia('(pointer:coarse)').matches;
+  const small = phone();
   let yaw = 0, pitch = -.045, az = 0, el = pitch, zoom = 1, near = 1, drag, pinch = 0, limit = 3, lean = false, thrifty = false, prev = 0, frames = 0, total = 0, aspect = 1, fov = 48;
   const sharp = () => Math.min(devicePixelRatio, limit);          // rozlišení displeje; za běhu se nikdy nesnižuje
   const reduce = calm(), wide = () => 2 * Math.atan(Math.tan((aspect < 1 ? 62 : 46) * Math.PI / 360) / zoom) * 180 / Math.PI;
@@ -85,7 +88,7 @@ export async function visit(id, indoors) {
   }
   function tick(now) {
     if (closed || document.hidden) return;
-    const dt = Math.min(.12, (now - prev) / 1000); prev = now;
+    const dt = clamp((now - prev) / 1000, 0, .12); prev = now;          // po dlouhém výpočtu může být čas snímku starší než poslední měření; záporný čas rozbije vítr i světlo
     total += dt; frames++;
     // ostrost je po celou dobu plná (přání majitele): pomalejšímu přístroji se jen řidčeji překresluje odraz ve vodě a ubere se vrstev srsti, což není vidět
     if (frames >= 90) { if (!thrifty && total > 90 / (small ? 31 : 45)) thrifty = !camp.lighten(); total = frames = 0; }
@@ -136,7 +139,7 @@ export async function visit(id, indoors) {
     ctx.font = 'bold ' + size + 'px sans-serif'; ctx.fillStyle = '#ffe2a0'; ctx.fillText(line, size, shot.height - size * .83);
     shot.toBlob((blob) => {
       if (!blob || closed) return;
-      const a = document.createElement('a'); a.download = 'Native-Land-' + id + (time === 'day' ? '' : '-' + time) + '.jpg'; a.href = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.download = t('app') + '-' + id + (time === 'day' ? '' : '-' + time) + '.jpg'; a.href = URL.createObjectURL(blob);
       a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 30000);
     }, 'image/jpeg', .94);
   }
@@ -149,9 +152,8 @@ export async function visit(id, indoors) {
     cancelAnimationFrame(frame); sound?.hide(document.hidden);
     if (!document.hidden && camp && !room) { prev = performance.now(); frame = requestAnimationFrame(tick); }
   });
-  const get = (u) => fetch(u, { signal: control.signal }).then((r) => { if (!r.ok) throw Error(u); return r; });
   async function load() {
-    all = await (await get('data/scenes.json?v=' + V)).json(); if (!all.camps[id]) return close(); home = all.camps[id].inside;
+    [all] = await Promise.all([scenes(), prints()]); if (closed) return; if (!all.camps[id]) return close(); home = all.camps[id].inside;
     scene = compose(all, id, time); yaw = az = scene.yaw ?? 0; if (indoors && home) return enter(); await build();
   }
   async function build() {
@@ -162,10 +164,10 @@ export async function visit(id, indoors) {
       time === 'night' && ['Hvězdy a Mléčná dráha jsou skutečné a natočené podle zeměpisné šířky tohoto místa.', 'The stars and the Milky Way are real and tilted for the latitude of this place.']].filter(Boolean).map((s) => `<p>${esc(L(s))}</p>`).join(''); tidy(root.querySelector('.look-info'));
     const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
     if (!gl) throw Error('WebGL');
-    const loader = new TextureLoader(); let made, all_ = 0, got = 0;
-    const count = (p) => { all_++; return p.then((v) => { got++; if (mine === turn) fog.to(.05 + .65 * got / all_); return v; }); }; try { made = await createCamp({ canvas, gl, scene, small, lean, still: reduce, load: {
-      texture: (n) => count(loader.loadAsync(file(n))), json: (n) => count(get(file(n)).then((r) => r.json())), bytes: (n) => count(get(file(n)).then((r) => r.arrayBuffer())),
-      step(p) { if (closed || mine !== turn) throw Error('stale'); fog.to(p); return new Promise((r) => { const c = new MessageChannel(); c.port1.onmessage = r; requestAnimationFrame(() => c.port2.postMessage(0)); setTimeout(r, 120); }); },          // mezi kroky stavby se mlha stihne překreslit
+    let made, all_ = 0, got = 0, part = 0; const show = () => { if (mine === turn) fog.to(.04 + .62 * got / Math.max(24, all_) + .3 * part); };
+    const count = (p) => { all_++; return p.then((v) => { got++; show(); return v; }); }, stock = fetcher(control.signal, small, () => closed || mine !== turn, lean); try { made = await createCamp({ canvas, gl, scene, small, lean, still: reduce, load: {
+      image: (n, t) => count(stock.image(n, t)), json: (n) => count(stock.json(n)), bytes: (n) => count(stock.bytes(n)),
+      step(p) { if (closed || mine !== turn) throw Error('stale'); part = Math.max(0, (p - .7) / .25); show(); return new Promise((r) => { const c = new MessageChannel(); c.port1.onmessage = r; requestAnimationFrame(() => c.port2.postMessage(0)); setTimeout(r, 120); }); },          // mezi kroky stavby se mlha stihne překreslit
     } }); } catch (e) { if (closed || mine !== turn) { gl.getExtension('WEBGL_lose_context')?.loseContext(); return; } throw gl.isContextLost() ? Error('webglcontextlost') : e; }          // chyba scény, kterou už nahradila jiná, se nepočítá
     if (closed || mine !== turn) { made.dispose(); return; }
     if (gl.isContextLost()) { made.dispose(); throw Error('webglcontextlost'); }

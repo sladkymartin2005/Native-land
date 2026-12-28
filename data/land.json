@@ -13,22 +13,22 @@
   "southeast": {
    "f": "land/southeast.webp",
    "t": [
-    "Tisovce v zaplaveném lese, národní park Congaree v Jižní Karolíně",
-    "Bald cypresses in Congaree National Park, South Carolina"
+    "Hřebeny Appalačských hor, národní park Shenandoah, Virginie",
+    "Appalachian ridges, Shenandoah National Park, Virginia"
    ],
    "a": "NPS",
    "l": "Public Domain",
-   "s": "https://npgallery.nps.gov/AssetDetail/39258f0e-1dd8-b71c-070e-52f99bd58fe4"
+   "s": "https://commons.wikimedia.org/wiki/File:Wilderness_Scenic_View_(54ad41b1-155d-451f-672b-e8c521d2906a).jpg"
   },
   "plains": {
    "f": "land/plains.webp",
    "t": [
-    "Pasoucí se bizon na prérii, národní park Wind Cave v Jižní Dakotě",
-    "Bison grazing on the prairie, Wind Cave National Park, South Dakota"
+    "Prérie u Little Bighornu v rezervaci Vran, Montana, 1973",
+    "Prairie near the Little Bighorn, Crow Reservation, Montana, 1973"
    ],
-   "a": "NPS",
+   "a": "Boyd Norton, US EPA / National Archives",
    "l": "Public Domain",
-   "s": "https://npgallery.nps.gov/AssetDetail/b8844858-25f1-458d-a7db-805cdf28211b"
+   "s": "https://commons.wikimedia.org/wiki/File:Ranch_lands_and_prairie_near_Little_Bighorn_Battlefield_National_Monument_06-73.jpg"
   },
   "southwest": {
    "f": "land/southwest.webp",
@@ -43,38 +43,38 @@
   "plateau": {
    "f": "land/plateau.webp",
    "t": [
-    "Údolí Big Hole v Montaně, místo tábora Nez Perce",
-    "Big Hole valley, Montana, site of the Nez Perce camp"
+    "Conway Summit na okraji Velké pánve, Kalifornie, 2010",
+    "Conway Summit on the edge of the Great Basin, California, 2010"
    ],
-   "a": "NPS",
+   "a": "BLM / Bob Wick",
    "l": "Public Domain",
-   "s": "https://npgallery.nps.gov/AssetDetail/39bd2df3-a676-461f-190f-e6d0d40f170e"
+   "s": "https://commons.wikimedia.org/wiki/File:Conway_Summit_Area_of_Critical_Environmental_Concern_(26720484280).jpg"
   },
   "california": {
    "f": "land/california.webp",
    "t": [
-    "Dubový háj v národním parku Pinnacles v Kalifornii",
-    "Oak woodland in Pinnacles National Park, California"
+    "Yosemitské údolí, Kalifornie, 2016",
+    "Yosemite Valley, California, 2016"
    ],
-   "a": "NPS / Kurt Moses",
-   "l": "Public Domain",
-   "s": "https://npgallery.nps.gov/AssetDetail/2e97e3cb-1dd8-b71b-0be1-3249aa691d4e"
+   "a": "Alex Knickerbocker",
+   "l": "CC0",
+   "s": "https://commons.wikimedia.org/wiki/File:Tunnel_View,_United_States_(Unsplash).jpg"
   },
   "nwcoast": {
    "f": "land/nwcoast.webp",
    "t": [
-    "Deštný les v národním parku Olympic ve státě Washington",
-    "Rain forest in Olympic National Park, Washington"
+    "Jezero Swan Lake v lese Tongass, Aljaška, 2023",
+    "Swan Lake, Tongass National Forest, Alaska, 2023"
    ],
-   "a": "NPS",
+   "a": "USDA Forest Service",
    "l": "Public Domain",
-   "s": "https://npgallery.nps.gov/AssetDetail/f8c0e7a6-dac9-7bdc-8a97-c6f21f000de3"
+   "s": "https://commons.wikimedia.org/wiki/File:20230710-FS-TC-tongass-swan-lake-0008_(53318328627).jpg"
   },
   "subarctic": {
    "f": "land/subarctic.webp",
    "t": [
-    "Podzimní krajina s losem, národní park Denali na Aljašce, 2009",
-    "Autumn landscape with a moose, Denali National Park, Alaska, 2009"
+    "Podzim v národním parku Denali na Aljašce, 2009",
+    "Autumn in Denali National Park, Alaska, 2009"
    ],
    "a": "NPS / Robbie Hannawacker",
    "l": "Public Domain",
@@ -83,22 +83,22 @@
   "arctic": {
    "f": "land/arctic.webp",
    "t": [
-    "Karibu se chystají přeplavat řeku Noatak na Aljašce",
-    "Caribou about to swim the Noatak River, Alaska"
+    "Pohoří Brooks Range v létě, Aljaška",
+    "Brooks Range in summer, Alaska"
    ],
-   "a": "NPS",
+   "a": "USFWS / Lisa Hupp",
    "l": "Public Domain",
-   "s": "https://npgallery.nps.gov/AssetDetail/931ccbbe-1dd8-b71c-0751-37486662b384"
+   "s": "https://commons.wikimedia.org/wiki/File:Brooks_Range_in_summer_(51358209583).jpg"
   },
   "mesoamerica": {
+   "f": "land/mesoamerica.webp",
    "t": [
-    "Monte Albán, 2013",
-    "Monte Albán, 2013"
+    "Sopky Iztaccíhuatl a Popocatépetl, střední Mexiko",
+    "Iztaccíhuatl and Popocatépetl volcanoes, central Mexico"
    ],
-   "a": "DavidConFran",
-   "l": "CC BY-SA 3.0",
-   "s": "https://commons.wikimedia.org/wiki/File:Panoramica_Monte_Alban.JPG",
-   "f": "gallery/zapotec-wm13.webp"
+   "a": "Álvaro de la Paz Franco",
+   "l": "CC0",
+   "s": "https://commons.wikimedia.org/wiki/File:Volcanes_Iztaccíhuatl_y_Popocatépetl.jpg"
   },
   "aridamerica": {
    "t": [
@@ -108,7 +108,7 @@
    "a": "Jens Uhlenbrock",
    "l": "Public Domain",
    "s": "https://commons.wikimedia.org/wiki/File:Barranca_del_cobre_2.jpg",
-   "f": "gallery/raramuri-wm7.webp"
+   "f": "land/aridamerica.webp"
   }
  },
  "extra": {

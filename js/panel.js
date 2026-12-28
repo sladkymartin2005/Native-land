@@ -86,7 +86,7 @@ export function rerender() { const c = current(); if (c) { const s = pos; paint(
 /* návrat na místo, kde člověk skončil: delší seznamy se kvůli přesné poloze vykreslí celé */
 function seek(s) { B().classList.toggle('whole', s > 0); B().scrollTop = s; pos = s; solid(); }
 function paint(c, fresh = false) {
-  const v = views[c.name](c.arg) || {};
+  const v = (views[c.name] || views.gone)(c.arg) || {};
   const p = P(); p.className = 'v-' + c.name + (v.hero ? ' has-hero' : ''); p.style.cssText = p.style.cssText.replace(/--pig[^;]*;?/g, '');
   if (v.pig) { p.style.setProperty('--pig', v.pig.c); p.style.setProperty('--pig-deep', v.pig.deep); p.style.setProperty('--pig-soft', v.pig.soft); }
   $('p-title').textContent = v.title || ''; $('p-back').hidden = stack.length < 2; $('p-close').hidden = false;

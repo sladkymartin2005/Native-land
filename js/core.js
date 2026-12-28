@@ -170,5 +170,4 @@ export const toggleFav = (id) => { const f = favs(), i = f.indexOf(id); if (i < 
 
 /* ---------- fotky ----------
    Skutečné fotky krajin popisuje data/land.json. Kreslené krajiny jsou v js/scene.js. */
-export const landPhoto = (r) => { const p = D.land.regions[r]; return `<img class="ph" src="data/${esc(p.f)}?v=${V}" alt="${esc(L(p.t))}" decoding="async" loading="lazy">`; };
 export const headPic = (x = '') => `<img class="vp${x ? ' vf' : ''}" src="media/smith-head${x}.webp?v=${V}" alt="" width="900" height="535">`;                  // hora z úvodu v záhlaví Objevuj

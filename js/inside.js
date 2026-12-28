@@ -1,8 +1,9 @@
 /* Pohled dovnitř obydlí: rozhlížecí obraz vypočítaný předem v Blenderu (scripts/inside) ve dvou vrstvách, denní světlo zvenku a světlo ohně.
    Tady se vrstvy sečtou podle denní doby, oheň mihotá, plameny a kouř se přehrávají ze stejné simulace jako venku. Popisky ukazují, kde se spalo, vařilo a kudy odcházel kouř. */
 import { L, calm, V, esc, tidy } from 'nl/core';
+import { file } from 'nl/stock';
 
-const file = (n) => 'media/camera/' + n + '?v=' + V, { sin, cos, atan2, hypot, PI, min, max, exp, tan } = Math, clamp = (v, a, b) => max(a, min(b, v));
+const { sin, cos, atan2, hypot, PI, min, max, exp, tan } = Math, clamp = (v, a, b) => max(a, min(b, v));
 
 /* spots: [klíč, kde je značka (směr doprava, výška, ve stupních), kam se kamera otočí, jak si oči zvyknou (násobek expozice), text]; ev = celková expozice, note = věta k úvodu */
 const HOME = {
@@ -139,7 +140,7 @@ export async function inside(host, kind, time, { small, progress }) {
   const size = () => { level(); roof = top.getBoundingClientRect().bottom + 24; W = canvas.clientWidth; H = canvas.clientHeight; canvas.width = W * q; canvas.height = H * q; gl.viewport(0, 0, canvas.width, canvas.height); const t = tan((W < H ? 80 : 62) * D / 2); lens = [t * W / H, t]; gl.uniform2fv(u.lens, lens); };
   const flick = (t) => .86 + .09 * sin(t * 7.3) * sin(t * 3.1 + 1) + .07 * sin(t * 13.7 + 2 * sin(t * 2.3)) + .05 * sin(t * 23.1 + 1.7);
   function draw(t) {
-    if (closed || document.hidden) return; const dt = min(.1, (t - prev) / 1000); prev = t; seen += dt;
+    if (closed || document.hidden) return; const dt = max(0, min(.1, (t - prev) / 1000)); prev = t; seen += dt;
     if (!drag) { az += spin[0] * dt; el = clamp(el + spin[1] * dt, -1.2, 1.35); spin = spin.map((v) => v * exp(-dt * 4)); }
     const f = still ? 1 : 1 - exp(-dt * (drag ? 18 : 5)); yaw += (az - yaw) * f; pitch += (el - pitch) * f; if (!still) clock += dt; wake += (1 - wake) * (1 - exp(-dt * 2.2));
     const to = LIGHT[time].flat(); mix = mix.map((v, i) => v + (to[i] - v) * (still ? 1 : 1 - exp(-dt * 3)));

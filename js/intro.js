@@ -15,10 +15,9 @@ let done, active, fadeTimer, frameId, guard;
 const PIC = { wide: [2400, 1600, 1328, 483], tall: [1400, 1720, 700, 603] }, portrait = matchMedia('(max-aspect-ratio: 1/1)');
 function placeTitle() {
   const tall = portrait.matches, [w, h, x, y] = PIC[tall ? 'tall' : 'wide'], W = innerWidth, H = innerHeight, s = Math.max(W / w, H / h), el = $('intro-title');
-  el.classList.toggle('lines2', tall);
   const free = W - w * s, px = free > -1 ? 50 : Math.min(100, Math.max(0, (W / 2 - x * s) / free * 100));
   $('intro').style.setProperty('--px', px + '%');
-  const base = (y + (tall ? 40 : 30)) * s, k = tall ? 1.58 : .74, size = Math.min(tall ? W / 3.35 : Math.min(330 * s, W / 6), (base - 15) / k), top = base - size * k;
+  const base = (y + (tall ? 44 : 30)) * s, k = .74, size = Math.min(tall ? W / 3.9 : Math.min(352 * s, W / 5.6), (base - 15) / k), top = base - size * k;
   el.style.setProperty('--fs', size + 'px'); el.style.setProperty('--ty', top + 'px');
 }
 addEventListener('resize', () => { if (active) finish(); else if (!$('intro').hidden) placeTitle(); });

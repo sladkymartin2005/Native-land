@@ -1,7 +1,7 @@
 /* Texty rozhraní: vždy [česky, anglicky]. Nový text přidej v obou jazycích. */
 const pl = (n, a, b, c) => (n === 1 ? a : n >= 2 && n <= 4 ? b : c);
 export const STR = {
-  docTitle: ['Native Land – mapa původních národů', 'Native Land – map of Indigenous nations'],
+  app: ['Landfarer', 'Landfarer'], docTitle: ['Landfarer – atlas domovin původních národů', 'Landfarer – an atlas of Native homelands'],
   enter: ['Vstoupit do mapy', 'Enter the map'], skip: ['Přeskočit', 'Skip'],
   likeState: [(s) => `zhruba jako stát ${s}`, (s) => `about the size of ${s}`], moreState: [(s) => `o něco větší než stát ${s}`, (s) => `slightly larger than ${s}`], lessState: [(s) => `o něco menší než stát ${s}`, (s) => `slightly smaller than ${s}`],
   timesState: [(x, s) => `${x}× větší než stát ${s}`, (x, s) => `${x} times the size of ${s}`], partState: [(x, s) => `${x} % rozlohy státu ${s}`, (x, s) => `${x}% of the area of ${s}`], dmapP: ['Domoviny národů, které už máš v deníku, svítí barvou své krajiny. Klepnutím otevřeš profil.', 'Homelands of the nations in your journal glow in the color of their landscape. Tap one to open its profile.'],

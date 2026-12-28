@@ -1,0 +1,9 @@
+# Kontrola aplikace před zveřejněním v USA
+
+Každý nález má místo, důvod, závažnost, opravu a stav. Závažnost: **vysoká** (právní riziko, věcná chyba, nefunkční část), **střední**, **nízká**.
+Co se nepodařilo potvrdit u zdroje, je označené **neověřeno**. Text není právní rada.
+
+| Fáze | Soubor |
+|---|---|
+| 0. Dokončené drobné požadavky | [00-drobnosti.md](00-drobnosti.md) |
+| 1. Nový název | [01-nazev.md](01-nazev.md) |

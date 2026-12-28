@@ -21,7 +21,7 @@ async function serve(req, url, path) {
   if (!state) return fetch(req);
   const first = path === 'index.html' || path === 'version.json';
   if (!first) {
-    const v = url.searchParams.get('v'), right = !v || v === (path.startsWith('data/tiles/') && path !== 'data/tiles/index.json' ? state.tiles : state.v), hit = right && await saved(state, path);
+    const h = url.searchParams.get('h'), v = url.searchParams.get('v'), right = h ? state.files?.[path]?.startsWith(h) : !v || v === (path.startsWith('data/tiles/') && path !== 'data/tiles/index.json' ? state.tiles : state.v), hit = right && await saved(state, path);
     if (hit) return part(req, hit);
   }
   try { const r = await (first ? within(fetch(req), 4000) : fetch(req)); if (r.ok || !first) return r; throw Error(String(r.status)); }

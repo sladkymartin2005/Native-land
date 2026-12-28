@@ -14,6 +14,7 @@ const camber = a => -76 * smooth(.08, .68, a) + 77 * smooth(.70, 1.03, a);
 // Délka jednotlivých záběrů v sekundách. Mezi sériemi orel nese roztažená křídla.
 const PASS = [[0.10, .57, .51, .55], [3.33, .54, .59]];
 const HOP = [[0, .56, .53]];
+const BRAKE = [[0, .24, .22, .21, .2]];          // rychlé záběry proti pohybu těsně před dosednutím
 function stroke(time, series) {
   for (const [start, ...beats] of series) {
     let t = time - start;
@@ -221,7 +222,7 @@ export function eagle(root, span, series = PASS) {
   root.style.width = span * 1.25 + 'px'; root.style.height = span * .75 + 'px';
   shadow.style.filter = 'brightness(0) blur(' + Math.max(2, span * .023) + 'px)';
   root.replaceChildren(shadow, canvas);
-  return (time, heading, bank, size = 1, height = 1) => {
+  const draw = (time, heading, bank, size = 1, height = 1) => {
     const shoulder = stroke(time, series), wrist = stroke(time - .063, series), tip = stroke(time - .111, series);
     const state = { shoulder, wrist, tip, time, bank };
     ctx.resetTransform(); ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -240,20 +241,41 @@ export function eagle(root, span, series = PASS) {
     shadow.style.transform = 'translate(' + offset * .46 * altitude + 'px,' + offset * altitude + 'px) ' + turn + ' scale(' + size * (.98 - altitude * .055) + ')';
     shadow.style.opacity = clamp(.39 - altitude * .14, .12, .32);
   };
+  draw.wings = (s) => { series = s; }; return draw;
 }
 
+/* Průvodce příběhem: letí po trase a na jejím konci si sedne. */
+const PERCH = 'media/eagle-perch.webp';
 export function guide(size = 84) {
-  const el = document.createElement('div'), bird = document.createElement('div');
-  el.className = 'guide'; bird.className = 'flyer'; el.setAttribute('aria-hidden', 'true'); el.append(bird);
+  const el = document.createElement('div'), bird = document.createElement('div'), perch = new Image();
+  el.className = 'guide'; bird.className = 'flyer'; el.setAttribute('aria-hidden', 'true');
+  perch.className = 'perch'; perch.alt = ''; perch.src = PERCH; perch.style.height = size * .95 + 'px'; el.append(bird, perch);
   const draw = eagle(bird, size, HOP);
-  let angle = -PI / 2, t0, prev, lastK = 1;
-  return { el, turn(deg, k, now) {
-    if (!draw) return;
-    const start = t0 == null || k < lastK;
-    if (start) t0 = now;
-    const target = deg * rad, delta = Math.atan2(sin(target - angle), cos(target - angle));
-    angle += delta * (start || k === 1 ? 1 : 1 - Math.exp(-(now - prev) / 95));
-    prev = now; lastK = k;
-    draw(k === 1 ? 2 : (now - t0) / 1000, angle, start ? 0 : clamp(delta, -.37, .37) * (1 - smooth(.8, 1, k)));
-  }};
+  let angle = -PI / 2, t0, prev, lastK = 1, raf = 0;
+  const show = (gone, here, low) => {                                    // gone = letící orel složil křídla, here = sedící je vidět, low = jak hluboko klesl
+    bird.style.transform = low ? `translate(-50%, -50%) translateY(${24 * low}px) scale(${1 - .6 * gone}, ${1 - .25 * gone})` : ''; bird.style.opacity = 1 - gone;
+    perch.style.opacity = here; perch.style.scale = `${1 + .14 * (1 - here)} ${.8 + .2 * here}`;
+  };
+  function rise() { if (!el.classList.contains('down')) return; cancelAnimationFrame(raf); el.classList.remove('down'); perch.classList.remove('calm'); show(0, 0, 0); draw?.wings(HOP); t0 = null; }
+  return { el,
+    /* dosednutí: klesne na místo, stín se k němu přiblíží, pár rychlými záběry zabrzdí, složí křídla a zůstane sedět */
+    sit(quick) {
+      if (el.classList.contains('down')) return;
+      const from = performance.now(), T = quick ? 1 : 1100; el.classList.add('down'); el.style.setProperty('--w', cos(angle) < -.05 ? 1 : -1); draw?.wings(BRAKE);
+      const step = (now) => {
+        const u = clamp((now - from) / T), low = smooth(0, .64, u), gone = smooth(.54, .74, u);
+        if (gone < 1) draw?.((now - from) / 1000, angle, 0, 1 - .36 * low, 1 - low);
+        show(gone, smooth(.58, .82, u), low); if (u < 1) raf = requestAnimationFrame(step); else perch.classList.add('calm');
+      };
+      raf = requestAnimationFrame(step);
+    },
+    turn(deg, k, now) {
+      if (!draw) return; rise();
+      const start = t0 == null || k < lastK;
+      if (start) t0 = now;
+      const target = deg * rad, delta = Math.atan2(sin(target - angle), cos(target - angle));
+      angle += delta * (start || k === 1 ? 1 : 1 - Math.exp(-(now - prev) / 95));
+      prev = now; lastK = k;
+      draw(k === 1 ? 2 : (now - t0) / 1000, angle, start ? 0 : clamp(delta, -.37, .37) * (1 - smooth(.8, 1, k)));
+    } };
 }

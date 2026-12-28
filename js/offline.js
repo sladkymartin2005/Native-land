@@ -10,9 +10,10 @@ const box = () => caches.open(BOX), key = (h, p) => BASE + '~/' + h + '/' + p;
 let man = null, st = null, job = null, fail = '';                                   // seznam souborů, co je stažené, co se právě stahuje
 const manifest = async () => (man ??= await getJson('data/offline.json'));
 export const kept = () => !!st;
-export async function saved() { if (!able()) return null; try { const r = await (await box()).match(STATE); st = r ? await r.json() : null; } catch (e) { st = null; } return st; }
+export async function saved() { if (!able()) return null; try { if (!await caches.has(BOX)) return st = null; const r = await (await box()).match(STATE); st = r ? await r.json() : null; } catch (e) { st = null; } return st; }
 
-const filesOf = (packs) => { const o = {}; for (const p of packs) for (const i of p === 'app' ? man.app : man.camps[p] ?? []) o[man.files[i][0]] = man.files[i]; return o; };
+const phone = Math.min(screen.width, screen.height) < 700 || matchMedia('(pointer:coarse)').matches;
+const filesOf = (packs) => { const o = {}; for (const p of packs) for (let i of p === 'app' ? man.app : man.camps[p] ?? []) { if (phone) i = man.light[i] ?? i; o[man.files[i][0]] = man.files[i]; } return o; };          // telefon si ukládá menší podklady, stejné jako při běžném načítání
 const packsOf = (s) => (s ? s.packs : []), size = (o) => Object.values(o).reduce((a, f) => a + f[2], 0);
 /* kolik by přidání balíčku ještě zabralo; společné soubory se počítají jen jednou */
 const extra = (p) => size(filesOf([...new Set([...packsOf(st), p])])) - size(filesOf(packsOf(st)));
