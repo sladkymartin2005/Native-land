@@ -1,7 +1,7 @@
 /* Okno osady: pohled do krajiny, ovládání a uložení snímku. Scénu kreslí js/camp.js, zvuky přírody přehrává js/sound.js. */
 import { L, t, calm, V, esc, tidy } from 'nl/core';
 import { file, fetcher, prints, phone } from 'nl/stock';
-import { eagle } from 'nl/eagle';
+import { flight } from 'nl/flight';
 import { inside } from 'nl/inside';
 import { nature } from 'nl/sound';
 
@@ -23,11 +23,63 @@ const TIMES = Object.keys(DAY); let time = 'day';
    Během načítání je vidět jen orel a procenta (přání majitele 28. 12. 2026); název, denní doby i tlačítka se objeví až s hotovou osadou. Křížek se ukáže, když to trvá déle než 8 s. */
 const VEIL = '<div class="look-veil" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i><i></i><svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 800 800" aria-hidden="true"></svg><div class="orbit" aria-hidden="true"><div></div></div><p></p></div>';
 const curve = (d) => { const v = d.slice(1).split(/[l ]/).map(Number), P = []; let x = 0, y = 0; for (let i = 0; i < v.length; i += 2) P.push([x += v[i], y += v[i + 1]]); let s = 'M' + P[0]; for (let i = 1; i < P.length - 1; i++) s += 'Q' + P[i] + ' ' + (P[i][0] + P[i + 1][0]) / 2 + ',' + (P[i][1] + P[i + 1][1]) / 2; return s + 'L' + P.at(-1); };
-function veil(root, id) {
-  const box = root.querySelector('.look-veil'), svg = box.querySelector('svg'), text = box.querySelector('p'), birds = root.querySelectorAll('.orbit div');
+// Orel letí po elipse i při vytížení hlavního vlákna stavbou osady.
+// Poloha a natočení křídel používají stejné hodiny. Střed zůstává čitelný.
+function circle(bird, signal) {
+  const period = 10500;
+  let model, track, frame, timeout, shown = false, ready = false;
+  function stop() {
+    clearTimeout(timeout); cancelAnimationFrame(frame); track?.cancel(); model?.dispose();
+    track = model = null; shown = false; bird.style.transform = '';
+  }
+  function start() {
+    if (signal.aborted) return;
+    clearTimeout(timeout);
+    if (model) return;
+    shown = true;
+    if (!ready) return;
+    const still = calm(), span = Math.min(106, innerWidth * .28, innerHeight * .28);
+    const rx = Math.min(129, innerWidth * .315), ry = Math.min(72, innerHeight * .195);
+    const phase = u => u * Math.PI * 2 - .48 + .105 * Math.sin(2 * Math.PI * u);
+    const keys = Array.from({ length: 121 }, (_, i) => {
+      const a = phase(i / 120), x = Math.sin(a), y = Math.cos(a);
+      const dir = a + Math.atan2((ry - rx) * x * y, rx * y * y + ry * x * x);
+      return { transform: `translate3d(${rx * x}px,${-ry * y}px,0) translate(-50%,-50%) rotate(${dir + Math.PI / 2}rad) scale(${.91 - .095 * y})` };
+    });
+    model = flight(bird, span, true, still);
+    if (still || !bird.animate) {
+      bird.style.transform = keys[9].transform;
+      model.draw(0, -Math.PI / 2, .28, 1, 0, .24);
+      return;
+    }
+    track = bird.animate(keys, { duration: period, iterations: Infinity, easing: 'linear' });
+    let last = -100;
+    function tick() {
+      const ms = track.currentTime ?? 0;
+      if (ms - last >= 1000 / 30 - 1) {
+        const a = phase(ms / period);
+        const bank = .32 + .16 * Math.sin(a + .28) ** 2 + .05 * Math.sin(.0021 * ms);
+        model.draw(ms / 1000, -Math.PI / 2, bank, 1, .075 * Math.cos(a), .27 + .085 * Math.sin(a));
+        last = ms;
+      }
+      frame = requestAnimationFrame(tick);
+    }
+    tick();
+  }
+  signal.addEventListener('abort', stop, { once: true });
+  const pics = [...document.querySelectorAll('#eagle-textures img')];
+  Promise.all(pics.map(img => img.decode())).then(() => {
+    ready = true; if (shown) start();
+  }).catch(() => {}); // Nedostupná fotka nesmí zablokovat osadu.
+  start();
+  return { start, fade() { clearTimeout(timeout); timeout = setTimeout(stop, 620); } };
+}
+function veil(root, id, signal) {
+  const box = root.querySelector('.look-veil'), svg = box.querySelector('svg'), text = box.querySelector('p'), route = box.querySelector('.orbit');
   let at = 0, lines = [], shown = 0;
   box.setAttribute('aria-label', L(['Načítání osady', 'Loading the settlement']));
-  const fly = () => { for (const b of birds) eagle(b, 92, [])?.(0, 0, 0); }, wings = [...document.querySelectorAll('#eagle-textures img')]; Promise.all(wings.map((i) => i.complete || new Promise((r) => { i.onload = i.onerror = r; }))).then(fly);
+  const orbit = circle(route.firstElementChild, signal);
+  text.textContent = '0 %'; box.setAttribute('aria-valuenow', 0);
   fetch('data/lines/' + id + '.json?v=' + V).then((r) => r.json()).then((d) => {
     d.c.forEach((c, i) => box.style.setProperty('--f' + i, c));
     svg.innerHTML = d.l.map(([k, p]) => `<path pathLength="1" class="${k % 5 ? '' : 'main'}" d="${curve(p)}"/>`).join(''); lines = [...svg.children]; draw();
@@ -35,8 +87,10 @@ function veil(root, id) {
   function draw() { const n = Math.round(lines.length * at); for (; shown < n; shown++) lines[shown].classList.add('on'); }
   return {
     to(p) { if (p <= at) return; at = p; text.textContent = Math.round(p * 100) + ' %'; box.setAttribute('aria-valuenow', Math.round(p * 100)); draw(); },
-    again() { at = shown = 0; for (const l of lines) l.classList.remove('on'); box.hidden = false; void box.offsetWidth; box.classList.remove('part'); },
-    part() { this.to(1); box.classList.add('part'); setTimeout(() => { if (box.classList.contains('part')) box.hidden = true; }, 1400); },
+    inside(wait) { wait.append(route); orbit.start(); },
+    fade: orbit.fade,
+    again() { box.append(route); orbit.start(); at = shown = 0; text.textContent = '0 %'; box.setAttribute('aria-valuenow', 0); for (const l of lines) l.classList.remove('on'); box.hidden = false; void box.offsetWidth; box.classList.remove('part'); },
+    part() { orbit.fade(); this.to(1); box.classList.add('part'); setTimeout(() => { if (box.classList.contains('part')) box.hidden = true; }, 1400); },
   };
 }
 const SOUND = ['<path d="M4 9.5v5h3.5L12 18.500v-13L7.500 9.500Z"/><path d="m16 9.500 5 5m0-5-5 5"/>', '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500Z"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18.300 6.500a7.800 7.800 0 0 1 0 11"/>'].map(svg);
@@ -66,12 +120,12 @@ export async function visit(id, indoors) {
   ${button('exit', label('Zavřít', 'Close'), svg('<path d="M6 6l12 12M18 6 6 18"/>'))}</div>
   <div class="look-controls look-ear">${button('sound', '', '')}</div>
   <div class="look-times" role="group" aria-label="${label('Denní doba', 'Time of day')}">${TIMES.map((t) => `<button type="button" data-time="${t}" aria-pressed="${t === time}" aria-label="${esc(L(DAY[t][0]) + ', ' + L(DAY[t][2]).toLowerCase())}" title="${esc(L(DAY[t][2]))}">${svg(DAY[t][1])}<span>${esc(L(DAY[t][0]))}</span></button>`).join('')}</div>
-  <div class="in-wait" hidden><p></p><div class="orbit" aria-hidden="true"><div></div></div></div>
+  <div class="in-wait" hidden><p></p></div>
   <footer></footer>`;
   root.style.backgroundImage = `url(${file(id + '.webp')}), url(media/thumb/${id}.webp?v=${V})`;                          // než se scéna načte, je vidět její snímek
   document.body.append(root); root.showModal(); root.tabIndex = -1; root.focus();
   let slow; const hush = () => { clearTimeout(slow); root.classList.remove('late'); slow = setTimeout(() => root.classList.add('late'), 8000); }; hush();          // křížek při dlouhém načítání
-  const fog = veil(root, id); let canvas = root.querySelector('canvas'); const foot = root.querySelector('footer');
+  const fog = veil(root, id, control.signal); let canvas = root.querySelector('canvas'); const foot = root.querySelector('footer');
   /* zvuk smí začít až po dotyku; otevření osady jím je, na iPhonu ho pro jistotu rozběhne i první tažení */
   const sound = nature(); for (const g of ['pointerup', 'touchend', 'click', 'keydown']) listen(root, g, () => sound?.wake()); sound?.wake();
   function ears() { const b = root.querySelector('[data-cam=sound]'), o = sound ? sound.on : false; b.hidden = !sound; b.innerHTML = SOUND[+o]; b.setAttribute('aria-pressed', o); b.title = L(o ? ['Vypnout zvuk', 'Turn sound off'] : ['Zapnout zvuk', 'Turn sound on']); b.setAttribute('aria-label', b.title); } ears();
@@ -189,12 +243,12 @@ export async function visit(id, indoors) {
   const keep = () => { camp.render(0, yaw, pitch, fov, aspect); const c = document.createElement('canvas'), k = Math.min(1, 1100 / canvas.width); c.width = canvas.width * k; c.height = canvas.height * k; c.getContext('2d').drawImage(canvas, 0, 0, c.width, c.height); root.style.backgroundImage = `url(${c.toDataURL('image/jpeg', .8)})`; };          // poslední pohled zůstane na pozadí
   /* dovnitř a ven: telefon scénu venku mezitím uvolní, aby mu stačila paměť, a po návratu ji postaví znovu */
   async function enter() {
-    if (room || going || !home) return; going = true; const wait = root.querySelector('.in-wait'), say = wait.firstChild; say.textContent = '0 %'; root.classList.add('busy'); hush(); wait.hidden = false; void wait.offsetWidth; wait.classList.add('on');
+    if (room || going || !home) return; going = true; const wait = root.querySelector('.in-wait'), say = wait.firstChild; say.textContent = '0 %'; fog.inside(wait); root.classList.add('busy'); hush(); wait.hidden = false; void wait.offsetWidth; wait.classList.add('on');
     if (!reduce) await new Promise((r) => setTimeout(r, 380)); if (closed) return; cancelAnimationFrame(frame); drag = null; info(false);
     if (camp && small) { keep(); camp.dispose(); camp = null; turn++; } else if (!camp) turn++;
     try { const r = await inside(root, home, time, { small, progress: (p) => { say.textContent = Math.round(p * 100) + ' %'; } }); if (closed) return r.close(); room = r; sound?.within(home); r.lost(() => leave()); root.classList.add('ready'); }
-    catch (e) { if (closed) return; console.warn(e); root.classList.remove('within', 'busy'); going = false; wait.classList.remove('on'); wait.hidden = true; if (camp) { prev = performance.now(); frame = requestAnimationFrame(tick); } else again(); foot.insertAdjacentHTML('beforeend', `<small>${label('Vnitřek se nepodařilo načíst.', 'The interior could not be loaded.')}</small>`); return; }
-    going = false; root.classList.remove('busy'); wait.classList.remove('on'); setTimeout(() => { if (!going) wait.hidden = true; }, 500);
+    catch (e) { if (closed) return; console.warn(e); fog.fade(); root.classList.remove('within', 'busy'); going = false; wait.classList.remove('on'); wait.hidden = true; if (camp) { prev = performance.now(); frame = requestAnimationFrame(tick); } else again(); foot.insertAdjacentHTML('beforeend', `<small>${label('Vnitřek se nepodařilo načíst.', 'The interior could not be loaded.')}</small>`); return; }
+    fog.fade(); going = false; root.classList.remove('busy'); wait.classList.remove('on'); setTimeout(() => { if (!going) wait.hidden = true; }, 500);
   }
   function leave() {
     if (!room) return; const r = room; room = null; sound?.within(null); r.close(); if (closed) return;
