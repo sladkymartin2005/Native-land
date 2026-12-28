@@ -94,14 +94,14 @@
   {"from": 1676, "to": null, "kind": "res", "label": "Mashpee a Aquinnah", "poly": [[41.72,-70.62],[41.72,-70.4],[41.55,-70.4],[41.55,-70.62]]}
  ]},
 
-{"id": "mikmaq", "name": "Mikmakové", "en": "Mi'kmaq", "endonym": "L'nu / Mi'kmaw", "region": "northeast", "family": "algic", "lang": "algonkinská rodina", "countries": "Kanada (Nové Skotsko, Nový Brunšvik, Québec, Newfoundland), USA (Maine)", "lifeway": "lovci, rybáři, mořeplavci v kánoích",
+{"id": "mikmaq", "name": "Mikmakové", "en": "Mi’kmaq", "endonym": "L’nu / Mi’kmaw", "region": "northeast", "family": "algic", "lang": "algonkinská rodina", "countries": "Kanada (Nové Skotsko, Nový Brunšvik, Québec, Newfoundland), USA (Maine)", "lifeway": "lovci, rybáři, mořeplavci v kánoích",
  "wikiEn": "Mi'kmaq", "wikiCs": "Mikmakové",
  "flag": {"commons": "Mikmaq State Flag.svg", "caption": "Vlajka Velké rady Mikmaků (Santé Mawiómi)"},
- "text": "Obyvatelé přímořských provincií Kanady (Mi'kma'ki) a jedni z prvních, kdo se setkali s evropskými rybáři. Své území nikdy formálně nepostoupili; smlouvy „míru a přátelství“ z 18. století jsou dodnes základem jejich práv.",
+ "text": "Obyvatelé přímořských provincií Kanady (Mi’kma’ki) a jedni z prvních, kdo se setkali s evropskými rybáři. Své území nikdy formálně nepostoupili; smlouvy „míru a přátelství“ z 18. století jsou dodnes základem jejich práv.",
  "population": [{"year": 1500, "value": 20000, "note": "odhad (4–35 tisíc)"}, {"year": 1760, "value": 3000, "note": "odhad"}, {"year": 2023, "value": 66748, "approx": false, "note": "registrovaní členové"}],
  "events": [{"year": 1610, "text": "Velký náčelník Membertou přijímá křest a spojenectví s Francouzi."}, {"year": 1725, "text": "První ze smluv míru a přátelství s Brity."}, {"year": 1999, "text": "Rozsudek Marshall potvrdil smluvní práva na rybolov."}],
  "territories": [
-  {"from": null, "to": null, "kind": "home", "label": "Mi'kma'ki", "poly": [[49.2,-64.3],[48.0,-64.2],[47.3,-61.5],[46.2,-59.7],[45.0,-60.9],[43.4,-65.6],[44.4,-66.3],[45.6,-64.9],[46.0,-66.0],[47.6,-66.6],[48.4,-66.2]]}
+  {"from": null, "to": null, "kind": "home", "label": "Mi’kma’ki", "poly": [[49.2,-64.3],[48.0,-64.2],[47.3,-61.5],[46.2,-59.7],[45.0,-60.9],[43.4,-65.6],[44.4,-66.3],[45.6,-64.9],[46.0,-66.0],[47.6,-66.6],[48.4,-66.2]]}
  ]},
 
 {"id": "abenaki", "name": "Abenakové", "en": "Abenaki", "endonym": "Wôbanakiak („lid země úsvitu“)", "region": "northeast", "family": "algic", "lang": "algonkinská rodina", "countries": "Kanada (Québec), USA (Vermont, New Hampshire, Maine)", "lifeway": "lovci, rybáři a zemědělci",
@@ -231,7 +231,7 @@
   {"from": 1837, "to": null, "kind": "res", "label": "Chickasaw Nation (Oklahoma)", "poly": [[35.0,-98.0],[34.9,-96.45],[33.9,-96.45],[33.75,-97.2],[34.0,-98.0]]}
  ]},
 
-{"id": "seminole", "name": "Seminolové", "en": "Seminole", "endonym": "yat'siminoli („svobodní lidé“)", "region": "southeast", "family": "muskogean", "lang": "muskogejská rodina", "countries": "USA (Oklahoma, Florida)", "lifeway": "zemědělci a pastevci, v bažinách otevřené chýše chickee",
+{"id": "seminole", "name": "Seminolové", "en": "Seminole", "endonym": "yat’siminoli („svobodní lidé“)", "region": "southeast", "family": "muskogean", "lang": "muskogejská rodina", "countries": "USA (Oklahoma, Florida)", "lifeway": "zemědělci a pastevci, v bažinách otevřené chýše chickee",
  "wikiEn": "Seminole", "wikiCs": "Seminolové",
  "flag": null,
  "text": "Národ, který vznikl v 18. století na Floridě z kríkských přistěhovalců, zbytků místních kmenů a uprchlých otroků. Tři seminolské války (1817–1858) byly nejdelšími a nejdražšími indiánskými válkami USA; floridští Seminolové nikdy nepodepsali mír.",
@@ -289,7 +289,7 @@
   {"from": 1889, "to": null, "kind": "res", "label": "Standing Rock a Cheyenne River", "poly": [[46.4,-102.0],[46.4,-100.6],[45.0,-100.3],[44.4,-100.6],[44.6,-102.0]]}
  ]},
 
-{"id": "cheyenne", "name": "Šajeni", "en": "Cheyenne", "endonym": "Tsétsėhéstȧhese a Só'taeo'o", "region": "plains", "family": "algic", "lang": "algonkinská rodina", "countries": "USA (Montana, Oklahoma)", "lifeway": "lovci bizonů na koních, vojenské spolky",
+{"id": "cheyenne", "name": "Šajeni", "en": "Cheyenne", "endonym": "Tsétsėhéstȧhese a Só’taeo’o", "region": "plains", "family": "algic", "lang": "algonkinská rodina", "countries": "USA (Montana, Oklahoma)", "lifeway": "lovci bizonů na koních, vojenské spolky",
  "wikiEn": "Cheyenne", "wikiCs": "Šajeni",
  "flag": {"commons": "Flag of Northern Cheyenne.svg", "caption": "Vlajka Severních Šajenů (motiv jitřenky)"},
  "text": "Algonkinský národ, který se během 18. století změnil z usedlých zemědělců u řeky Sheyenne v jezdecké lovce bizonů. Přežili masakry u Sand Creeku (1864) a na Washitě (1868); Severní Šajeni si roku 1878–1879 dramatickým útěkem z Oklahomy vybojovali rezervaci v Montaně.",
@@ -302,7 +302,7 @@
   {"from": 1884, "to": null, "kind": "res", "label": "Rezervace Severních Šajenů (Montana)", "poly": [[45.78,-107.0],[45.78,-106.0],[45.3,-106.0],[45.3,-107.0]]}
  ]},
 
-{"id": "arapaho", "name": "Arapahové", "en": "Arapaho", "endonym": "Hinono'eino", "region": "plains", "family": "algic", "lang": "algonkinská rodina", "countries": "USA (Wyoming, Oklahoma)", "lifeway": "lovci bizonů na koních",
+{"id": "arapaho", "name": "Arapahové", "en": "Arapaho", "endonym": "Hinono’eino", "region": "plains", "family": "algic", "lang": "algonkinská rodina", "countries": "USA (Wyoming, Oklahoma)", "lifeway": "lovci bizonů na koních",
  "wikiEn": "Arapaho", "wikiCs": "Arapahové",
  "flag": {"commons": "Flag of Arapaho Nation.svg", "caption": "Vlajka Severních Arapahů (Wyoming)"},
  "text": "Blízcí spojenci Šajenů ze středních plání na úpatí Skalnatých hor. Severní Arapahové dnes sdílejí rezervaci Wind River ve Wyomingu se svými někdejšími nepřáteli Šošony, jižní žijí s Šajeny v Oklahomě.",
@@ -470,7 +470,7 @@
   {"from": null, "to": null, "kind": "home", "label": "Údolí Rio Grande", "poly": [[36.6,-106.3],[36.6,-105.4],[35.0,-105.8],[34.2,-106.5],[34.7,-107.8],[35.3,-107.5],[35.9,-106.8]]}
  ]},
 
-{"id": "tohono", "name": "Tohono O'odhamové", "en": "Tohono O'odham", "endonym": "Tohono O'odham („lidé pouště“)", "aka": ["Papagové", "Papago"], "region": "southwest", "family": "utoaztecan", "lang": "uto-aztécká rodina", "countries": "USA (Arizona), Mexiko (Sonora)", "lifeway": "pouštní zemědělci a sběrači plodů kaktusu saguaro",
+{"id": "tohono", "name": "Tohono O’odhamové", "en": "Tohono O’odham", "endonym": "Tohono O’odham („lidé pouště“)", "aka": ["Papagové", "Papago"], "region": "southwest", "family": "utoaztecan", "lang": "uto-aztécká rodina", "countries": "USA (Arizona), Mexiko (Sonora)", "lifeway": "pouštní zemědělci a sběrači plodů kaktusu saguaro",
  "wikiEn": "Tohono Oʼodham", "wikiCs": null,
  "flag": null,
  "text": "Lid Sonorské pouště, dědicové kultury Hohokam. Gadsdenova koupě roku 1853 rozdělila jejich zemi státní hranicí mezi USA a Mexiko; dodnes se potýkají s tím, že hranice vede středem jejich území. Cizinci jim říkali Papagové, od roku 1986 používají i úředně vlastní jméno.",
@@ -478,7 +478,7 @@
  "events": [{"year": 1687, "text": "Jezuita Eusebio Kino zakládá první misie."}, {"year": 1853, "text": "Gadsdenova koupě rozděluje území hranicí."}, {"year": 1916, "text": "Zřízení hlavní rezervace."}],
  "territories": [
   {"from": null, "to": 1853, "kind": "home", "label": "Papaguería", "poly": [[33.0,-113.5],[32.9,-111.3],[31.6,-110.8],[30.5,-111.5],[30.5,-113.0],[31.8,-113.8]]},
-  {"from": 1853, "to": null, "kind": "res", "label": "Tohono O'odham Nation (Arizona)", "poly": [[32.7,-112.8],[32.7,-111.5],[31.75,-111.35],[31.55,-111.65],[32.0,-113.0]]}
+  {"from": 1853, "to": null, "kind": "res", "label": "Tohono O’odham Nation (Arizona)", "poly": [[32.7,-112.8],[32.7,-111.5],[31.75,-111.35],[31.55,-111.65],[32.0,-113.0]]}
  ]},
 
 {"id": "yaqui", "name": "Jakiové", "en": "Yaqui", "endonym": "Yoeme / Hiaki", "region": "aridamerica", "family": "utoaztecan", "lang": "uto-aztécká rodina", "countries": "Mexiko (Sonora), USA (Arizona)", "lifeway": "zemědělci v údolí řeky Yaqui",
@@ -601,7 +601,7 @@
   {"from": 1700, "to": null, "kind": "home", "label": "Kaigani Haida (ostrov Prince of Wales, Aljaška)", "poly": [[55.4,-133.4],[55.4,-132.3],[54.72,-132.3],[54.72,-133.3]]}
  ]},
 
-{"id": "kwakwakawakw", "name": "Kvakiutlové", "en": "Kwakwaka'wakw", "endonym": "Kwakwa̱ka̱ʼwakw („mluvící jazykem kwak'wala“)", "region": "nwcoast", "family": "pacific", "lang": "wakašská rodina", "countries": "Kanada (Britská Kolumbie)", "lifeway": "rybáři a mořští lovci; potlač, obřadní masky",
+{"id": "kwakwakawakw", "name": "Kvakiutlové", "en": "Kwakwaka’wakw", "endonym": "Kwakwa̱ka̱ʼwakw („mluvící jazykem kwak’wala“)", "region": "nwcoast", "family": "pacific", "lang": "wakašská rodina", "countries": "Kanada (Britská Kolumbie)", "lifeway": "rybáři a mořští lovci; potlač, obřadní masky",
  "wikiEn": "Kwakwakaʼwakw", "wikiCs": "Kvakiutlové",
  "flag": null,
  "text": "Národy severní části ostrova Vancouver a protějšího pobřeží, známé velkolepými obřady potlače a proměnlivými maskami. Kanada potlač v letech 1885–1951 zakazovala a obřadní předměty zabavovala.",
@@ -614,7 +614,7 @@
 {"id": "coastsalish", "name": "Pobřežní Sališové", "en": "Coast Salish", "endonym": "", "aka": ["Squamish", "Lummi", "Duwamish"], "region": "nwcoast", "family": "pacific", "lang": "sališská rodina", "countries": "Kanada (Britská Kolumbie), USA (Washington)", "lifeway": "rybáři lososů, tkalci, stavitelé prkenných domů",
  "wikiEn": "Coast Salish", "wikiCs": "Pobřežní Sališové",
  "flag": null,
- "text": "Desítky příbuzných národů kolem Sališského moře (Puget Sound, Georgijský průliv). Na jejich území dnes leží Vancouver, Victoria i Seattle – to nese jméno náčelníka Si'ahla z kmenů Duwamish a Suquamish.",
+ "text": "Desítky příbuzných národů kolem Sališského moře (Puget Sound, Georgijský průliv). Na jejich území dnes leží Vancouver, Victoria i Seattle – to nese jméno náčelníka Si’ahla z kmenů Duwamish a Suquamish.",
  "population": [{"year": 2020, "value": 56700, "note": "Kanada a USA"}],
  "events": [{"year": 1792, "text": "Výprava George Vancouvera mapuje Puget Sound."}, {"year": 1855, "text": "Smlouva z Point Elliott."}, {"year": 1974, "text": "Boldtovo rozhodnutí přiznává kmenům polovinu úlovku lososů."}],
  "territories": [
@@ -652,12 +652,12 @@
   {"from": null, "to": null, "kind": "home", "label": "Nitassinan", "poly": [[56.5,-64.5],[55.0,-60.5],[52.5,-56.5],[50.2,-59.5],[50.2,-66.5],[48.5,-69.5],[48.5,-72.5],[51.5,-73.0],[54.5,-69.0]]}
  ]},
 
-{"id": "gwichin", "name": "Kučinové", "en": "Gwich'in", "endonym": "Dinjii Zhuh / Gwich'in („lidé místa“)", "region": "subarctic", "family": "nadene", "lang": "na-dené (athabaská větev)", "countries": "USA (Aljaška), Kanada (Yukon, Severozápadní teritoria)", "lifeway": "lovci karibu stáda Porcupine",
+{"id": "gwichin", "name": "Kučinové", "en": "Gwich’in", "endonym": "Dinjii Zhuh / Gwich’in („lidé místa“)", "region": "subarctic", "family": "nadene", "lang": "na-dené (athabaská větev)", "countries": "USA (Aljaška), Kanada (Yukon, Severozápadní teritoria)", "lifeway": "lovci karibu stáda Porcupine",
  "wikiEn": "Gwichʼin", "wikiCs": "Kučinové",
  "flag": null,
  "text": "Nejsevernější indiánský národ Ameriky, žijící za polárním kruhem od řeky Yukon po deltu Mackenzie. Jejich život je spjat se stádem karibu Porcupine, jehož rodiště na aljašském pobřeží dlouhodobě brání před těžbou ropy.",
- "population": [{"year": 1840, "value": 5400, "note": "odhad před epidemiemi"}, {"year": 2016, "value": 4400, "note": "podle sčítání v Kanadě a na Aljašce; Rada Gwich'in uvádí asi 9 000"}],
- "events": [{"year": 1847, "text": "Společnost Hudsonova zálivu zakládá Fort Yukon."}, {"year": 1992, "text": "Dohoda o územních nárocích Gwich'in v Kanadě."}],
+ "population": [{"year": 1840, "value": 5400, "note": "odhad před epidemiemi"}, {"year": 2016, "value": 4400, "note": "podle sčítání v Kanadě a na Aljašce; Rada Gwich’in uvádí asi 9 000"}],
+ "events": [{"year": 1847, "text": "Společnost Hudsonova zálivu zakládá Fort Yukon."}, {"year": 1992, "text": "Dohoda o územních nárocích Gwich’in v Kanadě."}],
  "territories": [
   {"from": null, "to": null, "kind": "home", "label": "Povodí Porcupine a Peel", "poly": [[68.3,-146.5],[68.5,-138.0],[68.0,-133.5],[66.5,-133.0],[65.5,-137.0],[65.8,-145.0],[66.5,-147.5]]}
  ]},
@@ -693,7 +693,7 @@
   {"from": null, "to": null, "kind": "home", "label": "Aleutské ostrovy", "poly": [[55.6,-160.5],[54.3,-162.5],[53.0,-168.5],[51.6,-177.0],[51.2,-179.5],[52.3,-179.5],[53.5,-169.5],[54.9,-164.5],[56.0,-161.0]]}
  ]},
 
-{"id": "yupik", "name": "Jupikové", "en": "Yup'ik", "endonym": "Yup'ik / Yupiit („skuteční lidé“)", "region": "arctic", "family": "eskaleut", "lang": "inuitsko-jupicko-unanganská rodina", "countries": "USA (Aljaška), Rusko (Čukotka)", "lifeway": "rybáři lososů, lovci tuleňů a mrožů",
+{"id": "yupik", "name": "Jupikové", "en": "Yup’ik", "endonym": "Yup’ik / Yupiit („skuteční lidé“)", "region": "arctic", "family": "eskaleut", "lang": "inuitsko-jupicko-unanganská rodina", "countries": "USA (Aljaška), Rusko (Čukotka)", "lifeway": "rybáři lososů, lovci tuleňů a mrožů",
  "wikiEn": "Yupik peoples", "wikiCs": null,
  "flag": null,
  "text": "Příbuzní Inuitů z jihozápadní Aljašky (delta Yukonu a Kuskokwimu) a z ruské Čukotky. Středoaljašská jupičtina je dnes nejrozšířenějším původním jazykem Aljašky.",
@@ -724,7 +724,7 @@
   {"from": null, "to": null, "kind": "home", "label": "Mayská oblast", "poly": [[21.6,-90.3],[21.5,-87.0],[18.5,-87.6],[16.0,-88.8],[14.5,-89.3],[14.0,-91.5],[15.0,-92.8],[16.8,-93.5],[18.5,-92.3],[19.5,-90.8]]}
  ]},
 
-{"id": "purepecha", "name": "Purépečové", "en": "Purépecha / Tarascans", "endonym": "P'urhépecha", "aka": ["Taraskové"], "region": "mesoamerica", "family": "other", "lang": "izolovaný jazyk (purépecha)", "countries": "Mexiko (Michoacán)", "lifeway": "zemědělci a rybáři u jezera Pátzcuaro; kovotepci",
+{"id": "purepecha", "name": "Purépečové", "en": "Purépecha / Tarascans", "endonym": "P’urhépecha", "aka": ["Taraskové"], "region": "mesoamerica", "family": "other", "lang": "izolovaný jazyk (purépecha)", "countries": "Mexiko (Michoacán)", "lifeway": "zemědělci a rybáři u jezera Pátzcuaro; kovotepci",
  "wikiEn": "Purépecha", "wikiCs": "Purépečové",
  "flag": {"commons": "Bandera purépecha.svg", "caption": "Vlajka Purépečů (od roku 1980)"},
  "text": "Tarascká říše se sídlem v Tzintzuntzanu byla jediným státem, který Aztékové nikdy neporazili – i díky bronzovým zbraním. Španělům se roku 1530 podrobila bez velké války.",
@@ -805,10 +805,10 @@
   {"from": 700, "to": 1300, "kind": "home", "label": "Oblast Čtyř rohů (Chaco, Mesa Verde)", "poly": [[38.0,-111.5],[38.0,-107.5],[36.5,-106.8],[35.2,-107.5],[35.0,-110.5],[36.0,-112.0]]}
  ]},
 
-{"id": "hohokam", "name": "Kultura Hohokam", "en": "Hohokam", "endonym": "", "region": "southwest", "family": "other", "lang": "neznámý (snad předchůdce jazyka O'odham)", "countries": "USA (Arizona)", "lifeway": "pouštní zemědělci s rozsáhlou sítí zavlažovacích kanálů",
+{"id": "hohokam", "name": "Kultura Hohokam", "en": "Hohokam", "endonym": "", "region": "southwest", "family": "other", "lang": "neznámý (snad předchůdce jazyka O’odham)", "countries": "USA (Arizona)", "lifeway": "pouštní zemědělci s rozsáhlou sítí zavlažovacích kanálů",
  "wikiEn": "Hohokam", "wikiCs": null,
  "flag": {"note": "Archeologická kultura – vlajku neměla."},
- "text": "Zemědělci z údolí řek Salt a Gila, kteří vybudovali stovky kilometrů zavlažovacích kanálů – největší v předkolumbovské Severní Americe; část jejich tras dnes kopírují kanály města Phoenix. Za jejich potomky se považují O'odhamové (Tohono O'odhamové a Pimové).",
+ "text": "Zemědělci z údolí řek Salt a Gila, kteří vybudovali stovky kilometrů zavlažovacích kanálů – největší v předkolumbovské Severní Americe; část jejich tras dnes kopírují kanály města Phoenix. Za jejich potomky se považují O’odhamové (Tohono O’odhamové a Pimové).",
  "population": [{"year": 1300, "value": 40000, "note": "hrubý odhad (údolí Salt a Gila)"}],
  "events": [{"year": "~1100", "text": "Vrchol kanálové sítě a míčových hřišť."}, {"year": "~1350", "text": "Stavba „Velkého domu“ v Casa Grande."}, {"year": "~1450", "text": "Zánik kultury po povodních a suchu."}],
  "territories": [

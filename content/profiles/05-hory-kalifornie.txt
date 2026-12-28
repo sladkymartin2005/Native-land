@@ -49,7 +49,7 @@ Juteština je jižní numický jazyk uto-aztécké rodiny. Zbývá jí několik 
 Ute is a Southern Numic language of the Uto-Aztecan family. It has a few hundred, mostly older, speakers.
 [slova]
 maiku = ahoj = hello
-tog'oiak' = děkuji = thank you
+tog’oiak’ = děkuji = thank you
 [lidé]
 Ouray | asi 1833–1880 | náčelník, který mluvil čtyřmi jazyky a jednal ve Washingtonu | chief who spoke four languages and negotiated in Washington
 Chipeta | asi 1843–1924 | Ourayova žena, poradkyně a vyjednavačka | Ouray’s wife, adviser and negotiator

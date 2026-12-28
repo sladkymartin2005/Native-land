@@ -415,7 +415,7 @@ export const zoomBy = (d) => map && map.easeTo({ zoom: map.getZoom() + d, durati
 
 /* ---------- značky a trasa ---------- */
 let pinM = null;
-export function pin(p) { if (pinM) { pinM.remove(); pinM = null; } if (p && map) { const el = document.createElement('div'); el.className = 'map-pin'; pinM = new M.Marker({ element: el, anchor: 'bottom' }).setLngLat(p).addTo(map); } }
+export function pin(p, dy = 0) { if (pinM) { pinM.remove(); pinM = null; } if (p && map) { const el = document.createElement('div'); el.className = 'map-pin'; pinM = new M.Marker({ element: el, anchor: 'bottom', offset: [0, dy] }).setLngLat(p).addTo(map); } }
 export function setRoute(done, rest, stops) {
   if (!map || !map._nlReady) return;
   const ln = (c, p) => ({ type: 'Feature', properties: { p }, geometry: { type: 'LineString', coordinates: c } });

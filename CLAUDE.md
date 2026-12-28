@@ -72,7 +72,7 @@ Interaktivní mapa domovin původních národů USA, Kanady a Mexika: 72 národ�
   příběhy jsou malované karty se skutečnou trasou, kvíz má obrázky z dat aplikace a Deník mapu objevů, která se vybarvuje.
 - **Orel je symbol aplikace:** znak v liště, ikona, růžice na mapě, průvodce příběhy, řádek dole. Nikdy ne orlí pera jako odměna ani ozdoba.
 - **Vzhled:** tmavý smrk s vrstevnicemi v záhlaví, šedozelená mlha, akcent kukuřičná žlutá; ohnivá `--ember` jen pro ikonu; jinak má barvu jen národ a krajina.
-  Nadpisy Grenze, text BC Sans. Žádné přechodové tapety, emoji ani cizí ikony. Žádné prostrkané nadpisky velkými písmeny ani vlajky u jazyků. Číslice jsou všude v plné výšce (`lining-nums`).
+  Nadpisy Grenze, text BC Sans. Žádné přechodové tapety, emoji ani cizí ikony. Žádné prostrkané nadpisky velkými písmeny ani vlajky u jazyků. Číslice jsou všude v plné výšce (`lining-nums`). **Velikosti písma jen 12, 13, 14, 15, 16, 17, 19, 21, 24, 27, 30, 34, 38 a 42 bodů** (popisky lišty na šířku 11), **zaoblení jen 4, 10, 12, 16 a 20** a kruhy.
 - **Úvod:** fotka skal Smith Rock ve večerním světle (Oregon, Patrick Bösiger, CC0; `media/smith-wide*.webp` na šířku a `smith-tall*.webp` na výšku vyrábí `scripts/build_intro.py`) s nápisem za vrcholky, Vstoupit, přelet orla (na výšku zdola nahoru), který odkrývá mapu. Klepnutím se dá přeskočit,
   v Nastavení vypnout. Orel letí i při „Omezit pohyb“. Fotku Smith Rocku si vybral majitel 26. 12. 2026; na fotce nechce sníh a má rád večerní světlo.
 - **Hudba:** žádná. Zvuk má jen hlas dravce v úvodu a příroda v osadách, obojí se dá vypnout. Žádná hudba chráněná autorským právem ani s licencí „jen nekomerčně“.
