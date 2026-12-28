@@ -33,25 +33,23 @@ function beat(t, series) {
 // Síť je společná pro oba záběry. Tvar křídla měníme po průřezech,
 // nikoli změnou měřítka celého obrázku. Trojúhelníky sdílejí hrany.
 function mesh(small) {
-  const parts = [], indices = [];
+  const indices = [];
   let vertices = 0;
-  function grid(n, m, image) {
-    const start = indices.length;
+  function grid(n, m) {
     for (let i = 0; i < n; ++i) for (let j = 0; j < m; ++j) {
       const a = vertices + i * (m + 1) + j, b = a + m + 1;
       indices.push(a, b, a + 1, a + 1, b, b + 1);
     }
-    parts.push({ start, count: indices.length - start, image });
     vertices += (n + 1) * (m + 1);
   }
   const span = small ? 24 : 56, chord = small ? 12 : 32;
-  grid(span, chord, 0); grid(span, chord, 1);
-  grid(18, 12, 2); grid(18, 14, 2); grid(16, 16, 2); // ocas, hřbet, hlava
+  grid(span, chord); grid(span, chord);
+  grid(18, 12); grid(18, 14); grid(16, 16); // ocas, hřbet, hlava
   const data = new Float32Array(vertices * 6);
   let k;
   function vertex(x, y, z, u, v, light) {
     data[k++] = x; data[k++] = y; data[k++] = z;
-    data[k++] = 1 - v / 689; data[k++] = .5 + u / 1800; data[k++] = light;
+    data[k++] = 1 - v / 689; data[k++] = (900 + u) / 2112; data[k++] = light;
   }
 
   function pose(t, bank, orbit, still) {
@@ -71,10 +69,10 @@ function mesh(small) {
         const fold = power * hand.up;
         // Lomení v lokti: při návratu se loket přitáhne dozadu a zápěstí vede
         // dopředu. Dlouhé letky za zápěstím se skládají a zpožděně se narovnají.
-        const sweep = shoulder * (.34 - .81 * elbow + .59 * wrist + .20 * fingers
-          + fold * (.49 - .68 * elbow + 1.04 * wrist) - .14 * power * hand.lift * wrist);
+        const sweep = shoulder * (.105 - .39 * elbow + .41 * wrist + .125 * fingers
+          + fold * (.39 - .62 * elbow + .89 * wrist) - .12 * power * hand.lift * wrist);
         const lift = arm.lift + (hand.lift - arm.lift) * wrist + (tips.lift - hand.lift) * fingers;
-        const angle = shoulder * (.065 + air + power * (.77 * lift - .30 * hand.up * wrist)
+        const angle = shoulder * (.065 + air + power * (.73 * lift - .21 * hand.up * wrist)
           + fingers * (.13 - .19 * power * tips.rate + .036 * sin(6.7 * t + side))
           - side * bank * (.06 + .13 * wrist));
         if (i) {
@@ -84,15 +82,15 @@ function mesh(small) {
           z += length * cos(sweep) * sin(angle);
         }
         // Zkroucení kolem nosníku a klenutí profilu od náběžné k odtokové hraně.
-        const twist = shoulder * (power * (.16 * arm.rate + .42 * hand.rate * wrist)
+        const twist = shoulder * (power * (.13 * arm.rate + .35 * hand.rate * wrist)
           - .095 - .12 * bank * side + air);
-        const ux = side * (76 + 824 * s), center = 208 + 125 * smooth(.01, .74, s);
-        const width = .77 + .46 * smooth(.06, .71, s) - .16 * fingers;
+        const ux = side * (76 + 824 * s), center = 214 + 204 * Math.min(.74, s);
+        const width = .80 + .49 * smooth(.05, .72, s) - .18 * fingers;
         for (let j = 0; j <= chord; ++j) {
           const v = 95 + j * 465 / chord;
           const d = (v - center) * width, u = (v - 330) / 118;
           const slot = smooth(.73, .98, s) * (1 - smooth(2, 2.6, abs(u)));
-          const slip = slot * (u * (12 - 32 * fold + 10 * abs(bank)) + 2.4 * sin(8 * t + side + 3 * u));
+          const slip = slot * (u * (8 - 21 * fold + 9 * abs(bank)) + 2.4 * sin(8 * t + side + 3 * u));
           const arch = 29 * (1 - .68 * wrist) * (1 - Math.min(1, d * d / 38000));
           const flutter = slot * (9 * sin(2.2 * u + 6.5 * t + side) - 13 * u * tips.rate);
           vertex(side * x, y + d * cos(twist) + slip, heave + z + d * sin(twist) + arch + flutter,
@@ -109,28 +107,32 @@ function mesh(small) {
       const x = d * (.76 + fan * f), y = f * 243;
       vertex(x * cos(rudder) - y * sin(rudder), 71 + y * cos(rudder) + x * sin(rudder),
         heave - 17 - 18 * u * u + f * (12 + 23 * arm.rate + 36 * abs(bank)),
-        d, 377 + f * 312, .46 + .54 * smooth(.15, .55, f));
+        1056 + d, 377 + f * 312, .46 + .54 * smooth(.15, .55, f));
     }
 
     // Klenutý hrudník a lopatky. Krk tlumí zdvih trupu, pohled předbíhá obrat.
     for (let i = 0; i <= 18; i++) for (let j = 0; j <= 14; j++) {
       const f = i / 18, u = (j - 7) / 7;
-      const r = 51 + 42 * sin(PI * f) - 32 * smooth(.7, 1, f);
+      const r = 54 + 36 * sin(PI * f) - 41 * smooth(.62, 1, f);
       vertex(r * u, -140 + 313 * f - 17 * f * u * u,
-        heave + 19 + (1 - u * u) * (36 + 34 * sin(PI * f)) - 39 * f * f,
-        1 + u * r, 170 + f * 290, 1 - .31 * smooth(.69, 1, f));
+        heave + 28 + (1 - u * u) * (39 + 21 * sin(PI * f)) - 42 * f * f - 31 * u * u,
+        1056 + u * r * .8 - 24 * f, 174 + f * 263, 1 - .24 * smooth(.68, 1, f));
     }
     const look = orbit ? .5 + .5 * sin(1.7 * t) : smooth(2.13, 2.39, t) - smooth(2.88, 3.13, t);
     const turn = -.22 + bank * .32 + .26 * look + .012 * sin(2.8 * t);
     for (let i = 0; i <= 16; i++) for (let j = 0; j <= 16; j++) {
       const f = i / 16, u = (j - 8) / 8;
-      const x = u * 72, y = (f - .83) * 185 - 17 * u * u * f;
+      // Hranice hlavy ve fotografii sleduje týl, vpravo vynechává výřez křídla.
+      const left = -29 - 57 * smooth(.21, .85, f);
+      const right = 59 - 22 * smooth(.18, .38, f) + 32 * smooth(.55, .91, f);
+      const source = left + (right - left) * .5 * (1 + u);
+      const x = .81 * source, y = (f - .88) * 216 - 19 * u * u * f;
       vertex(x * cos(turn) - y * sin(turn), -106 + y * cos(turn) + x * sin(turn),
-        heave * (.23 + .77 * f) + 60 + 35 * sin(PI * f) - 20 * u * u + x * sin(bank) * (1 - f),
-        u * 86, f * (247 - 29 * u * u), 1.02);
+        heave * (.23 + .77 * f) + 48 + 32 * sin(PI * f) - 16 * u * u + x * sin(bank) * (1 - f),
+        1056 + source, f * (247 - 22 * u * u), .96);
     }
   }
-  return { parts, data, indices: new Uint16Array(indices), pose };
+  return { data, indices: new Uint16Array(indices), pose };
 }
 
 // Šikmý pohled přes záda. Vršky křídel jsou při záběru blíž k objektivu.
@@ -160,7 +162,16 @@ void main(){
   vec3 n = normalize(cross(dFdx(p),dFdy(p)));
   if(n.z < 0.) n = -n;
   vec4 texel = texture(skin,uv.xy);
-  if(texel.a < .14) discard;
+  float row = uv.y*2112.;
+  if(row < 1800. && abs(row-900.) > 675.){
+    // Rozšíření jemných hran ručních letek podle průhlednosti zdrojové fotky.
+    float s = smoothstep(675.,760.,abs(row-900.));
+    vec2 d = vec2(3.2/689.,1.4/2112.)*s;
+    vec4 l = texture(skin,uv.xy-d), r = texture(skin,uv.xy+d);
+    if(l.a > texel.a) texel = l;
+    if(r.a > texel.a) texel = r;
+  }
+  if(texel.a < .27) discard;
   vec3 rgb = texel.rgb/texel.a;
   // Odbarvení azurového obrysu po vyříznutí z oblohy.
   float sky = smoothstep(.015,.13,min(rgb.g,rgb.b)-rgb.r);
@@ -168,7 +179,7 @@ void main(){
   float sun = max(0.,dot(n,normalize(vec3(-.44,-.62,.65))));
   vec3 light = vec3(.63,.67,.74) + sun * vec3(.56,.48,.36);
   vec3 brown = vec3(.064,.041,.023) * (1.-smoothstep(.17,.61,rgb.r));
-  float a = smoothstep(.14,.94,texel.a);
+  float a = smoothstep(.27,.78,texel.a);
   color = vec4((rgb+brown)*uv.z*light*a,a);
 }`;
 
@@ -187,7 +198,7 @@ function render(canvas, photos, small) {
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) { dispose(); return null; }
     gl.useProgram(program);
     const view = gl.getUniformLocation(program, 'view');
-    const { indices, data, parts, pose } = mesh(small);
+    const { indices, data, pose } = mesh(small);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
@@ -198,16 +209,22 @@ function render(canvas, photos, small) {
     }
     gl.enable(gl.DEPTH_TEST);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-    const textures = photos.map(img => {
-      const texture = gl.createTexture();
-      gl.bindTexture(gl.TEXTURE_2D, texture);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      gl.generateMipmap(gl.TEXTURE_2D);
-      return texture;
-    });
+    // Průhledné části fotografií se do paměti grafické karty nekopírují.
+    // Malá silueta nad osadou potřebuje jen čtvrtinové rozlišení.
+    const atlas = document.createElement('canvas'), k = small ? .25 : 1;
+    atlas.width = Math.ceil(689 * k); atlas.height = 2112 * k;
+    const ctx = atlas.getContext('2d');
+    ctx.scale(atlas.width / 689, k);
+    ctx.drawImage(photos[0], 0, 0, 689, 900, 0, 0, 689, 900);
+    ctx.drawImage(photos[1], 0, 900, 689, 900, 0, 900, 689, 900);
+    ctx.drawImage(photos[2], 0, 744, 689, 312, 0, 1800, 689, 312);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas);
+    atlas.width = atlas.height = 0;
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.generateMipmap(gl.TEXTURE_2D);
     if (gl.getError() !== gl.NO_ERROR) { dispose(); return null; }
     function draw(t, bank, yaw, tilt, still) {
       if (gl.isContextLost()) return false;
@@ -215,10 +232,7 @@ function render(canvas, photos, small) {
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.uniform3f(view, bank, yaw, tilt);
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, data);
-      for (const part of parts) {
-        gl.bindTexture(gl.TEXTURE_2D, textures[part.image]);
-        gl.drawElements(gl.TRIANGLES, part.count, gl.UNSIGNED_SHORT, 2 * part.start);
-      }
+      gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
       return true;
     }
     return { draw, dispose };

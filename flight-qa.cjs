@@ -41,10 +41,10 @@ async function visual(browser) {
  await p.route('**/data/scenes.json*',async r=>{await new Promise(r=>setTimeout(r,4300));await r.continue().catch(()=>{})});
  await p.evaluate(async()=>{const {visit}=await import('nl/camera');window.visiting=visit('cheyenne',false)});
  await p.waitForSelector('.orbit .bird',{timeout:8500});
- await p.waitForTimeout(530);
+ await p.waitForTimeout(530);assert.equal(await p.locator('[data-cam=exit]').isVisible(),false);
  await p.screenshot({path:'/tmp/qa/camp.jpg',type:'jpeg',quality:90});
  let t=await p.locator('.orbit div').evaluate(el=>getComputedStyle(el).transform);await p.waitForTimeout(1100);assert.notEqual(t,await p.locator('.orbit div').evaluate(el=>getComputedStyle(el).transform));
- await p.locator('[data-cam=exit]').evaluate(el=>el.click());await p.waitForSelector('.lookout',{state:'detached'});
+ await p.keyboard.press('Escape');await p.waitForSelector('.lookout',{state:'detached'});
  assert.deepEqual(errors,[]);console.log('OK letu a zavření osady');await p.close();
 }
 (async()=>{const browser=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});try{await visual(browser)}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

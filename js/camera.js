@@ -2,7 +2,7 @@
 import { L, t, calm, V, esc, tidy } from 'nl/core';
 import { file, fetcher, prints, phone } from 'nl/stock';
 import { flight } from 'nl/flight';
-import { inside, nameOf } from 'nl/inside';
+import { inside } from 'nl/inside';
 import { nature } from 'nl/sound';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -19,10 +19,11 @@ const DAY = {
 const TIMES = Object.keys(DAY); let time = 'day';
 
 /* načítání: snímek osady leží pod mlhou v barvách její krajiny, přes ni se kreslí skutečné vrstevnice okolí (data/lines, scripts/build_lines.py) a krouží orel.
-   Kolik čar je hotových, odpovídá skutečnému průběhu: stažené soubory, potom stavba scény. */
-const VEIL = '<div class="look-veil" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i><i></i><svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 800 800" aria-hidden="true"></svg><div class="orbit" aria-hidden="true"><div></div></div><p></p><small></small></div>';
+   Kolik čar je hotových, odpovídá skutečnému průběhu: stažené soubory, potom stavba scény.
+   Během načítání je vidět jen orel a procenta (přání majitele 28. 12. 2026); název, denní doby i tlačítka se objeví až s hotovou osadou. Křížek se ukáže, když to trvá déle než 8 s. */
+const VEIL = '<div class="look-veil" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i><i></i><svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 800 800" aria-hidden="true"></svg><div class="orbit" aria-hidden="true"><div></div></div><p></p></div>';
 const curve = (d) => { const v = d.slice(1).split(/[l ]/).map(Number), P = []; let x = 0, y = 0; for (let i = 0; i < v.length; i += 2) P.push([x += v[i], y += v[i + 1]]); let s = 'M' + P[0]; for (let i = 1; i < P.length - 1; i++) s += 'Q' + P[i] + ' ' + (P[i][0] + P[i + 1][0]) / 2 + ',' + (P[i][1] + P[i + 1][1]) / 2; return s + 'L' + P.at(-1); };
-// Nosič letí po elipse i při vytížení hlavního vlákna stavbou osady.
+// Orel letí po elipse i při vytížení hlavního vlákna stavbou osady.
 // Poloha a natočení křídel používají stejné hodiny. Střed zůstává čitelný.
 function circle(bird, signal) {
   const period = 10500;
@@ -35,7 +36,7 @@ function circle(bird, signal) {
     stop();
     if (signal.aborted) return;
     shown = true;
-    if (!ready || !bird.animate) return;
+    if (!ready) return;
     const still = calm(), span = Math.min(104, innerWidth * .28, innerHeight * .28);
     const rx = Math.min(129, innerWidth * .315), ry = Math.min(72, innerHeight * .195);
     const phase = u => u * Math.PI * 2 - .48 + .105 * Math.sin(2 * Math.PI * u);
@@ -45,7 +46,7 @@ function circle(bird, signal) {
       return { transform: `translate3d(${rx * x}px,${-ry * y}px,0) translate(-50%,-50%) rotate(${dir + Math.PI / 2}rad) scale(${.91 - .095 * y})` };
     });
     model = flight(bird, span, true, still);
-    if (still) {
+    if (still || !bird.animate) {
       bird.style.transform = keys[9].transform;
       model.draw(0, -Math.PI / 2, .28, 1, 0, .24);
       return;
@@ -73,19 +74,21 @@ function circle(bird, signal) {
   return { start, stop, fade() { clearTimeout(timeout); timeout = setTimeout(stop, 620); } };
 }
 function veil(root, id, signal) {
-  const box = root.querySelector('.look-veil'), svg = box.querySelector('svg'), text = box.querySelector('p'), note = box.querySelector('small'), bird = box.querySelector('.orbit div');
+  const box = root.querySelector('.look-veil'), svg = box.querySelector('svg'), text = box.querySelector('p'), route = box.querySelector('.orbit');
   let at = 0, lines = [], shown = 0;
   box.setAttribute('aria-label', L(['Načítání osady', 'Loading the settlement']));
-  const orbit = circle(bird, signal);
+  const orbit = circle(route.firstElementChild, signal);
+  text.textContent = '0 %'; box.setAttribute('aria-valuenow', 0);
   fetch('data/lines/' + id + '.json?v=' + V).then((r) => r.json()).then((d) => {
-    d.c.forEach((c, i) => box.style.setProperty('--f' + i, c)); note.textContent = L(['Skutečný tvar krajiny kolem osady', 'The real shape of the land around the settlement']);
+    d.c.forEach((c, i) => box.style.setProperty('--f' + i, c));
     svg.innerHTML = d.l.map(([k, p]) => `<path pathLength="1" class="${k % 5 ? '' : 'main'}" d="${curve(p)}"/>`).join(''); lines = [...svg.children]; draw();
   }).catch(() => {});
   function draw() { const n = Math.round(lines.length * at); for (; shown < n; shown++) lines[shown].classList.add('on'); }
   return {
     to(p) { if (p <= at) return; at = p; text.textContent = Math.round(p * 100) + ' %'; box.setAttribute('aria-valuenow', Math.round(p * 100)); draw(); },
-    stop: orbit.stop,
-    again() { orbit.start(); at = shown = 0; for (const l of lines) l.classList.remove('on'); box.hidden = false; void box.offsetWidth; box.classList.remove('part'); },
+    inside(wait) { wait.append(route); orbit.start(); },
+    fade: orbit.fade,
+    again() { box.append(route); orbit.start(); at = shown = 0; text.textContent = '0 %'; box.setAttribute('aria-valuenow', 0); for (const l of lines) l.classList.remove('on'); box.hidden = false; void box.offsetWidth; box.classList.remove('part'); },
     part() { orbit.fade(); this.to(1); box.classList.add('part'); setTimeout(() => { if (box.classList.contains('part')) box.hidden = true; }, 1400); },
   };
 }
@@ -120,13 +123,14 @@ export async function visit(id, indoors) {
   <footer></footer>`;
   root.style.backgroundImage = `url(${file(id + '.webp')}), url(media/thumb/${id}.webp?v=${V})`;                          // než se scéna načte, je vidět její snímek
   document.body.append(root); root.showModal(); root.tabIndex = -1; root.focus();
+  let slow; const hush = () => { clearTimeout(slow); root.classList.remove('late'); slow = setTimeout(() => root.classList.add('late'), 8000); }; hush();          // křížek při dlouhém načítání
   const fog = veil(root, id, control.signal); let canvas = root.querySelector('canvas'); const foot = root.querySelector('footer');
   /* zvuk smí začít až po dotyku; otevření osady jím je, na iPhonu ho pro jistotu rozběhne i první tažení */
   const sound = nature(); for (const g of ['pointerup', 'touchend', 'click', 'keydown']) listen(root, g, () => sound?.wake()); sound?.wake();
   function ears() { const b = root.querySelector('[data-cam=sound]'), o = sound ? sound.on : false; b.hidden = !sound; b.innerHTML = SOUND[+o]; b.setAttribute('aria-pressed', o); b.title = L(o ? ['Vypnout zvuk', 'Turn sound off'] : ['Zapnout zvuk', 'Turn sound on']); b.setAttribute('aria-label', b.title); } ears();
   function close() {
     if (closed) return;
-    closed = true; sound?.close(); control.abort(); cancelAnimationFrame(frame); root.classList.add('leave');
+    closed = true; clearTimeout(slow); sound?.close(); control.abort(); cancelAnimationFrame(frame); root.classList.add('leave');
     setTimeout(() => { room?.close(); camp?.dispose(); root.close(); root.remove(); finish(); }, calm() ? 0 : 340);
   }
   const small = phone();
@@ -227,7 +231,7 @@ export async function visit(id, indoors) {
     fog.to(.96); resize(); camp.render(0, yaw, pitch, fov, aspect);
     if (sharp() > 2 && camp.cost() > 36) { limit = 2; resize(); camp.render(0, yaw, pitch, fov, aspect); }          // displeje s trojnásobnou hustotou: o rozlišení se rozhodne jednou, ještě pod mlhou
     thrifty = false; fog.part();
-    root.classList.remove('turning'); root.classList.add('ready'); prev = performance.now(); frames = total = 0; cancelAnimationFrame(frame); frame = requestAnimationFrame(tick);
+    root.classList.remove('turning'); root.classList.add('ready'); if (!root.contains(document.activeElement)) root.focus(); prev = performance.now(); frames = total = 0; cancelAnimationFrame(frame); frame = requestAnimationFrame(tick);
   }
   /* jiná denní doba: poslední pohled zůstane na pozadí a nová scéna se přes něj rozsvítí; směr pohledu se nemění */
   function change(t) {
@@ -238,12 +242,12 @@ export async function visit(id, indoors) {
   const keep = () => { camp.render(0, yaw, pitch, fov, aspect); const c = document.createElement('canvas'), k = Math.min(1, 1100 / canvas.width); c.width = canvas.width * k; c.height = canvas.height * k; c.getContext('2d').drawImage(canvas, 0, 0, c.width, c.height); root.style.backgroundImage = `url(${c.toDataURL('image/jpeg', .8)})`; };          // poslední pohled zůstane na pozadí
   /* dovnitř a ven: telefon scénu venku mezitím uvolní, aby mu stačila paměť, a po návratu ji postaví znovu */
   async function enter() {
-    if (room || going || !home) return; going = true; const wait = root.querySelector('.in-wait'), say = wait.firstChild, name = label(...nameOf(home)); say.innerHTML = name; wait.hidden = false; void wait.offsetWidth; wait.classList.add('on');
+    if (room || going || !home) return; going = true; const wait = root.querySelector('.in-wait'), say = wait.firstChild; say.textContent = '0 %'; fog.inside(wait); root.classList.add('busy'); hush(); wait.hidden = false; void wait.offsetWidth; wait.classList.add('on');
     if (!reduce) await new Promise((r) => setTimeout(r, 380)); if (closed) return; cancelAnimationFrame(frame); drag = null; info(false);
     if (camp && small) { keep(); camp.dispose(); camp = null; turn++; } else if (!camp) turn++;
-    try { const r = await inside(root, home, time, { small, progress: (p) => { say.innerHTML = name + '<br><small>' + Math.round(p * 100) + ' %</small>'; } }); if (closed) return r.close(); room = r; fog.stop(); sound?.within(home); r.lost(() => leave()); root.classList.add('ready'); }
-    catch (e) { if (closed) return; console.warn(e); root.classList.remove('within'); going = false; wait.classList.remove('on'); wait.hidden = true; if (camp) { prev = performance.now(); frame = requestAnimationFrame(tick); } else again(); foot.insertAdjacentHTML('beforeend', `<small>${label('Vnitřek se nepodařilo načíst.', 'The interior could not be loaded.')}</small>`); return; }
-    going = false; wait.classList.remove('on'); setTimeout(() => { if (!going) wait.hidden = true; }, 500);
+    try { const r = await inside(root, home, time, { small, progress: (p) => { say.textContent = Math.round(p * 100) + ' %'; } }); if (closed) return r.close(); room = r; sound?.within(home); r.lost(() => leave()); root.classList.add('ready'); }
+    catch (e) { if (closed) return; console.warn(e); fog.fade(); root.classList.remove('within', 'busy'); going = false; wait.classList.remove('on'); wait.hidden = true; if (camp) { prev = performance.now(); frame = requestAnimationFrame(tick); } else again(); foot.insertAdjacentHTML('beforeend', `<small>${label('Vnitřek se nepodařilo načíst.', 'The interior could not be loaded.')}</small>`); return; }
+    fog.fade(); going = false; root.classList.remove('busy'); wait.classList.remove('on'); setTimeout(() => { if (!going) wait.hidden = true; }, 500);
   }
   function leave() {
     if (!room) return; const r = room; room = null; sound?.within(null); r.close(); if (closed) return;
@@ -252,7 +256,7 @@ export async function visit(id, indoors) {
   function again() {
     cancelAnimationFrame(frame); drag = null;
     if (camp) keep();
-    fog.again(); root.classList.add('turning'); root.classList.remove('ready'); const old = camp, fresh = document.createElement('canvas'); camp = null; canvas.replaceWith(fresh); canvas = fresh; hands(); old?.dispose();
+    hush(); fog.again(); root.classList.add('turning'); root.classList.remove('ready'); const old = camp, fresh = document.createElement('canvas'); camp = null; canvas.replaceWith(fresh); canvas = fresh; hands(); old?.dispose();
     build().catch((e) => { if (e.name !== 'AbortError') fallback(e); });
   }
   // bez WebGL nebo když přístroji dojde grafická paměť: hotový snímek téže scény
