@@ -3,18 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Landfarer – an atlas of Native homelands</title>
-  <meta name="description" content="Explore the homelands of 72 Native nations and cultures across the United States, Canada and Mexico: history, languages, dwellings, stories and a quiz. Free, no ads, no sign-up. Also in Czech.">
+  <title>HOMELANDS – Explore Indigenous North America</title>
+  <meta name="description" content="Explore the homelands of 72 Indigenous nations and cultures across the United States, Canada and Mexico through maps, stories and a quiz. Free, no ads, no sign-up. Also in Czech.">
   <link rel="canonical" href="https://sladkymartin2005.github.io/Native-land/">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Landfarer">
-  <meta property="og:title" content="Landfarer – an atlas of Native homelands">
-  <meta property="og:description" content="A map of 72 Native nations and cultures across North America: their homelands, languages, dwellings and stories. Free, in English and Czech.">
+  <meta property="og:site_name" content="HOMELANDS">
+  <meta property="og:title" content="HOMELANDS – Explore Indigenous North America">
+  <meta property="og:description" content="A map of 72 Indigenous nations and cultures across North America with stories, languages and traditional homes. Free, in English and Czech.">
   <meta property="og:url" content="https://sladkymartin2005.github.io/Native-land/">
-  <meta property="og:image" content="https://sladkymartin2005.github.io/Native-land/media/share.jpg">
+  <meta property="og:image" content="https://sladkymartin2005.github.io/Native-land/media/share.jpg?homelands">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Rock spires in evening light with the word Landfarer rising behind them">
+  <meta property="og:image:alt" content="Rock spires in evening light with the word HOMELANDS rising behind them">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="cs_CZ">
   <meta name="twitter:card" content="summary_large_image">
@@ -29,10 +29,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Landfarer">
+  <meta name="apple-mobile-web-app-title" content="HOMELANDS">
   <!-- Verze: číslo z version.json (bez mezipaměti) se přidá za adresy stylů a skriptů, aby se změny projevily hned po nahrání. -->
   <script>
-    window.APP_V = '75';
+    window.APP_V = '76';
     try { var vx = new XMLHttpRequest(); vx.open('GET', 'version.json?t=' + Date.now(), false); vx.send(); if (vx.status === 200) window.APP_V = String(JSON.parse(vx.responseText).v || window.APP_V).replace(/[^\w.-]/g, ''); } catch (e) { /* bez připojení – výchozí verze */ }
     (function (v) {
       var im = { imports: { 'nl/maplibre': './vendor/maplibre/maplibre-gl.js?v=' + v } };
@@ -73,14 +73,15 @@
 
   </main>
 
-  <noscript><p style="padding:24px;font:17px/1.5 system-ui">Landfarer is an interactive map of the homelands of 72 Native nations and cultures of the United States, Canada and Mexico. It needs JavaScript to run; please turn it on in your browser settings. · Aplikace potřebuje JavaScript, zapni ho prosím v nastavení prohlížeče.</p></noscript>
+  <noscript><p style="padding:24px;font:17px/1.5 system-ui">Homelands is an interactive map of the homelands of 72 Native nations and cultures of the United States, Canada and Mexico. It needs JavaScript to run; please turn it on in your browser settings. · Aplikace potřebuje JavaScript, zapni ho prosím v nastavení prohlížeče.</p></noscript>
 
   <!-- Úvod: nápis je mezi oblohou a horami, takže vrcholky zakrývají jeho spodní část. Prohlížeče pustí zvuk až po klepnutí. -->
   <div id="intro">
     <picture><source media="(max-aspect-ratio: 1/1)" srcset="media/smith-tall.webp"><img class="intro-bg" src="media/smith-wide.webp" alt=""></picture>
-    <h1 id="intro-title">Landfarer</h1>
+    <h1 id="intro-title">HOMELANDS</h1>
     <picture><source media="(max-aspect-ratio: 1/1)" srcset="media/smith-tall-front.webp"><img class="intro-fg" src="media/smith-wide-front.webp" alt=""></picture>
     <div class="intro-cta">
+      <p id="intro-subtitle"></p>
       <button id="intro-go" type="button" disabled></button>
     </div>
   </div>

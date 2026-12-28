@@ -1,4 +1,4 @@
-# Landfarer – pravidla projektu
+# Homelands – pravidla projektu
 
 Interaktivní mapa domovin původních národů USA, Kanady a Mexika: 72 národů a kultur, tisíce měst, 173 míst, zvířata, příběhy s orlem, události, kvíz.
 Čeština a angličtina. Poprvé se otevře podle jazyka zařízení (čeština a slovenština česky, jinak anglicky).
@@ -128,10 +128,10 @@ Zkoušej 375×667 (iPhone SE na výšku), 667×375 (na šířku), 1440×900 (Mac
 - **Letopočty česky vždy „kolem roku 1800“**, nikdy „kolem 1800“ (platí i ve skriptech). „Kolem 300 lidí“ je počet, ten zůstává.
 - **Angličtina je americká:** fall, railroad, toward, afterward, míle a stopy (metrické hodnoty v závorce), datum „December 28, 2026“. O národech i v přítomném čase.
 - **Slovo „rekonstrukce“ se v češtině nepoužívá** (zní jako přestavba domu). V osadě je štítek „Pravděpodobná podoba“, tlačítka a odkazy jsou „Navštívit osadu“. Anglické „Reconstruction“ může zůstat.
-- **Náhodný objev, náhodný národ ani výběr krajiny v aplikaci nejsou** a nevracejí se. V úvodu je jen fotka skal s nápisem, vstup a přelet orla.
+- **Náhodný objev, náhodný národ ani výběr krajiny v aplikaci nejsou** a nevracejí se. V úvodu je fotka skal s názvem a podtitulem, vstup a přelet orla.
 
 ## Název
-- Aplikace se od 28. 12. 2026 jmenuje **Landfarer** (dřívější název byl příliš podobný organizaci Native Land Digital). Důvody a ověření jsou v `docs/audit/01-nazev.md`. Adresa webu, název repozitáře a označení uložených dat `nl2:` se nemění, jinak přestane fungovat aplikace na ploše a zmizí deník.
+- Majitel zvolil **Homelands**. Na úvodní obrazovce je **HOMELANDS** a podtitul „Explore Indigenous North America.“ nebo „Poznej původní národy Severní Ameriky.“ Dřívější audit názvu v `docs/audit/01-nazev.md` je historický záznam. Adresa webu, název repozitáře a označení uložených dat `nl2:` se nemění, jinak přestane fungovat aplikace na ploše a zmizí deník.
 - Název píše `t('app')` v `js/strings.js`, dál je v `index.html`, `manifest.webmanifest` a v právních textech. Obrázek pro sdílení odkazu `media/share.jpg` vyrábí `scripts/build_share.cjs`.
 - Popisky na mapě mají vlastní řez `BC Sans Map` (`vendor/fonts/fonts.css`), protože tenký význam jmen byl nečitelný.
 

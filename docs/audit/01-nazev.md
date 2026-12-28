@@ -1,5 +1,8 @@
 # 1. Nový název
 
+> **Aktualizace 28. 12. 2026**
+> Majitel následně zvolil název **Homelands**. Níže je původní posouzení názvu Landfarer. U podobných názvů viz řádek „Many Homelands“.
+
 **Nález:** dosavadní název Native Land se skoro shoduje s názvem kanadské neziskové organizace Native Land Digital (native-land.ca), která provozuje mapu území původních národů a aplikace „Native Land“
 v [App Store](https://apps.apple.com/us/app/native-land/id1194356597) a [Google Play](https://play.google.com/store/apps/details?id=ca.nativeland.NativeLand). Stejný obor, stejná veřejnost, skoro stejný název: vysoká pravděpodobnost záměny.
 **Závažnost:** vysoká. **Oprava:** přejmenování na **Landfarer**. **Stav:** hotovo.

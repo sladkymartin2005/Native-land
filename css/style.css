@@ -1,4 +1,4 @@
-/* Landfarer – vzhled.
+/* Homelands – vzhled.
    Tmavý smrk drží okraje, světlá šedozelená mlha nese text, kukuřičná žlutá je jediný akcent.
    Barva oblasti (--pig) přichází z js/art.js a patří jen národům a krajinám. */
 :root {
@@ -396,13 +396,18 @@ body[data-mode="time"] #attr, body[data-mode="time"] .maplibregl-ctrl-bottom-rig
 }
 #intro-title {
   position: absolute; left: 0; right: 0; top: var(--ty,12vh); margin: 0; text-align: center;
-  font: 700 var(--fs,12vw)/.84 var(--disp); letter-spacing: -.033em; white-space: nowrap; color: var(--s900);
+  font: 700 var(--fs,12vw)/.84 var(--disp); letter-spacing: -.012em; white-space: nowrap; color: var(--s900);
   animation: title 1.15s var(--ease) backwards; transition: opacity .65s;
 }
 @keyframes title { from { opacity: 0; transform: translateY(.15em); } }
 
 .intro-cta { position: absolute; inset: auto 0 0; display: grid; justify-items: center; gap: 24px; padding: 21vh 20px calc(max(12vh, 82px) + var(--sab)); background: linear-gradient(transparent, rgba(6,23,28,.34) 42%, rgba(6,23,28,.4) 72%, rgba(6,23,28,.7)); text-align: center; transition: opacity .35s, transform .35s; }
 
+#intro-subtitle {
+  margin: 0; max-width: 100%; color: #fff; font: 700 clamp(15px, 1.65vw, 25px)/1.32 var(--text);
+  letter-spacing: .015em; text-wrap: balance; text-shadow: 0 1px 5px #061518bf;
+}
+#intro-subtitle:empty { display: none; }
 #intro-go {
   min-height: 60px; display: flex; align-items: center; gap: 28px; padding: 0 25px 0 30px; border-radius: 100px;
   background: var(--maize); color: var(--s950); font-size: 17px; font-weight: 700; box-shadow: 0 6px 24px #031a203b;
@@ -662,11 +667,11 @@ body.ready.phone #panel.drag { transition: none; }
 #view { container-type: inline-size; }
 .vista .vp { position: absolute; left: 0; top: 0; width: 100%; height: auto; max-width: none; }
 .vista::after { content: ""; position: absolute; inset: 52% 0 0; background: linear-gradient(to top, var(--s900) 4%, #10282b00); }
-.vista .big { position: absolute; left: 0; right: 0; top: 9.3cqw; margin: 0; padding: 0; text-align: center; font-size: 17.4cqw; line-height: .92; letter-spacing: -.03em; color: var(--s900); }
+.vista .big { --brand-size: min(16.4cqw, (100cqw - 112px) / 5.35); position: absolute; left: 0; right: 0; top: calc(23.6cqw - .8 * var(--brand-size)); margin: 0; padding: 0; text-align: center; font-size: var(--brand-size); line-height: .92; letter-spacing: -.012em; white-space: nowrap; color: var(--s900); }
 .vista .vf { z-index: 1; } .vista::after { z-index: 2; }
 /* tablet na výšku: hora se posune nahoru, aby byla vidět, a velký obrázek kvízu nezabere celou obrazovku */
 @container (min-width: 520px) {
-  .vista { height: 330px; } .vista .vp { top: -56px; } .vista .big { top: calc(9.3cqw - 56px); }
+  .vista { height: 330px; } .vista .vp { top: -56px; } .vista .big { top: calc(23.6cqw - .8 * var(--brand-size) - 56px); }
   .v-quiz .qk .q-mix .scene { height: 260px; }
 }
 
@@ -738,7 +743,7 @@ body.ready.phone #panel.drag { transition: none; }
 .phone .hero { --hh: 206px; height: auto; } .phone[data-det="half"] .hero { --hh: 126px; } .phone[data-det="mini"] .hero { --hh: 92px; height: auto; } .phone .hero h2 { font-size: 38px; } .phone[data-det="mini"] .hero h2 { font-size: 30px; } .phone[data-det="mini"] .hero-t { padding-block: 9px 10px; }
 @media (max-height: 500px) and (orientation: landscape) {
   .hero { --hh: 140px; height: auto; } .hero h2 { font-size: 30px; } .hero-t { padding-block: 9px 11px; }
-  .vista { height: 150px; } .vista .big { font-size: 15.5cqw; } .p-size b { font-size: min(20px, 4.8cqw); } .tale .scene, .tale.big1 .scene { height: 132px; } .gh.band, .gh.band button { height: 54px; min-height: 54px; } .gh.band button { font-size: 21px; }
+  .vista { height: 150px; } .p-size b { font-size: min(20px, 4.8cqw); } .tale .scene, .tale.big1 .scene { height: 132px; } .gh.band, .gh.band button { height: 54px; min-height: 54px; } .gh.band button { font-size: 21px; }
   .plate figure { min-height: 176px; } .v-quiz .qk button { min-height: 176px; } .v-quiz .qt b { font-size: 21px; } .v-quiz .qk .q-mix { min-height: 190px; }
 }
 
