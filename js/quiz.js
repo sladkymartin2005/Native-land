@@ -6,6 +6,7 @@ import { discovery } from 'nl/shapes';
 import { addView, open, setDetent, rerender } from 'nl/panel';
 import * as map from 'nl/map';
 import { setMode } from 'nl/time';
+import { row } from 'nl/views';
 
 let rnd = Math.random;
 const shuffle = (a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
@@ -39,7 +40,7 @@ addView('quiz', () => { const best = store.get('best', null); return { title: t(
 export function startQuiz(kind) {
   const used = new Set(), qs = [];
   for (const k of KINDS[kind]) { let q = null; for (let i = 0; i < 40; i++) { q = MAKE[k](); if (q && !used.has(q.n.id + (q.p ? q.p[0] : ''))) break; } if (!q) q = MAKE.home(); if (q) { used.add(q.n.id + (q.p ? q.p[0] : '')); qs.push(q); } }
-  setMode('home'); G = { kind, qs, i: 0, right: 0, miss: [], ans: null }; document.body.classList.add('quiz'); ask();
+  setMode('home'); G = { kind, qs, i: 0, right: 0, miss: [], marks: [], ans: null }; document.body.classList.add('quiz'); ask();
 }
 function ask() {
   const q = G.qs[G.i]; G.ans = null; map.pin(null);
@@ -57,7 +58,7 @@ export function clickMap(p) {
   map.pin(p); finish(d < 120, null, d);
 }
 function finish(ok, v, d) {
-  const q = G.qs[G.i]; G.ans = { ok, v, d }; if (ok) G.right++; else G.miss.push(q.n);
+  const q = G.qs[G.i]; G.ans = { ok, v, d }; G.marks.push(ok); if (ok) G.right++; else G.miss.push(q.n);
   map.setQuiz(true, q.n.main.map((i) => q.n.terr[i].k)); if (q.k !== 'who') map.fit(q.n.main.map((i) => q.n.terr[i].box), { maxZoom: 4 });
   rerender(); setDetent(isPhone() ? 'mini' : 'full');
 }
@@ -77,8 +78,8 @@ addView('play', () => {
 addView('score', () => {
   if (!LAST) return { title: t('quizH'), tab: 'quiz', html: '' };
   const n = LAST.qs.length, r = LAST.right;
-  return { title: t('qDone'), tab: 'quiz', html: `<div class="body top score"><h2 class="big">${esc(r === n ? t('qPerfect') : t('qDone'))}</h2><p class="sc"><b>${r}</b><span>/ ${n}</span></p><p>${esc(t('score', r, n))}</p><div class="two l"><button type="button" class="btn" data-quiz="${LAST.kind}">${icon('dice')}<span>${esc(t('again'))}</span></button><button type="button" class="btn quiet" data-go="quiz"><span>${esc(t('quizH'))}</span></button></div>
-    ${LAST.miss.length ? `<section class="sec"><h3>${esc(t('missed'))}</h3><div class="chips">${[...new Set(LAST.miss)].map((x) => `<button type="button" class="chip" data-go="nation" data-arg="${x.id}">${esc(nName(x))}</button>`).join('')}</div></section>` : ''}</div>` };
+  return { title: t('qDone'), tab: 'quiz', html: `<div class="body top score"><h2 class="big">${esc(r === n ? t('qPerfect') : t('score', r, n))}</h2><p class="qmarks" aria-hidden="true">${LAST.marks.map((ok) => `<i class="${ok ? 'ok' : 'no'}">${icon(ok ? 'check' : 'close')}</i>`).join('')}</p><div class="two l"><button type="button" class="btn" data-quiz="${LAST.kind}"><span>${esc(t('again'))}</span></button><button type="button" class="btn quiet" data-go="quiz"><span>${esc(t('otherQ'))}</span></button></div>
+    ${LAST.miss.length ? `<section class="sec"><h3>${esc(t('missed'))}</h3><div class="rows">${[...new Set(LAST.miss)].map((x) => row(x)).join('')}</div></section>` : ''}</div>` };
 });
 
 /* ---------- otázka dne: pro každý den jedna, na všech zařízeních stejná ---------- */

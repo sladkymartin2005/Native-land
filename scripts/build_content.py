@@ -13,6 +13,7 @@ def nations(s, where):
     return l
 def nb(s):
     s = re.sub(r'(^|[\s(„])([ksvzouaiKSVZOUAI]) (?=\S)', '\\1\\2\u00a0', s)
+    s = re.sub(r'(\d\.) (?=[a-záčďéěíňóřšťúůýž])', '\\1\u00a0', s)          # „12. století“, „1. června“ zůstane pohromadě
     return re.sub(r'(\d) (?=\d{3}(?!\d)|tisíc|mili|km|%|př\. n)', '\\1\u00a0', s)
 def czech(x):
     """Pevné mezery v českých textech (dvojice [česky, anglicky] mají češtinu první)."""

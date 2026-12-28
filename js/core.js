@@ -52,7 +52,7 @@ export async function loadProfiles() {
   if (!D.profiles[l]) D.profiles[l] = await getJson(`data/profiles.${l}.json`).catch(() => ({}));
 }
 /* pevné mezery v češtině: jednopísmenné předložky a čísla s jednotkou se na konci řádku neoddělí */
-const nb = (s) => (s ? s.replace(/(^|[\s(„])([ksvzouaiKSVZOUAI]) (?=\S)/g, '$1$2\u00a0').replace(/(\d) (?=\d{3}(?!\d)|tisíc|mili|km|%|př\. n)/g, '$1\u00a0') : s);
+const nb = (s) => (s ? s.replace(/(^|[\s(„])([ksvzouaiKSVZOUAI]) (?=\S)/g, '$1$2\u00a0').replace(/(\d) (?=\d{3}(?!\d)|tisíc|mili|km|%|př\. n)/g, '$1\u00a0').replace(/(\d\.) (?=[a-záčďéěíňóřšťúůýž])/g, '$1\u00a0') : s);          // „12. století“ zůstane pohromadě
 /* druhá vlna: místa, zvířata a lem území, na které se s prvním zobrazením nečeká */
 export async function loadExtra() {
   const [pl, fa, gl, camps, means] = await Promise.all([getJson('data/places.json').catch(() => []), getJson('data/fauna.json').catch(() => ({ list: [] })), getJson('data/base/glow.geojson').catch(() => ({ features: [] })), getJson('data/camps.json').catch(() => ({})), getJson('data/placenames.json').catch(() => [])]);
