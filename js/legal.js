@@ -208,6 +208,7 @@ const CREDITS = [
     [['Pohled dovnitř: iglú', 'View inside: igloo'], 'The Canadian Encyclopedia', ['podklad', 'reference'], 'https://thecanadianencyclopedia.ca/en/article/igloo'],
     [['Pohled dovnitř: hogan', 'View inside: hogan'], 'National Park Service', ['podklad', 'reference'], 'https://www.nps.gov/parkhistory/online_books/berkeley/luomala/luomala13.htm'],
     [['Pohled dovnitř: hliněný dům', 'View inside: earth lodge'], 'National Park Service; Encyclopedia of the Great Plains', ['podklad', 'reference'], 'https://www.nps.gov/knri/learn/historyculture/earthlodge.htm'],
+    [['Pohled dovnitř: vigvam', 'View inside: wigwam'], 'University of Minnesota, Ojibwe People’s Dictionary; NativeTech', ['podklad', 'reference'], 'https://ojibwe.lib.umn.edu/collection/carrie-a-lyford-explaining-the-different-types-of-dwellings'],
     [['Porost v údolí Little Bighornu', 'Vegetation of the Little Bighorn Valley'], 'National Park Service', ['podklad', 'reference'], 'https://irma.nps.gov/DataStore/FileSource/Get/2190511?filename=1+libirpt.pdf'],
   ]],
   [['Mapa', 'Map'], [

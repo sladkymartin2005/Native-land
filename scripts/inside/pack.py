@@ -1,5 +1,5 @@
 """Složí vrstvy z Blenderu do obrázků pro aplikaci: python pack.py <složka s EXR> <název> [šero]   (numpy, opencv, OpenEXR)
-   šero = kolikrát zesílit denní světlo v nejtmavších koutech, jako když si oko zvykne (hliněný dům 14); světlo pod otvorem ve střeše zůstane, jak je.
+   šero = kolikrát zesílit denní světlo v nejtmavších koutech, jako když si oko zvykne (hliněný dům 14, vigvam 3.5); světlo pod otvorem ve střeše zůstane, jak je.
    in-<název>.webp = barvy povrchů v plném rozlišení, in-<název>-day.webp a in-<název>-fire.webp = kolik na ně dopadá denního světla a světla ohně (logaritmicky, až po žhavé uhlíky)."""
 import sys, os, json, numpy as np, cv2, OpenEXR
 from PIL import Image
