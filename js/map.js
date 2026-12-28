@@ -248,7 +248,7 @@ export function refresh() {
   }
   animate();
   const said = ['in', ['get', 'k'], ['literal', layersOn.names ? act : []]];
-  map.setFilter('label', isPhone() ? ['all', said, ['any', ['!=', ['get', 'id'], 'aleut'], ['>=', ['zoom'], 2]]] : said);         // na celé zeměkouli by jméno Aleutů přesahovalo okraj telefonu
+  map.setFilter('label', Math.min(innerWidth, innerHeight) < 500 ? ['all', said, ['any', ['!=', ['get', 'id'], 'aleut'], ['>=', ['zoom'], 2]]] : said);         // na celé zeměkouli by jméno Aleutů přesahovalo okraj telefonu
   map.setPaintProperty('label', 'text-opacity', S.story ? ['case', ['in', ['get', 'id'], ['literal', S.story]], 1, 0.3] : S.sel ? ['case', ['==', ['get', 'id'], S.sel], 1, 0.35] : 1);
   map.setFilter('camp', ['all', ['in', ['get', 'id'], ['literal', [...home]]], ['any', ['<=', ['get', 'z'], ['zoom']], ['==', ['get', 'id'], S.sel || '']]]);
   map.setLayoutProperty('camp', 'symbol-sort-key', S.sel ? ['case', ['==', ['get', 'id'], S.sel], 0, ['get', 'z']] : ['get', 'z']);
