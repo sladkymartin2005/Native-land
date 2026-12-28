@@ -216,7 +216,6 @@ Všechny zmenšené na nejvýš 900 bodů.
 | Juteové | [Nosítko pro dítě, kolem roku 1890](https://www.metmuseum.org/art/collection/search/751509) | neznámý autor | CC0 | pravidla muzea ověřená, jednotlivě znovu neověřeno |
 | Tlingitové | [Model kánoe, 1860–1870](https://www.metmuseum.org/art/collection/search/319071) | neznámý autor | CC0 | pravidla muzea ověřená, jednotlivě znovu neověřeno |
 | Tlingitové | [Pletený koš, před rokem 1917](https://clevelandart.org/art/1917.511) | neznámý autor | CC0 | pravidla muzea ověřená, jednotlivě znovu neověřeno |
-| Tlingitové | [Model totemového sloupu, 1820–1840](https://www.metmuseum.org/art/collection/search/319073) | neznámý autor | CC0 | pravidla muzea ověřená, jednotlivě znovu neověřeno |
 | Haidové | [Mísa ve tvaru havrana, asi 1870](https://www.metmuseum.org/art/collection/search/310362) | neznámý autor | CC0 | pravidla muzea ověřená, jednotlivě znovu neověřeno |
 | Haidové | [Koš s víkem, před rokem 1917](https://clevelandart.org/art/1917.434) | neznámý autor | CC0 | pravidla muzea ověřená, jednotlivě znovu neověřeno |
 | Pobřežní Sališové | [Přeslen na spřádání vlny, kolem roku 1860](https://www.metmuseum.org/art/collection/search/319089) | neznámý autor | CC0 | pravidla muzea ověřená, jednotlivě znovu neověřeno |
@@ -239,9 +238,7 @@ Všechny zmenšené na nejvýš 900 bodů.
 | Jupikové | [Jehelníček ve tvaru tuleně, jupický nebo inuitský, asi 1880–1910](https://collections.artsmia.org/art/119661) | neznámý autor | Public Domain | pravidla muzea ověřená, jednotlivě znovu neověřeno |
 | Aleuti | [Model kajaku s lovcem, 1840–1850](https://www.metmuseum.org/art/collection/search/319187) | neznámý autor | CC0 | pravidla muzea ověřená, jednotlivě znovu neověřeno |
 | Aleuti | [Koš s víkem vyšívaný vlnou, kolem roku 1900](https://clevelandart.org/art/1917.430) | neznámý autor | CC0 | pravidla muzea ověřená, jednotlivě znovu neověřeno |
-| Dorsetská kultura | [Plovoucí medvěd, řezba z oblasti Iglooliku](https://commons.wikimedia.org/wiki/File:Ours_nageant_(Mus%C3%A9e_du_quai_Branly)_(3034045389).jpg) | Jean-Pierre Dalbéra | CC BY 2.0 | ověřeno u zdroje |
 | Dorsetská kultura | [Základy dlouhého domu, 2015](https://commons.wikimedia.org/wiki/File:Dorset_longhouse.jpg) | Brendan Griebel | CC BY-SA 3.0 | ověřeno u zdroje |
-| Dorsetská kultura | [Soška ženy vyřezaná z klu, 10. století](https://www.metmuseum.org/art/collection/search/309707) | neznámý autor | CC0 | pravidla muzea ověřená, jednotlivě znovu neověřeno |
 | Aztékové | [Templo Mayor v centru Mexico City, 2015](https://commons.wikimedia.org/wiki/File:Templo_Mayor_2015_001.jpg) | Mike Peel (www.mikepeel.net) | CC BY-SA 4.0 | ověřeno u zdroje |
 | Aztékové | [Ozdoba do ucha ve tvaru květu, 1450–1521](https://www.artic.edu/artworks/88050) | neznámý autor | CC0 | ověřeno (veřejná data muzea) |
 | Mayové | [Pyramida El Castillo v Chichén Itzá, 2010](https://commons.wikimedia.org/wiki/File:001_El_Castillo_o_templo_de_Kukulkan._Chich%C3%A9n_Itz%C3%A1,_M%C3%A9xico._MPLC.jpg) | Manuel de Corselas | CC BY-SA 3.0 | ověřeno u zdroje |

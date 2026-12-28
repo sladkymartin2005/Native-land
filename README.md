@@ -15,7 +15,7 @@ Interaktivní mapa domovin původních národů USA, Kanady a Mexika. Česky a a
 - V osadách žijí divoká zvířata podle krajiny a denní doby; při každém otevření může být výběr jiný.
 - Tři pohledy: **Domoviny** (před vysídlením), **Dnes** (kde národy žijí teď, včetně rezervací) a **V čase** (osa od roku 1000).
 - Profil každého národa: historie, krajina a obydlí, obživa, kultura, jazyk, osobnosti, dnešek, galerie, území v čase, zdroje.
-- Hledání národů, měst i osobností a filtry podle oblasti, obživy, obydlí, jazyka a období.
+- Hledání národů, příběhů, obydlí, míst, měst (i se státem, například Phoenix AZ), osobností a zvířat a filtry podle oblasti, obživy, obydlí, jazyka a období.
 - „Kdo tu žil?“ pro libovolné místo nebo město.
 - 15 příběhů krok za krokem na mapě, kterými provází orel, a události od roku 1050. V části **Příběhy** se dá v obou seznamech hledat podle názvu, národa nebo roku i bez diakritiky.
 - **Nastavení mapy** nabízí podklady Terén, Papír a Soumrak i větší názvy národů. Podklad a velikost názvů si prohlížeč pamatuje.

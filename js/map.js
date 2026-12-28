@@ -1,6 +1,6 @@
 /* Mapa: zeměkoule MapLibre s vlastním podkladem (reliéf z otevřených výškových dat, obrysy Natural Earth). */
 import * as M from 'nl/maplibre';
-import { S, D, L, t, on, emit, onMap, inside, dist, getJson, calm, isPhone, V, nation, esc, store } from 'nl/core';
+import { S, D, L, t, on, emit, onMap, inside, dist, getJson, calm, isPhone, V, nation, esc, store, norm } from 'nl/core';
 import { PIGMENT } from 'nl/art';
 import { ECOLOR } from 'nl/strings';
 import { serveTiles, shore } from 'nl/base';
@@ -325,14 +325,22 @@ export function drawMeans() {
   map.getSource('means').setData(FC(D.means.map((x) => ({ type: 'Feature', properties: { id: x.id, n: L(x.n), m: L(x.m) + (x.c === 'sporne' ? ' (?)' : ''), z: x.z - 2.3 }, geometry: { type: 'Point', coordinates: x.p } }))));
 }
 /* města přibývají s přiblížením: základ se načte hned, menší obce po čtvercích 4° až pro viditelný výřez */
-const cells = new Map(); let towns = [], cellNames = null, townJob = false;
+const cells = new Map(); let towns = [], cellNames = null, townJob = false, STATES = {};
 function drawTowns() {
   if (!map || !map._nlReady) return;
   const cs = S.lang === 'cs' ? D.exo : {};
   map.getSource('cities').setData(FC(towns.map(([n, x, y, z, p]) => ({ type: 'Feature', properties: { n: cs[n] || n, z: Math.max(3.6, z), p }, geometry: { type: 'Point', coordinates: [x, y] } }))));
 }
 export const townList = () => towns;
-export async function needTowns() { if (cellNames) return false; try { const d = await getJson('data/towns/base.json'); if (cellNames) return false; cellNames = new Set(d.cells); towns = towns.concat(d.c); drawTowns(); return true; } catch (e) { return false; } }
+/* stát nebo provincie města; „phoenix az“ i „portland, oregon“ se rozdělí na jméno a stát */
+export const stateName = (c) => (STATES[c] ? L(STATES[c]) : '');
+export const stateCode = (k) => (Object.entries(STATES).find(([, n]) => n.some((x) => norm(x) === k)) || [])[0];
+export function splitState(k) {
+  const w = k.replace(/[\s,]+/g, ' ').trim();
+  for (const [c, n] of Object.entries(STATES)) for (const e of [c, ...n]) { const x = ' ' + norm(e); if (w.endsWith(x) && w.length > x.length + 1) return [w.slice(0, -x.length), c]; }
+  return null;
+}
+export async function needTowns() { if (cellNames) return false; try { const d = await getJson('data/towns/base.json'); if (cellNames) return false; cellNames = new Set(d.cells); STATES = d.s || {}; towns = towns.concat(d.c); drawTowns(); return true; } catch (e) { return false; } }
 async function loadTowns() {
   if (!layersOn.cities || !map || map.getZoom() < 3.4 || townJob) return;
   townJob = true;

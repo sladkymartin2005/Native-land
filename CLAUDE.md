@@ -48,7 +48,8 @@ Interaktivní mapa domovin původních národů USA, Kanady a Mexika: 72 národ�
 - `data/tribes.json` (česky, ručně formátovaný – zachovej formátování), `data/tribes.en.json`, `data/territories.geojson`,
   `data/facets.json` (obživa, obydlí, hlavní domovina), `data/base/` (podklad z Natural Earth, `scripts/build_base.py`), rezervace.
 - `content/places.txt` (místa na mapě) a `content/fauna.txt` (zvířata) mají vlastní skripty `scripts/build_places.py` a `scripts/build_fauna.py`.
-- `data/towns/` – města a obce z GeoNames po čtvercích 4°; `base.json` se načte první, čtverce až po přiblížení (`needTowns`, `loadTowns` v `js/map.js`).
+- `data/towns/` – města a obce z GeoNames po čtvercích 4°; `base.json` se načte první, čtverce až po přiblížení (`needTowns`, `loadTowns` v `js/map.js`). Šestý údaj je stát nebo provincie z GeoNames (`scripts/build_town_states.py`, spustit po `build_places.py`); podle něj hledání rozumí i „Phoenix AZ“.
+- Hledání (`nationResults` v `js/views.js`) prochází národy, příběhy, obydlí, místa, jména na mapě, města, osobnosti a zvířata; jiná běžná slova (teepee, igloo, buffalo) jsou v `ALSO`.
 - `js/base.js` + `data/tiles/` + `data/heights/` – podklad mapy: vlastní dlaždice 512 bodů na 256 bodů obrazovky (úrovně 2–7: barvy podle družicového snímku a výšky, stínované hory a mořské dno, ostré pobřeží)
   a výšky pro 3D (úrovně 2–6, moře = 0). Obojí vyrábí `scripts/build_tiles.py` (zdroje a postup jsou v jeho záhlaví), seznam existujících dlaždic je v `index.json`. Zblízka (od přiblížení 6,2) dokreslují svahy podrobné výšky
   z `s3.amazonaws.com` a břeh `data/base/shore.json` (`scripts/build_coast.py`); když server neodpoví, výšky se dopočítají z vlastních. **Nikdy se nevracet k jednomu obrázku přes celý světadíl, byl rozmazaný.**
@@ -84,7 +85,7 @@ Interaktivní mapa domovin původních národů USA, Kanady a Mexika: 72 národ�
   v Nastavení vypnout. Orel letí i při „Omezit pohyb“. Fotku Smith Rocku si vybral majitel 26. 12. 2026; na fotce nechce sníh a má rád večerní světlo.
 - **Hudba:** žádná. Zvuk má jen hlas dravce v úvodu a příroda v osadách, obojí se dá vypnout. Žádná hudba chráněná autorským právem ani s licencí „jen nekomerčně“.
 - **Věcná správnost:** jen ověřené údaje a přesné názvy míst; odhady označit; zdroje v „O datech a zdrojích“.
-- **Úcta:** nekreslit ani nezveřejňovat obřadní předměty, masky, kačiny, pískové malby a lidské ostatky.
+- **Úcta:** nekreslit ani nezveřejňovat obřadní předměty, masky, kačiny, pískové malby a lidské ostatky. Totéž předměty nejistého účelu (možné amulety) a klanové znaky včetně modelů totemových sloupů.
 - **V osadách nejsou vlajky USA ani Británie** (přání majitele 27. 12. 2026), ani když je tam doložil dobový pramen. Vlají tam jen **dnešní vlajky národů, které jsou prokazatelně volné dílo a nemají úřední pečeť**
   (Irokézové, Šajeni, Arapahové; `FLAGS` v `scripts/build_scenes.py`, vzory a vlání v `js/flag.js`). Popisek vždy řekne, že jde o dnešní vlajku, která tam tehdy nevlála. Další vlajku přidat jen s doloženou licencí
   nebo souhlasem národa; proč nejsou jiné, je v `README.md`.

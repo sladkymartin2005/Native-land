@@ -15,7 +15,7 @@ Landfarer is a free atlas of 72 Indigenous nations and cultures of the United St
 
 ## A 45-minute lesson: Whose homeland is our town?
 
-1. **Find it (10 min).** Search for your town. Which nations does the app list? Do their homelands overlap?
+1. **Find it (10 min).** Search for your town, for example “Springfield, Illinois.” Which nations does the app list? Do their homelands overlap?
 2. **Meet them (15 min).** In pairs, read one profile. Find three facts: one about food or housing, one about language, one about the nation today.
 3. **Follow a journey (10 min).** Play one story together and stop at each date. What choices did people have at each stop?
 4. **Check the source (10 min).** Open the nation’s own website from the profile. What does it tell about itself that the app does not?

@@ -525,7 +525,7 @@ Britská Kolumbie uznává, že celé Haida Gwaii patří Haidům. Bylo to poprv
 British Columbia recognizes Haida title to all of Haida Gwaii. It was the first time a Canadian province did so by agreement rather than after a court ruling.
 
 == sacagawea | asi 1800–1812 / about 1800–1812 | plateau | tipi | shoshone,mandan,nezperce,chinook
-T: Se Sacagaweou k oceánu | With Sacagawea to the ocean
+T: Se Sacagaweou k oceánu | With Sacagawea to the Ocean
 S: Mladá Šošonka a výprava Lewise a Clarka | A young Shoshone woman and the Lewis and Clark expedition
 I: Bylo jí asi šestnáct, na zádech nesla syna a tlumočila při jednání o koních, bez kterých by výprava hory nepřešla. | She was about sixteen, carried her son on her back, and interpreted in the talks for the horses the expedition needed to cross the mountains.
 R: -101.39,47.33 -101.08,47.30 -104.04,48.00 -106.40,47.95 -108.30,47.70 -111.15,47.53 -111.51,45.93 -112.87,44.99 -113.44,44.97 -113.95,45.90 -114.58,46.64 -116.33,46.50 -118.90,46.20 -120.97,45.65 -123.88,46.13 -123.97,45.89 -120.90,45.72 -116.30,46.40 -114.09,46.75 -110.56,45.66 -108.00,45.99 -104.10,47.85 -101.39,47.33
@@ -580,7 +580,7 @@ Rodina se vrací k Hidatsům. Charbonneau dostal 500 dolarů a půdu, Sacagawea 
 The family returns to the Hidatsa. Charbonneau was paid 500 dollars and given land; Sacagawea received nothing. Records from the Fort Manuel trading post say she died in December 1812, while Shoshone oral tradition says she lived to old age among her people in Wyoming.
 
 == cernehory | 1868–dnes / 1868–today | plains | tipi | sioux,cheyenne
-T: Černé hory nejsou na prodej | The Black Hills are not for sale
+T: Černé hory nejsou na prodej | The Black Hills Are Not for Sale
 S: Smlouva, zlato a odmítnuté peníze | A treaty, gold and refused money
 I: Spojené státy slíbily Černé hory Siouxům. Slib vydržel devět let. Odškodné národy dodnes odmítají, protože chtějí zpátky zemi. | The United States promised the Black Hills to the Sioux. The promise lasted nine years. The nations still refuse the compensation, because they want the land back.
 W: Wikipedia: Seizure of the Black Hills=https://en.wikipedia.org/wiki/Seizure_of_the_Black_Hills ; National Park Service: Fort Laramie=https://www.nps.gov/fola/index.htm ; MPR News: Pe’ Sla=https://www.mprnews.org/story/2012/12/01/regional/pe-sla-land-dakota
@@ -628,7 +628,7 @@ N: Kus hor zpátky | A piece of the hills returned
 Four Sioux nations raised nine million dollars and bought back Pe’ Sla, a sacred meadow in the middle of the Black Hills. In 2016 the Bureau of Indian Affairs decided to take the land into trust for the nations.
 
 == bizoni | 1870–dnes / 1870–today | plains | tipi | blackfoot,sioux,cheyenne,shoshone
-T: Návrat bizonů | The return of the buffalo
+T: Návrat bizonů | The Return of the Buffalo
 S: Od desítek milionů k tisícovce a zpátky | From tens of millions to a thousand, and back
 I: Pláně bez bizonů znamenaly pro desítky národů hlad a závislost na přídělech. Stáda dnes vracejí domů samy národy. | Plains without buffalo meant hunger and dependence on rations for dozens of nations. Today the nations themselves are bringing the herds home.
 W: National Park Service: Bison history=https://www.nps.gov/articles/bison-history-yellowstone.htm ; W. T. Hornaday: The Extermination of the American Bison (1889)=https://www.gutenberg.org/ebooks/17748 ; National Wildlife Federation=https://nwf.org/Our-Work/Wildlife-Conservation/Bison/Tribal-Lands ; Buffalo Treaty=https://parks.canada.ca/lhn-nhs/sk/battleford/culture/Buffalo

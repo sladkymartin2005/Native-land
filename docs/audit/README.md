@@ -16,3 +16,4 @@ Co se nepodařilo potvrdit u zdroje, je označené **neověřeno**. Text není p
 | 8. Vzhled | [08-vzhled.md](08-vzhled.md) |
 | 9. Mapa a osady | [09-mapa-osady.md](09-mapa-osady.md) |
 | 10. Rychlost a plynulost | [10-rychlost.md](10-rychlost.md) |
+| 11. Příprava na USA a poslední průchod | [11-usa.md](11-usa.md) |
