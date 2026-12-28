@@ -8,7 +8,7 @@ const cz = 'Poznej původní národy Severní Ameriky.';
 async function visual(browser) {
  const p=await browser.newPage({viewport:{width:375,height:667},deviceScaleFactor:1,locale:'cs'});
  const errors=[];
- p.on('pageerror',e=>errors.push(e.message));
+ p.on('pageerror',e=>{errors.push(e.message);console.log('FAIL browser',e.stack)});
  p.on('console',m=>{ if(m.type()==='error')errors.push(m.text().slice(0,200)); });
  await p.route('**/js/main.js*',r=>r.fulfill({contentType:'text/javascript',body:'window.shellReady = true;'}));
  await p.goto(url);await p.waitForFunction(()=>window.shellReady);
@@ -74,7 +74,7 @@ async function visual(browser) {
 async function test(browser, width, height, lang) {
  const context = await browser.newContext({viewport:{width,height},locale:lang,hasTouch:width<800,reducedMotion:'reduce',permissions:['geolocation'],geolocation:{longitude:-109.2,latitude:36.4}});
  const p=await context.newPage(), tag=width+'-'+lang, errors=[];
- p.on('pageerror',e=>errors.push(e.message));
+ p.on('pageerror',e=>{errors.push(e.message);console.log('FAIL browser',e.stack)});
  p.on('console',m=>{ if(m.type()==='error')errors.push(m.text().slice(0,200)); });
  p.setDefaultTimeout(36000);
  const routed=()=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,60))));
@@ -137,4 +137,4 @@ async function test(browser, width, height, lang) {
  } catch(e){ console.log('CHYBA',tag,e.stack.slice(0,850),errors.slice(0,4)); await photo('failure'+width).catch(()=>{});process.exitCode=1; }
  finally {await context.close();}
 }
-(async()=>{const browser=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});try{await visual(browser);for(const t of [[375,667,'cs'],[667,375,'en'],[1440,900,'en']])await test(browser,...t)}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
+(async()=>{const browser=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});try{try{await visual(browser)}catch(e){console.error(e);process.exitCode=1}for(const t of [[375,667,'cs'],[667,375,'en'],[1440,900,'en']])await test(browser,...t)}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

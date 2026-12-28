@@ -168,9 +168,12 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
   renderer.info.autoReset = false; renderer.debug.checkShaderErrors = !!globalThis.nlCheck;          // kontrola programů grafiky brzdí start, zapíná se jen při zkoušení
   const fit = (t) => { const big = t.image; if (big.width <= most) return; const c = document.createElement('canvas'), q = c.getContext('2d'); c.width = most; c.height = max(1, round(big.height * most / big.width)); q.imageSmoothingQuality = 'high'; q.drawImage(big, 0, 0, c.width, c.height); big.close?.(); t.image = c; };   // slabší grafika neunese šířku hor
   const flying = names.map((n) => load.image(n + '.webp', tex[n]).then(() => { if (!lean) { fit(tex[n]); renderer.initTexture(tex[n]); } }));          // hned se předá grafice
-  Promise.all(flying).catch(() => {});
+  const herd = choose(d, load, lite, still);
+  // Při rychlém zavření se přeruší i souběžné načítání zvířat. K vlastnímu
+  // await herd se pak už nedojde. Za běhu se chyby dál předávají přes await.
+  Promise.all([...flying, herd]).catch(() => {});
   const step = async (p) => { await load.step?.(p); };
-  const first = names.findIndex((n) => /^pan-|^milkyway$/.test(n)), herd = choose(d, load, lite, still), [bin, book, dots, flames] = await Promise.all([load.bytes('rocks.bin'), load.json('plants.json'), night && load.bytes('stars.bin'), d.fires.length || kit.smoke.length ? load.json('flame.json') : null, flying[first], flying[night ? first : first + 1]]);
+  const first = names.findIndex((n) => /^pan-|^milkyway$/.test(n)), [bin, book, dots, flames] = await Promise.all([load.bytes('rocks.bin'), load.json('plants.json'), night && load.bytes('stars.bin'), d.fires.length || kit.smoke.length ? load.json('flame.json') : null, flying[first], flying[night ? first : first + 1]]);
   /* Podklady jedou v plném rozlišení displeje; telefon si bere předem zmenšené (media/camera/m, scripts/build_light.py). Jen když dojde paměť (lean), zmenší je grafická karta ještě na polovinu
      (4 vzorky na bod: průhledné okraje listí si nechají správnou barvu a paměť předlohy se hned uvolní). */
   if (lean) {

@@ -105,8 +105,8 @@ function mesh(small) {
     for (let i = 0; i <= 18; i++) for (let j = 0; j <= 12; j++) {
       const f = i / 18, u = (j - 6) / 6, d = (44 + 104 * f) * u;
       const x = d * (.73 + fan * f), y = f * (255 - 16 * u * u + 2.6 * sin(11 * u));
-      vertex(x * cos(rudder) - y * sin(rudder), 71 + y * cos(rudder) + x * sin(rudder),
-        heave - 17 - 18 * u * u + f * (12 + 23 * arm.rate + 36 * abs(bank)),
+      vertex(x * cos(rudder) - y * sin(rudder), 63 + y * cos(rudder) + x * sin(rudder),
+        heave - 9 - 18 * u * u + f * (12 + 23 * arm.rate + 36 * abs(bank)),
         1056 + d, 377 + f * 312, .41 + .55 * smooth(.23, .66, f));
     }
 
@@ -123,13 +123,13 @@ function mesh(small) {
     for (let i = 0; i <= 16; i++) for (let j = 0; j <= 16; j++) {
       const f = i / 16, u = (j - 8) / 8;
       // Hranice hlavy ve fotografii sleduje týl, vpravo vynechává výřez křídla.
-      const left = -29 - 57 * smooth(.21, .85, f);
+      const left = -26 - 48 * smooth(.21, .85, f);
       const right = 59 - 22 * smooth(.18, .38, f) + 32 * smooth(.55, .91, f);
       const source = left + (right - left) * .5 * (1 + u);
-      const x = .82 * source * (1 - .24 * smooth(.77, 1, f)), y = (f - .88) * 204 - 26 * u * u * f;
-      vertex(x * cos(turn) - y * sin(turn), -94 + y * cos(turn) + x * sin(turn),
+      const x = .82 * source * (1 - .36 * smooth(.77, 1, f)), y = (f - .88) * 204 - 26 * u * u * f;
+      vertex(x * cos(turn) - y * sin(turn), -88 + y * cos(turn) + x * sin(turn),
         heave * (.23 + .77 * f) + 50 + 34 * sin(PI * f) - 18 * u * u + x * sin(bank) * (1 - f),
-        1056 + source, f * (247 - 22 * u * u), .96);
+        1056 + source, f * (247 - 26 * u * u), .96);
     }
   }
   return { data, indices: new Uint16Array(indices), pose };

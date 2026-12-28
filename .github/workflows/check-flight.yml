@@ -19,7 +19,7 @@ jobs:
       - name: Zkouška přeletu nad mapou a osadou
         run: |
           git diff --check HEAD
-          for f in js/{intro,flight,camera}.js; do node --input-type=module --check < "$f"; done
+          for f in js/{intro,flight,camera,camp}.js; do node --input-type=module --check < "$f"; done
           mkdir -p /tmp/qa
           python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/web.log 2>&1 &
           trap 'kill "$!" || true' EXIT
