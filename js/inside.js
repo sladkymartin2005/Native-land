@@ -73,7 +73,6 @@ const HOME = {
   },
 };
 const NAMES = { sleep: ['Kde se spalo', 'Where people slept'], cook: ['Kde se vařilo', 'Where they cooked'], smoke: ['Kudy odcházel kouř', 'Where the smoke went'] };
-export const nameOf = (kind) => HOME[kind].name;
 
 const DOT = { sleep: '<path d="M3 18v-5h18v5M5 13V9.500a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2V13"/>', cook: '<path d="M5 10h14l-1.200 7.500a2 2 0 0 1-2 1.700H8.200a2 2 0 0 1-2-1.700ZM7 10a5 5 0 0 1 10 0"/>', smoke: '<path d="M8 20c-3-3 3-5 1-8s2-5 1-8M15 20c-3-3 3-5 1-8s2-5 1-8"/>' };
 /* síla a barva denního světla, světla ohně a expozice */
