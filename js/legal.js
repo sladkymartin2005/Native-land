@@ -118,7 +118,7 @@ const DOC = {
     <h3>Aplikace nemluví za žádný národ</h3>
     <p>Není spojená s žádným z uvedených národů, muzeí ani úřadů a nikdo z nich ji neschvaloval. Nesouvisí ani s organizací Native Land Digital (native-land.ca). Co říká národ sám o sobě, najdeš na jeho vlastních stránkách. U většiny národů na ně vede odkaz z profilu.</p>
     <h3>Osady jsou pravděpodobná podoba</h3>
-    <p>Osady a pohledy dovnitř obydlí jsou počítačové obrazy. Vycházejí z uvedených pramenů, ale rozmístění domů, rostlin, zvířat a věcí je odhad. Nejsou to fotografie skutečných míst, i když jsou v nich použité skutečné povrchy, obloha a tvary hor. Neukazují obřady ani posvátné předměty.</p>
+    <p>Osady a pohledy dovnitř obydlí jsou počítačové obrazy. Vycházejí z uvedených pramenů, ale rozmístění domů, rostlin, zvířat a věcí je odhad. Nejsou to fotografie skutečných míst, i když jsou v nich použité skutečné povrchy, obloha a tvary hor. Voda a část mraků jsou vypočítané. Neukazují obřady ani posvátné předměty.</p>
     <h3>Přesnost obsahu</h3>
     <p>Údaje vycházejí z uvedených zdrojů a odhady jsou označené. Texty, malované obrázky i program vznikly s pomocí umělé inteligence. V obsahu proto může být chyba a údaje mohou zastarat. Když na některém údaji záleží, ověř si ho u zdroje nebo přímo u národa.</p>
     <h3>Místa v krajině</h3>
@@ -136,7 +136,7 @@ const DOC = {
     <h3>The app does not speak for any nation</h3>
     <p>It is not affiliated with any of the nations, museums or agencies it mentions, and none of them has endorsed it. Nor is it connected with Native Land Digital (native-land.ca). For a nation’s own words, visit its own website. Most profiles link to it.</p>
     <h3>Settlements show a likely appearance</h3>
-    <p>The settlements and the views inside dwellings are computer images. They follow the listed sources, but the placing of homes, plants, animals and objects is an estimate. They are not photographs of real places, although real surfaces, skies and mountain shapes were used to build them. They show no ceremonies or sacred objects.</p>
+    <p>The settlements and the views inside dwellings are computer images. They follow the listed sources, but the placing of homes, plants, animals and objects is an estimate. They are not photographs of real places, although real surfaces, skies and mountain shapes were used to build them. The water and some of the clouds are computed. They show no ceremonies or sacred objects.</p>
     <h3>Accuracy</h3>
     <p>The information comes from the listed sources and estimates are marked. The texts, the painted pictures and the program were made with the help of artificial intelligence. The content may therefore contain mistakes, and it can go out of date. When a fact matters, check it with the source or with the nation itself.</p>
     <h3>Places on the land</h3>
