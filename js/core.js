@@ -38,7 +38,7 @@ export const emit = (ev, ...a) => (subs[ev] || []).forEach((fn) => fn(...a));
 
 /* ---------- texty ---------- */
 const stick = (s) => s.replace(/([ („>\u00a0])([ksvzaiou]) /gi, '$1$2\u00a0'); const year = (s) => s.replace(/\b(kolem )?(roku|roce|around|about) (?=\d)/gi, (m) => m.replace(/ /g, '\u00a0'));
-export const glue = (s) => (typeof s !== 'string' ? s : year(S.lang === 'cs' ? stick(stick(s)) : s));            // jednopísmenné předložky nezůstanou na konci řádku a „kolem roku 1750“ se nerozdělí
+export const glue = (s) => (typeof s !== 'string' ? s : year(S.lang === 'cs' ? stick(stick(s)) : s.replace(/\b(\w{2,8})-(day|called|known|year)\b/g, '$1-\u2060$2')));            // jednopísmenné předložky nezůstanou na konci řádku a „kolem roku 1750“ se nerozdělí
 export function tidy(root) { if (!root) return root; const w = document.createTreeWalker(root, 4); for (let n; (n = w.nextNode());) { const v = n.data; if (v.length > 6) { const g = glue(v); if (g !== v) n.data = g; } } return root; }
 export const t = (k, ...a) => { const s = STR[k]; if (!s) return k; const v = s[S.lang === 'en' ? 1 : 0]; return glue(typeof v === 'function' ? v(...a) : v); };
 export const L = (o) => (o == null ? '' : typeof o === 'string' ? o : Array.isArray(o) ? o[S.lang === 'en' ? 1 : 0] : o[S.lang] ?? o.cs);
@@ -160,7 +160,9 @@ export function similar(q) {
 }
 export const people = () => D.nations.flatMap((n) => ((profile(n.id) || {}).people || []).map((p) => ({ n, p })));
 /* obrazovka pro odkaz, který nikam nevede */
-export const gone = () => ({ title: t('goneH'), html: `<div class="body top"><h2 class="big">${esc(t('goneH'))}</h2><p class="lead">${esc(t('goneP'))}</p><p><button type="button" class="btn" data-go="nations">${esc(t('goneB'))}</button></p></div>` });
+/* prázdný stav: kompas, jehož střelka hledá sever */
+export const lost = () => `<div class="lost" aria-hidden="true">${['dial-' + S.lang, 'needle', 'case'].map((n) => `<img src="media/compass-${n}.webp?v=${V}" width="104" height="104" alt="">`).join('')}</div>`;
+export const gone = () => ({ title: t('goneH'), html: `<div class="body top"><h2 class="big">${esc(t('goneH'))}</h2>${lost()}<p class="lead">${esc(t('goneP'))}</p><p><button type="button" class="btn" data-go="nations">${esc(t('goneB'))}</button></p></div>` });
 /* rozmezí let se nikdy nezalomí; mezi dvěma čísly je pomlčka bez mezer, vedle slov s mezerami */
 const range = (a, b) => (a != null && b != null ? `${a}\u2060–\u2060${b}` : `${a ?? t('before')} –\u2060 ${b ?? t('now')}`.replace(/ /g, '\u00a0'));
 export const span = (T) => range(T.from, T.to);

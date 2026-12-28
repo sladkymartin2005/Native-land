@@ -10,3 +10,4 @@
 @font-face { font-family: "BC Sans Bold"; font-weight: 400 900; font-display: swap; src: url(bcsans-bold.woff2) format("woff2"); unicode-range: U+0000-0FFF, U+1E00-22FF; }
 @font-face { font-family: "BC Sans Bold"; font-weight: 400 900; font-display: swap; src: url(bcsans-syllabics.woff2) format("woff2"); unicode-range: U+1400-167F; }
 @font-face { font-family: "BC Sans Map"; font-weight: 400 900; font-display: swap; src: url(bcsans-regular.woff2) format("woff2"); unicode-range: U+0000-0FFF, U+1E00-22FF; }
+@font-face { font-family: "BC Sans Map Italic"; font-weight: 400 900; font-display: swap; src: url(bcsans-italic.woff2) format("woff2"); unicode-range: U+0000-0FFF, U+1E00-22FF; }

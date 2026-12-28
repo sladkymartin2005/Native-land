@@ -14,7 +14,7 @@ export const nameRow = (x, sub) => `<button type="button" class="row nmr" ${go('
 export const nameSaid = (x) => `<button type="button" class="row nmr" ${go('name', x.id)}><span class="nm"><b>${esc(quote(x))}</b><small>${esc(t('nmWhat'))}</small></span>${doubt(x)}${icon('next')}</button>`;
 /* jméno obce nebo místa, které má v seznamu svůj význam */
 export const meaningOf = (name, p) => { const k = norm(name).replace(/[^a-z]/g, ''); return D.means.find((x) => dist(x.p, p) < (x.k === 'state' ? 0 : 60) && x.n.some((n) => norm(n).replace(/[^a-z]/g, '') === k)); };
-export const meanings = (k) => D.means.filter((x) => x.n.some((n) => norm(n).includes(k)));
+export const meanings = (k) => D.means.filter((x) => x.n.some((n) => (' ' + norm(n)).includes(' ' + k)));            // jen začátky slov: „nav“ nemá najít Nunavut ani Cuernavaku
 /* ukázka do Objevuj: každý den jiná čtveřice */
 export function nameSample() {
   const l = D.means.filter((x) => x.c === 'ok' && !plain(x) && L(x.m).length < 32), d = Math.floor(Date.now() / 864e5), out = [];

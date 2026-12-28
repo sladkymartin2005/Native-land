@@ -51,7 +51,8 @@ export function routeMark(s, w = 120, h = 76) {
 const frames = new Map(), once = (k, f) => { if (!memo.has(k)) memo.set(k, f()); return memo.get(k); };
 function frame(W) {
   if (frames.has(W)) return frames.get(W);
-  const pr = laea([-99, 44]), b = boxOf(BASE.na.map((r) => r.map(pr))), s = W / (b[2] - b[0]), H = Math.round((b[3] - b[1]) * s), f = (p) => { const [x, y] = pr(p); return [(x - b[0]) * s, (y - b[1]) * s]; }, v = { H, f, land: BASE.na.map((r) => line(r, f, 0.8)).join('') };
+  const lands = BASE.na.filter((r) => !r.every(([x, y]) => x < -150 && y < 30));                  // Havaj leží daleko mimo a jen by mapu odsunula
+  const pr = laea([-99, 44]), b = boxOf(lands.map((r) => r.map(pr))), m = W * .035, s = (W - 2 * m) / (b[2] - b[0]), H = Math.round((b[3] - b[1]) * s + m), f = (p) => { const [x, y] = pr(p); return [(x - b[0]) * s + m, (y - b[1]) * s + m / 2]; }, v = { H, f, land: lands.map((r) => line(r, f, 0.8)).join('') };
   frames.set(W, v); return v;
 }
 const inFrame = (n, W, eps) => once(['d', n.id, W, eps].join(), () => rings(n).map((r) => line(r, frame(W).f, eps)).join(''));

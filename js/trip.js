@@ -106,7 +106,7 @@ addView('trip', (a) => {
 });
 function draw(s, legs) {
   if (shown || !s.length || !map.map) return; shown = true;
-  map.pin(null); map.setRoute(legs.flatMap((l) => l.line), null, s.map((i, k) => ({ p: spot(i).p, n: `${k + 1}  ${L(spot(i).n)}`, on: 1 })));
+  map.pin(null); map.setRoute(legs.flatMap((l) => l.line), null, s.map((i, k) => ({ p: spot(i).p, k: k + 1, n: L(spot(i).n), on: 1 })));
   const p = s.map((i) => spot(i).p).concat(legs.flatMap((l) => l.line)); if (p.length === 1) { map.fly(p[0], 5.5); return; }
   map.fit([[Math.min(...p.map((q) => q[0])), Math.min(...p.map((q) => q[1])), Math.max(...p.map((q) => q[0])), Math.max(...p.map((q) => q[1]))]], { maxZoom: 7 });
 }

@@ -1,0 +1,14 @@
+// Číselník kompasu: stupnice, světové strany a orel (volné dílo z PhyloPic, data/fauna.json). node dial.cjs výstup.png [cs|en]
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), R = path.resolve(__dirname, '../..'), [out, lang = 'en'] = process.argv.slice(2);
+const E = JSON.parse(fs.readFileSync(R + '/data/fauna.json')).eagle, font = fs.readFileSync(R + '/vendor/fonts/grenze-latin.woff2').toString('base64'), INK = '#1c2f2c', S = 768, m = S / 2, k = S / 2.06;                                    // k = bodů na poloměr pouzdra
+const tick = (i) => { const big = i % 15 === 0, mid = i % 5 === 0, r0 = .772 * k, r1 = (big ? .700 : mid ? .722 : .742) * k; return `<path d="M0 ${-r0}V${-r1}" transform="rotate(${i * 2})" stroke-width="${big ? 4.4 : mid ? 3 : 1.7}"/>`; };
+const num = [30, 60, 120, 150, 210, 240, 300, 330].map((d) => `<text transform="rotate(${d}) translate(0 ${-.622 * k})" font-size="37" font-weight="500">${d}</text>`).join('');
+const side = [['S', 'N', 0], ['V', 'E', 90], ['J', 'S', 180], ['Z', 'W', 270]].map(([c, e, d]) => `<text transform="rotate(${d}) translate(0 ${-.578 * k})" font-size="${d ? 86 : 98}" font-weight="700" fill="${d ? INK : '#7c2016'}">${lang === 'cs' ? c : e}</text>`).join('');
+const [w, h] = E.box, s = .70 * k / w;
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${S}" height="${S}" viewBox="${-m} ${-m} ${S} ${S}"><defs><radialGradient id="p"><stop offset="0" stop-color="#efe6cd"/><stop offset=".72" stop-color="#e9dfc4"/><stop offset="1" stop-color="#d6c9a8"/></radialGradient>
+<filter id="z" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".32 .36" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .36  0 0 0 0 .27  0 0 0 0 .14  .42 0 0 0 -.13"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs>
+<circle r="${.806 * k}" fill="url(#p)"/><circle r="${.806 * k}" fill="#fff" filter="url(#z)"/>
+<g fill="none" stroke="${INK}"><circle r="${.780 * k}" stroke-width="3"/><circle r="${.452 * k}" stroke-width="2"/><circle r="${.437 * k}" stroke-width="1"/>${Array.from({ length: 180 }, (_, i) => tick(i)).join('')}</g>
+<g fill="${INK}" text-anchor="middle" font-family="G">${num}${side}</g>
+<g transform="scale(${s}) translate(${-w / 2} ${-h / 2})" fill="${INK}"><path d="${E.w}" fill="#fbf6e6" stroke="${INK}" stroke-width="${3 / s}"/><path d="${E.d}" fill-rule="evenodd" opacity=".86"/></g></svg>`;
+(async () => { const b = await chromium.launch(), p = await b.newPage({ viewport: { width: S, height: S } }); await p.setContent(`<style>@font-face{font-family:G;src:url(data:font/woff2;base64,${font}) format('woff2');font-weight:100 900}body{margin:0}text{dominant-baseline:central}</style>${svg}`); await p.evaluate(() => document.fonts.load('700 60px G').then(() => document.fonts.ready)); await p.waitForTimeout(200); await p.screenshot({ path: out, omitBackground: true }); await b.close(); })();

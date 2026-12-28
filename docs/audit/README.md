@@ -12,3 +12,5 @@ Co se nepodařilo potvrdit u zdroje, je označené **neověřeno**. Text není p
 | 4. Fakta a úcta | [04-fakta.md](04-fakta.md) |
 | 5. Chyby a bezpečnost | [05-chyby-bezpecnost.md](05-chyby-bezpecnost.md) |
 | 6. Funkce a přehlednost | [06-funkce.md](06-funkce.md) |
+| 7. Dobrodružství v detailech | [07-dobrodruzstvi.md](07-dobrodruzstvi.md) |
+| 8. Vzhled | [08-vzhled.md](08-vzhled.md) |

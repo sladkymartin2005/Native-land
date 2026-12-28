@@ -257,11 +257,18 @@ const ready = (id, n) => { if (visiting || !('WebGL2RenderingContext' in window)
 on('route', (c) => { if (c?.name === 'nation' && D.camps?.[c.arg]) setTimeout(ready, 900); }); on('nearcamps', () => ready());
 for (const g of ['pointerdown', 'pointerover']) document.addEventListener(g, (e) => { const a = e.target.closest?.('a[href^="#camera/"]'); if (a) ready(campOf(a.hash), 9); }, { passive: true });
 const campOf = (h) => { const id = (/^#camera\/([a-z]+)(\/inside)?$/.exec(h) || [])[1]; return !D.byId.size || nation(id) ? id : undefined; };
+/* příchod do osady: mapa se k ní snese, zatímco se přes ni zavře mlha; po odchodu se vrátí, kde byla */
+function arrive(id) {
+  const m = window.nlMap, c = D.camps?.[id]; m?.stop(); if (!c || !m?.isStyleLoaded() || calm()) return () => {};
+  const v = { center: m.getCenter(), zoom: m.getZoom(), bearing: m.getBearing(), pitch: m.getPitch() };
+  m.flyTo({ center: c.p, zoom: Math.max(v.zoom, Math.min(6, v.zoom + 2.4)), duration: 1500, essential: true });
+  return () => { m.stop(); m.jumpTo({ ...v, center: c.p, zoom: Math.min(6, v.zoom + .7) }); m.easeTo({ ...v, duration: 1100, essential: true }); };
+}
 async function visitCamp(id, previous, indoors) {
   if (visiting) return;
   visiting = true;
   const atlas = $('atlas'), prior = document.activeElement;
-  window.nlMap?.stop(); ahead(id);
+  const back = arrive(id); ahead(id);
   atlas.inert = true;
   try {
     const { visit } = await import('./camera.js?v=' + V);
@@ -269,7 +276,7 @@ async function visitCamp(id, previous, indoors) {
   } catch { toast(t('loadFail'), 4000); }
   finally {
     atlas.inert = false;
-    visiting = false;
+    visiting = false; back();
     const next = campOf(location.hash);
     if (next && next !== id) visitCamp(next, previous, location.hash.endsWith('/inside'));                                    // během návštěvy přišla adresa jiné osady nebo jiné stránky
     else if (next) history.replaceState(null,'',previous);

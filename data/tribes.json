@@ -417,7 +417,7 @@
 {"id": "navajo", "name": "Navahové", "en": "Navajo", "endonym": "Diné („lidé“)", "region": "southwest", "family": "nadene", "lang": "na-dené (athabaská větev)", "countries": "USA (Arizona, Nové Mexiko, Utah)", "lifeway": "pastevci ovcí, tkalci, zemědělci; domy hogan",
  "wikiEn": "Navajo", "wikiCs": "Navahové",
  "flag": {"commons": "Navajo flag.svg", "caption": "Vlajka Navajo Nation (přijata 1968)"},
- "text": "Dnes početně největší kmenový národ v USA s největší rezervací. Athabaští předkové přišli na jihozápad ze severu zhruba před 600 lety; od Pueblanů převzali tkaní a zemědělství, od Španělů ovce a koně. Navažští šifranti („code talkers“) sloužili ve druhé světové válce.",
+ "text": "Spolu s Čerokíji nejpočetnější národ v USA a národ s největší rezervací. Athabaští předkové přišli na jihozápad ze severu zhruba před 600 lety; od Pueblanů převzali tkaní a zemědělství, od Španělů ovce a koně. Navažští šifranti („code talkers“) sloužili ve druhé světové válce.",
  "population": [{"year": 1680, "value": 8000, "note": "odhad (Mooney)"}, {"year": 1868, "value": 9000, "note": "odhad při návratu z internace"}, {"year": 1930, "value": 40000, "note": "odhad"}, {"year": 2021, "value": 399494, "approx": false, "note": "zapsaní občané Navajo Nation"}],
  "events": [{"year": 1864, "text": "Dlouhý pochod – deportace do Bosque Redondo."}, {"year": 1868, "text": "Smlouva umožňuje návrat domů a zřizuje rezervaci."}, {"year": 1942, "text": "Navažští šifranti v americké námořní pěchotě."}],
  "territories": [

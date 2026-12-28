@@ -31,13 +31,14 @@ Interaktivní mapa domovin původních národů USA, Kanady a Mexika: 72 národ�
 - `js/art.js` – barevné obrázky obydlí, ikony, znak orla `eagleMark()` (SVG v kódu, barvy `--eb` a `--ew`) a barvy oblastí `PIGMENT`.
 - `js/scene.js` – malované obrázky národů a příběhů (`nationPic`, `storyPic`; druhý parametr `true` = velký do záhlaví) a skutečné fotky krajin (`landPic`, `bandPic` = pruh v Národech).
   Fotky: originály → `scripts/grade_lands.py` (společný výřez a barvy → `data/land/<oblast>.webp`) → `scripts/build_lands.py` (náhledy `data/land/s`, pruhy `data/land/b`), popis a autoři v `data/land.json`.
-  Malované soubory jsou v `media/art` (1000 bodů) a `media/art/s` (560). Jejich předlohou jsou naše 3D osady: `scripts/art/jobs.json` (která osada, denní doba, natočení) → `scripts/art/shot.cjs` (záběry) → `scripts/build_art.py` (překreslení na kvaš). `fine` v jobs.json zjemní tahy, když je v obrázku něco malého. Po viditelné změně osady obrázek vyrob znovu.
+  Malované soubory jsou v `media/art` (1000 bodů) a `media/art/s` (560). Jejich předlohou jsou naše 3D osady: `scripts/art/jobs.json` (která osada, denní doba, natočení) → `scripts/art/shot.cjs` (záběry) → `scripts/build_art.py` (překreslení na kvaš, velký štětec na plochy a tenký na kmeny, tyče a došky; jeden velký štětec dělal koruny bez kmenů). `fine` v jobs.json zjemní tahy, když je v obrázku něco malého. Po viditelné změně osady obrázek vyrob znovu.
 - `js/journal.js` – Deník: zápisky s datem (`jot(druh, id)` v `js/core.js`, uložené v `nl2:log`), vlastní poznámky (`noteBox`, `nl2:notes`) a mapa objevů. `js/sheet.js` – tisk: profil národa jako list pro výuku, jinak čistý text obrazovky.
 - `js/names.js` + `content/names.txt` – co znamenají jména na mapě (`scripts/build_names.py` → `data/placenames.json`).
 - `js/trip.js` + `content/visits.txt` – plán cesty po muzeích a místech (`scripts/build_trips.py` → `data/trips.json`: silnice Natural Earth, otevřenost a oficiální odkazy ověřené v prosinci 2026). **Místo uzavřené veřejnosti se nenabízí a otevírací doba se nepíše**, jen odkaz.
 - `js/offline.js`, `sw.js` – použití bez internetu (Cache Storage `nl-offline`). Seznamy souborů osad vyrábí `scripts/offline/camps.cjs`; spusť ho po změně scén, zvuků nebo pohledů dovnitř. Nová verze se stáhne celá a teprve potom vymění starou.
 - `js/inside.js` – pohled dovnitř obydlí, `js/sound.js` – zvuky osad (obojí viz Osady).
-- `js/ink.js` – značky na mapě: siluety zvířat (`beast`), města, místa (`placeIcon`), ikona osady a směrovka s orlem.
+- `js/ink.js` – značky na mapě: siluety zvířat (`beast`), města, místa (`placeIcon`) a ikona osady.
+- `js/compass.js` – kompas (střelka jako tlumená pružina, tažení otáčí mapu, klepnutí ji srovná na sever) a měřítko se souřadnicemi. Obrázky `media/compass-*.webp` vyrábí `scripts/compass/` (`metal.py` pouzdro a střelka v Blenderu, `dial.cjs` číselník česky a anglicky, `pack.py`). V kvízu, na časové ose, v příběhu a při měření je schovaný.
 - `js/eagle.js` – orel shora: mávání (`pose`), průvodce příběhem (`guide`).
 - `js/shapes.js` – malé mapky v panelu ve stejnoplochém zobrazení: tvar domoviny (`homeland`), srovnání rozlohy s americkým státem nejbližší velikosti, v obou jazycích stejně (`nearState`, `scalePair`), dvě domoviny v porovnání (`twoLands`),
   trasa příběhu (`routeMark`) a mapa objevů v Deníku (`discovery`). Kreslí se jen z dat aplikace.
@@ -52,7 +53,11 @@ Interaktivní mapa domovin původních národů USA, Kanady a Mexika: 72 národ�
   a výšky pro 3D (úrovně 2–6, moře = 0). Obojí vyrábí `scripts/build_tiles.py` (zdroje a postup jsou v jeho záhlaví), seznam existujících dlaždic je v `index.json`. Zblízka (od přiblížení 6,2) dokreslují svahy podrobné výšky
   z `s3.amazonaws.com` a břeh `data/base/shore.json` (`scripts/build_coast.py`); když server neodpoví, výšky se dopočítají z vlastních. **Nikdy se nevracet k jednomu obrázku přes celý světadíl, byl rozmazaný.**
 - `data/base/glow.geojson`, `sea.geojson` – barevný lem uvnitř hranic území (jen na pevnině) a poledníky (`scripts/build_glow.py`).
+- `data/base/names.json` – názvy moří, řek, pohoří a plání. Čáry pro popisky řek (`r`) počítá `scripts/build_ranges.py`, čáry pohoří (`l`) jsou zadané ručně. Moře a řeky kurzívou (`BC Sans Map Italic`), pohoří verzálkami podél hřebenů, a ty mají přednost před městy.
+- Trasa příběhu i plánu cesty se kreslí jako červený inkoust (`route-l` ujeté, `route-r` zbývá, `stop-d`/`stop-k`/`stop-n` očíslované zastávky); stejná čísla má seznam v panelu.
 - `data/base/outline.json` – zjednodušený obrys Severní Ameriky; `data/base/states.json` – tvary a rozlohy 50 amerických států pro srovnání (`scripts/build_outline.py`).
+- `media/pigment.webp` – hromádka mletého barviva na stránce krajiny, barvu dostane ve stylu (`scripts/build_pigment.py`).
+- `docs/audit` – zápis velké kontroly před zveřejněním v USA (fáze 0–11), `docs/usa` – připravené představení, text pro učitele a dopisy; nic z toho nebylo nikomu posláno. Obě složky jsou veřejné, nic soukromého do nich.
 - `media/icon.svg` – zdroj ikony; `icon-512.png`, `apple-touch-icon.png` a `favicon.png` jsou z něj vykreslené. `media/contours.webp` – vrstevnice Denali do tmavých záhlaví.
 - `content/*.txt` – texty profilů, příběhů, událostí a oblastí v obou jazycích. **Po úpravě spusť `python3 scripts/build_content.py`**,
   vyrobí `data/profiles.*.json`, `stories.json`, `events.json`, `topics.json` (texty 11 krajin a 13 jazykových rodin jsou v `content/topics.txt`).
@@ -67,12 +72,12 @@ Interaktivní mapa domovin původních národů USA, Kanady a Mexika: 72 národ�
 
 - **Hlavní je mapa a objevování národů.** Časová osa je jen doplněk, který si člověk zapne tlačítkem „V čase“. Ve výchozím stavu není vidět, nedominuje obrazovce a **nikdy se sama nespouští**.
 - **Mapa je střízlivý atlas, ne dětská mapa** (přání majitele 26. 12. 2026): tlumené přírodní barvy, skutečný stínovaný reliéf a mořské dno, popisky písmem BC Sans,
-  nenápadná směrovka s orlem. **Žádné kreslené hory, stromy ani kaktusy, bílé obrysy, záře a syté barvy.** **Území národů** má uvnitř hranice měkký barevný lem, který se ztrácí dovnitř, a tečkovanou čáru: hory zůstanou vidět, překryvy taky a je poznat, že hranice je přibližná (vybráno 28. 12. 2026 z šesti způsobů porovnaných na snímcích). U moře a jezer tvoří hranici břeh.
+  mosazný kompas s orlem, jemné poledníky se stupni a dvoubarevné měřítko. **Žádné kreslené hory, stromy ani kaktusy, bílé obrysy, záře a syté barvy.** **Území národů** má uvnitř hranice měkký barevný lem, který se ztrácí dovnitř, a tečkovanou čáru: hory zůstanou vidět, překryvy taky a je poznat, že hranice je přibližná (vybráno 28. 12. 2026 z šesti způsobů porovnaných na snímcích). U moře a jezer tvoří hranici břeh.
   **3D:** náklon 58°, převýšení podle přiblížení od 13násobku po 1,8násobek (`HIGH` v `js/map.js`), po zapnutí se hory zvednou z roviny. Města a místa přibývají při přibližování; při kvízu a časové ose se schovají.
 - **Zvířata jsou na mapě jako malé siluety** a klepnutím se otevře jejich příběh. **Nic se nesbírá:** žádné počítání nalezených zvířat, žádné odznaky, medaile ani oznámení o nich.
 - **Obrazový atlas v panelu:** Objevuj začíná horou z úvodu s nápisem za štítem (`media/smith-head*.webp`), oblasti v Národech mají pruh ze skutečné fotky krajiny, každý národ domeček a tvar domoviny,
   příběhy jsou malované karty se skutečnou trasou, kvíz má obrázky z dat aplikace a Deník mapu objevů, která se vybarvuje, a fotky krajin.
-- **Orel je symbol aplikace:** znak v liště, ikona, růžice na mapě, průvodce příběhy, řádek dole. **Na konci příběhu dosedne do posledního místa a zůstane sedět** (přání majitele 28. 12. 2026; `sit` v `js/eagle.js`, obrázek `media/eagle-perch.webp` ze `scripts/eagle_perch.py`). Nikdy ne orlí pera jako odměna ani ozdoba.
+- **Orel je symbol aplikace:** znak v liště, ikona, číselník kompasu, průvodce příběhy, řádek dole. **Na konci příběhu dosedne do posledního místa a zůstane sedět** (přání majitele 28. 12. 2026; `sit` v `js/eagle.js`, obrázek `media/eagle-perch.webp` ze `scripts/eagle_perch.py`). Nikdy ne orlí pera jako odměna ani ozdoba.
 - **Vzhled:** tmavý smrk s vrstevnicemi v záhlaví, šedozelená mlha, akcent kukuřičná žlutá; ohnivá barva je jen v ikoně; jinak má barvu jen národ a krajina.
   Nadpisy Grenze, text BC Sans. Žádné přechodové tapety, emoji ani cizí ikony. Žádné prostrkané nadpisky velkými písmeny ani vlajky u jazyků. Číslice jsou všude v plné výšce (`lining-nums`). **Velikosti písma jen 12, 13, 14, 15, 16, 17, 19, 21, 24, 27, 30, 34, 38 a 42 bodů** (popisky lišty na šířku 11), **zaoblení jen 4, 10, 12, 16 a 20** a kruhy.
 - **Úvod:** fotka skal Smith Rock ve večerním světle (Oregon, Patrick Bösiger, CC0; `media/smith-wide*.webp` na šířku a `smith-tall*.webp` na výšku vyrábí `scripts/build_intro.py`) s nápisem za vrcholky, Vstoupit, přelet orla (na výšku zdola nahoru), který odkrývá mapu. Klepnutím se dá přeskočit,
@@ -120,6 +125,7 @@ Zkoušej 375×667 (iPhone SE na výšku), 667×375 (na šířku), 1440×900 (Mac
 
 ## Jazyk a slova (přání majitele 27. 12. 2026)
 - **Letopočty česky vždy „kolem roku 1800“**, nikdy „kolem 1800“ (platí i ve skriptech). „Kolem 300 lidí“ je počet, ten zůstává.
+- **Angličtina je americká:** fall, railroad, toward, afterward, míle a stopy (metrické hodnoty v závorce), datum „December 28, 2026“. O národech i v přítomném čase.
 - **Slovo „rekonstrukce“ se v češtině nepoužívá** (zní jako přestavba domu). V osadě je štítek „Pravděpodobná podoba“, tlačítka a odkazy jsou „Navštívit osadu“. Anglické „Reconstruction“ může zůstat.
 - **Náhodný objev, náhodný národ ani výběr krajiny v aplikaci nejsou** a nevracejí se. V úvodu je jen fotka skal s nápisem, vstup a přelet orla.
 

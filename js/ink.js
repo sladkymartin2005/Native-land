@@ -1,26 +1,13 @@
-/* Značky na mapě: zvířata, města, zajímavá místa a směrovka s orlem.
+/* Značky na mapě: zvířata, města a zajímavá místa.
    Vše se kreslí v kódu při spuštění; siluety zvířat a orla jsou volná díla z PhyloPic (data/fauna.json). */
 const R = 3;                                                              // hustota kresby (body na bod)
 function canvas(w, h, fn) { const c = document.createElement('canvas'); c.width = Math.ceil(w * R); c.height = Math.ceil(h * R); const x = c.getContext('2d'); x.scale(R, R); fn(x); return x.getImageData(0, 0, c.width, c.height); }
 
-/* ---------- zvířata a orel (siluety) ---------- */
+/* ---------- zvířata (siluety) ---------- */
 export function addFauna(map, F) {
   for (const f of F) { if (map.hasImage('f-' + f.id)) continue; const [w, h] = f.box, s = f.w / w, W = f.w + 6, H = h * s + 6;
     map.addImage('f-' + f.id, canvas(W, H, (c) => { c.translate(3, 3); c.scale(s, s); c.fillStyle = f.sea ? '#e3eceb' : '#2f3a35'; c.fill(new Path2D(f.d), 'evenodd'); }), { pixelRatio: R }); }
 }
-/* směrovka: tenký kruh se stupni, čtyři úzké hroty a orel uprostřed */
-export function addRose(map, eagle) {
-  if (!eagle || map.hasImage('rose')) return;
-  const S = 132, m = S / 2, A = '#d5e0dd';
-  map.addImage('rose', canvas(S, S, (c) => {
-    c.translate(m, m); c.strokeStyle = c.fillStyle = A;
-    const line = (w, a, b) => { c.lineWidth = w; c.beginPath(); c.moveTo(0, -a); c.lineTo(0, -b); c.stroke(); }, spin = (n, fn) => { for (let i = 0; i < n; i++) { c.save(); c.rotate(i * 2 * Math.PI / n); fn(i); c.restore(); } };
-    c.lineWidth = 0.8; c.beginPath(); c.arc(0, 0, 50, 0, 7); c.stroke();
-    spin(72, (i) => line(0.7, 50, i % 6 ? 48 : 45)); spin(4, (i) => { c.beginPath(); c.moveTo(0, i ? -56 : -63); c.lineTo(2.6, -45); c.lineTo(-2.6, -45); c.closePath(); c.fill(); });
-    const [w, h] = eagle.box, s = 50 / w; c.scale(s, s); c.translate(-w / 2, -h / 2); c.fill(new Path2D(eagle.w)); c.fill(new Path2D(eagle.d), 'evenodd');
-  }), { pixelRatio: R });
-}
-
 /* ---------- města a zajímavá místa ---------- */
 export const PLCOL = { park: '#41644a', sacred: '#66517a', site: '#7a5a34', battle: '#84413a', museum: '#3c5c76' };
 const GLYPH = {

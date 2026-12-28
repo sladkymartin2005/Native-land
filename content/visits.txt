@@ -141,7 +141,7 @@ sumeg | open | | |
 aguacaliente | open | | |
 makah | open | | |
 suquamish | open | | |
-plankhouse | open | | Dům se otevírá jen v některé dny od jara do podzimu. | The house opens only on some days from spring to autumn.
+plankhouse | open | | Dům se otevírá jen v některé dny od jara do podzimu. | The house opens only on some days from spring to fall.
 moa | open | | |
 umista | open | | Na ostrov jezdí přívoz. | A ferry runs to the island.
 sgangwaay | fly | https://parks.canada.ca/pn-np/bc/gwaiihaanas/visit/tarifs-fees | Jen lodí nebo letadlem, s rezervací. Na ostrov smíš, až tě pustí haidští strážci. | By boat or plane, with a reservation. Haida Watchmen give permission to land.

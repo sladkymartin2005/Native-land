@@ -74,9 +74,8 @@ export async function visit(id, indoors) {
   function ears() { const b = root.querySelector('[data-cam=sound]'), o = sound ? sound.on : false; b.hidden = !sound; b.innerHTML = SOUND[+o]; b.setAttribute('aria-pressed', o); b.title = L(o ? ['Vypnout zvuk', 'Turn sound off'] : ['Zapnout zvuk', 'Turn sound on']); b.setAttribute('aria-label', b.title); } ears();
   function close() {
     if (closed) return;
-    closed = true; sound?.close(); control.abort(); cancelAnimationFrame(frame);
-    room?.close(); camp?.dispose();
-    root.close(); root.remove(); finish();
+    closed = true; sound?.close(); control.abort(); cancelAnimationFrame(frame); root.classList.add('leave');
+    setTimeout(() => { room?.close(); camp?.dispose(); root.close(); root.remove(); finish(); }, calm() ? 0 : 340);
   }
   const small = phone();
   let yaw = 0, pitch = -.045, az = 0, el = pitch, zoom = 1, near = 1, drag, pinch = 0, limit = 3, lean = false, thrifty = false, prev = 0, frames = 0, total = 0, aspect = 1, fov = 48;

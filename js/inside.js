@@ -35,7 +35,7 @@ const HOME = {
     name: ['Uvnitř hoganu', 'Inside a hogan'], note: ['Hogan je i místem obřadů. Tady vidíš jen všední den.', 'A hogan is also a place of ceremony. Here you see only everyday life.'],
     spots: [
       ['sleep', [-44, -8], [-46, -24], 1.4, ['Na ovčích kůžích rozložených na udusané zemi. Věci rodiny ležely na hliněném stupni podél stěn.', 'On sheepskins spread over the packed earth floor. The family’s things were kept on the earth ledge along the walls.']],
-      ['cook', [0, -4], [0, -28], 1, ['Na ohni uprostřed podlahy, který dům i vytápěl. Dveře míří na východ, k vycházejícímu slunci.', 'On the fire in the middle of the floor, which also heated the house. The door faces east, towards the rising sun.']],
+      ['cook', [0, -4], [0, -28], 1, ['Na ohni uprostřed podlahy, který dům i vytápěl. Dveře míří na východ, k vycházejícímu slunci.', 'On the fire in the middle of the floor, which also heated the house. The door faces east, toward the rising sun.']],
       ['smoke', [0, 42], [0, 56], .9, ['Otvorem ve střeše nad ohněm. Klády se kladly do kruhu, každá řada blíž ke středu, až zbyl jen ten otvor.', 'Through the hole in the roof above the fire. Logs were laid in rings, each closer to the middle, until only the hole was left.']],
     ],
   },

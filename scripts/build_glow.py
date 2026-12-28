@@ -27,9 +27,10 @@ for f in read('territories.geojson'):
 save('glow.geojson', out)
 
 land = unary_union([make_valid(shape(f['geometry'])).buffer(0) for f in read('base/land.geojson')]).simplify(0.05).buffer(0.05); sea = []
-def add(pts):
+def add(pts, p={}):
     for q in parts(LineString(pts).difference(land)):
-        if q.length > 0.6: sea.append({'type': 'Feature', 'properties': {}, 'geometry': {'type': 'LineString', 'coordinates': rnd(q, 2)}})
+        if q.length > 0.6: sea.append({'type': 'Feature', 'properties': p, 'geometry': {'type': 'LineString', 'coordinates': rnd(q, 2)}})
 for lo in range(-180, 0, 15): add([(lo, la) for la in range(-60, 84, 3)])
+add([(-180, la) for la in range(-60, 61, 3)], {'s': 1})     # s = místo, kde se stýkají okraje mapy; mapa tam nechává vlasovou spáru, kterou čára zakryje
 for la in range(-45, 76, 15): add([(lo, la) for lo in range(-180, 1, 3)])
 save('sea.geojson', sea)

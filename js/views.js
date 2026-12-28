@@ -1,5 +1,5 @@
 /* Obrazovky v panelu: objevování, národy, profil, oblast, jazyková rodina, místo, porovnání, deník, nastavení. */
-import { S, D, L, t, esc, gone, far, wide, num, nation, profile, nName, search, similar, matches, anyFilter, byName, people, norm, span, period, periodText, popNow, inside, distTo, dist, favs, seen, toggleFav, markSeen, store, V, YEAR_MAX, headPic, isPhone, emit, today, streak, jot } from 'nl/core';
+import { S, D, L, t, esc, gone, lost, far, wide, num, nation, profile, nName, search, similar, matches, anyFilter, byName, people, norm, span, period, periodText, popNow, inside, distTo, dist, favs, seen, toggleFav, markSeen, store, V, YEAR_MAX, headPic, isPhone, emit, today, streak, jot } from 'nl/core';
 import { HOUSES, PIGNAME, ECO, ECOLOR } from 'nl/strings';
 import { houseIcon, icon, PIGMENT } from 'nl/art';
 import { addView, open, setDetent, detent, rerender, current } from 'nl/panel';
@@ -85,7 +85,7 @@ function nationResults() {
     for (const r of Object.keys(D.regions)) { const l = ns.filter((n) => n.region === r); if (l.length) h += `<h4 class="gh band" style="${pigStyle(r)}">${bandPic(r)}<button type="button" ${go('region', r)}>${esc(L(D.regions[r].name))}</button><i>${esc(t('nN', l.length))}</i></h4>${list(l)}`; }
   }
   if (!h && q) { const l = similar(q); if (l.length) return `<h4 class="gh">${esc(t('alike'))}</h4>${list(l)}`; }
-  return h || `<p class="empty">${esc(t(anyFilter() ? 'nothing' : 'nothingQ'))}</p>`;
+  return h || `${lost()}<p class="empty">${esc(t(anyFilter() ? 'nothing' : 'nothingQ'))}</p>`;
 }
 addView('nations', (focus) => ({
   title: t('nationsH'), tab: 'nations',
@@ -244,7 +244,7 @@ addView('animal', (id) => {
   return { title: L(f.n), tab: 'explore', html: `<div class="body top" data-mini><div class="track">${beast(f)}</div><h2 class="big">${esc(L(f.n))}</h2><p class="lead">${esc(L(f.x))}</p></div>
     <div class="body"><section class="sec"><h3>${esc(t('animalNations'))}</h3><div class="rows">${ns.map((n) => row(n)).join('')}</div></section>
     <section class="sec"><h3>${esc(t('animalsH'))}</h3>${zoo(D.fauna.filter((x) => x !== f))}</section>
-    <p class="note">${esc(t('silhouette'))}: ${esc(f.by || 'PhyloPic')}, <a href="${esc(f.s)}" target="_blank" rel="noopener">PhyloPic</a>, ${esc(t('pubdom'))}.</p></div>` };
+    <p class="note">${esc(t('silhouette'))}: ${f.by ? esc(f.by) + ', ' : ''}<a href="${esc(f.s)}" target="_blank" rel="noopener">PhyloPic</a>, ${esc(t('pubdom'))}.</p></div>` };
 });
 const zoo = (l) => `<div class="zoo">${l.map((f) => `<button type="button" ${go('animal', f.id)}>${beast(f)}<small>${esc(L(f.n))}</small></button>`).join('')}</div>`;
 
@@ -262,7 +262,7 @@ addView('compare', (arg) => {
   const P1 = profile(a.id) || {}, P2 = profile(b.id) || {}, TL = twoLands(a, b);
   return { title: t('compareH'), tab: 'nations', html: `<div class="cmp"><h2 class="big">${esc(t('compareH'))}</h2><div class="ctop">${[a, b].map((n, i) => `<div class="cside c${i}"><button type="button" ${go('nation', n.id)}>${nationPic(n)}<b>${esc(nName(n))}</b></button>${btn('lnk', go('pick', (i ? a : b).id), null, t('change'))}</div>`).join('')}</div>
     <div class="body"><p class="lead">${esc(touch ? t('cTouch') : t('cDist', far(Math.round(d / 50) * 50)))} ${esc(a.family === b.family && a.family !== 'other' ? t('cSameFam') : t('cDiffFam'))}</p>
-    <table class="ct">${a.own || b.own ? line(t('ownName'), esc(a.own || '–'), esc(b.own || '–')) : ''}${line(t('fRegion'), esc(L(D.regions[a.region].name)), esc(L(D.regions[b.region].name)))}${line(t('dwelling'), houseIcon(a.house) + esc(L(HOUSES[a.house])), houseIcon(b.house) + esc(L(HOUSES[b.house])))}${line(t('fEco'), ecos(a), ecos(b))}${line(t('language'), esc(L(a.lang)), esc(L(b.lang)))}${line(t('cPop'), p1, p2)}${line(t('cArea'), TL[0] + r1, TL[1] + r2)}${line(t('countries'), esc(L(a.countries)), esc(L(b.countries)))}${P1.food && P2.food ? line(t('secFood'), esc([].concat(P1.food)[0]), esc([].concat(P2.food)[0])) : ''}</table></div></div>` };
+    <table class="ct">${a.own || b.own ? line(t('ownName'), esc(a.own || '–'), esc(b.own || '–')) : ''}${line(t('fRegion'), esc(L(D.regions[a.region].name)), esc(L(D.regions[b.region].name)))}${line(t('dwelling'), tile(a) + esc(L(HOUSES[a.house])), tile(b) + esc(L(HOUSES[b.house])))}${line(t('fEco'), ecos(a), ecos(b))}${line(t('language'), esc(L(a.lang)), esc(L(b.lang)))}${line(t('cPop'), p1, p2)}${line(t('cArea'), TL[0] + r1, TL[1] + r2)}${line(t('countries'), esc(L(a.countries)), esc(L(b.countries)))}${P1.food && P2.food ? line(t('secFood'), esc([].concat(P1.food)[0]), esc([].concat(P2.food)[0])) : ''}</table></div></div>` };
 });
 
 /* ---------- příběhy a události ---------- */
@@ -341,7 +341,7 @@ addView('stories', () => ({
 export const EVK = { epidemic: 'evEpidemic', battle: 'evBattle', treaty: 'evTreaty', removal: 'evRemoval', law: 'evLaw', culture: 'evCulture', contact: 'evContact', rights: 'evRights' };
 addView('event', (i) => {
   const e = D.events[+i], ns = (e.n || []).map(nation).filter(Boolean), pv = D.events[+i - 1], nx = D.events[+i + 1];
-  return { title: String(e.y), tab: 'stories', html: `<div class="body top" data-mini><p class="evk"><i style="background:${map.EVCOL[e.k]}"></i>${esc(t(EVK[e.k]))}</p><h2 class="big"><span>${e.y}</span> ${esc(L(e.t))}</h2><p class="lead">${esc(L(e.x))}</p></div><div class="body">${ns.length ? `<div class="rows">${ns.map((n) => row(n)).join('')}</div>` : ''}
+  return { title: String(e.y), tab: 'stories', html: `<div class="body top" data-mini><p class="evk"><i style="background:${map.EVCOL[e.k]}"></i><b>${e.y}</b>${esc(t(EVK[e.k]))}</p><h2 class="big">${esc(L(e.t))}</h2><p class="lead">${esc(L(e.x))}</p></div><div class="body">${ns.length ? `<div class="rows">${ns.map((n) => row(n)).join('')}</div>` : ''}
     <div class="two">${pv ? btn('btn line', go('event', +i - 1), 'back', String(pv.y)) : '<span></span>'}${nx ? btn('btn line rev', go('event', +i + 1), 'next', String(nx.y)) : ''}</div></div>` };
 });
 

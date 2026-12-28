@@ -4,16 +4,16 @@ import { S, D, L, t, on, emit, onMap, inside, dist, getJson, calm, isPhone, V, n
 import { PIGMENT } from 'nl/art';
 import { ECOLOR } from 'nl/strings';
 import { serveTiles, shore } from 'nl/base';
-import { addFauna, addRose, addIcons, PLCOL } from 'nl/ink';
+import { addFauna, addIcons, PLCOL } from 'nl/ink';
+import { startCompass, scaleBar } from 'nl/compass';
 
 M.setWorkerUrl(new URL('vendor/maplibre/maplibre-gl-worker.js?v=' + V, document.baseURI).href);
 export let map = null;
 export const pad = { top: 0, bottom: 0, left: 0, right: 0 };             // místo zakryté panelem a lištami
 const FC = (f = []) => ({ type: 'FeatureCollection', features: f });
-const INK = '#1c2a28', HALO = 'rgba(240,240,230,.82)';
+const INK = '#1c2a28', HALO = 'rgba(240,240,230,.82)', RED = '#8c2b1c';
 const ASIDE = ['center', [0, 0], 'top', [0, 0.4], 'bottom', [0, -0.4], 'top', [0, 1.3], 'bottom', [0, -1.3], 'left', [1.4, 0], 'right', [-1.4, 0], 'top', [0, 2.2], 'bottom', [0, -2.2]];        // kam jméno národa uhne ikoně osady; zdálky jen o kousek
 const CAMPZ = 4.6;                                                                                         // osady se ukážou až po větším přiblížení (přání majitele)
-const ROSE = [-140, 33];                                                                                  // směrovka v Tichém oceánu
 const zi = (...a) => ['interpolate', ['linear'], ['zoom'], ...a];
 const KEEP = ['large', 'names', 'geo', 'events', 'borders', 'cities', 'places', 'fauna', 'camps', 'relief', 'means'];                                    // volby, které si aplikace pamatuje
 const noRelief = new URLSearchParams(location.search).has('norelief');
@@ -29,8 +29,8 @@ function pigments(id) {
   const dark = id === 'dusk', light = id === 'paper';
   const ink = dark ? '#fff5db' : light ? '#342c22' : '#102624';
   const halo = dark ? 'rgba(11,28,37,.96)' : light ? 'rgba(252,244,218,.95)' : 'rgba(244,245,226,.9)';
-  const ocean = dark ? '#0c2232' : light ? '#9ebcbe' : '#153b4d';
-  const ground = dark ? '#364d50' : light ? '#f5ebd2' : '#cdd2b6';
+  const ocean = dark ? '#0c2232' : light ? '#9ebcbe' : '#345664';                 // stejný odstín, jaký mají dlaždice: než se načtou, není vidět rozdíl a na 180. poledníku ani spára
+  const ground = dark ? '#364d50' : light ? '#f5ebd2' : '#abb191';
   const water = dark ? '#6891a0' : light ? '#5d8991' : '#38768b';
   const label = { 'text-color': ink, 'text-halo-color': halo, 'text-halo-width': 1.55, 'text-halo-blur': .35 };
   const small = { ...label, 'text-halo-width': 1.25, 'text-color': dark ? '#d2e3df' : '#384036' };
@@ -41,19 +41,26 @@ function pigments(id) {
       'raster-contrast': light ? .06 : 0, 'raster-brightness-max': dark ? .46 : 1 },
     hills: { 'hillshade-shadow-color': dark ? '#071723' : '#3a3a30', 'hillshade-highlight-color': dark ? '#8ca7a5' : '#fff8e4', 'hillshade-accent-color': dark ? '#0f2430' : '#6d6a55' },
     shore: { 'fill-color': dark ? '#25465a' : light ? '#a9c4c6' : '#83a8ab' },
-    sea: { 'line-color': light ? '#526f75' : '#b5d4d7', 'line-opacity': zi(1, .22, 4, .14, 6, 0) },
+    seam: { 'line-color': dark ? '#142c39' : light ? '#8ba9ae' : '#2b4d5c' },
+    sea: { 'line-color': light ? '#526f75' : '#b5d4d7', 'line-opacity': zi(1, .34, 4, .26, 6, 0) },
     coast: { 'line-color': dark ? '#86a8b2' : '#35565a', 'line-opacity': zi(5.8, 0, 6.6, dark ? .58 : .7) },
     lakes: { 'fill-color': dark ? '#1b3d51' : light ? '#abc7cc' : '#719fa9' },
     'lakes-l': { 'line-color': water }, rivers: { 'line-color': water, 'line-opacity': zi(2, .54, 4, .89) },
     'terr-l': { 'line-color': dark ? ['get', 'night'] : ['get', 'd'], 'line-opacity': ['*', ['coalesce', ['feature-state', 'v'], 0], dark ? .72 : .85] },
     'terr-s': { 'line-color': dark ? '#f1cc7d' : '#153436', 'line-width': zi(2, 1.7, 6, 2.7) },
     borders: { 'line-color': dark ? '#b3c4be' : '#33463f' },
-    'n-land': { ...small, 'text-color': dark ? '#c3cdbf' : '#585039' },
-    'n-sea': { ...small, 'text-color': ['match', ['get', 'k'], 'river', dark ? '#afd6e0' : '#225069', light ? '#214d5e' : '#d4e5e9'],
-      'text-halo-color': ['match', ['get', 'k'], 'river', halo, light ? '#d4e2dcaa' : '#153643aa'] },
+    'n-land': { ...small, 'text-color': dark ? '#c3cdbf' : '#5a4a30', 'text-halo-width': 1.1 }, 'n-range': { ...small, 'text-color': dark ? '#dcd6bd' : '#46361f', 'text-halo-width': 1.3 },
+    'n-river': { ...small, 'text-color': dark ? '#afd6e0' : '#1d4a63', 'text-halo-width': 1.3 },
+    'n-sea': { ...small, 'text-color': light ? '#214d5e' : '#d4e5e9', 'text-halo-color': light ? '#d4e2dcaa' : '#153643aa' },
+    'n-grid': { 'text-color': light ? '#3f6069' : '#c3d9db', 'text-halo-color': light ? '#c9dad8aa' : '#15364388', 'text-halo-width': .8 },
     label, city: small, place: small, 'ev-n': label, 'stop-n': label,
     dots: { 'circle-color': dark ? ['get', 'night'] : ['get', 'd'], 'circle-stroke-color': dark ? '#152b35' : '#f8f2db' }
   };
+}
+/* jména: když je vybraný národ nebo příběh, ostatní zůstanou čitelná, jen tenčí a bez obrysu (průhlednost celého popisku je dělala rozmazané) */
+function inkNames() {
+  const c = pigments(paper).label, hot = S.story ? ['in', ['get', 'id'], ['literal', S.story]] : S.sel ? ['==', ['get', 'id'], S.sel] : null, [soft, haze] = { dusk: ['rgba(255,245,219,.6)', 'rgba(11,28,37,.35)'], paper: ['rgba(52,44,34,.62)', 'rgba(252,244,218,.35)'], terrain: ['rgba(16,38,36,.66)', 'rgba(244,245,226,.3)'] }[paper];
+  for (const [k, a, b] of [['text-color', c['text-color'], soft], ['text-halo-color', c['text-halo-color'], haze], ['text-halo-width', c['text-halo-width'], .9]]) map.setPaintProperty('label', k, hot ? ['case', hot, a, b] : a);
 }
 export function changePaper(id) {
   if (!papers.includes(id)) return;
@@ -63,6 +70,7 @@ export function changePaper(id) {
   for (const [layer, paint] of Object.entries(pigments(id))) {
     for (const [key, value] of Object.entries(paint)) map.setPaintProperty(layer, key, value);
   }
+  inkNames();
 }
 
 /* Měření po oblouku hlavní kružnice. Jednotlivé délky jsou v km.
@@ -135,18 +143,19 @@ function style() {
       dem: { type: 'raster-dem', tiles: ['nlh://{z}/{x}/{y}'], encoding: 'terrarium', tileSize: 128, minzoom: 2, maxzoom: 12 },
       land: { type: 'geojson', data: 'data/base/land.geojson?v=' + V }, lakes: { type: 'geojson', data: 'data/base/lakes.geojson?v=' + V }, rivers: { type: 'geojson', data: 'data/base/rivers.geojson?v=' + V },
       paint: { type: 'raster', tiles: ['nl://{z}/{x}/{y}'], tileSize: 256, minzoom: 2, maxzoom: 7 }, sea: { type: 'geojson', data: 'data/base/sea.geojson?v=' + V }, shore: { type: 'geojson', data: FC() },
-      camps: { type: 'geojson', data: FC() }, fauna: { type: 'geojson', data: FC(), promoteId: 'i' }, rose: { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: ROSE } } },
+      camps: { type: 'geojson', data: FC() }, fauna: { type: 'geojson', data: FC(), promoteId: 'i' }, grid: { type: 'geojson', data: FC() }, ranges: { type: 'geojson', data: FC() },
       borders: { type: 'geojson', data: FC() }, resus: { type: 'geojson', data: FC() }, resca: { type: 'geojson', data: FC() },
       terr: { type: 'geojson', data: FC(), promoteId: 'k' }, pts: { type: 'geojson', data: FC(), promoteId: 'k' }, names: { type: 'geojson', data: FC() }, cities: { type: 'geojson', data: FC(), buffer: 64 }, places: { type: 'geojson', data: FC() }, means: { type: 'geojson', data: FC() }, glow: { type: 'geojson', data: FC(), promoteId: 'k', tolerance: 1.6 },
       measure: { type: 'geojson', data: FC() },
       events: { type: 'geojson', data: FC() }, route: { type: 'geojson', data: FC() }, stops: { type: 'geojson', data: FC() }, moves: { type: 'geojson', data: FC() },
     },
     layers: [
-      { id: 'bg', type: 'background', paint: { 'background-color': '#254552' } },
+      { id: 'bg', type: 'background', paint: { 'background-color': '#345664' } },
       { id: 'land', type: 'fill', source: 'land', paint: { 'fill-color': '#b4b8a3', 'fill-antialias': true } },
       { id: 'paint', type: 'raster', source: 'paint', paint: { 'raster-fade-duration': 260, 'raster-resampling': 'linear' } },       // barvy krajiny, stínované hory a mořské dno (js/base.js)
       { id: 'hills', type: 'hillshade', source: 'dem', minzoom: 6.2, paint: { 'hillshade-exaggeration': zi(6.2, 0, 7.6, .3, 9, .45), 'hillshade-illumination-direction': 315 } },       // nad rozlišení dlaždic dokreslují svahy výšková data
       { id: 'shore', type: 'fill', source: 'shore', filter: ['==', ['geometry-type'], 'Polygon'], minzoom: 6.2, paint: { 'fill-opacity': zi(6.2, 0, 7.4, 1) } },                    // ostré moře zblízka
+      { id: 'seam', type: 'line', source: 'sea', filter: ['==', ['get', 's'], 1], paint: { 'line-color': '#2b4d5c', 'line-width': 1.8 } },
       { id: 'sea', type: 'line', source: 'sea', paint: { 'line-color': '#c6d5d6', 'line-width': 0.6, 'line-opacity': zi(1, 0.16, 4, 0.12, 6, 0) } },              // poledníky a rovnoběžky
       { id: 'coast', type: 'line', source: 'shore', filter: ['==', ['geometry-type'], 'LineString'], minzoom: 5.8, layout: { 'line-join': 'round' }, paint: { 'line-width': zi(5.8, .8, 9, 1.3) } },
       { id: 'lakes', type: 'fill', source: 'lakes', filter: ['<=', ['get', 'z'], ['zoom']], paint: { 'fill-color': '#6b909a' } },
@@ -164,21 +173,27 @@ function style() {
       { id: 'borders', type: 'line', source: 'borders', layout: { visibility: 'none', 'line-join': 'round' }, paint: { 'line-color': '#33463f', 'line-width': ['match', ['get', 'k'], 0, 1.6, 0.8], 'line-opacity': ['match', ['get', 'k'], 0, 0.75, 0.45], 'line-dasharray': [3, 2] } },
       { id: 'dots', type: 'circle', source: 'pts', filter: ['==', ['get', 'dot'], 1], maxzoom: 6.5, paint: { 'circle-radius': zi(2, 2.8, 5, 4.6), 'circle-color': ['get', 'd'], 'circle-stroke-color': '#f4f2e6', 'circle-stroke-width': 1.1, 'circle-opacity': ['coalesce', ['feature-state', 'v'], 0], 'circle-stroke-opacity': ['coalesce', ['feature-state', 'v'], 0] } },
       { id: 'moves', type: 'line', source: 'moves', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fffbe8', 'line-width': 2.4, 'line-dasharray': [0.2, 2.2], 'line-opacity': 0.95 } },
-      { id: 'route-b', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#10211d', 'line-width': zi(2, 5, 7, 8), 'line-opacity': ['match', ['get', 'p'], 1, 0.55, 0.2] } },
-      { id: 'route-l', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['match', ['get', 'p'], 1, '#f2b632', '#f4f1dc'], 'line-width': zi(2, 2.4, 7, 4.2), 'line-opacity': ['match', ['get', 'p'], 1, 1, 0.45] } },
-      { id: 'n-sea', type: 'symbol', source: 'names', filter: ['all', ['in', ['get', 'k'], ['literal', ['sea', 'lake', 'river']]], ['<=', ['get', 'z'], ['zoom']]], layout: { 'text-field': ['get', 'n'], 'text-font': ['BC Sans Map'], 'text-size': ['match', ['get', 'k'], 'sea', 13, 11], 'text-letter-spacing': ['match', ['get', 'k'], 'sea', 0.16, 0.06], 'text-max-width': 7 }, paint: { 'text-color': ['match', ['get', 'k'], 'river', '#2f5563', '#d3dfe0'], 'text-halo-color': ['match', ['get', 'k'], 'river', 'rgba(232,233,220,.75)', 'rgba(32,58,70,.35)'], 'text-halo-width': 1, 'text-opacity': 0.9 } },
-      { id: 'n-land', type: 'symbol', source: 'names', filter: ['all', ['in', ['get', 'k'], ['literal', ['mount', 'plain']]], ['<=', ['get', 'z'], ['zoom']]], layout: { 'text-field': ['get', 'n'], 'text-font': ['BC Sans Map'], 'text-size': 11, 'text-letter-spacing': 0.14, 'text-max-width': 8 }, paint: { 'text-color': '#56533f', 'text-halo-color': 'rgba(232,231,214,.7)', 'text-halo-width': 1.1, 'text-opacity': 0.85 } },
-      { id: 'rose', type: 'symbol', source: 'rose', maxzoom: 5.5, layout: { visibility: 'none', 'icon-image': 'rose', 'icon-size': zi(1, 0.42, 3, 0.9, 5, 1.5), 'icon-rotation-alignment': 'map', 'icon-allow-overlap': true, 'icon-ignore-placement': true }, paint: { 'icon-opacity': zi(1, 0.5, 4.4, 0.5, 5.4, 0) } },
+      // trasa jako ve výpravném deníku: projitý kus inkoustem na světlém papíru, zbytek jen tečkovaně
+      { id: 'route-b', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#f8f2df', 'line-width': zi(2, 5, 7, 8.5), 'line-opacity': ['match', ['get', 'p'], 1, .86, .34] } },
+      { id: 'route-r', type: 'line', source: 'route', filter: ['==', ['get', 'p'], 0], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#4f2a1c', 'line-width': zi(2, 2, 7, 3), 'line-dasharray': [.01, 2.5], 'line-opacity': .8 } },
+      { id: 'route-l', type: 'line', source: 'route', filter: ['==', ['get', 'p'], 1], layout: { 'line-join': 'round' }, paint: { 'line-color': RED, 'line-width': zi(2, 2.2, 7, 3.4), 'line-dasharray': [2.6, 1.3] } },
+      // názvy krajiny jako v atlase: voda kurzívou, řeky podél toku, pohoří prostrkanými verzálkami podél hřebene, stupně u okrajů mřížky
+      { id: 'n-grid', type: 'symbol', source: 'grid', maxzoom: 5.5, layout: { 'text-field': ['get', 'n'], 'text-font': ['BC Sans Map Italic'], 'text-size': zi(1.5, 9, 4, 11), 'text-anchor': 'bottom-left', 'text-offset': [.3, -.1], 'text-padding': 1 }, paint: { 'text-opacity': zi(1.5, .5, 4, .62, 5.4, 0) } },
+      { id: 'n-river', type: 'symbol', source: 'ranges', filter: ['all', ['==', ['get', 'k'], 'river'], ['<=', ['get', 'z'], ['zoom']]], layout: { 'text-field': ['get', 'n'], 'symbol-placement': 'line', 'symbol-spacing': 700, 'text-font': ['BC Sans Map Italic'], 'text-size': zi(4, 11, 7, 14), 'text-letter-spacing': .08, 'text-offset': [0, -.62], 'text-max-angle': 32, 'text-padding': 4 }, paint: {} },
+      { id: 'n-sea', type: 'symbol', source: 'names', filter: ['all', ['in', ['get', 'k'], ['literal', ['sea', 'lake']]], ['<=', ['get', 'z'], ['zoom']]], layout: { 'text-field': ['get', 'n'], 'text-font': ['BC Sans Map Italic'], 'text-size': ['match', ['get', 'k'], 'sea', 14, 12], 'text-letter-spacing': ['match', ['get', 'k'], 'sea', .2, .05], 'text-line-height': 1.35, 'text-max-width': 7 }, paint: {} },
+      { id: 'n-land', type: 'symbol', source: 'names', filter: ['all', ['==', ['get', 'k'], 'plain'], ['<=', ['get', 'z'], ['zoom']]], layout: { 'text-field': ['get', 'n'], 'text-font': ['BC Sans Bold'], 'text-size': 11, 'text-letter-spacing': .16, 'text-line-height': 1.3, 'text-max-width': 8 }, paint: {} },
       { id: 'fauna', type: 'symbol', source: 'fauna', filter: ['<=', ['get', 'z'], ['zoom']], layout: { 'icon-image': ['get', 'f'], 'icon-size': zi(1.5, 0.5, 4, 0.72, 7, 1), 'icon-padding': 1 }, paint: { 'icon-opacity': 0.72 } },
       { id: 'city', type: 'symbol', source: 'cities', minzoom: 3.6, filter: ['<=', ['get', 'z'], ['zoom']], layout: { 'icon-image': ['step', ['get', 'p'], 'town0', 2e4, 'town1', 3e5, 'town2'], 'text-field': ['get', 'n'], 'text-font': ['BC Sans Map'], 'text-size': ['interpolate', ['linear'], ['zoom'], 4, ['step', ['get', 'p'], 10.5, 2e4, 11, 3e5, 12], 8, ['step', ['get', 'p'], 11.5, 2e4, 13, 3e5, 16]], 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 0.55, 'text-padding': 3, 'icon-padding': 1, 'text-max-width': 9, 'symbol-sort-key': ['-', 0, ['get', 'p']] }, paint: { 'text-color': '#3a372b', 'text-halo-color': 'rgba(243,240,222,.92)', 'text-halo-width': 1.3, 'text-opacity': zi(3.6, 0, 4, 1), 'icon-opacity': zi(3.6, 0, 4, 1) } },
       { id: 'place', type: 'symbol', source: 'places', minzoom: 3.2, filter: ['<=', ['get', 'z'], ['zoom']], layout: { 'icon-image': ['concat', 'p-', ['get', 'k']], 'icon-size': zi(3.4, 0.66, 6, 0.92, 10, 1.15), 'icon-padding': 1, 'text-field': ['step', ['zoom'], '', 5.4, ['get', 'n']], 'text-font': ['BC Sans Map'], 'text-size': zi(5, 11, 9, 13.5), 'text-anchor': 'top', 'text-offset': [0, 0.75], 'text-max-width': 9, 'text-line-height': 1.1, 'text-optional': true, 'text-padding': 2 }, paint: { 'text-color': ['get', 'c'], 'text-halo-color': 'rgba(244,242,230,.9)', 'text-halo-width': 1.3, 'icon-opacity': zi(3.2, 0, 3.6, 1) } },
+      { id: 'n-range', type: 'symbol', source: 'ranges', filter: ['all', ['==', ['get', 'k'], 'mount'], ['<=', ['get', 'z'], ['zoom']]], layout: { 'symbol-placement': 'line', 'symbol-spacing': 900, 'text-field': ['get', 'n'], 'text-font': ['BC Sans Bold'], 'text-size': zi(3, 10.5, 6, 14), 'text-letter-spacing': zi(3, .14, 6, .4), 'text-max-angle': 40, 'text-padding': 0 }, paint: {} },               // má přednost před městy a zvířaty
       { id: 'label', type: 'symbol', source: 'pts', filter: ['==', ['get', 'k'], ''], layout: { 'text-field': ['get', 'n'], 'text-font': ['BC Sans Bold'], 'text-size': labelScale(), 'text-letter-spacing': 0.03, 'text-max-width': 8, 'text-line-height': 1.12, 'text-padding': 4, 'symbol-sort-key': ['get', 'r'], 'text-variable-anchor-offset': ['step', ['zoom'], ['literal', ASIDE.slice(0, 6)], 4, ['literal', ASIDE]] }, paint: { 'text-color': INK, 'text-halo-color': HALO, 'text-halo-width': 1.2, 'text-halo-blur': 0.4 } },
       { id: 'mean', type: 'symbol', source: 'means', filter: ['<=', ['get', 'z'], ['zoom']], layout: { visibility: 'none', 'text-field': ['format', ['get', 'n'], { 'text-font': ['literal', ['BC Sans Bold']] }, '\n', {}, ['get', 'm'], { 'text-font': ['literal', ['BC Sans Map']] }], 'text-font': ['BC Sans Bold'], 'text-size': zi(2, 12, 5, 13.5, 8, 15), 'text-max-width': 10, 'text-line-height': 1.22, 'text-padding': 4, 'symbol-sort-key': ['get', 'z'] }, paint: { 'text-color': '#2b2a1e', 'text-halo-color': 'rgba(246,243,228,.94)', 'text-halo-width': 1.7, 'text-halo-blur': 0.3 } },      // co znamenají jména (js/names.js)
       { id: 'camp', type: 'symbol', source: 'camps', minzoom: CAMPZ, filter: ['==', ['get', 'id'], ''], layout: { 'icon-image': 'camp', 'icon-size': zi(CAMPZ, 0.8, 7, 1.08), 'icon-padding': 0, 'symbol-sort-key': ['get', 'z'] } },                 // osady k navštívení (js/camera.js)
       { id: 'ev-d', type: 'circle', source: 'events', layout: { visibility: 'none' }, paint: { 'circle-radius': zi(2, 5, 6, 8), 'circle-color': '#fffbe8', 'circle-stroke-color': ['get', 'c'], 'circle-stroke-width': zi(2, 2.6, 6, 4) } },
       { id: 'ev-n', type: 'symbol', source: 'events', minzoom: 4, layout: { visibility: 'none', 'text-field': ['get', 'y'], 'text-font': ['BC Sans Bold'], 'text-size': 11.5, 'text-offset': [0, 1.1], 'text-anchor': 'top' }, paint: { 'text-color': INK, 'text-halo-color': HALO, 'text-halo-width': 1.5 } },
-      { id: 'stop-d', type: 'circle', source: 'stops', paint: { 'circle-radius': ['match', ['get', 'on'], 1, 9, 5], 'circle-color': ['match', ['get', 'on'], 1, '#f2b632', '#fffbe8'], 'circle-stroke-color': INK, 'circle-stroke-width': 2 } },
-      { id: 'stop-n', type: 'symbol', source: 'stops', layout: { 'text-field': ['get', 'n'], 'text-font': ['BC Sans Bold'], 'text-size': 13, 'text-anchor': 'left', 'text-offset': [0.9, 0], 'text-optional': true, 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 0.9 }, paint: { 'text-color': INK, 'text-halo-color': HALO, 'text-halo-width': 1.8 } },
+      { id: 'stop-d', type: 'circle', source: 'stops', paint: { 'circle-radius': ['match', ['get', 'on'], 1, 11, 9], 'circle-color': ['match', ['get', 'on'], 1, RED, '#f8f2df'], 'circle-stroke-color': ['match', ['get', 'on'], 1, '#f8f2df', RED], 'circle-stroke-width': ['match', ['get', 'on'], 1, 2, 1.6] } },
+      { id: 'stop-k', type: 'symbol', source: 'stops', layout: { 'text-field': ['to-string', ['get', 'k']], 'text-font': ['BC Sans Bold'], 'text-size': ['match', ['get', 'on'], 1, 13, 12], 'text-allow-overlap': true, 'text-ignore-placement': true, 'symbol-sort-key': ['get', 'on'] }, paint: { 'text-color': ['match', ['get', 'on'], 1, '#fffaf0', RED] } },
+      { id: 'stop-n', type: 'symbol', source: 'stops', layout: { 'text-field': ['format', ['get', 'n'], {}, ['case', ['==', ['get', 'd'], ''], '', ['concat', '\n', ['get', 'd']]], { 'text-font': ['literal', ['BC Sans Map Italic']], 'font-scale': .94 }], 'text-font': ['BC Sans Bold'], 'text-size': 13, 'text-justify': 'auto', 'text-line-height': 1.25, 'text-optional': true, 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 1.15 }, paint: { 'text-color': INK, 'text-halo-color': HALO, 'text-halo-width': 1.8 } },
       { id: 'measure-edge', type: 'line', source: 'measure', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-width': 6, 'line-color': '#132c30' } },
       { id: 'measure-path', type: 'line', source: 'measure', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-width': 3, 'line-color': '#f7c151' } },
       { id: 'measure-dot', type: 'circle', source: 'measure', filter: ['has', 'i'], paint: { 'circle-radius': 11, 'circle-color': '#132c30', 'circle-stroke-color': '#f7c151', 'circle-stroke-width': 2 } },
@@ -249,7 +264,7 @@ export function refresh() {
   animate();
   const said = ['in', ['get', 'k'], ['literal', layersOn.names ? act : []]];
   map.setFilter('label', Math.min(innerWidth, innerHeight) < 500 ? ['all', said, ['any', ['!=', ['get', 'id'], 'aleut'], ['>=', ['zoom'], 2]]] : said);         // na celé zeměkouli by jméno Aleutů přesahovalo okraj telefonu
-  map.setPaintProperty('label', 'text-opacity', S.story ? ['case', ['in', ['get', 'id'], ['literal', S.story]], 1, 0.3] : S.sel ? ['case', ['==', ['get', 'id'], S.sel], 1, 0.35] : 1);
+  inkNames();
   map.setFilter('camp', ['all', ['in', ['get', 'id'], ['literal', [...home]]], ['any', ['<=', ['get', 'z'], ['zoom']], ['==', ['get', 'id'], S.sel || '']]]);
   map.setLayoutProperty('camp', 'symbol-sort-key', S.sel ? ['case', ['==', ['get', 'id'], S.sel], 0, ['get', 'z']] : ['get', 'z']);
   map.setPaintProperty('camp', 'icon-opacity', zi(CAMPZ, 0, CAMPZ + 0.25, S.sel ? ['case', ['==', ['get', 'id'], S.sel], 1, 0.4] : 1));
@@ -271,11 +286,16 @@ export function arc(a, b, k = 0.16, n = 28) {
   for (let i = 0; i <= n; i++) { const s = i / n, q = 1 - s; o.push([q * q * a[0] + 2 * q * s * mx + s * s * b[0], q * q * a[1] + 2 * q * s * my + s * s * b[1]]); }
   return o;
 }
+/* hladká čára přes body hřebene, aby se název nelámal */
+function smooth(P) { const o = []; for (let i = 0; i < P.length - 1; i++) { const [a, b, c, d] = [P[i - 1] ?? P[i], P[i], P[i + 1], P[i + 2] ?? P[i + 1]]; for (let k = 0; k < 8; k++) { const u = k / 8; o.push([0, 1].map((j) => .5 * (2 * b[j] + (c[j] - a[j]) * u + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * u * u + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * u ** 3))); } } return [...o, P.at(-1)]; }
 export function redraw() {
   if (!map || !map._nlReady) return;
   const [p, q, g] = terrData(); map.getSource('terr').setData(p); map.getSource('pts').setData(q); map.getSource('glow').setData(g);
   for (const [k, o] of vis) for (const source of SRC) map.setFeatureState({ source, id: k }, { v: o.v });
-  map.getSource('names').setData(FC(D.names.map((x) => ({ type: 'Feature', properties: { k: x.k, n: L(x), z: x.z }, geometry: { type: 'Point', coordinates: x.p } }))));
+  const point = (p, q) => ({ type: 'Feature', properties: q, geometry: { type: 'Point', coordinates: p } }), trail = (x, l, n) => ({ type: 'Feature', properties: { n, k: x.k, z: x.z }, geometry: { type: 'LineString', coordinates: l } });
+  map.getSource('names').setData(FC(D.names.filter((x) => !x.l).map((x) => point(x.p, { k: x.k, n: x.k === 'plain' ? L(x).toLocaleUpperCase(S.lang) : L(x), z: x.z }))));
+  map.getSource('ranges').setData(FC(D.names.filter((x) => x.l).flatMap((x) => (x.r ? x.l.map((l) => trail(x, l, L(x))) : trail(x, smooth(x.l), L(x).toLocaleUpperCase(S.lang))))));
+  map.getSource('grid').setData(FC([...[20, 30, 40, 50, 60].flatMap((y) => [-150, -140, -50, -40].filter((x) => y < 50 || x === -40 || x === -150).filter((x) => !(y === 60 && x === -150)).map((x) => point([x, y], { n: y + '°' }))), ...[[-140, 10], [-130, 10], [-120, 10], [-110, 10], [-100, 10], [-60, 20], [-70, 30], [-60, 40]].map(([x, y]) => point([x, y], { n: -x + '°' }))]));
   drawTowns(); drawPlaces(); drawMeans();
   drawEvents(); refresh();
 }
@@ -285,14 +305,9 @@ export function drawEvents() {
   map.getSource('events').setData(FC(D.events.map((e, i) => ({ e, i })).filter(({ e }) => S.mode !== 'time' || e.y <= S.year).map(({ e, i }) => ({ type: 'Feature', properties: { i, y: String(e.y), c: EVCOL[e.k] || INK }, geometry: { type: 'Point', coordinates: e.p } }))));
 }
 
-/* ---------- zvířata a směrovka ---------- */
+/* ---------- zvířata ---------- */
 export function drawFauna() {
   if (!map || !map._nlReady) return;
-  // Vrstva potřebuje ikonu už pro první vykreslení. Ta se načítá až s daty zvířat.
-  if (D.eagle && !map.hasImage('rose')) {
-    addRose(map, D.eagle);
-    map.setLayoutProperty('rose', 'visibility', 'visible');
-  }
   if (!D.fauna.length) return;
   addFauna(map, D.fauna);
   map.getSource('fauna').setData(FC(D.fauna.flatMap((a, i) => a.p.map((p, j) => ({ type: 'Feature', properties: { i: i * 10 + j, f: 'f-' + a.id, id: a.id, z: j ? 2.6 : 0 }, geometry: { type: 'Point', coordinates: p } })))));
@@ -349,7 +364,7 @@ export function meansNow(v) { if (meanHere === v) return; meanHere = v; if (map 
 /* ---------- vrstvy ---------- */
 const lazy = {};
 async function need(src, url, conv) { if (lazy[src]) return true; try { const d = await getJson(url); map.getSource(src).setData(conv ? conv(d) : d); lazy[src] = 1; return true; } catch (e) { emit('toast', t('layerFail')); return false; } }
-const GROUP = { large: [], names: [], geo: ['n-sea', 'n-land'], events: ['ev-d', 'ev-n'], borders: ['borders'], cities: ['city'], means: [], places: ['place'], camps: ['camp'], resus: ['resus-f', 'resus-l'], resca: ['resca-f', 'resca-l'], relief: ['hills'], fauna: ['fauna'] };
+const GROUP = { large: [], names: [], geo: ['n-sea', 'n-river', 'n-range', 'n-land', 'n-grid'], events: ['ev-d', 'ev-n'], borders: ['borders'], cities: ['city'], means: [], places: ['place'], camps: ['camp'], resus: ['resus-f', 'resus-l'], resca: ['resca-f', 'resca-l'], relief: ['hills'], fauna: ['fauna'] };
 export const layerOn = (k) => layersOn[k];
 /* now = jen na chvíli, volba člověka v nastavení se nemění */
 export async function setLayer(k, v, now) {
@@ -416,18 +431,18 @@ export const zoomBy = (d) => map && map.easeTo({ zoom: map.getZoom() + d, durati
 /* ---------- značky a trasa ---------- */
 let pinM = null;
 export function pin(p, dy = 0) { if (pinM) { pinM.remove(); pinM = null; } if (p && map) { const el = document.createElement('div'); el.className = 'map-pin'; pinM = new M.Marker({ element: el, anchor: 'bottom', offset: [0, dy] }).setLngLat(p).addTo(map); } }
-export function setRoute(done, rest, stops) {
+export function setRoute(done, all, stops) {
   if (!map || !map._nlReady) return;
   const ln = (c, p) => ({ type: 'Feature', properties: { p }, geometry: { type: 'LineString', coordinates: c } });
-  map.getSource('route').setData(FC([rest && rest.length > 1 && ln(rest, 0), done && done.length > 1 && ln(done, 1)].filter(Boolean)));
-  if (stops) map.getSource('stops').setData(FC(stops.map((s) => ({ type: 'Feature', properties: { n: s.n || '', on: s.on ? 1 : 0 }, geometry: { type: 'Point', coordinates: s.p } }))));
+  map.getSource('route').setData(FC([all && all.length > 1 && ln(all, 0), done && done.length > 1 && ln(done, 1)].filter(Boolean)));
+  if (stops) map.getSource('stops').setData(FC(stops.map((s) => ({ type: 'Feature', properties: { n: s.n || '', d: s.d || '', k: s.k, on: s.on ? 1 : 0 }, geometry: { type: 'Point', coordinates: s.p } }))));
 }
 export const clearRoute = () => setRoute(null, null, []);
 export const marker = (el, p, o = {}) => new M.Marker({ element: el, ...o }).setLngLat(p).addTo(map);
 
 /* ---------- start ---------- */
 export async function initMap() {
-  await Promise.all([document.fonts.load('20px "BC Sans Bold"', 'Čřá A ᐃ'), document.fonts.load('16px "BC Sans Map"', 'Čřá A')]).catch(() => {});
+  await Promise.all([document.fonts.load('20px "BC Sans Bold"', 'Čřá A ᐃ'), document.fonts.load('16px "BC Sans Map"', 'Čřá A'), document.fonts.load('16px "BC Sans Map Italic"', 'Čřá A')]).catch(() => {});
   if (noRelief) layersOn.relief = false;                 // rychlé zkoušení bez výškových dat
   document.body.dataset.paper = paper;
   serveTiles(M); const st = style();
@@ -436,8 +451,7 @@ export async function initMap() {
     map = new M.Map({ container: 'map', style: st, attributionControl: false, ...homeView(), minZoom: 0.8, maxZoom: 11, maxPitch: 72, dragRotate: true, pitchWithRotate: true, touchPitch: true, fadeDuration: 250, renderWorldCopies: false, canvasContextAttributes: { antialias: !isPhone() } });
   } catch (e) { map = null; document.body.classList.add('nogl'); const say = () => { document.getElementById('map').innerHTML = `<p>${t('noGl')}</p>`; }; say(); on('lang', say); return; }
   window.nlMap = map;
-  map.touchZoomRotate.disableRotation();
-  map.addControl(new M.ScaleControl({ unit: S.lang === 'en' ? 'imperial' : 'metric', maxWidth: 90 }), 'bottom-right');
+  map.addControl(scaleBar(), 'bottom-right'); startCompass(map, () => map.easeTo({ bearing: 0, duration: calm() ? 0 : 900 }));
   map.on('error', (e) => { if (!e.sourceId) console.error(e.error); });       // výpadek dlaždice se obejde: ukáže se hrubší
   await new Promise((ok) => { let d = false; const f = () => { if (!d) { d = true; ok(); } }; map.once('style.load', f); setTimeout(f, 8000); });
   map._nlReady = true;

@@ -2,7 +2,7 @@
 """Malované obrázky národů, oblastí a příběhů → media/art/<jméno>.webp (1000×625) a media/art/s/<jméno>.webp (560×350)
 
 Předlohou jsou záběry našich vlastních osad (scripts/art/shot.cjs podle scripts/art/jobs.json), takže stavby, proporce, světlo i krajina odpovídají
-osadě daného národa. Skript je překreslí jako kvaš: anizotropní Kuwaharův filtr skládá tahy štětce ve směru tvarů, světlost se srovná do několika vrstev,
+osadě daného národa. Skript je překreslí jako kvaš: anizotropní Kuwaharův filtr skládá tahy štětce ve směru tvarů, tenký štětec vrátí kmeny, tyče a došky, světlost se srovná do několika vrstev,
 barvy se ztlumí a hrany dostanou tenkou tmavou linku. Nejsou to fotografie a nic z nich nepochází.
 
     python3 -m http.server 8765 &                                             # z kořene repozitáře
@@ -46,9 +46,11 @@ def outline(L, z=1):
     """tenká linka na výrazných hranách; drobné skvrny se zahodí, aby trávník nebyl tečkovaný"""
     a = cv2.GaussianBlur(L, (0, 0), z); b = cv2.GaussianBlur(L, (0, 0), 1.6 * z); D = 17 * a - 16 * b; e = np.clip(np.where(D >= .3, 1, 1 + np.tanh(12 * (D - .3))), 0, 1)
     lb, _ = nd.label(e < .6, np.ones((3, 3))); keep = np.bincount(lb.ravel()) > 90 * z * z; keep[0] = False; return cv2.GaussianBlur(np.where(keep[lb], e, 1).astype(np.float32), (0, 0), .6 * z)
-def paint(rgb, tones=10, chroma=.84, ink=.2, lift=.10, light=.93, fine=1):
-    lab = oklab(s2l(rgb)); k = light / np.percentile(lab[..., 0], 99.2); lab = lab * k; z = rgb.shape[1] / 1600; a = strokes(strokes(lab, 9 * z * fine), 5 * z * fine); L = a[..., 0]
-    L2 = lift + (1 - lift) * (.4 * L + .6 * layers(L, tones)); L2 = L2 * (1 - ink * (1 - outline(L, z))); C = np.hypot(a[..., 1], a[..., 2]); c = chroma * np.minimum(1, .13 / np.maximum(C, 1e-6)) ** .35; c = c * (1 - .5 * np.clip((a[..., 1] * .8 - a[..., 2]) / .05, 0, 1))      # fialová a růžová z večerní oblohy ztichne nejvíc
+def paint(rgb, tones=14, chroma=.88, ink=.12, lift=.08, light=.93, fine=1):
+    """velký štětec na plochy a tenký na to, co by velký smazal: kmeny, tyče, větve, došky, odlesky na vodě"""
+    lab = oklab(s2l(rgb)); k = light / np.percentile(lab[..., 0], 99.2); lab = lab * k; z = rgb.shape[1] / 1600; a = strokes(strokes(lab, 5.6 * z * fine), 3.1 * z * fine); f = strokes(lab, 2.6 * z * min(1, fine * 1.5), q=6)
+    d = np.abs(f - a); d = (d[..., 0] + .6 * np.hypot(d[..., 1], d[..., 2])).astype(np.float32); m = np.clip((cv2.GaussianBlur(d, (0, 0), 1.2 * z) - .018) / .05, 0, 1) * .75; m = m * m * (3 - 2 * m); a = a + (f - a) * m[..., None]; L = a[..., 0]
+    L2 = lift + (1 - lift) * (.62 * L + .38 * layers(L, tones)); L2 = L2 * (1 - ink * (1 - outline(L, z)) * (1 - m)); C = np.hypot(a[..., 1], a[..., 2]); c = chroma * np.minimum(1, .13 / np.maximum(C, 1e-6)) ** .35; c = c * (1 - .5 * np.clip((a[..., 1] * .8 - a[..., 2]) / .05, 0, 1))      # fialová a růžová z večerní oblohy ztichne nejvíc
     a[..., 0] = L2; a[..., 1] *= c; a[..., 2] *= c; a[..., 1:] += np.clip(1 - L2 / .45, 0, 1)[..., None] * np.array([-.012, -.004], np.float32)
     return np.clip(l2s(np.clip(linear(a), 0, 1)), 0, 1).astype(np.float32)
 def put(img, name, w, q):
@@ -62,7 +64,7 @@ def ship(img):
 def one(a):
     src, j = a; f = os.path.join(src, j['o'] + '.png')
     if not os.path.exists(f): return j['o'] + ': chybí záběr'
-    cv2.setNumThreads(1); raw = cv2.imread(f)[..., ::-1].astype(np.float32) / 255; img = paint(ship(raw) if j.get('ship') else raw, light=j.get('light', .93), chroma=j.get('chroma', .84), lift=j.get('lift', .10), fine=j.get('fine', 1)); kb = [put(img, j['o'], 1000, 84), put(img, 's/' + j['o'], 560, 82)]
+    cv2.setNumThreads(1); raw = cv2.imread(f)[..., ::-1].astype(np.float32) / 255; img = paint(ship(raw) if j.get('ship') else raw, light=j.get('light', .93), chroma=j.get('chroma', .88), lift=j.get('lift', .08), fine=j.get('fine', 1)); kb = [put(img, j['o'], 1000, 84), put(img, 's/' + j['o'], 560, 82)]
     if j.get('band'): y = int(j['band'] * img.shape[0]); kb.append(put(img[y:y + round(img.shape[1] * .17)], 'b/' + j['o'], 1000, 84))
     return f"{j['o']} {kb} kB"
 if __name__ == '__main__':

@@ -24,6 +24,7 @@ Kontrola proběhla 28. 12. 2026. Procházely se všechny texty v obou jazycích:
 | Dlouhý pochod Navahů | jednou 8, jindy 9 tisíc lidí | všude „přes 8 tisíc“ | |
 | Denali | „úřady ji přejmenovaly tam a zpět“ | od roku 2025 jí americké úřady zase říkají Mount McKinley | |
 | Odkazy | dvě neexistující stránky Wikipedie | nahrazené správnými | |
+| Nejpočetnější národ | Navahové i Čerokíové byli každý uvedeni jako největší | roku 2021 je Navahové těsně předstihli (399 494 proti asi 392 000), později Čerokíové uvedli přes 450 000 občanů. Obě čísla se mění, proto je teď u obou „spolu“ | |
 
 ## Jména a slova
 

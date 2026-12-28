@@ -27,7 +27,7 @@ N: Vojáci vyhánějí lidi z domů | Soldiers drive people from their homes
 Asi sedm tisíc vojáků pod velením generála Scotta shání rodiny do táborů. Lidé si často směli vzít jen to, co měli na sobě. V horkém a suchém létě se v táborech šíří nemoci.
 About 7,000 soldiers under General Scott round families up into camps. People could often take only what they were wearing. In the hot, dry summer disease spreads through the camps.
 -- -87.49,36.87 | 6.3 | 3
-D: Podzim 1838 | Autumn 1838
+D: Podzim 1838 | Fall 1838
 L: Hopkinsville | Hopkinsville
 N: Na cestu po vlastních | Leading themselves
 John Ross vyjednal, že cestu povedou sami Čerokíové. Vydává se na ni dvanáct skupin asi po tisíci lidech. V Hopkinsville v Kentucky umírají náčelníci Whitepath a Fly Smith, jejich hroby tu jsou dodnes.
@@ -365,7 +365,7 @@ N: Obléhání Santa Fe | The siege of Santa Fe
 Povstalci zabíjejí kolem 400 Španělů včetně 21 misionářů a obklíčí hlavní město. Odříznou mu vodu a guvernér Otermín po deseti dnech ustupuje.
 The rebels kill about 400 Spanish, including 21 missionaries, and surround the capital. They cut off its water, and Governor Otermín retreats.
 -- -106.49,31.76 | 5.8 | 7
-D: Podzim 1680 | Autumn 1680
+D: Podzim 1680 | Fall 1680
 L: El Paso | El Paso
 N: Dvanáct let svobody | Twelve years of freedom
 Asi dva tisíce uprchlíků odcházejí až do El Pasa. Puebla obnovují obřady. Španělé se vracejí roku 1692, ale nucenou práci v dřívější podobě neobnovili a obřadů si méně všímali.
@@ -412,7 +412,7 @@ D: 30. června 1520 | June 30, 1520
 L: Tenochtitlán | Tenochtitlan
 N: Smutná noc | The Night of Sorrows
 Po masakru při slavnosti Toxcatl město povstává. Španělé v noci prchají po hrázích a stovky jich umírají. Na podzim zasahuje město epidemie neštovic.
-After a massacre at the festival of Toxcatl the city rises. The Spanish flee by night along the causeways and hundreds die. In autumn a smallpox epidemic strikes the city.
+After a massacre at the festival of Toxcatl the city rises. The Spanish flee by night along the causeways and hundreds die. In the fall a smallpox epidemic strikes the city.
 -- -99.13,19.43 | 7 | 5
 D: 13. srpna 1521 | August 13, 1521
 L: Tenochtitlán | Tenochtitlan

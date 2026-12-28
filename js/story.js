@@ -62,7 +62,7 @@ function hop(to) {
 }
 /* poslední zastávka: orel si sedne */
 const rest = () => { if (bird && at === cur.steps.length - 1) bird.sit(calm()); };
-function stops() { return cur.steps.map((x, i) => ({ p: x.p, n: i === at ? L(x.l || x.t) : '', on: i === at })).filter((_, i) => i <= at); }
+function stops() { return cur.steps.map((x, i) => ({ p: x.p, k: i + 1, n: i === at ? L(x.l || x.t) : '', d: i === at ? L(x.d) : '', on: i === at })).filter((_, i) => i <= at); }
 function draw(to) {
   cancelAnimationFrame(raf);
   if (!head && map.map) {                                                                    // průvodce: orel, jen Kolumbovu plavbu vede loď
@@ -70,11 +70,11 @@ function draw(to) {
     else { bird = guide(isPhone() ? 74 : 88); head = map.marker(bird.el, cur.route ? path[0] : cur.steps[at].p, { offset: [0, -30] }); }
   }
   if (!cur.route) { map.setRoute(null, null, stops()); hop(cur.steps[at].p); return; }
-  const from = shown, t0 = performance.now(), D2 = calm() ? 1 : 2000, me = cur; map.setRoute(path.slice(0, Math.max(2, Math.round(from))), path.slice(Math.max(0, Math.round(from) - 1)), stops());
+  const from = shown, t0 = performance.now(), D2 = calm() ? 1 : 2000, me = cur; map.setRoute(path.slice(0, Math.max(2, Math.round(from))), path, stops());
   const step = (now) => {
     if (cur !== me) return;
     const k = Math.min(1, (now - t0) / D2), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2, v = from + (to - from) * e, i = Math.floor(v), f = v - i, a = path[i], b = path[Math.min(path.length - 1, i + 1)], h = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
-    map.setRoute([...path.slice(0, i + 1), h], [h, ...path.slice(i + 1)]);
+    map.setRoute([...path.slice(0, i + 1), h], path);
     if (head) head.setLngLat(h);
     if (bird) {
       const segment = [path[Math.max(0, i - 1)], path[Math.min(i + 1, path.length - 1)]];

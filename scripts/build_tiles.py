@@ -144,8 +144,13 @@ def paint(L, x0, y0, w, h):
         c = lerp(q, c, land); rim = np.clip(1 - np.abs(land - .5) * 2, 0, 1) if L > 2 else 0; c = c * (1 - .42 * rim[..., None]) if L > 2 else c
     return np.clip(c[M:-M, M:-M], 0, 1)
 
+def pole(L, c):
+    """poslední řádky u severního okraje přejdou do jedné barvy; mapa z nich dopočítává čepičku pólu a jinak by z nich byly paprsky"""
+    n = np.pi - (np.arange(T) + .5) / (T * 2 ** L) * 2 * np.pi; lat = np.degrees(np.arctan(np.sinh(n))); k = np.clip((lat - 84.0) / .85, 0, 1); k = (k * k * (3 - 2 * k))[:, None, None]
+    return c * (1 - k) + np.array([57, 91, 107]) / 255 * k
 def tile(q):
     L, x, y = q; f = f'{OUT}/{L}/{x}_{y}.webp'; c = paint(L, x * T, y * T, T, T)
+    if y == 0: c = pole(L, c)
     Image.fromarray((c * 255 + .5).astype('u1')).save(f, quality=76, method=5); return os.path.getsize(f)
 
 def wanted(L):

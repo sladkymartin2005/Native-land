@@ -82,7 +82,7 @@ Lenapehoking lies between the Hudson and Delaware Bay: estuaries, forests and sa
 Women grew corn, beans and squash; men hunted deer and caught fish with nets and weirs. Oysters and clams were gathered on the coast.
 [kultura]
 Lidé patří podle matky ke klanu Vlka, Želvy nebo Krocana. Nejdůležitějším obřadem byla podzimní slavnost ve Velkém domě, naposledy se konala roku 1924.
-People belong through their mothers to the Wolf, Turtle or Turkey clan. The most important ceremony was the autumn gathering in the Big House, last held in 1924.
+People belong through their mothers to the Wolf, Turtle or Turkey clan. The most important ceremony was the fall gathering in the Big House, last held in 1924.
 [jazyk]
 Oba jazyky patří k východoalgonkinským. Unami ztratilo posledního rodilého mluvčího roku 2002, učí se ale z nahrávek. Munseeštinou mluví už jen několik starších lidí v Ontariu.
 Both languages are Eastern Algonquian. Unami lost its last first-language speaker in 2002 but is taught from recordings. Munsee is spoken by only a few elders in Ontario.
@@ -114,7 +114,7 @@ Pobřeží jihovýchodního Massachusetts, mys Cod a ostrovy Martha’s Vineyard
 The coast of southeastern Massachusetts, Cape Cod and the islands of Martha’s Vineyard and Nantucket. Houses called wetu had a frame of cedar poles, covered with bark in winter and mats in summer.
 [obživa]
 Na jaře se chytali sledi alewife, v létě se pěstovala kukuřice, fazole a dýně, na podzim se lovili jeleni. Mušle quahog dávaly jídlo i materiál na korálky wampum.
-In spring people caught alewives, in summer they grew corn, beans and squash, and in autumn they hunted deer. Quahog clams gave food and the shell for wampum beads.
+In spring people caught alewives, in summer they grew corn, beans and squash, and in the fall they hunted deer. Quahog clams gave food and the shell for wampum beads.
 [kultura]
 Každou vesnici vedl sachem, kterým mohla být i žena. Weetamoo vedla vlastní bojovníky ve válce krále Filipa. Z fialových okrajů mušlí se dodnes vyrábějí šperky.
 Each village was led by a sachem, who could be a woman. Weetamoo led her own warriors in King Philip’s War. Jewelry is still made from the purple edge of the shells.
@@ -148,7 +148,7 @@ Nové Skotsko, Ostrov prince Edvarda, východ Nového Brunšviku, poloostrov Gas
 Nova Scotia, Prince Edward Island, eastern New Brunswick, the Gaspé Peninsula and part of Newfoundland. Conical birchbark wigwams could be taken down and moved quickly.
 [obživa]
 Od jara do podzimu žili u moře z ryb, úhořů, humrů a tuleňů, v zimě lovili v lesích losy a karibu. Kánoe z březové kůry se zvednutými boky zvládly i plavbu po otevřeném moři.
-From spring to autumn they lived by the sea on fish, eels, lobster and seals; in winter they hunted moose and caribou inland. Birchbark canoes with raised sides could cross open sea.
+From spring to fall they lived by the sea on fish, eels, lobster and seals; in winter they hunted moose and caribou inland. Birchbark canoes with raised sides could cross open sea.
 [kultura]
 Proslulé jsou krabičky zdobené barevnými ostny dikobraza a koše z jasanu. Svátek svaté Anny 26. července je dodnes velkým každoročním setkáním na ostrově Chapel Island.
 Boxes decorated with dyed porcupine quills and ash-splint baskets are renowned. St. Anne’s Day on July 26 remains a great annual gathering at Chapel Island.
@@ -231,7 +231,7 @@ Pocahontas (Matoaka) | asi 1596–1617 | dcera Wahunsenacaha, zemřela v Anglii 
 Opechancanough | asi 1554–1646 | vůdce odporu v letech 1622 a 1644 | leader of the resistance in 1622 and 1644
 [dnes]
 Kmen Pamunkey získal federální uznání roku 2015, dalších šest virginských kmenů roku 2018. Mattaponiové a Pamunkeyové každý podzim odevzdávají guvernérovi Virginie jelena, jak jim ukládá smlouva z roku 1677.
-The Pamunkey gained federal recognition in 2015 and six more Virginia tribes in 2018. Each autumn the Mattaponi and Pamunkey present the governor of Virginia with deer, as the treaty of 1677 requires.
+The Pamunkey gained federal recognition in 2015 and six more Virginia tribes in 2018. Each fall the Mattaponi and Pamunkey present the governor of Virginia with deer, as the treaty of 1677 requires.
 [zajímavosti]
 Scénu, jak Pocahontas zachraňuje Johna Smithe, popsal sám Smith až po mnoha letech a historici o ní pochybují. Pocahontas tehdy bylo asi jedenáct let.
 The scene of Pocahontas saving John Smith was told by Smith himself only many years later, and historians doubt it. Pocahontas was then about eleven years old.
@@ -283,7 +283,7 @@ Little Turtle defeated two American armies, in 1790 and 1791. After the Treaty o
 The valleys of the Wabash and Maumee in present-day Indiana and Ohio, a country of hardwood forest and patches of prairie. Oval houses were covered with cattail mats.
 [obživa]
 Bílá miamská kukuřice s jemnou moukou byla vyhlášená a pěstuje se dodnes. Na podzim odcházely celé vesnice lovit bizony na prérii.
-White Miami corn with its fine flour was famous and is still grown. In autumn whole villages left to hunt bison on the prairie.
+White Miami corn with its fine flour was famous and is still grown. In the fall whole villages left to hunt bison on the prairie.
 [kultura]
 Miamiové vynikali v aplikaci barevných stuh do ostrých kosočtverců, které najdeš na oděvech i na pečeti národa. Oblíbená byla hra mokasín, hádání, pod kterou botou je skrytá kulka.
 The Miami excelled in ribbonwork, with sharp diamond patterns still seen on clothing and on the nation’s seal. The moccasin game, guessing which shoe hides a ball, was a favorite.
@@ -379,7 +379,7 @@ Citizen Potawatomi Nation = https://www.potawatomi.org/
 == hochunk
 [historie]
 Hočankové říkají, že vznikli u Red Banks na břehu zálivu Green Bay. Roku 1634 se tu s nimi setkal Francouz Jean Nicolet. Krátce nato je nemoci a války snížily z mnoha tisíc na několik set lidí.
-The Ho-Chunk say they came into being at Red Banks on Green Bay. The Frenchman Jean Nicolet met them there in 1634. Soon afterwards disease and war reduced them from many thousands to a few hundred.
+The Ho-Chunk say they came into being at Red Banks on Green Bay. The Frenchman Jean Nicolet met them there in 1634. Soon afterward disease and war reduced them from many thousands to a few hundred.
 Smlouvou z roku 1837, podepsanou lidmi bez pověření, přišli o Wisconsin. Vláda je pak během třiceti let pětkrát přestěhovala. Mnozí se pokaždé vrátili domů pěšky.
 A treaty of 1837, signed by men with no authority to do so, cost them Wisconsin. The government then moved them five times in some thirty years. Each time many walked home.
 [krajina]

@@ -6,7 +6,8 @@
  "display": "standalone",
  "background_color": "#0b1c1f",
  "theme_color": "#10282b",
- "lang": "cs",
+ "lang": "en",
+ "description": "An atlas of the homelands of 72 Native nations and cultures of North America. In English and Czech.",
  "icons": [
   {
    "src": "media/apple-touch-icon.png",
