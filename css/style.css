@@ -1006,7 +1006,7 @@ dialog.lookout { animation: arrive .75s ease-out; transition: opacity .32s ease-
 .look-what button { position: absolute; left: 0; bottom: 22px; min-height: 44px; padding: 0 17px; border-radius: 22px; background: var(--maize); color: #102a24; font-size: 15px; font-weight: 700; white-space: nowrap; pointer-events: auto; }
 .look-what.low::before { bottom: auto; top: 3px; } .look-what.low button { bottom: auto; top: 22px; }
 /* uvnitř obydlí */
-.lookout > .in-view { position: absolute; inset: 0; background: #0b1512; } .lookout.within > canvas:not(.in-view), .lookout.within > .look-veil, .lookout.within [data-cam=save], .lookout.within [data-cam=zoom] { display: none; }
+.lookout > .in-view { position: absolute; inset: 0; background: #0b1512; } .lookout.within > canvas:not(.in-view), .lookout.within > .look-veil, .lookout.within [data-cam=save] { display: none; }
 .in-door { pointer-events: auto; min-height: 46px; margin-top: 12px; padding: 0 20px; border-radius: 23px; background: var(--maize); color: #102a24; font-size: 15px; font-weight: 700; text-shadow: none; } .within .in-door { background: #0d2924e0; box-shadow: inset 0 0 0 1px #ffffff4d; color: #fff; }
 .in-wait { position: absolute; inset: 0; z-index: 1; background: #0b1512; opacity: 0; transition: opacity .36s; text-align: center; } .in-wait[hidden] { display: none; } .in-wait.on { opacity: 1; }
 .in-marks { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
@@ -1210,7 +1210,6 @@ img.scene { display: block; width: 100%; object-fit: cover; }
 .look-info details p { margin-bottom: 12px; }
 .look-info a { display: block; padding: 10px 0; color: #fff; text-decoration: underline; }
 .season-switch { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
-.season-switch button, .look-info .period-switch { padding: 10px 12px; min-height: 42px; border-radius: 22px; background: #ffffff19; color: #fff; font-size: 14px; }
+.season-switch button { padding: 10px 12px; min-height: 42px; border-radius: 22px; background: #ffffff19; color: #fff; font-size: 14px; }
 .season-switch button[aria-pressed=true] { background: var(--maize); color: #14251e; }
-.look-info .period-switch { margin-top: 10px; }
-.within .season-switch, .within .season-switch + p, .within .period-switch { display: none; }
+.within .season-switch, .within .season-switch + p { display: none; }

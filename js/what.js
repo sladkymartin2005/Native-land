@@ -6,7 +6,7 @@ import { D, S, getJson } from 'nl/core';
 const { sin, cos, min, max, hypot, floor, acos, atan, PI } = Math;
 
 /* ---------- co kde stojí ---------- */
-const N = 10, TINY = new Set(['pot', 'basket', 'wood', 'fire', 'rack', 'boat', 'flag', 'log']);
+const N = 10, TINY = new Set(['pot', 'basket', 'wood', 'fire', 'rack', 'boat', 'log']);
 export function census(kit, tents) {
   const list = [], bags = () => [...Object.values(kit.bags), tents];
   return { list,

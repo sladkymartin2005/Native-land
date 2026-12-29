@@ -96,7 +96,7 @@ export function stream({ renderer, keep, lite, rich, mid, slope, bank, stones, s
       s.xy+=dt*(vec2(n_(w*1.3+vec2(-t*.9,3.)),n_(w*1.3+vec2(9.-t*.9,t*.23)))-.5)*1.15*smoothstep(.2,1.2,m.b)*m.g;                                                             // drobné neklidy, ze kterých vznikají víry
       float fast=length(s.xy),lip=m.a*smoothstep(.15,.9,fast)*2.2+smoothstep(3.2,8.,shear)*.9+smoothstep(.35,.05,m.b)*smoothstep(.2,.45,fast)*.35;
       s.b=clamp(s.b*exp(-dt*mix(.62,.30,smoothstep(.2,1.,s.b)))+lip*dt,0.,1.5);
-      float head=clamp((texture(p,uv_).r*2.+texture(p,uv_-X).r+texture(p,uv_+X).r+texture(p,uv_-Y).r+texture(p,uv_+Y).r)/(6.*max(dt,.008)*9.81),-.12,.12)*smoothstep(.10,.55,m.b);s.a=mix(s.a,head,1.-exp(-dt*7.));          // tlak zvedá hladinu před kamenem a prohýbá ji za ním
+      float head=clamp((texture(p,uv_).r*2.+texture(p,uv_-X).r+texture(p,uv_+X).r+texture(p,uv_-Y).r+texture(p,uv_+Y).r)/(6.*max(dt,.008)*9.81),-.12,.12)*smoothstep(.10,.55,m.b);s.a=mix(s.a,head,1.-exp(-dt*3.5));          // mírná změna sklonu odrazu u kamenů
       float edge=smoothstep(0.,.02,uv_.x);s.xy=mix(vec2(m.g,0.),s.xy,edge);o=vec4(clamp(s.xy,-3.,3.)*m.r,s.b*m.r,s.a);}`);
   const part = make(U, `${one}void main(){vec2 X=vec2(ONE.x,0.),Y=vec2(0.,ONE.y);o=vec4((texture(q,uv_+X).x-texture(q,uv_-X).x)/(2.*CELL.x)+(texture(q,uv_+Y).y-texture(q,uv_-Y).y)/(2.*CELL.y),0.,0.,1.);}`);
   const relax = make(U, `${one}float at(vec2 u,float c){return mix(c,texture(p,u).r,step(.5,texture(bed,u).r))*step(u.x,1.);}
@@ -151,8 +151,7 @@ export function surface({ renderer, scene, keep, lite, rich, W, sea, river, mid,
       p+=(vec3(.9,1.,.9)*(a+b))*mix(.16,1.,open_)*smoothstep(-.6,1.2,k.y);
       for(int i=0;i<3;i++){vec4 w=train(i,k.z,k.y,along,clock);float s=sin(w.x),c=cos(w.x);p.y+=w.y*c;p.xz-=IN*(w.y*s*.85-w.y*w.w*.9*max(c,0.)*max(c,0.));}
       p.y+=runup(along,clock)*smoothstep(5.,-.5,k.y);
-      #else
-      vec2 u=vec2(p.x/(2.*range.x)+.5,(p.z-k.y)/(2.*range.y)+.5);p.y+=textureLod(flow,u,0.).a*1.35*smoothstep(1.,.92,abs(p.x)/range.x);
+      // Řeka drží výšku břehu. Tlak proudu mění jen normálu pro odraz.
       #endif
       gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
     fragmentShader: `#include <packing>
@@ -174,7 +173,7 @@ export function surface({ renderer, scene, keep, lite, rich, W, sea, river, mid,
         float low=smoothstep(5.5,.6,off),rush=runup(along,clock);
         #else
         vec2 u=vec2(p.x/(2.*range.x)+.5,(p.z-k.y)/(2.*range.y)+.5);float in_=smoothstep(1.,.90,abs(p.x)/range.x);vec4 f=mix(vec4(1.,0.,0.,0.),texture2D(flow,u),in_);vec2 v=vec2(f.x,f.y+k.z*f.x);float sp=length(v);
-        vec2 dx=vec2(range.z,0.),dy=vec2(0.,range.w);vec4 fr=texture2D(flow,u+dx),fl=texture2D(flow,u-dx),fu=texture2D(flow,u+dy),fd=texture2D(flow,u-dy);vec2 ge=vec2((fr.a-fl.a)/(4.*range.x*range.z),(fu.a-fd.a)/(4.*range.y*range.w));ge.x-=k.z*ge.y;sl+=ge*1.35*in_;
+        vec2 dx=vec2(range.z,0.),dy=vec2(0.,range.w);vec4 fr=texture2D(flow,u+dx),fl=texture2D(flow,u-dx),fu=texture2D(flow,u+dy),fd=texture2D(flow,u-dy);vec2 ge=vec2((fr.a-fl.a)/(4.*range.x*range.z),(fu.a-fd.a)/(4.*range.y*range.w));ge.x-=k.z*ge.y;sl+=ge*(.82/(1.+length(ge)*2.))*in_;
         float curl=((fr.y-fl.y)/(4.*range.x*range.z)-(fu.x-fd.x)/(4.*range.y*range.w))*in_;
         /* vlnky unáší proud: dvě kopie se střídají, takže se obrázek nikdy neroztáhne */
         float t=clock*.55,A=fract(t),B=fract(t+.5),w=abs(1.-2.*A);vec2 qa=p.xz-v*(A-.5)*1.82,qb=p.xz-v*(B-.5)*1.82+vec2(7.3,3.1);

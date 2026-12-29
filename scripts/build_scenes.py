@@ -442,18 +442,6 @@ for p in C['aztec']['plants']:
     if p['p'] in ('willow', 'isl1_a') and p['r'][0] >= 60: p['arc'] = [.12, round(TAU - .16, 3)]          # mezi domy zůstane volný průhled na Popocatépetl
 # popisek mluví o jaru nebo létu: listí zelené, zato víc květů
 for k in ('sioux', 'mikmaq', 'kiowa', 'arapaho', 'ute', 'nezperce', 'shoshone'): C[k].update(fall=0, bloom=1.5)
-# dnešní vlajky národů: jen ty, které jsou prokazatelně volné dílo a nemají úřední pečeť (přehled licencí v README); k = vzor v js/flag.js
-# Dnešní vlajky národů (přání majitele 27. 12. 2026): jen ty, které jsou prokazatelně volné dílo, nemají úřední pečeť a nikdo z národa se proti nim neohradil.
-# V době, kterou osada ukazuje, tu nevlály, a popisek to musí říct. Vzory jsou v js/flag.js, důvody a zdroje v README.md.
-FLAGS = {
-    'iroquois': (dict(k='iroquois', x=-3.4, z=-13.4, h=6, w=2.4, ratio=360 / 216),
-                 'Vlajka na stožáru je dnešní vlajka Irokézské konfederace. Vznikla až ve 20. století podle starého Hiawathova pásu, takže tehdy tu nevlála.', 'The flag on the pole is today’s flag of the Haudenosaunee (Iroquois) Confederacy. It was made in the 20th century after the old Hiawatha Belt, so it did not fly here then.'),
-    'cheyenne': (dict(k='cheyenne', x=-3.1, z=-16.2, h=6.8, w=2.4, ratio=360 / 216),
-                 'Vlajka na stožáru je dnešní vlajka Severních Šajenů s Jitřenkou z roku 1964, takže tehdy tu nevlála.', 'The flag on the pole is today’s Northern Cheyenne flag with the Morning Star. It dates from 1964, so it did not fly here then.'),
-    'arapaho': (dict(k='arapaho', x=-.6, z=-19.5, h=6.8, w=2.4, ratio=360 / 216),
-                'Vlajka na stožáru je dnešní vlajka Arapahů přijatá roku 1956, takže tehdy tu nevlála.', 'The flag on the pole is today’s Arapaho flag, adopted in 1956, so it did not fly here then.'),
-}
-for k, (f, cz, en) in FLAGS.items(): C[k]['flag'] = {**f, 'note': [cz, en]}
 
 # pohled dovnitř (scripts/inside): jen tam, kde vyobrazený vnitřek opravdu odpovídá obydlí toho národa
 INSIDE = {
