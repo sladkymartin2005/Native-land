@@ -179,12 +179,13 @@ void main(){
   p.xz = mat2(cos(a),-sin(a),sin(a),cos(a)) * p.xz;
   p.xy = mat2(cos(b),sin(b),-sin(b),cos(b)) * p.xy;
   p.yz = mat2(cos(c),sin(c),-sin(c),cos(c)) * p.yz;
-  gl_Position = vec4(p.x/1152., -p.y/936., -p.z/1800., 1.-p.z*view.w/4450.);
+  gl_Position = vec4(p.x/1152., -p.y/936., -p.z/1800., 1.-p.z*abs(view.w)/4450.);
   uv = photo;
 }`;
 const FRAGMENT = `#version 300 es
 precision highp float;
 uniform sampler2D skin;
+uniform vec4 view;
 in vec3 p;
 in vec3 uv;
 out vec4 color;
@@ -213,6 +214,18 @@ void main(){
   float sun = max(0.,dot(n,normalize(vec3(-.44,-.62,.65))));
   vec3 light = vec3(.63,.67,.74) + sun * vec3(.56,.48,.36);
   vec3 brown = vec3(.064,.041,.023) * (1.-smoothstep(.17,.61,rgb.r));
+  if(view.w > 0.){
+    // Teplé světlo na horních hranách, chladný odraz oblohy ve stínu.
+    float rim = pow(1.-clamp(n.z,0.,1.),3.) * max(0.,-.7*n.x-.55*n.y);
+    light += vec3(.32,.19,.075)*rim;
+    brown += vec3(.018,.021,.029)*(1.-sun);
+    // Jemné oddělení rýdovacích per od kořene k okraji vějíře.
+    if(row > 1800. && uv.x < .45){
+      float f = clamp((689.*(1.-uv.x)-377.)/312.,0.,1.);
+      float vane = (row-1956.)/(44.+104.*f);
+      light *= 1.-.14*f*f*pow(abs(cos(18.84956*vane)),12.);
+    }
+  }
   float a = smoothstep(.27,.78,texel.a);
   color = vec4((rgb+brown)*uv.z*light*a,a);
 }`;
@@ -270,7 +283,7 @@ function render(canvas, photos, small) {
       if (gl.isContextLost()) return false;
       pose(t, bank, small, still, motion);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      gl.uniform4f(view, bank, yaw, tilt, motion ? size : 1);
+      gl.uniform4f(view, bank, yaw, tilt, motion ? size : -1);
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, data);
       gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
       return true;

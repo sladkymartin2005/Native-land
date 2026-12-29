@@ -69,14 +69,15 @@ async function go(event) {
 
 function fly() {
   const W = innerWidth, H = innerHeight, up = H > W, short = calm();
-  const across = up ? W : H, span = Math.min(across * (up ? .91 : .88), 1020);
+  const span = Math.min(W * (up ? .9 : .71), H * 1.16, 1100);
   const el = $('eagle'), intro = $('intro');
   bird = flight(el, span, false, short);
-  const duration = short ? 1950 : 4750, lead = span * .23;
-  const length = (up ? H : W) + lead + span * .29;
+  const duration = short ? 1950 : 4450, lead = span * .26;
+  const length = H + lead + span * .18;
   intro.style.setProperty('--soft', Math.min(290, length * .22) + 'px');
   intro.style.setProperty('--edge', '-500px');
-  intro.classList.add(up ? 'wipe-up' : 'wipe');
+  intro.classList.add('wipe-up');
+
   const motion = short ? null : {};
   const ramp = (a, b, x) => {
     const k = Math.max(0, Math.min(1, (x - a) / (b - a)));
@@ -87,37 +88,43 @@ function fly() {
     if (!active) return;
     t0 ??= now;
     const t = Math.min(1, (now - t0) / duration), time = t * duration / 1000;
-    // Průlet po oblouku. Projekce zrychlí u kamery, sklon dráhy
-    // odpovídá poměru příčné a dopředné rychlosti.
-    const { sin, cos, PI, atan2 } = Math, phase = 2 * PI * t;
-    const pass = sin(PI * t), arc = short ? 0 : across * (up ? -.071 : .077);
-    const d = length * (short ? t : t - .15 * sin(phase) / (2 * PI)) - lead;
-    const v = across * .5 + arc * (sin(phase - .3) + .25 * cos(PI * t));
-    const forward = length * (short ? 1 : 1 - .15 * cos(phase));
-    const side = PI * arc * (2 * cos(phase - .3) - .25 * pass);
-    const heading = (up ? -PI / 2 : 0) + atan2(side, forward);
-    const bank = short ? 0 : (up ? 1 : -1) * (.41 * sin(phase + .16) + .051 * sin(PI * t + .23));
-    const size = short ? .75 : 1 / (1.84 - .86 * pass * pass + .13 * t);
-    const yaw = short ? 0 : .24 * cos(PI * t + .45) - .12 * bank;
-    const tilt = short ? .26 : .55 + .43 * pass + .07 * sin(phase - .35);
+    // Kamera za orlem. Vzdálenost roste s odletem k hřebeni.
+    // V širokém okně sledujeme delší šikmou dráhu při vodorovném obzoru.
+    const { sin, cos, PI, atan2 } = Math;
+    const pass = ramp(0, .39, t), away = ramp(.39, 1, t);
+    const size = short ? .68 : 1 / (1.49 - .50 * pass + 1.58 * away);
+    const angle = 2 * PI * t - .42, bend = up ? .051 : .072;
+    const cross = up ? .12 : .52;
+    const x = W * (.5 + cross * (t - .5) - (short ? 0 : bend * sin(angle)));
+    const dx = W * (cross - (short ? 0 : 2 * PI * bend * cos(angle)));
+    const d = length * (short ? t : t + .095 * sin(PI * t)) - lead;
+    const forward = length * (short ? 1 : 1 + .095 * PI * cos(PI * t));
+    const heading = atan2(dx, forward);
+    const bank = short ? 0 : .34 * sin(angle + .36) - .055 * sin(PI * t);
+    const tilt = short ? .32 : .72 + .39 * pass - .21 * away;
+    // Svázání odklonu zobáku s perspektivou zamezí otočení křídel na bok.
+    const yaw = atan2(sin(heading) * cos(tilt), cos(heading));
+    let rise = 0;
     if (motion) {
-      // Dva silné záběry, dlouhé plachtění a jeden záběr při odletu.
-      // Fáze běží i při plachtění. Síla přechází do klidu s křídly v rovině.
-      const beat = (time - .57) / .60;
+      // Nepravidelný pár záběrů a jediné měkčí přimávnutí po plachtění.
+      const beat = (time - .46) / .64 - .095 * ramp(.98, 1.82, time);
+      const power = .93 * ramp(-.22, .21, beat) * (1 - ramp(1.69, 2.21, beat))
+        + .65 * ramp(3.82, 4.23, beat) * (1 - ramp(4.72, 5.19, beat));
       motion.phase = beat;
-      motion.effort = .86 * ramp(-.18, .24, beat) * (1 - ramp(1.7, 2.19, beat))
-        + .68 * ramp(4.82, 5.22, beat) * (1 - ramp(5.75, 6.18, beat));
-      motion.roll = (up ? .54 : -.54) * cos(phase + .16);
-      motion.look = bank + .32 * motion.roll;
-      motion.gust = .36 * sin(3.9 * time) + .19 * sin(6.6 * time + .8);
-      motion.shear = .25 * sin(2.4 * time - .63);
-      motion.dive = .24 * ramp(.22, .39, t) * (1 - ramp(.44, .68, t));
-      motion.lift = .25 * ramp(.54, .76, t);
+      motion.effort = power;
+      motion.roll = .48 * cos(angle + .36);
+      motion.look = bank + .39 * motion.roll;
+      motion.gust = .22 * sin(3.9 * time) + .13 * sin(6.6 * time + .8);
+      motion.shear = .19 * sin(2.4 * time - .63);
+      motion.dive = .15 * ramp(.33, .45, t) * (1 - ramp(.48, .65, t));
+      motion.lift = .29 * ramp(.51, .74, t);
+      // Těžiště po silovém zdvihu jemně stoupne. Maska mapy zůstává klidná.
+      rise = span * size * (.014 * power * sin(2 * PI * beat - .72) + .006 * motion.gust);
     }
-    el.style.transform = `translate3d(${up ? v : d}px,${up ? H - d : v}px,0) translate(-50%,-50%)`;
-    bird.draw(time, heading, bank, size, yaw, tilt, motion);
+    el.style.transform = `translate3d(${x}px,${H - d + rise}px,0) translate(-50%,-50%)`;
+    bird.draw(time, heading - PI / 2, bank, size, yaw, tilt, motion);
     el.hidden = false;
-    intro.style.setProperty('--edge', (d - span * .08) + 'px');
+    intro.style.setProperty('--edge', (d - span * size * .14) + 'px');
     if (t < 1) frameId = requestAnimationFrame(frame); else finish();
   }
   frameId = requestAnimationFrame(frame);
