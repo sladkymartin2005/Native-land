@@ -47,8 +47,8 @@ export function hearth(T, { scene, add, tune, std, keep, geo, coal, spots, sheet
   /* ---------- jiskry: jen občas praskne poleno a pár jich vyletí s horkým vzduchem ---------- */
   const SP = lite ? 9 : 14; let k = 11; const rnd = () => (k = k * 48271 % 2147483647) / 2147483647;
   if (n) draw(card(n * SP, (i) => [[...spots[floor(i / SP)], rnd()], [rnd(), rnd(), rnd(), rnd()]]), T.AdditiveBlending, {}, `
-    attribute vec4 from,seed;uniform float clock,thin;varying vec2 q;varying vec3 c;
-    vec3 path(float t){float a=seed.x*6.283,r=.10+.14*seed.y;return from.xyz+vec3(cos(a)*r*(1.+1.6*t),.30+(1.25+1.5*seed.z)*t*(1.-.28*t),sin(a)*r*(1.+1.6*t))+vec3(sin(t*11.+seed.w*9.)+.6*sin(t*23.+seed.x*20.),.25*sin(t*17.+seed.y*9.),cos(t*9.+seed.z*9.))*.075*t+vec3(.55,0.,.16)*t*t;}
+    attribute vec4 from,seed;uniform float clock,thin;varying vec2 q;varying vec3 c;${WIND}
+    vec3 path(float t){float a=seed.x*6.283,r=.10+.14*seed.y;return from.xyz+vec3(cos(a)*r*(1.+1.6*t),.30+(1.25+1.5*seed.z)*t*(1.-.28*t),sin(a)*r*(1.+1.6*t))+vec3(sin(t*11.+seed.w*9.)+.6*sin(t*23.+seed.x*20.),.25*sin(t*17.+seed.y*9.),cos(t*9.+seed.z*9.))*.075*t+vec3(.55,0.,.19)*t*t*(.38+.72*gust(from.xz));}
     void main(){
       float y=clock*(.42+.30*seed.y)+from.w*9.,m=floor(y),t=fract(y)*1.5,on=step(.66,fract(sin(m*12.9898+floor(from.w*4.)*78.233)*43758.5453))*step(t,1.);
       vec3 p=path(t),d=path(t+.012)-p,e=normalize(cameraPosition-p),s=normalize(cross(d,e));float l=length(cameraPosition-p),w=max(.0045,l*thin*1.7);q=vec2(position.x*2.,position.y*2.-1.);
@@ -71,7 +71,7 @@ export function smoke(T, { scene, keep, from, sheet, book, NOISE, WIND, clock, l
   g.setAttribute('position', new T.Float32BufferAttribute([-.5, -.5, 0, .5, -.5, 0, -.5, .5, 0, .5, .5, 0], 3)); g.setIndex([0, 1, 2, 2, 1, 3]); g.instanceCount = count; g.setAttribute('from', new T.InstancedBufferAttribute(a, 4)); g.setAttribute('seed', new T.InstancedBufferAttribute(b, 4));
   const o = new T.Mesh(g, keep(new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.NormalBlending, premultipliedAlpha: true, side: T.DoubleSide, uniforms: { clock, map: { value: sheet }, light: { value: light }, amb: { value: amb } }, vertexShader: `
     attribute vec4 seed,from;uniform float clock;varying vec2 q;varying float t,k,lit,s;flat varying vec4 fr;${WIND}
-    vec3 drift(float h,float g){float t=pow(h/7.5,1.163);return vec3(5.5*pow(t,1.35)*(.55+.85*g),0.,1.6*t*t*(.4+1.1*g));}                    // kam vítr odnesl kouř ve výšce h
+    vec3 drift(float h,float g){float t=pow(max(0.,h)/7.5,1.163),eddy=sin(h*2.1-clock*1.7)*t*(.14+.24*g);return vec3(5.5*pow(t,1.35)*(.55+.85*g)-.34*eddy,0.,1.6*t*t*(.4+1.1*g)+.94*eddy);}                    // kam vítr odnesl kouř ve výšce h
     void main(){
       lit=step(9.,from.w);k=from.w-10.*lit;q=position.xy;s=seed.y*9.;vec3 rx=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),ry=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);
       if(seed.w>1.5){

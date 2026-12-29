@@ -20,10 +20,12 @@ export function nature() {
   /* prohlížeč smí hrát až po dotyku; volá se při otevření i při každém dalším doteku, dokud se zvuk nerozběhne */
   function wake() { if (!on || dead || document.hidden) return; start(); if (ctx.state !== 'running') ctx.resume().catch(() => {}); if (out.gain.value < .02) ramp(out.gain, 1, 2.6); }
   function place(src, x, z, far, level, home) { const pan = ctx.createStereoPanner?.() ?? ctx.createGain(), g = ctx.createGain(); g.gain.value = level; src.connect(g); g.connect(pan); pan.connect(home ?? muffle); return { pan, g, x, z, far, level }; }
-  const turnTo = (b) => { if (b.x == null || !b.pan.pan) return; const a = atan2(b.x, -b.z) - yaw, near = b.far ? 1 - exp(-hypot(b.x, b.z) / 9) : 1; b.pan.pan.value = .7 * near * sin(a); b.g.gain.value = b.level * (.86 + .14 * cos(a)); };
+  const turnTo = (b) => { if (b.x == null || !b.pan.pan) return; const a = atan2(b.x, -b.z) - yaw, near = b.far ? 1 - exp(-hypot(b.x, b.z) / 9) : 1; const now = ctx.currentTime;
+    b.pan.pan.setTargetAtTime(.72 * near * sin(a), now, .045);
+    b.g.gain.setTargetAtTime(b.level * (.84 + .16 * cos(a)), now, .07); };
   async function bed(name, level, x, z, home) {
     const mine = turn; let buf; try { buf = await load(name); } catch (e) { return; } if (dead || mine !== turn) return; const i = list.beds[name], s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.loopStart = i.a; s.loopEnd = i.a + i.d;
-    const g = ctx.createGain(); g.gain.value = 0; ramp(g.gain, 1, 3); s.connect(g); const b = place(g, x, z, true, level, home); b.s = s; b.in = g; b.wind = name === 'wind'; b.home = !!home; turnTo(b); s.start(0, i.a + any(0, i.d * .9)); beds.push(b);
+    const g = ctx.createGain(); g.gain.value = 0; ramp(g.gain, 1, 3); s.connect(g); const b = place(g, x, z, true, level, home); b.s = s; b.in = g; b.wind = name === 'wind' || name === list.lands[scene?.d?.land]?.wind?.[0]; b.home = !!home; turnTo(b); s.start(0, i.a + any(0, i.d * .9)); beds.push(b);
   }
   const calm = (list_, s = 1.2) => { for (const b of list_) { ramp(b.in.gain, 0, s); b.s.stop(ctx.currentTime + s + .05); } };
   /* jedno zavolání z daného místa; vzduch na dálku ubírá výšky */
@@ -32,7 +34,7 @@ export function nature() {
     const b = place(f, x, z, false, level); b.s = s; b.in = b.g; b.once = true; beds.push(b); turnTo(b); s.onended = () => { beds = beds.filter((q) => q !== b); b.pan.disconnect(); }; s.start();
   }
   /* vítr sílí a slábne: každých pár vteřin se jeho hlasitost zvolna posune */
-  let gust = 0; function breathe() { if (!ctx || ctx.currentTime < gust) return; gust = ctx.currentTime + any(5, 9); for (const b of beds) if (b.wind) ramp(b.in.gain, any(.5, 1.15), any(4, 6)); }
+  let windTime, gust = 0; function breathe() { if (windTime != null || !ctx || ctx.currentTime < gust) return; gust = ctx.currentTime + any(5, 9); for (const b of beds) if (b.wind) ramp(b.in.gain, any(.5, 1.15), any(4, 6)); }
   /* co se má ozvat teď: jednou za chvíli jedno zvíře, mezi hlasy je vždy ticho */
   function speak() {
     timer = setTimeout(speak, any(900, 1500)); breathe(); if (!scene || !here || inside || !ctx || ctx.state !== 'running' || document.hidden || !list) return; const now = ctx.currentTime, t = scene.time; if (beds.some((b) => b.once) || now < (next.any ?? 0)) return;
@@ -54,7 +56,16 @@ export function nature() {
       const f = d.fires?.[0]; if (f) bed('fire', min(.6, 3.4 / (hypot(f[0], f[1]) + 2)), f[0], f[1]);
       if (!timer) speak();
     },
-    look(a) { yaw = a; if (!ctx) return; for (const b of beds) turnTo(b); },
+    look(a, clock) {
+      yaw = a;
+      if (!ctx || !on || dead) return;
+      const update = clock != null && (windTime == null || Math.abs(clock - windTime) > .12);
+      if (update) windTime = clock;
+      for (const b of beds) {
+        if (b.angle !== a) { turnTo(b); b.angle = a; }
+        if (update && b.wind) b.g.gain.setTargetAtTime(b.level * (.84 + .19 * sin(clock * .69) + .12 * sin(clock * 1.17 + .8)), ctx.currentTime, .14);
+      }
+    },
     /* uvnitř obydlí: venek je slyšet tlumeně přes stěnu, praská jen vlastní oheň */
     within(kind) { inside = !!kind; if (!ctx) return; ramp(muffle.frequency, kind ? 420 : 18000, .8); for (const b of beds) if (b.home) calm([b], .8); beds = beds.filter((b) => !b.home); if (kind && kind !== 'igloo' && on) bed('fire', .5, 0, -2.2, room); },
     toggle() { on = !on; store.set('nature', on); if (on) { const s = scene, h = here; wake(); if (s && !beds.length) api.scene(s.d, s.time, h); else if (ctx) ramp(out.gain, 1, 1.2); } else if (ctx) { ramp(out.gain, 0, .5); setTimeout(() => { if (!on && !dead) ctx.suspend(); }, 600); } return on; },

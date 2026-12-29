@@ -162,7 +162,7 @@ export class Beast {
     this.cells = bones.slice(DATA + 1).map((b) => b.matrixWorld.elements.fill(0)); this.muscles = anatomy(info, B);
     this.x = o.x ?? 0; this.z = o.z ?? 0; this.h = o.h ?? 0; this.v = 0; this.w = 0; this.phase = rnd(); this.age = any(0, 50); this.male = !!o.male;
     this.graze = new Spring(0, 2.6); this.lie = new Spring(0, 1.7); this.turn = new Spring(0, 3.2); this.nod = new Spring(0, 3); this.roll = new Spring(0, 4); this.sway = new Spring(0, 2.6); this.dy = new Spring(0, 7); this.pt = new Spring(0, 6); this.rl = new Spring(0, 5); this.crouch = new Spring(0, 5); this.bend = new Spring(0, 3); this.reach = new Spring(0, 2.4);
-    this.ears = [new Spring(0, 14), new Spring(0, 14)]; this.tail = [new Spring(0, 7), new Spring(0, 5)]; this.lift = new Spring(0, 5); this.lid = 1; this.blink = any(1, 5); this.tilt = new Spring(0, 5);
+    this.ears = [new Spring(0, 14), new Spring(0, 14)]; this.tail = [new Spring(0, 7), new Spring(0, 5)]; this.lift = new Spring(0, 5); this.lid = 1; this.blink = any(1, 5); this.breathPhase = this.blink * 2; this.exertion = 0; this.tilt = new Spring(0, 5);
     // nohy: LF, PF, LZ, PZ; posun v kroku (chůze) a v klusu
     this.legs = [['scapL', 'humL', 'radL', 'canL', 'toeL'], ['scapR', 'humR', 'radR', 'canR', 'toeR'], ['femL', 'tibL', 'metL', 'htoL'], ['femR', 'tibR', 'metR', 'htoR']].map((n, i) => {
       const ix = n.map((k) => B[k]), front = i < 2, c = front ? ix.slice(1) : ix, tip = V(...info.tips[n.at(-1)]), a = c.slice(0, 3), seg = a.map((k, j) => { const d = J[c[j + 1]].clone().sub(J[k]); return { y: d.y, z: d.z, x: d.x }; });
@@ -236,7 +236,11 @@ export class Beast {
     // váha se přenáší nad nohy, které stojí
     let cx = 0, cn = 0; const c = cos(this.h), n = sin(this.h); for (const l of L) if (l.t < 0) { cx += ((l.foot.x - this.x) * c - (l.foot.z - this.z) * n); cn++; }
     this.sway.to = cn ? clamp(cx / cn, -.06 * s, .06 * s) * .45 * (1 - lie) + .012 * s * sin(t * .43 + this.D[0] * 40) * (1 - mv) : 0; const sway = this.sway.go(dt);
-    const bob = (.012 * mv * (1 - k) * cos(ph * 2) - .035 * k * (1 - gal) * cos(ph * 2 + .6) + .055 * gal * cos(ph - 5.2)) * s, rock = .042 * gal * s, breath = sin(t * (1.5 + 2.2 * mv + 3 * k)) * (.5 + .5 * mv);
+    // Fáze dechu se při rozběhu nepřepočítá od začátku. Po zastavení dech pomalu zvolní.
+    const load = .42 * mv + .58 * k;
+    this.exertion += (load - this.exertion) * (1 - exp(-dt * (load > this.exertion ? 2 : .38)));
+    this.breathPhase += dt * (1.5 + 5.2 * this.exertion + .085 * sin(t * .81 + this.D[0] * 19));
+    const bob = (.012 * mv * (1 - k) * cos(ph * 2) - .035 * k * (1 - gal) * cos(ph * 2 + .6) + .055 * gal * cos(ph - 5.2)) * s, rock = .042 * gal * s, breath = sin(this.breathPhase) * (.5 + .5 * this.exertion);
     const dropF = (lie > 0 ? smooth(0, .62, lie) : 0), dropH = lie > 0 ? smooth(.34, 1, lie) : 0, belly = this.belly ??= this.info.belly ?? min(J[B.radL].y, J[B.tibL].y) - .055, cr = this.crouch.go(dt);
     const sink = belly * .97, fz = J[B.humL].z, hz = J[B.femL].z, yF = base + bob - s * (sink * dropF + ((this.kind.dip ?? .05) * G + max(0, this.reach.go(dt))) * (1 - lie) + cr * .10) + rock * sin(ph - .4), yH = base + bob * .8 - rock * sin(ph - .4) - s * (sink * dropH + cr * .07 - .004 * G);
     const lean = atan2(yF - yH, len) + pitch * mix(1, .55, 0), be = this.bend.v;
@@ -264,7 +268,7 @@ export class Beast {
       this.limb(l, fwd, lat); if (l.keep && lie > .001) l.foot.copy(l.keep);
     }
     // mrkání
-    this.blink -= dt; if (this.blink < 0) this.blink = rnd() < .2 ? .35 : any(2, 7); this.lid = this.blink < .16 ? abs(this.blink - .08) / .08 : 1; this.D[3] = this.lid * 1.02;
+    this.blink -= dt; if (this.blink < 0) this.blink = rnd() < .2 ? .35 : any(2, 7); this.lid = this.blink < .16 ? (this.blink > .11 ? (this.blink - .11) / .05 : 1 - this.blink / .11) : 1; this.D[3] = this.lid * 1.02;
     // matice kostí
     const br = 1 + .014 * breath; for (let i = 0; i < DATA; i++) { ts.setScalar(s); if (i === 1) { ts.x *= br; ts.y *= br; } this.bones[i].matrixWorld.compose(p[i], q[i], ts); }
     if (!(this.near > 44)) flex(this, this.cells, dt);          // zblízka svaly
