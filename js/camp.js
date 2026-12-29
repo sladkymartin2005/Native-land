@@ -30,7 +30,7 @@ float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vnoise(p);p=mat2(1.6
 const WIND = `
 float wh(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float wn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(wh(i),wh(i+vec2(1,0)),f.x),mix(wh(i+vec2(0,1)),wh(i+1.),f.x),f.y);}
-float gust(vec2 p){vec2 d=vec2(.94,.34);float a=wn((p-d*clock*5.2)*vec2(.05,.075)),b=wn((p-d*clock*7.6)*.17+9.);return .10+1.25*smoothstep(.28,.86,a*.72+b*.28)+.1*b;}`;
+float gust(vec2 p){vec2 d=vec2(.94,.34);float a=wn((p-d*clock*5.2)*vec2(.05,.075)),b=wn((p-d*clock*7.6)*.17+9.);float swell=.84+.19*sin(clock*.69)+.12*sin(clock*1.17+.8);return .10+swell*(1.25*smoothstep(.28,.86,a*.72+b*.28)+.1*b);}`;
 /* stíny mraků plynou po krajině (cover = oblačnost podle oblohy) */
 const CLOUD = `
 uniform float cover;
@@ -613,7 +613,13 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
     const c = tents;
     const m = tune(std({ map: tex.hide, normalMap: tex['hide-n'], vertexColors: true, side: T.DoubleSide, roughness: .88, alphaTest: .5 }), {
       glow_: 'p', vertex: 'attribute vec4 front;varying vec4 vF;', begin: 'vF=front;', pars: 'varying vec4 vF;' + NOISE, through: .16,
+      // Švy, kotvení a vrchol zůstávají pevné, kůže mezi kůly povolí ve větru.
+      wind: `{float h=front.y, billow=smoothstep(.12,.85,h)*(1.-smoothstep(2.1,4.2,h));
+        float waves=sin(clock*2.7+nlW.x*1.8+nlW.z*.76-h*2.4);
+        nlW.xz+=vec2(.94,.34)*billow*gust(nlW.xz)*(.012+.011*waves);}`,
       color: `diffuseColor.rgb*=vF.w;
+        float soil=(1.-smoothstep(.0,.48,vF.y+.12*vnoise(vW.xz*6.)))*step(0.,vF.y);
+        diffuseColor.rgb*=mix(vec3(1.),vec3(.76,.70,.65),soil);
         vec2 dr=vec2(vF.x/.36,(vF.y-.78)/.66);float open=smoothstep(1.06,.97,length(dr)+.05*vnoise(vW.xy*5.));
         float slit=smoothstep(.10,.03,abs(vF.x)-.02*vF.y+.09)*smoothstep(3.9,4.2,vF.y);open=max(open,slit*step(vF.y,8.));
         diffuseColor.a=1.-open;`,
@@ -705,6 +711,11 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
       ${lite ? `{vec2 g=uv_/half_-.5,f=fract(g),b=(floor(g)+.5)*half_;for(int i=0;i<4;i++){vec2 o=vec2(i&1,i>>1),t=mix(1.-f,f,o);vec3 q=texture2D(calm,b+o*half_).rgb;float k=(exp(-abs(q.z-m.z)/(.04*m.z+.05))+.001)*(t.x*t.y+.02);s+=q.xy*k;w+=k;}s/=w;}` : 'for(int x=-1;x<=2;x++)for(int y=-1;y<=2;y++){vec3 q=texture2D(soft,uv_+(vec2(x,y)-.5)*half_).rgb;float k=exp(-abs(q.z-m.z)/(.04*m.z+.05))+.001;s+=q.xy*k;w+=k;}s/=w;'}
       vec4 e=unproj*vec4(uv_*2.-1.,1.,1.);vec3 r=normalize((inv*vec4(e.xyz,0.)).xyz);float mu=dot(r,L),ph=.055+.95*pow(max(mu,0.),9.)+.22*pow(max(mu,0.),2.);
       c*=mix(1.,s.y,.85);c+=light*s.x*.00115*ph+vec3(.42,.52,.66)*s.x*${night ? '.00005' : '.00042'};c+=texture2D(glow,uv_).rgb*.085;
+      ${d.time === 'dawn' && W ? `// Opar u hladiny. Blízké předměty zůstávají ostré.
+      vec2 bankPos=r.xz*min(m.z,75.)-vec2(.94,.34)*clock*.43;
+      float layer=.63+.19*sin(bankPos.x*.19+bankPos.y*.096)+.16*sin(bankPos.y*.26);
+      float haze=smoothstep(6.,65.,m.z)*exp(-abs(r.y+.024)*12.)*layer;
+      c=mix(c,vec3(.58,.65,.76)*(.29+.27*ph)/max(expo,.001),.34*haze);` : ''}
       c=aces(c*expo*vec3(.97,1.,1.045));float Y=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(Y),c,1.11-.40*clamp(min(c.r,c.g)-c.b-.04,0.,.55)${d.time === 'dusk' || d.time === 'dawn' ? '-2.4*clamp(c.r-1.45*max(c.g,c.b),0.,.2)*(1.-smoothstep(.10,.34,Y))' : ''});c*=mix(vec3(.99,1.,1.02),vec3(1.045,1.005,.945),smoothstep(.03,.55,Y));c=mix(c,c*c*(3.-2.*c),.14);c=max(c,0.);
       vec2 v=uv_-.5;c*=1.-.42*dot(v,v);c=mix(c*12.92,1.055*pow(max(c,vec3(.0031308)),vec3(1./2.4))-.055,step(.0031308,c));
       float n=fract(sin(dot(gl_FragCoord.xy+fract(clock)*61.,vec2(12.9898,78.233)))*43758.5453);gl_FragColor=vec4(c+(n-.5)*.013,1.);}`);
@@ -752,6 +763,7 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
   function subject(yaw, pitch, tan_, aspect) {
     let best = 0, near = .5; const v = V(); for (const g of life?.herds ?? []) for (const m of g.list) { v.copy(m.p[2]).project(camera); if (v.z > 1) continue; const e = Math.hypot(v.x * aspect, v.y); if (e < near) { near = e; best = Math.hypot(m.p[2].x, m.p[2].y - eye, m.p[2].z); } } return best;
   }
+  let exposure = null;
   function render(dt, yaw, pitch, fov, aspect) {
     pose = [yaw, pitch, fov, aspect];
     clock.value += max(0, dt) * (still ? .06 : 1); camera.fov = fov; thin.value = Math.tan(fov * PI / 360) / canvas.height * 1.1; camera.aspect = aspect; camera.updateProjectionMatrix(); camera.rotation.set(pitch, -yaw, 0, 'YXZ'); camera.updateMatrixWorld(); inv.copy(camera.matrixWorld);
@@ -777,7 +789,12 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
     mist.uniforms.depth.value = main.depthTexture; mist.uniforms.texel.value.set(1 / main.width, 1 / main.height); draw(mist, soft); if (even) { calm_.uniforms.soft.value = soft.texture; calm_.uniforms.half_.value.set(1 / soft.width, 1 / soft.height); draw(calm_, even); film.uniforms.calm.value = even.texture; }
     let from = main; chain.forEach((t, i) => { down.uniforms.map.value = from.texture; down.uniforms.texel.value.set(1 / from.width, 1 / from.height); down.uniforms.first.value = i ? 0 : 1; draw(down, t); from = t; });
     renderer.autoClear = false; for (let i = chain.length - 1; i > 0; i--) { upward.uniforms.map.value = chain[i].texture; upward.uniforms.texel.value.set(1 / chain[i].width, 1 / chain[i].height); draw(upward, chain[i - 1]); } renderer.autoClear = true;
-    film.uniforms.expo.value = d.sky.exposure * mix(1, .6, max(0, sin(yaw - az + PI / 2)) ** 3); film.uniforms.map.value = main.texture; film.uniforms.dot_.value.set(1 / canvas.width, 1 / canvas.height); film.uniforms.soft.value = soft.texture; film.uniforms.glow.value = chain[0].texture; film.uniforms.half_.value.set(1 / soft.width, 1 / soft.height); draw(film, null);
+    // Oko si rychleji zvykne na jas než na stín. Při prvním pohledu bez záblesku.
+    const facing = max(0, sin(yaw - az + PI / 2)) ** 3;
+    const targetExposure = d.sky.exposure * mix(1, .6, facing);
+    if (exposure === null || still || dt <= 0) exposure = targetExposure;
+    else exposure += (targetExposure - exposure) * (1 - Math.exp(-dt * (targetExposure < exposure ? 4.8 : 1.65)));
+    film.uniforms.expo.value = exposure; film.uniforms.map.value = main.texture; film.uniforms.dot_.value.set(1 / canvas.width, 1 / canvas.height); film.uniforms.soft.value = soft.texture; film.uniforms.glow.value = chain[0].texture; film.uniforms.half_.value.set(1 / soft.width, 1 / soft.height); draw(film, null);
   }
   function dispose() {
     life?.dispose(); lake?.dispose();
@@ -794,5 +811,5 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
   await Promise.race([Promise.all(made), new Promise((r) => setTimeout(r, 6000))]); await vault.fill(() => step(.95));
   if (rich) { for (const l of [sun, ...lamps]) l.layers.enable(3); if (water) water.visible = false; renderer.setRenderTarget(mirror); renderer.render(scene, camera); renderer.setRenderTarget(null); gi.shoot({ scene, lamps, spots: hearths, ember }); } await step(.95);
   if (land_) { while (gi.step(6)) await step(.96); await land_.fill(() => step(.97)); }          // napřed stíny, potom odražené světlo
-  return { size, render, warm, cost, dispose, lighten, life, banner, fire, eye, lights: !!veil?.on, info: renderer.info, pick: (dir, tol) => pick({ list: known.list, height, bank: W && bank, life, kind: W?.k }, V(0, eye, 0), dir, tol) ?? (veil?.on && dir.y > .14 ? { k: 'aurora', at: [dir.x * 500, eye + dir.y * 500, dir.z * 500] } : null) };
+  return { get windTime() { return clock.value; }, size, render, warm, cost, dispose, lighten, life, banner, fire, eye, lights: !!veil?.on, info: renderer.info, pick: (dir, tol) => pick({ list: known.list, height, bank: W && bank, life, kind: W?.k }, V(0, eye, 0), dir, tol) ?? (veil?.on && dir.y > .14 ? { k: 'aurora', at: [dir.x * 500, eye + dir.y * 500, dir.z * 500] } : null) };
 }

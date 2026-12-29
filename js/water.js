@@ -167,7 +167,7 @@ export function surface({ renderer, scene, keep, lite, rich, W, sea, river, mid,
         vec3 e=p-cameraPosition;float dist=length(e);e/=dist;float jit=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));vec2 sl=vec2(0.);float var=0.,fo=0.,lift=0.,dep=p.y-k.x;
         #ifdef OPEN
         float along=dot(q0,LONG),off=k.y,near_=smoothstep(-.5,9.,off),gusty=.55+.75*smoothstep(.32,.72,vnoise(q0*vec2(.021,.034)-vec2(clock*.16,clock*.05))+.25*vnoise(q0*.11-clock*.12));          // poryvy větru čeří hladinu po skvrnách
-        vec4 a=texture2D(s0,q0/${TILE[0].toFixed(1)}),b=texture2D(s1,R1*q0/${TILE[1].toFixed(1)}),c_=texture2D(s2,R2*q0/${TILE[2].toFixed(1)});float g1=mix(.35,1.,near_),g2=gusty*mix(.6,1.15,rough);
+        vec4 a=texture2D(s0,q0/${TILE[0].toFixed(1)}),b=texture2D(s1,R1*q0/${TILE[1].toFixed(1)}),c_=texture2D(s2,R2*q0/${TILE[2].toFixed(1)});float g1=mix(.35,1.,near_),g2=gusty*mix(.6,1.15,rough)*(.84+.19*sin(clock*.69)+.12*sin(clock*1.17+.8));
         sl=a.xy*mix(.16,1.,smoothstep(.5,16.,off))+(b.xy*R1)*g1+(c_.xy*R2)*g2*1.7;var=max(a.w-dot(a.xy,a.xy),0.)+max(b.w-dot(b.xy,b.xy),0.)*g1*g1+max(c_.w-dot(c_.xy,c_.xy),0.)*g2*g2*2.9;
         float cap=smoothstep(.62,.22,a.z*.5+b.z*.5)*rough*near_,churn=0.;
         for(int i=0;i<3;i++){vec4 w=train(i,k.z,off,along,clock);sl+=IN*(-w.y*sin(w.x)*w.z);float t=fract(-w.x/6.2831853+.06);churn=max(churn,w.w*(exp(-t*6.5)+.17*exp(-t*1.5))*(i==0?1.:.72));}
@@ -211,7 +211,7 @@ export function surface({ renderer, scene, keep, lite, rich, W, sea, river, mid,
           foam=smoothstep(1.-d,1.22-d*.8,l1*.86+.14*fine)*mix(.55,1.,d)+cap*smoothstep(.45,.75,l2);
           float rim=smoothstep(.075,.0,thick)*smoothstep(.0,.010,thick);foam+=rim*smoothstep(.40,.72,l1*.8+.2*fine)*${W.k === 'lake' ? '.30' : '.85'}*smoothstep(3.5,.3,off);}
         #else
-        float foam=0.;{float l1=mix(lace(qa*vec2(1.25,2.1)),lace(qb*vec2(1.25,2.1)),w),l2=mix(lace(qa*3.1),lace(qb*3.1),w),fine=mix(vnoise(qa*19.),vnoise(qb*19.),w),d=min(f.z*.62,.66);foam=smoothstep(1.-d,1.24-d*.8,.52*l1+.33*l2+.15*fine)*mix(.5,1.,d)+smoothstep(.07,.0,thick)*.18*l2*smoothstep(.2,.7,sp);}
+        float foam=0.;{float l1=mix(lace(qa*vec2(1.25,2.1)),lace(qb*vec2(1.25,2.1)),w),l2=mix(lace(qa*3.1),lace(qb*3.1),w),fine=mix(vnoise(qa*19.),vnoise(qb*19.),w),d=min(f.z*(.55+.16*smoothstep(.25,1.4,sp)+.08*smoothstep(.5,2.,abs(curl))),.73);foam=smoothstep(1.-d,1.24-d*.8,.52*l1+.33*l2+.15*fine)*mix(.5,1.,d)+smoothstep(.07,.0,thick)*.18*l2*smoothstep(.2,.7,sp);}
         #endif
         foam=clamp(foam,0.,1.)*smoothstep(.0,.02,thick);
         vec3 col=re*F+(bed+sc_)*(1.-F)+glint*(1.-foam);vec3 white=vec3(.80)*(${night ? 'vec3(.045,.060,.090)' : 'vec3(.46)'}+light*.14*lit*(.75+.5*n.x*L.x+.5*n.z*L.z));

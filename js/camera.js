@@ -156,7 +156,7 @@ export async function visit(id, indoors) {
     if (frames >= 60) { bad = late > 9 ? bad + 1 : 0; if (small && !pace) { if (bad > 1) pace = 1000 / 30; } else if (!thrifty && total > 60 / (small ? 28 : 45)) thrifty = !camp.lighten(); total = frames = late = 0; }
     const f = reduce ? 1 : 1 - Math.exp(-dt * 13);
     yaw += (az - yaw) * f; pitch += (el - pitch) * f; if (zoom !== near) { zoom = reduce || Math.abs(near / zoom - 1) < .002 ? near : zoom * (near / zoom) ** (1 - Math.exp(-dt * 7)); fov = wide(); }
-    camp.render(dt, yaw, pitch, fov, aspect); pin(); sound?.look(yaw); frame = requestAnimationFrame(tick);
+    camp.render(dt, yaw, pitch, fov, aspect); pin(); sound?.look(yaw, camp.windTime); frame = requestAnimationFrame(tick);
   }
   const watch = new ResizeObserver(fit); watch.observe(root); control.signal.addEventListener('abort', () => watch.disconnect(), { once: true });
   for (const g of ['resize', 'orientationchange']) listen(window, g, fit);
