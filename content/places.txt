@@ -345,7 +345,7 @@ Forty miles from the Canadian border, after a five-day siege, Chief Joseph laid 
 == nezpercepark | museum | Park Nez Perce ve Spaldingu | Nez Perce Park, Spalding | -116.82,46.446 | nezperce | https://www.nps.gov/nepe | Spalding
 Muzeum v údolí řeky Clearwater. V roce 2020 národ koupil zpět i kus země ve Wallowě, odkud ho v roce 1877 vyhnali.
 A museum in the Clearwater valley. In 2020 the nation also bought back land in the Wallowa country it was driven from in 1877.
-== bearriver | battle | Bear River | Bear River | -111.91,42.09 | shoshone | https://en.wikipedia.org/wiki/Bear_River_Massacre | Bear River Massacre
+== bearriver | battle | Bear River | Bear River | -111.914,42.146 | shoshone | https://en.wikipedia.org/wiki/Bear_River_Massacre | Bear River Massacre
 29. ledna 1863 pobila armáda v zimním táboře stovky Šošonů. Místo v roce 2018 koupili jejich potomci a obnovují tu mokřad.
 On January 29, 1863, the army killed hundreds of Shoshone in their winter camp. Their descendants bought the site in 2018 and are restoring its wetlands.
 == pyramidlake | sacred | Jezero Pyramid | Pyramid Lake | -119.57,40.05 | paiute | https://pyramidlake.us | Pyramid Lake

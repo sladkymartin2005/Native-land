@@ -32,7 +32,7 @@ function beat(t, series) {
 
 // Síť je společná pro oba záběry. Tvar křídla měníme po průřezech,
 // nikoli změnou měřítka celého obrázku. Trojúhelníky sdílejí hrany.
-function mesh(small) {
+export function mesh(small) {
   const indices = [];
   let vertices = 0;
   function grid(n, m) {
@@ -52,10 +52,11 @@ function mesh(small) {
     data[k++] = 1 - v / 689; data[k++] = (900 + u) / 2112; data[k++] = light;
   }
 
-  function pose(t, bank, orbit, still) {
+  // own = vlastní rozvrh máchnutí (js/fly.js: mává, když stoupá)
+  function pose(t, bank, orbit, still, own) {
     k = 0;
-    const series = still ? [] : orbit ? CIRCLE : PASS;
-    const time = orbit ? t % 21 : t;
+    const series = still ? [] : own ?? (orbit ? CIRCLE : PASS);
+    const time = orbit && !own ? t % 21 : t;
     const arm = beat(time, series), hand = beat(time - .055, series), tips = beat(time - .102, series);
     const power = orbit ? .72 : 1;
     const heave = power * (-18 * hand.lift - 5 * hand.rate);
@@ -187,6 +188,18 @@ void main(){
   color = vec4((rgb+brown)*uv.z*light*a,a);
 }`;
 
+// Tři fotografie na jednom obrázku, stejné pro přelet i pro let nad krajinou.
+export function feathers(photos, k) {
+  const atlas = document.createElement('canvas');
+  atlas.width = Math.ceil(689 * k); atlas.height = 2112 * k;
+  const ctx = atlas.getContext('2d');
+  ctx.scale(atlas.width / 689, k);
+  ctx.drawImage(photos[0], 0, 0, 689, 900, 0, 0, 689, 900);
+  ctx.drawImage(photos[1], 0, 900, 689, 900, 0, 900, 689, 900);
+  ctx.drawImage(photos[2], 0, 744, 689, 312, 0, 1800, 689, 312);
+  return atlas;
+}
+
 function render(canvas, photos, small) {
   const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, powerPreference: 'low-power' });
   if (!gl) return null;
@@ -215,13 +228,7 @@ function render(canvas, photos, small) {
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     // Průhledné části fotografií se do paměti grafické karty nekopírují.
     // Malá silueta nad osadou potřebuje jen čtvrtinové rozlišení.
-    const atlas = document.createElement('canvas'), k = small ? .25 : 1;
-    atlas.width = Math.ceil(689 * k); atlas.height = 2112 * k;
-    const ctx = atlas.getContext('2d');
-    ctx.scale(atlas.width / 689, k);
-    ctx.drawImage(photos[0], 0, 0, 689, 900, 0, 0, 689, 900);
-    ctx.drawImage(photos[1], 0, 900, 689, 900, 0, 900, 689, 900);
-    ctx.drawImage(photos[2], 0, 744, 689, 312, 0, 1800, 689, 312);
+    const atlas = feathers(photos, small ? .25 : 1);
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas);
     atlas.width = atlas.height = 0;

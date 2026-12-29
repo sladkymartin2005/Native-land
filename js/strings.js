@@ -9,6 +9,7 @@ export const STR = {
   timesState: [(x, s) => `${x}× větší než stát ${s}`, (x, s) => `${x} times the size of ${s}`], partState: [(x, s) => `${x} % rozlohy státu ${s}`, (x, s) => `${x}% of the area of ${s}`], dmapP: ['Domoviny národů, které už máš v deníku, svítí barvou své krajiny. Klepnutím otevřeš profil.', 'Homelands of the nations in your journal glow in the color of their landscape. Tap one to open its profile.'],
   focusMap: ['Skrýt ovládání mapy', 'Hide map controls'], leaveFocus: ['Zobrazit ovládání mapy', 'Show map controls'],
   retry: ['Zkusit znovu', 'Try again'],
+  flyNet: ['K letu je potřeba internet. Zkus to znovu, až bude signál.', 'The flight needs an internet connection. Try again when you are online.'],
   loadFail: ['Mapu se nepodařilo načíst. Zkontroluj připojení k internetu.', 'The map could not be loaded. Check your internet connection.'],
   noGl: ['Tento prohlížeč neumí zobrazit mapu (chybí WebGL). Seznam národů, příběhy i kvíz fungují dál.', 'This browser cannot draw the map (WebGL is missing). The list of nations, stories and quiz still work.'],
   /* lišta */

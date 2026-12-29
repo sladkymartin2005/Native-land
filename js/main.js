@@ -287,7 +287,20 @@ async function visitCamp(id, previous, indoors) {
     prior?.focus({preventScroll:true});
   }
 }
+/* let orla: začíná nad středem mapy nebo nad vybraným národem (#fly/navajo, #fly/-112.1,36.1) a po něm zůstane mapa tam, kde orel skončil */
+const flyTo = (h) => (/^#fly(?:\/([a-z]+|-?[\d.]+,-?[\d.]+))?$/.exec(h) || [])[1] ?? (h === '#fly' ? '' : null);
+const START = [-111.05, 43.42, .32];                                       // u západního úpatí Tetonů, čelem k nim
+function above() { const c = window.nlMap?.getCenter(), p = c && [c.lng, c.lat]; return p && window.nlMap.getZoom() > 4.2 && D.terr.some((T) => T.n.main.includes(T.i) && inside(p, T)) ? p : START; }
+async function takeOff(where, previous) {
+  if (visiting) return; visiting = true; const atlas = $('atlas'), prior = document.activeElement; atlas.inert = true; let r = null;
+  const at = nation(where) ? D.camps[where]?.p : where?.includes(',') ? where.split(',').map(Number) : null;
+  try { const { soar } = await import('./fly.js?v=' + V); r = await soar(at || above()); } catch (e) { toast(t(navigator.onLine ? 'loadFail' : 'flyNet'), 5000); }
+  atlas.inert = false; visiting = false; if (r) window.nlMap?.jumpTo({ center: r.at, zoom: Math.max(5.6, Math.min(8, window.nlMap.getZoom())) });
+  if (r?.camp) { history.replaceState(null, '', previous); location.hash = '#camera/' + r.camp; } else if (location.hash.startsWith('#fly')) history.replaceState(null, '', previous); else if (location.hash && location.hash !== own) fromHash();
+  prior?.focus({ preventScroll: true });
+}
 function fromHash(from = location.hash) {
+  if (flyTo(from) !== null && D.byId.size) { takeOff(flyTo(from), location.pathname + location.search + (own === '#' ? '' : own || '')); return true; }
   if (!D.byId.size && !campOf(from)) return false;
   if (campOf(from)) { visitCamp(campOf(from), location.pathname + location.search + (own || ''), from.endsWith('/inside')); return true; }
   let h = from.slice(1); if (!h) return false; try { h = decodeURIComponent(h); } catch (e) { /* poškozená adresa → „Tady nic není“ */ }

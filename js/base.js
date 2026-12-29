@@ -1,7 +1,7 @@
 /* Podklad mapy: vlastní dlaždice data/tiles (barvy a stíny) a data/heights (výšky pro 3D), obojí ze scripts/build_tiles.py,
-   a podrobné pobřeží pro velké přiblížení (scripts/build_coast.py). Jedna dlaždice má 512 bodů na 256 bodů obrazovky, takže je mapa ostrá i na Retině.
+   a podrobná voda pro velké přiblížení. Jedna dlaždice má 512 bodů na 256 bodů obrazovky, takže je mapa ostrá i na Retině.
    Úrovně 2 a 3 kryjí celou Zemi, vyšší Severní Ameriku; kde podrobná dlaždice není, vyřízne se kus hrubší. */
-import { getJson } from 'nl/core';
+import { getJson, V } from 'nl/core';
 
 const inRow = (r, x) => { if (r) for (let i = 0; i < r.length; i += 2) if (x >= r[i] && x <= r[i + 1]) return true; return false; };
 const once = (url) => { let job = null; return () => job ??= getJson(url).catch((e) => { job = null; throw e; }); };
@@ -11,9 +11,23 @@ const parse = (url) => url.slice(url.indexOf('://') + 3).split('/').map(Number);
 const board = (n) => { const c = document.createElement('canvas'); c.width = c.height = n; return c; };
 const get = async (url, signal) => { const r = await fetch(url, { signal }); if (!r.ok) throw new Error(url + ' ' + r.status); return r; };
 
+/* Zblízka (úrovně 9 až 12) se svahy, skály a les dopočítají z podrobných výšek v js/shade.js. Když to přístroj neumí nebo není internet, zvětší se poslední hotová dlaždice. */
+const crew = [], waiting = new Map(); let turn = 0, count = 0;
+export const fine = typeof Worker === 'function' && typeof OffscreenCanvas === 'function';
+function hand() {
+  if (crew.length < 2) { const w = new Worker(new URL('js/shade.js?v=' + V, document.baseURI)); w.onmessage = ({ data }) => { const f = waiting.get(data.id); waiting.delete(data.id); f?.(data); }; w.onerror = () => { for (const f of waiting.values()) f({ no: 1 }); waiting.clear(); }; crew.push(w); }
+  return crew[turn++ % crew.length];
+}
+export const shade = (job, signal) => new Promise((done) => { const id = ++count, w = hand(); waiting.set(id, done); signal.addEventListener('abort', () => { if (waiting.delete(id)) { w.postMessage({ id, stop: 1 }); done({ no: 1 }); } }); w.postMessage({ id, ...job }); });
+async function close(z, x, y, k, idx, signal) {
+  const far = navigator.onLine && Date.now() > rest, up = z + 1, l = [0, 1, 2, 3].map((i) => `${FAR}${up}/${2 * x + i % 2}/${2 * y + (i >> 1)}.png`);
+  const r = await shade({ z, x, y, k, base: new URL(tileUrl(idx, z - k, x >> k, y >> k), document.baseURI).href, dem: far ? l : null, rough: `${FAR}*.png` }, signal);
+  return r.img;
+}
 async function picture({ url }, { signal }) {
   const [z, x, y] = parse(url), idx = await tileIndex(); let k = 0; while (z - k > 3 && !inRow(idx[z - k]?.[y >> k], x >> k)) k++;
-  const r = await get(tileUrl(idx, z - k, x >> k, y >> k), signal);
+  if (z > TOP && fine && z - k > 5) { const img = await close(z, x, y, k, idx, signal); if (img) return { data: img }; if (signal.aborted) throw new DOMException('', 'AbortError'); }
+  let r; while (!r) try { r = await get(tileUrl(idx, z - k, x >> k, y >> k), signal); } catch (e) { if (signal.aborted || z - k < 3) throw e; k++; }          // bez internetu nejpodrobnější dlaždice nejsou, poslouží hrubší
   if (!k) return { data: await r.arrayBuffer() };
   const s = 512 >> k, img = await createImageBitmap(await r.blob()), n = Math.max(64, s), c = board(n), g = c.getContext('2d');
   g.imageSmoothingQuality = 'high'; g.drawImage(img, (x - (x >> k << k)) * s, (y - (y >> k << k)) * s, s, s, 0, 0, n, n); img.close();
@@ -21,7 +35,7 @@ async function picture({ url }, { signal }) {
 }
 
 /* Výšky: do úrovně 6 vlastní, podrobnější ze serveru Terrain Tiles; když nejde, dopočítají se z vlastních. Moře je vždy v nule, aby u břehů nevznikaly stěny. */
-const OWN = 6, FAR = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/'; let rest = 0;
+const TOP = 8, OWN = 6; export const FAR = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/'; let rest = 0;
 const exact = (() => { let v; return () => { if (v === undefined) { const g = board(4).getContext('2d'); g.fillStyle = 'rgb(129,37,214)'; g.fillRect(0, 0, 4, 4); v = [...g.getImageData(0, 0, 4, 4).data].every((q, i) => q === [129, 37, 214, 255][i % 4]); } return v; }; })();     // některé prohlížeče čtení obrázku schválně zkreslují
 async function heightsOf(blob) { const img = await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), g = board(256).getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0); img.close(); return g; }
 const flat = () => { const g = board(256).getContext('2d'); g.fillStyle = 'rgb(128,0,0)'; g.fillRect(0, 0, 256, 256); return createImageBitmap(g.canvas); };
@@ -49,10 +63,20 @@ async function heights({ url }, { signal }) {
 }
 export function serveTiles(M) { M.addProtocol('nl', picture); M.addProtocol('nlh', heights); }
 
-/* břeh a moře zblízka; body jsou v souboru uložené jako rozdíly */
-let shoreJob = null;
-export const shore = () => shoreJob ??= getJson('data/base/shore.json').then((d) => {
-  const ring = (a) => { let x = 0, y = 0; const o = []; for (let i = 0; i < a.length; i += 2) o.push([(x += a[i]) / d.q, (y += a[i + 1]) / d.q]); return o; };
-  const f = (type, coordinates) => ({ type: 'Feature', properties: {}, geometry: { type, coordinates } });
-  return [f('MultiPolygon', d.sea.map((p) => p.map(ring))), f('MultiLineString', d.line.map(ring))];
-}).catch((e) => { shoreJob = null; throw e; });
+/* Řeky, jezera a břehy zblízka (scripts/build_water.py). Body jsou v souborech uložené jako rozdíly.
+   Čtverec 3° má plochy vody (moře a jezera), břehy bez hran čtverce a řeky podle síly toku. */
+const path = (a, q, from = 0) => { let x = 0, y = 0; const o = []; for (let i = from; i < a.length; i += 2) o.push([(x += a[i]) / q, (y += a[i + 1]) / q]); return o; };
+const piece = (type, coordinates, properties) => ({ type: 'Feature', properties, geometry: { type, coordinates } });
+const byForce = (list, q) => { const m = new Map(); for (const r of list) { if (!m.has(r[0])) m.set(r[0], []); m.get(r[0]).push(path(r, q, 1)); } return [...m].map(([k, l]) => piece('MultiLineString', l, { k })); };
+export const streams = once('data/base/streams.json'), waterNames = once('data/water/names.json');
+export const streamLines = (d) => byForce(d.r, d.q);
+export const nameLine = (r, q, from) => path(r, q, from);
+export async function waterCell(x, y) {
+  const d = await getJson(`data/water/${x}_${y}.json`), kinds = [[], []], bank = [], e = 3 / d.q;
+  const edge = (a, b) => [0, 1].some((i) => [[x, y][i], [x, y][i] + 3].some((v) => Math.abs(a[i] - v) < e && Math.abs(b[i] - v) < e));
+  for (const [sea, , ...rings] of d.w) {
+    const p = rings.map((r) => path(r, d.q)); kinds[sea].push(p);
+    for (const r of p) { let run = [r[0]]; for (let i = 1; i < r.length; i++) { if (edge(r[i - 1], r[i])) { if (run.length > 1) bank.push(run); run = []; } run.push(r[i]); } if (run.length > 1) bank.push(run); }
+  }
+  return [...kinds.map((c, sea) => c.length && piece('MultiPolygon', c, { sea })), bank.length && piece('MultiLineString', bank, { bank: 1 }), ...byForce(d.r, d.q)].filter(Boolean);
+}
