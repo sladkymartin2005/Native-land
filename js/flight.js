@@ -170,7 +170,7 @@ export function mesh(small) {
 const VERTEX = `#version 300 es
 layout(location=0) in vec3 position;
 layout(location=1) in vec3 photo;
-uniform vec3 view;
+uniform vec4 view;
 out vec3 p;
 out vec3 uv;
 void main(){
@@ -179,7 +179,7 @@ void main(){
   p.xz = mat2(cos(a),-sin(a),sin(a),cos(a)) * p.xz;
   p.xy = mat2(cos(b),sin(b),-sin(b),cos(b)) * p.xy;
   p.yz = mat2(cos(c),sin(c),-sin(c),cos(c)) * p.yz;
-  gl_Position = vec4(p.x/1152., -p.y/936., -p.z/1800., 1.-p.z/4450.);
+  gl_Position = vec4(p.x/1152., -p.y/936., -p.z/1800., 1.-p.z*view.w/4450.);
   uv = photo;
 }`;
 const FRAGMENT = `#version 300 es
@@ -266,11 +266,11 @@ function render(canvas, photos, small) {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.generateMipmap(gl.TEXTURE_2D);
     if (gl.getError() !== gl.NO_ERROR) { dispose(); return null; }
-    function draw(t, bank, yaw, tilt, still) {
+    function draw(t, bank, yaw, tilt, still, motion, size) {
       if (gl.isContextLost()) return false;
-      pose(t, bank, small, still);
+      pose(t, bank, small, still, motion);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      gl.uniform3f(view, bank, yaw, tilt);
+      gl.uniform4f(view, bank, yaw, tilt, motion ? size : 1);
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, data);
       gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
       return true;
@@ -290,9 +290,11 @@ export function flight(root, span, small, still) {
   let renderer = render(canvas, photos, small), fallback;
   if (renderer) root.replaceChildren(canvas);
   return {
-    draw(t, heading, bank, size, yaw, tilt) {
-      if (renderer && renderer.draw(t, bank, yaw, tilt, still)) {
-        canvas.style.transform = 'rotate(' + (heading + PI / 2) + 'rad) scale(' + size + ')';
+    draw(t, heading, bank, size, yaw, tilt, motion) {
+      if (renderer && renderer.draw(t, bank, yaw, tilt, still, motion, size)) {
+        // Vyrovnat natočení objektivu, aby zobák sledoval tečnu k dráze.
+        const offset = motion ? Math.atan2(sin(yaw), cos(yaw) * cos(tilt)) : 0;
+        canvas.style.transform = 'rotate(' + (heading + PI / 2 - offset) + 'rad) scale(' + size + ')';
         return;
       }
       renderer = null;
