@@ -80,7 +80,7 @@ export async function soar(from) {
   // Rychlost nad mapou je zrychlená podle výšky. Křídla a setrvačnost
   // pracují v reálném čase, nezávisle na rychlosti průletu kontinentem.
   const motion = { phase: 0, effort: 0, dive: 0, lift: 0, roll: 0, look: 0, flare: 0, air: 0, gust: 0, thermal: 0, shear: 0 };
-  const wind = { east: 0, north: 0, rise: 0, circle: 0 };
+  const wind = { east: 0, north: 0, rise: 0, circle: 0, held: 0 };
   // Proudění v souřadnicích mapy. Rychlosti jsou poměry k cestovní
   // rychlosti, aby zůstalo ovládání stejné i při zrychleném přeletu.
   function currents(dt, m, sx, sy, ground) {
@@ -112,8 +112,9 @@ export async function soar(from) {
     const side = Math.sign(sx), radial = atan2(dx, dy);
     const orbit = clamp(P.speed / .39, .2 * radius, .54 * radius);
     const tangent = radial + side * (PI / 2 - atan((distance - orbit) / orbit));
-    const bank = clamp(atan(P.speed / (orbit * .43) + side * wrap(tangent - P.h) * 1.35), .32, .91);
-    wind.circle = clamp((strength - .04) * 3, 0, .84) * clamp((abs(sx) - .45) * 3, 0, 1) * (1 - abs(sy));
+    const bank = clamp(atan(P.speed / (orbit * .43) + side * wrap(tangent - P.h) * 1.35), .59, .91);
+    wind.held = abs(sx) > .45 && sx * P.bank > 0 ? min(2, wind.held + dt) : 0;
+    wind.circle = clamp((wind.held - 1) * 1.5, 0, 1) * clamp((strength - .04) * 3, 0, .84) * clamp((abs(sx) - .45) * 3, 0, 1) * (1 - abs(sy));
     return sx * .91 + (side * bank - sx * .91) * wind.circle;
   }
   let rollRate = 0, trim = 0, burst = 0, glide = .45, cameraRoll = 0;

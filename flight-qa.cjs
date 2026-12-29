@@ -25,14 +25,14 @@ const res=await p.evaluate(async()=>{
  checks.push([name,P.bank,P.climb,P.speed,P.z]);
  }
  const ground=F.land.ground;
- F.land.ground=()=>900;
+ F.land.ground=()=>900;const update=F.land.update;F.land.update=()=>{};
  P.u=(Math.floor(P.u*1500)+.44)/1500;P.v=(Math.floor(P.v*1500)+.5)/1500;
  P.z=2450;P.speed=585;P.h=0;
  F.stick.x=1;let peak=0,turn=0;
- for(let i=0;i<320;i++){let h=P.h;F.step(.05,1);peak=Math.max(peak,F.wind.circle);turn+=Math.atan2(Math.sin(P.h-h),Math.cos(P.h-h))}
+ for(let i=0;i<440;i++){let h=P.h;F.step(.05,1);peak=Math.max(peak,F.wind.circle);turn+=Math.atan2(Math.sin(P.h-h),Math.cos(P.h-h))}
  let gain=P.z-2450;
  F.stick.x=0;for(let i=0;i<40;i++)F.step(.05,1);
- F.land.ground=ground;
+ F.land.ground=ground;F.land.update=update;
  return {checks,pics,peak,turn,gain,bank:P.bank,assist:F.wind.circle}
 });
 console.log('TEST',JSON.stringify(res.checks));
