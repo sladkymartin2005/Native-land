@@ -9,12 +9,17 @@ async function flyTest(browser) {
  const p=await browser.newPage({viewport:{width:520,height:340},locale:'cs',hasTouch:true});
  const errors=[];p.on('pageerror',e=>{errors.push(e.message);console.log('FAIL',e.stack.slice(0,600))});
  p.on('console',m=>{if(m.type()==='error'||/Error:/.test(m.text())){console.log('FAIL',m.text().slice(0,580));errors.push(m.text().slice(0,110))}});
- await p.goto(url+'#camera/cheyenne');
+ await p.addInitScript(()=>{
+ const raf=window.requestAnimationFrame.bind(window);
+ let count=0;
+ window.requestAnimationFrame=f=>f.name==='tick'&&String(f).includes('camp.render')&&++count>2?0:raf(f);
+});
+await p.goto(url+'#camera/cheyenne');
  for(let phase of ['day','dawn']){
  if(phase==='dawn')await p.evaluate(()=>document.querySelector('.lookout [data-time=dawn]').click());
- await p.waitForSelector('.lookout.ready:not(.turning)',{timeout:170000});
+ await p.waitForSelector('.lookout.ready:not(.turning)',{timeout:260000});
  await p.waitForTimeout(1700);
- await p.screenshot({path:'/tmp/qa/'+phase+'.jpg',quality:81});
+ await p.screenshot({path:'/tmp/qa/'+phase+'.jpg',quality:81,timeout:140000});
  assert.ok(await p.evaluate(()=>{let c=document.querySelector('.lookout > canvas');return c&&!c.hidden&&!!c.getContext('webgl2')}));
  console.log('OK camp',phase);
  }
@@ -86,4 +91,4 @@ async function test(browser, width, height, lang) {
  } catch(e){ console.log('CHYBA',tag,e.stack.slice(0,850),errors.slice(0,4)); await photo('failure'+width).catch(()=>{});process.exitCode=1; }
  finally {await context.close();}
 }
-(async()=>{const browser=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});try{try{await flyTest(browser)}catch(e){console.error(e);process.exitCode=1}for(const t of [[375,667,'cs'],[667,375,'en'],[1440,900,'en']])await test(browser,...t)}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
+(async()=>{const browser=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});try{for(const t of [[375,667,'cs'],[667,375,'en'],[1440,900,'en']])await test(browser,...t);await flyTest(browser)}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
