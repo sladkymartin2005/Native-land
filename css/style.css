@@ -1204,12 +1204,9 @@ img.scene { display: block; width: 100%; object-fit: cover; }
 #tools .eagle-mark { --eb: #f3f6f1; --ew: var(--maize); }
 
 .look-info { overscroll-behavior: contain; touch-action: pan-y; }
+.look-info h3:first-child { margin-top: 0; }
 .look-info h3 { margin: 15px 0 5px; font-size: 19px; line-height: 1.15; color: #fff; }
 .look-info details { border-bottom: 1px solid #ffffff36; }
 .look-info summary { padding: 12px 0; font-weight: 600; cursor: pointer; color: var(--maize); }
 .look-info details p { margin-bottom: 12px; }
 .look-info a { display: block; padding: 10px 0; color: #fff; text-decoration: underline; }
-.season-switch { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
-.season-switch button { padding: 10px 12px; min-height: 42px; border-radius: 22px; background: #ffffff19; color: #fff; font-size: 14px; }
-.season-switch button[aria-pressed=true] { background: var(--maize); color: #14251e; }
-.within .season-switch, .within .season-switch + p { display: none; }

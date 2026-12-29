@@ -12,7 +12,7 @@ const { chromium } = require('playwright'), ARGS = ['--use-gl=angle', '--use-ang
         camp.size(j.w || 1600, (j.w || 1600) * .625, 1); const aim = () => { const w = (camp.life?.whereabouts() ?? []).filter((e) => e[0] === j.wild[0][0]); if (!w.length) return 0; const x = w.reduce((n, e) => n + e[1], 0), z = w.reduce((n, e) => n + e[2], 0); return Math.atan2(x, -z) - (sc.yaw ?? 0) - .06; }; return g.map((q) => { if (q.aim) { camp.render(.25, 0, 0, 40, 1.6); q.yaw = aim(); } for (let i = 0; i < 3; i++) camp.render(.25, (sc.yaw ?? 0) + (q.yaw || 0), q.pitch ?? .02, q.fov || 46, 1.6); const thumb=document.createElement('canvas');thumb.width=560;thumb.height=350;
 const ctx=thumb.getContext('2d');ctx.imageSmoothingQuality='high';ctx.drawImage(c,0,0,560,350);
 return [c.toDataURL('image/webp',.86),thumb.toDataURL('image/webp',.78),thumb.toDataURL('image/jpeg',.76)]; }); }, g);
-      us.forEach((u,i)=>{for(let [n,path] of ['media/camera/','media/thumb/','/tmp/qa/'].entries()){const file=path+g[i].o+(n===2?'.jpg':'.webp');if(n<2&&!u[n].startsWith('data:image/webp'))throw Error(file);fs.writeFileSync(file,Buffer.from(u[n].split(',')[1],'base64'));}});
+      us.forEach((u,i)=>{for(let [n,path] of ['media/camera/','media/thumb/','/tmp/qa/'].entries()){if(g[i].o==='river'&&n<2)continue;const file=path+g[i].o+(n===2?'.jpg':'.webp');if(n<2&&!u[n].startsWith('data:image/webp'))throw Error(file);fs.writeFileSync(file,Buffer.from(u[n].split(',')[1],'base64'));}});
     } catch (e) { errs.push('PAD ' + String(e.message).slice(0, 300)); }
     console.log(g.map((x) => x.o).join(','), Math.round((Date.now() - t0) / 1000) + 's', errs.join(' | ') || 'ok'); if(errs.length)process.exitCode=1;await p.context().close(); }
   await b.close(); })();

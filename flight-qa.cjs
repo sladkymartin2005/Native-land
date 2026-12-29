@@ -16,22 +16,15 @@ async function flyTest(browser) {
 });
 await p.goto(url+'#camera/cheyenne');
  for(let phase of ['day']){
- if(phase==='autumn') {
- await p.evaluate(()=>document.querySelector('.lookout [data-cam=info]').click());
- assert.equal(await p.locator('.look-info [data-season]').count(),5);
- await p.locator('.look-info details summary').first().evaluate(n=>n.click());
- assert.ok((await p.locator('.look-info details[open]').innerText()).length>80);
- await p.screenshot({path:'/tmp/qa/history.jpg',timeout:140000});
- await p.evaluate(()=>document.querySelector('.lookout [data-season=autumn]').click());
- }
  await p.waitForSelector('.lookout.ready:not(.turning)',{timeout:260000});
  await p.waitForTimeout(1700);
  assert.equal(await p.locator('[data-cam=zoom],[data-period]').count(),0);
- assert.equal(await p.locator('.look-info [data-season]').count(),5);
+ assert.equal(await p.locator('.look-info [data-season]').count(),0);
+ assert.equal(await p.locator('.look-times [data-time]').count(),4);
+ assert.ok(await p.locator('.look-info details').count()>=4);
  assert.ok(!/vlajka|flag/i.test(await p.locator('.lookout footer').innerText()));
  await p.screenshot({path:'/tmp/qa/'+phase+'.jpg',quality:81,timeout:140000});
  assert.ok(await p.evaluate(()=>{let c=document.querySelector('.lookout > canvas');return c&&!c.hidden&&!!c.getContext('webgl2')}));
- if(phase==='autumn')assert.equal(await p.locator('[data-season=autumn]').getAttribute('aria-pressed'),'true');
  console.log('OK camp',phase);
  }
  await p.close();assert.deepEqual(errors,[]);
