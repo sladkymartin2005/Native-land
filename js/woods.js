@@ -16,12 +16,12 @@ void main(){gl_Position=vec4(2.,2.,2.,1.);uvec2 id=uvec2(seed.xy)+uvec2(lot.xy)*
  /* s dálkou stromů ubývá, každý se napřed plynule zmenší */
  float grow=clamp((1.-smoothstep(.55,1.,d/reach)-seed.z)*5.,0.,1.);if(grow<=0.)return;
  int s;float leafy=LEAF*(1.-smoothstep(.0,.35,h1-.62)*.3);if(bush)s=6;else if(h4<leafy)s=h2<.66?5:h2<.86?4:3;else s=h2<.05?3:h1<tall?2:h2<.62?0:1;
- float big=(bush?.35+.55*h1:.66+.52*h1*h2+.18*h3)*grow*(bush?1.:mix(1.,.55,smoothstep(.55,.95,w.g))*cell_.z);vec4 D=dim[s],b=box[s];p.z-=.5;
+ float big=(bush?.35+.55*h1:.50+.80*h1*h2+.30*h3)*grow*(bush?1.:mix(1.,.55,smoothstep(.55,.95,w.g))*cell_.z);vec4 D=dim[s],b=box[s];p.z-=.5;
  vec3 v=normalize(p),r=normalize(vec3(v.y,-v.x,0.)),up=cross(r,v);vec2 q=k-vec2(.5);vec3 P=p+vec3(0.,0.,D.z*big)+r*q.x*D.x*big+up*q.y*D.y*big;gl_Position=VP*vec4(P,1.);
  /* který obrázek: směr pohledu mezi dvěma nejbližšími, výška pohledu s malým rozptylem, aby se nepřepínaly všechny najednou */
  float az=fract(atan(v.x,v.y)/6.2831853)*8.,e=degrees(asin(clamp(-v.z,-1.,1.)))+(h4-.5)*9.;int i=int(az),row=e<17.?0:e<36.?1:e<57.?2:3;float f=smoothstep(.25,.75,fract(az));vec2 c=vec2(k.x,1.-k.y)*.98+.01,o=b.xy;
  if(s==6){o.x+=float(row&1)*8.*b.z;o.y+=float(row>>1)*b.w;}else o.y+=float(row)*b.w;ta=vec4(o+(vec2(float(i%8),0.)+c)*b.zw,f,0.);tb=vec4(o+(vec2(float((i+1)%8),0.)+c)*b.zw,0.,0.);
- vec3 g=t.rgb*t.rgb;g*=1.3/max(.01,dot(g,vec3(.3,.6,.1)))*clamp(dot(g,vec3(.3,.6,.1)),.020,.10);tint=clamp(mix(vec3(1.),g/mean[s],.84),.3,2.8)*(.78+.44*h3)*vec3(1.+.16*(h2-.5),1.,1.-.1*(h2-.5));
+ vec3 g=t.rgb*t.rgb;g*=1.3/max(.01,dot(g,vec3(.3,.6,.1)))*clamp(dot(g,vec3(.3,.6,.1)),.020,.10);tint=clamp(mix(vec3(1.),g/mean[s],.84),.3,2.8)*(.60+.74*h3)*vec3(1.+.36*(h2-.5),1.,1.-.24*(h2-.5));
  lit=vec4(smoothstep(.0,.16,(t.a-.5)*2.)*cloud(cell_.xy+uv*cloudy),air(d,p.z),d,smoothstep(0.,.5,k.y));mistC=haze(v);}`;
 const FRAG = (a) => `#version 300 es
 precision highp float;precision highp sampler2D;in vec4 ta,tb;in vec4 lit;in vec3 tint,mistC;out vec4 o;uniform sampler2D T,L;${a}

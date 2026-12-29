@@ -20,10 +20,10 @@ const GLYPH = {
 export const placeIcon = (k) => `<svg class="pi" viewBox="0 0 24 24" aria-hidden="true" style="fill:${PLCOL[k]}"><path d="${GLYPH[k]}"/></svg>`;
 export const beast = (f, cls = '') => `<svg class="beast ${cls}" viewBox="0 0 ${f.box[0]} ${f.box[1]}" aria-hidden="true"><path fill-rule="evenodd" d="${f.d}"/></svg>`;
 export function addIcons(map) {
-  const dot = (id, s, fn) => map.addImage(id, canvas(s, s, (c) => { c.translate(s / 2, s / 2); fn(c); }), { pixelRatio: R }), ring = (c, r, f, w) => { c.beginPath(); c.arc(0, 0, r, 0, 7); c.fillStyle = f; c.fill(); if (w) { c.lineWidth = w; c.strokeStyle = '#3a372b'; c.stroke(); } };
+  const dot = (id, s, fn) => map.addImage(id, canvas(s, s, (c) => { c.translate(s / 2, s / 2); fn(c); }), { pixelRatio: R }), ring = (c, r, f, w) => { c.beginPath(); c.arc(0, 0, r, 0, 7); c.fillStyle = f; c.fill(); if (w) { c.lineWidth = w; c.strokeStyle = '#3a372b'; c.stroke(); } }, lift = (c, r, f) => { c.save(); c.shadowColor = 'rgba(5,20,18,.5)'; c.shadowBlur = 2.2 * R; c.shadowOffsetY = .7 * R; ring(c, r, f); c.restore(); };          // lift = jemný stín, aby značka ležela nad krajinou
   dot('town0', 6, (c) => { ring(c, 2.6, 'rgba(243,240,222,.9)'); ring(c, 1.6, '#3a372b'); }); dot('town1', 8, (c) => ring(c, 2.5, '#f6f2dd', 1.3)); dot('town2', 11, (c) => { ring(c, 4, '#f6f2dd', 1.4); ring(c, 1.7, '#3a372b'); });
   // tábořiště: oheň na tmavém smrku, stejný pro všechny národy
-  dot('camp', 28, (c) => { ring(c, 13.4, 'rgba(246,244,234,.95)'); ring(c, 12.2, '#163e35'); c.lineCap = 'round'; c.lineWidth = 2.1; c.strokeStyle = '#e9dcb4'; c.beginPath(); c.moveTo(-6.2, 7.2); c.lineTo(6.2, 4.6); c.moveTo(6.2, 7.2); c.lineTo(-6.2, 4.6); c.stroke();
+  dot('camp', 32, (c) => { lift(c, 13.4, '#f6f4ea'); ring(c, 12.2, '#163e35'); c.lineCap = 'round'; c.lineWidth = 2.1; c.strokeStyle = '#e9dcb4'; c.beginPath(); c.moveTo(-6.2, 7.2); c.lineTo(6.2, 4.6); c.moveTo(6.2, 7.2); c.lineTo(-6.2, 4.6); c.stroke();
     c.fillStyle = '#f2b632'; c.fill(new Path2D('M.4-9.2C1.4-6.2 5-4.4 5-.4 5 2.2 3 3.8 0 3.8S-5 2.2-5-.4C-5-2.6-3.6-3.8-2.8-5.4-2.4-4.4-2-3.8-1.4-3.4-1.6-5.6-1-7.8.4-9.2Z')); c.fillStyle = '#163e35'; c.fill(new Path2D('M.1-2.6C.9-1.4 2-.8 2 .8 2 2.2 1.1 3 0 3S-2 2.2-2 .8C-2-.4-1-1.2.1-2.6Z')); });
-  for (const k of Object.keys(PLCOL)) dot('p-' + k, 20, (c) => { ring(c, 9.4, 'rgba(246,244,234,.92)'); ring(c, 8.5, PLCOL[k]); c.scale(0.5, 0.5); c.translate(-12, -12); c.fillStyle = '#f6f4ea'; c.fill(new Path2D(GLYPH[k])); });
+  for (const k of Object.keys(PLCOL)) dot('p-' + k, 24, (c) => { lift(c, 9.4, '#f6f4ea'); ring(c, 8.5, PLCOL[k]); c.scale(0.5, 0.5); c.translate(-12, -12); c.fillStyle = '#f6f4ea'; c.fill(new Path2D(GLYPH[k])); });
 }

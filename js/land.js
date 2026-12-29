@@ -41,12 +41,15 @@ void main(){vec2 q=uv,Q=cl.xy+uv*cl.z;vec3 h=bend(q);vec2 g=vec2(h.y,-h.z)/px;fl
   float deepw=w;if(wet>.5){vec2 e=q+vec2(n3,bit(2.,Q.yx*97.))*5./(256.*px);w=texture(W,e).a;deepw=max(textureLod(W,q,5.).a*.6+textureLod(W,q,3.5).a*.4,low(clamp(crop.xy+q*crop.z,0.,1.),0.));}else w=mix(w,smoothstep(.36,.64,w),sharp);
   vec3 c=big(z,0.).rgb;c=c*c*.5;float l=dot(c,vec3(.3,.6,.1));c=max(vec3(.003),mix(vec3(l),c,1.12));c/=1.+.55*l;
   /* družicový bod je směs stromů a mýtin; podle podílu lesa se rozdělí zpátky */
-  c*=exp((t-m)*.75);{vec3 pine=vec3(.022,.034,.017);c=mix(c,mix(pine*(.6+l*9.),c,.62),.8*m*step(.02,t))*(1.+.3*m);}
+  c*=exp((t-m)*.75);{vec3 pine=vec3(.022,.034,.017);c=mix(c,mix(pine*(.6+l*9.),c,.62),.8*m*step(.02,t))*(1.+.3*m);float v=dot(c,vec3(.3,.6,.1));c=mix(c,mix(vec3(v),c,.78)*vec3(1.17,.985,.80),m);}          // družice vidí les do smaragdova, z letadla je olivový
   float red=clamp((c.r-c.b)/(c.r+c.b+.01)*1.6-.35,0.,1.),r=clamp(smoothstep(.15,.40,slope+n*.05)+bare*smoothstep(.035,.13,slope+n*.02),0.,1.)*(1.-.85*m);
   float y=dot(c,vec3(.3,.6,.1));c=mix(c,mix(vec3(y),c,.80+.35*red)*mix(1.,.88,smoothstep(.3,.6,slope)),r);                                // holá skála je šedší než tráva kolem
   float dry=clamp(bush*1.1+bare*.8+smoothstep(.12,.3,y)*(1.-m)*.8,0.,1.)*(1.-m)*(1.-r*.8);
   c=mix(c,vec3(.66,.71,.78)*(.94+.12*n),snow);
-  vec3 N=normalize(vec3(-g,1.));float L=max(0.,dot(N,sun));L=mix(L,max(L,L*.5+sun.z*.5),m*.9);          // koruny stromů chytí slunce i na odvráceném svahu
+  /* výšky znají skálu po desítkách metrů; menší hrany, žlábky a římsy jí dodá sken skutečné stěny ve třech velikostech */
+  float rocky=r*(1.-snow*.75)*(1.-m)*smoothstep(10.5,12.,lvl);vec2 rg=vec2(0.);if(rocky>.02){float px_=length(dFdx(Q));for(int i=0;i<3;i++){float f=i==0?5.3:i==1?17.:53.,e=max(.016,px_*f);vec2 u=Q*f+float(i)*.37;rg+=vec2(bit(5.,u+vec2(e,0.))-bit(5.,u-vec2(e,0.)),bit(5.,u-vec2(0.,e))-bit(5.,u+vec2(0.,e)))*(i==0?.62:i==1?.50:.36);}rg*=rocky*(.35+.65*smoothstep(.1,.45,slope));}
+  vec3 N=normalize(vec3(-g-rg,1.));float L=max(0.,dot(N,sun));c*=1.+rocky*clamp(dot(rg,vec2(-.5,.35)),-.28,.28);          // i ve stínu dopadá světlo oblohy na hrany nestejně
+  L=mix(L,max(L,L*.5+sun.z*.5),m*.9);          // koruny stromů chytí slunce i na odvráceném svahu
   /* zákryt oblohy: jak moc bod leží v údolí nebo pod stěnou */
   float ao=0.;for(int i=0;i<12;i++){float a=float(i)*2.4,d=(1.5+float(i)*1.7)/256.;vec2 u=vec2(cos(a),sin(a))*d;ao+=clamp((land(q+u)-h.x)/(d*256.*px),-.25,1.);}ao=clamp(1.08-ao*.125,.40,1.14);
   /* stín: cesta ke slunci přes skutečné hřebeny */

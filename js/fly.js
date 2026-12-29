@@ -13,7 +13,7 @@ import { placeIcon } from 'nl/ink';
 const { sin, cos, tan, asin, atan, atan2, PI, min, max, abs, floor, hypot, exp, sqrt } = Math, CIRC = 40075016, TAU = 2 * PI, clamp = (v, a, b) => max(a, min(b, v)), wrap = (a) => ((a + 3 * PI) % TAU + TAU) % TAU - PI;
 
 /* Odpolední slunce od západojihozápadu. Fotografie oblohy má slunce výš, proto se u obzoru stlačí (lift), jinak by nesedělo se stíny. */
-const SUN = [252, 21], LOOK = { sky: 'hills', at: .6, height: 42.78, sun: [4.05, 3.5, 2.65], amb: [.46, .56, .70], fog: 64000, cloud: .6, expo: .88, crisp: .55 };
+const SUN = [252, 21], LOOK = { sky: 'hills', at: .6, height: 42.78, sun: [4.05, 3.5, 2.65], amb: [.46, .56, .70], fog: 50000, cloud: .6, expo: .98, crisp: .55 };
 
 const EAGLE_V = `#version 300 es
 layout(location=0) in vec3 a;layout(location=1) in vec3 b;uniform mat3 body,view;uniform vec3 seat;uniform vec4 lens;out vec3 w;out vec3 uv;
@@ -23,8 +23,8 @@ precision highp float;uniform sampler2D skin;uniform vec3 sunL,ambL;uniform mat3
 in vec3 w;in vec3 uv;out vec4 o;
 void main(){vec3 n=normalize(cross(dFdx(w),dFdy(w))),e=-transpose(view)*vec3(0.,0.,1.);if(dot(n,e)>0.)n=-n;vec4 t=texture(skin,uv.xy);float row=uv.y*2112.;
   if(row<1800.&&abs(row-900.)>675.){float u=abs(row-900.),v=689.*(1.-uv.x);if(u>722.&&v>418.+.49*(u-722.))discard;if(u>809.&&u<846.&&v>230.&&v<281.-.96*(u-809.))discard;float s=smoothstep(675.,760.,u);vec2 d=vec2(3.2/689.,1.4/2112.)*s;vec4 l=texture(skin,uv.xy-d),r=texture(skin,uv.xy+d);if(l.a>t.a)t=l;if(r.a>t.a)t=r;}
-  float cov=clamp((t.a-.42)/max(fwidth(t.a),.001)+.5,0.,1.);if(cov<.02)discard;vec3 c=t.rgb/t.a;float s=smoothstep(.015,.13,min(c.g,c.b)-c.r);c=mix(c,vec3(.12,.093,.076),s);c+=vec3(.05,.03,.016)*(1.-smoothstep(.17,.61,c.r));c=pow(c,vec3(2.2))*1.25;
-  float l=max(0.,dot(n,sunD)),back=max(0.,-dot(n,sunD))*.16;vec3 k=c*uv.z*(sunL*(l+back)+ambL*(.72+.38*n.z));o=vec4(film(mix(k,haze(vec3(0.,1.,0.)),mist*.18)),cov);}`;
+  float cov=clamp((t.a-.42)/max(fwidth(t.a),.001)+.5,0.,1.);if(cov<.02)discard;vec3 c=t.rgb/t.a;float s=smoothstep(.015,.13,min(c.g,c.b)-c.r);c=mix(c,vec3(.12,.093,.076),s);c+=vec3(.05,.03,.016)*(1.-smoothstep(.17,.61,c.r));c=pow(c,vec3(2.2))*1.45;c=mix(vec3(dot(c,vec3(.3,.6,.1))),c,.74);          // peří je hnědé, ne rezavé
+  float l=max(0.,dot(n,sunD)),back=max(0.,-dot(n,sunD))*.16;vec3 to=-normalize(e);float sheen=pow(max(0.,dot(n,normalize(sunD+to))),16.)*.020+pow(1.-max(0.,dot(n,to)),4.)*.012;vec3 k=c*uv.z*(sunL*(l+back)+ambL*(1.02+.46*n.z))+sunL*sheen*uv.z*(.35+l);o=vec4(film(mix(k,haze(vec3(0.,1.,0.)),mist*.18)),cov);}`;
 
 /* když přístroji dojde grafická paměť, let se sám otevře znovu na stejném místě a úsporněji */
 export async function soar(from) { const r = await flight(from, false); return r.again ? flight(r.again, true) : r; }

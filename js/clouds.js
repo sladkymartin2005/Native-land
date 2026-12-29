@@ -31,7 +31,7 @@ export function clouds({ renderer, keep, lite, d, L }) {
     float h2(vec2 p){vec3 a=fract(vec3(p.xyx)*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y);}
     float at(vec3 p,float y,bool fine){vec2 q=p.xz-vec2(9.,3.4)*time;float t=clamp((y-BASE)/(TOP-BASE),0.,1.),big=n2(q/3300.+${(d.seed % 91).toFixed(1)})*.55+n2(q/1250.+7.)*.33+n2(q/420.+3.)*.12,cov=smoothstep(${(.98 - part).toFixed(3)}-.16,${(.98 - part).toFixed(3)}+.16,big+.12);if(cov<=0.)return 0.;
       float tall=mix(.30,1.,cov),low=n2(q/310.+41.)*.10+n2(q/120.)*.05,shape=smoothstep(low,low+.10,t)*(1.-smoothstep(tall*.35,tall,t));vec4 v=textureLod(vapor,vec3(q.x,y*1.25,q.y)/2300.,0.);float s=clamp((v.r*shape-(1.-cov*.80))/(cov*.80+.02),0.,1.);
-      if(s>0.&&fine){float e=textureLod(vapor,vec3(q.x+time*2.,y-time*1.5,q.y)/690.,0.).g;float w=textureLod(vapor,vec3(q.y-time*1.2,y,q.x)/210.,0.).g;e=e*.7+w*.3;s=clamp(s-(1.-s*.8)*(.10+.62*mix(1.-e,e,clamp(t*3.,0.,1.)))*.70,0.,1.);}return s;}
+      if(s>0.&&fine){float e=textureLod(vapor,vec3(q.x+time*2.,y-time*1.5,q.y)/690.,0.).g;float w=textureLod(vapor,vec3(q.y-time*1.2,y,q.x)/210.,0.).g;e=e*.7+w*.3;s=clamp(s-(1.-s*.8)*(.10+.62*mix(1.-e,e,clamp(t*3.,0.,1.)))*.70,0.,1.);}return s*smoothstep(.34,.86,cov);}          // kde je páry málo, zůstane jen řídký závoj, žádné tvrdé útržky
     float up(vec3 p){return length(p+vec3(0.,EARTH,0.))-EARTH;}
     float hg(float c,float g){return (1.-g*g)/pow(1.+g*g-2.*g*c,1.5)*.0796;}
     void main(){float az=(uv_.x-.5)*6.2831853,el=radians(${LOW.toFixed(1)}+uv_.y*uv_.y*${(90 - LOW).toFixed(1)});vec3 r=vec3(sin(az)*cos(el),sin(el),-cos(az)*cos(el));

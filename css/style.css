@@ -686,7 +686,7 @@ body.ready.phone #panel.drag { transition: none; }
 .gh.band button { flex: 1; min-height: 66px; font: 650 24px/1.02 var(--disp); text-shadow: 0 1px 8px color-mix(in srgb, var(--pig-deep) 70%, transparent); }
 .gh.band i { flex: none; color: #fff; padding: 4px 11px; border-radius: 20px; background: color-mix(in srgb, var(--pig-deep) 82%, transparent); }
 .row { min-height: 68px; }
-.row .tile:not(.plain) { width: 60px; height: 54px; } .row .tile svg:not(.i) { width: 66px; height: 44px; margin: 0 -8px; }
+.row .tile:not(.plain) { width: 60px; height: 54px; } .row .tile svg:not(.i) { width: 64px; height: 47px; margin: 2px -6px 0; }
 .nm b { font-size: 17px; }
 .hl-s { flex: none; width: 50px; height: 42px; overflow: visible; } .hl-s path { fill: color-mix(in srgb, var(--pig) 78%, #fff); stroke: var(--pig-deep); stroke-width: 1; stroke-linejoin: round; }
 @media (hover: hover) { .row:hover .hl-s path { fill: var(--pig); } }

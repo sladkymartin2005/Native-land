@@ -36,30 +36,69 @@ def spikes(name,seed,n,h,spike,size,bloom,tip,leaf,flower,rx=.42,ry=.3,base=0):
             t=i/m;z=1-(1-t)*L/H;c=at(z);s=size*(1-.72*t**1.6);k=max(3,int(7-3*t))
             for j in range(k): a=j/k*6.283+i*.9+R(-.2,.2);e=np.array([math.cos(a),math.sin(a),0]);flower(M,c+e*s*.35,e,s,t,bloom if t<.78 else tip)
     return M
-def bobs(M,c,e,s,t,mi):                                                         # květ vlčího bobu: pavéza a člunek
-    up=np.array([0,0,1.]);petal(M,c,e*.5+up*.8,-e,s*.85,s*.42,.35,mi if B.rng.random()<.75 else 3,R(.75,1.25),3);petal(M,c,e+up*.25,up,s*.95,s*.30,.45,mi,R(.6,1.05),3,dish=.8)
-def cross(M,c,e,s,t,mi):                                                        # čtyři lístky vrbky, nahoře poupata
-    if t>.55: petal(M,c,e*.7+np.array([0,0,R(-.2,.7)]),[0,0,1],s*.9,s*.16,.1,2,R(.7,1.1),3);return
-    f=unit(e+np.array([0,0,.25]));u=unit(np.cross(f,[0,0,1.]));v=np.cross(f,u);q=c+f*s*.55;tube(M,[c,q],[.0012,.0012],4,mi=2)
-    for a in (.5,1.9,3.6,5.2): petal(M,q,u*math.cos(a)+v*math.sin(a)+f*.15,f,s*.72,s*.34,.1,1,R(.8,1.2),3)
-    for a in range(4): petal(M,q,f+u*R(-.4,.4)+v*R(-.6,.1),u,s*.6,.0008,0,3,1,2)
+def ray(a,z=0.): return np.array([math.cos(a),math.sin(a),z])
+OBO=lambda t:np.clip(t*1.25+.10,0,1)**1.3*np.clip((1-t)*3.6,0,1)**.5                # obvejčitý lístek, nejširší před koncem
+SPOON=lambda t:np.sin(np.clip(t*.80+.16,0,1)*np.pi)**.55
+def bud(M,a,b,r,mi,tone=1):                                                      # poupě: vřeteno od a k b
+    a,b=np.asarray(a),np.asarray(b);q=np.linspace(0,1,6);tube(M,a+(b-a)*q[:,None],r*np.array([.35,.85,1,.85,.5,.06]),6,mi=mi,tone=tone)
+def fireweed(M,at,H,L,x,y):
+    """hrozen vrbky: dole tobolky, uprostřed rozevřené čtyřčetné květy na stopkách, nahoře převislá a zmenšující se poupata"""
+    n=int(R(58,74));pod=R(.10,.24);op=pod+R(.30,.42)
+    for i in range(n):
+        t=i/n;c=at(1-L*(1-t**.86)/H);a=i*2.39996+R(-.2,.2);e=ray(a)
+        if t<pod:                                                                # tobolky a zavadlé květy
+            k=R(.042,.066);p=c+e*.010+np.array([0,0,.004]);q=p+(e*R(.75,.95)+np.array([0,0,R(.35,.75)]))*k;tube(M,[c,p,(p+q)/2+np.array([0,0,-.003]),q],[.0007,.0012,.0013,.0006],5,mi=4,tone=R(.75,1.2))
+        elif t<op:
+            pd=R(.015,.024);f=unit(e+np.array([0,0,R(-.12,.22)]));q=c+e*pd+np.array([0,0,R(-.002,.006)]);tube(M,[c,(c+q)/2+np.array([0,0,.002]),q],[.0008,.0010,.0012],4,mi=4)
+            u=unit(np.cross(f,[0,0,1.]));v=np.cross(u,f);r=R(.0125,.0165);sh=R(.72,1.18);w=R(-.12,.12)
+            for ax,ay in ((.80,.62),(-.80,.62),(.86,-.42),(-.86,-.42)): petal(M,q,u*(ax+w)+v*ay+f*R(.12,.42),f,r*R(.92,1.06),r*.56,R(-.10,.16),1,sh*R(.90,1.12),5,OBO,dish=.12)
+            for ax,ay in ((0,1),(1,.05),(-1,.05),(0,-1)): petal(M,q-f*.0008,u*ax+v*ay+f*.10,f,r*.92,.0013,0,2,R(.8,1.1),3)
+            for _ in range(5): z=q+f*r*R(.45,.8)+u*R(-.4,.4)*r+v*R(-.75,.05)*r;tube(M,[q,z],[.00025,.0002],3,mi=3);ball(M,z,.0008,3)
+        else:
+            s=(1-(t-op)/(1-op))**.8;k=mix(.004,.017,s);p=c+e*mix(.002,.014,s)+np.array([0,0,mix(.002,-.002,s)]);bud(M,p,p+(e*.55+np.array([0,0,mix(.8,-.75,s)]))*k,mix(.0009,.0026,s),2,R(.75,1.2));tube(M,[c,p],[.0006,.0006],3,mi=4)
+def pea(M,c,e,s,t,mi,tone):
+    """květ vlčího bobu: nafouklá křídla a dozadu ohnutá pavéza se světlou skvrnou"""
+    up=np.array([0,0,1.]);f=unit(e+up*mix(.10,1.1,t**2));u=unit(np.cross(f,up));v=np.cross(u,f);b=c+e*s*.42
+    tube(M,[c,b],[.0005,.0006],3,mi=2);q=np.linspace(0,1,6);g=np.array([.22,.66,.86,.80,.52,.08])*s*.36
+    a=np.linspace(0,6.283,8);P=np.stack([b+f*s*x+v*(-.10*s*math.sin(x*3.1))+(u[None]*np.cos(a)[:,None]*.72+v[None]*np.sin(a)[:,None])*r for x,r in zip(q,g)]);M.grid(P,np.zeros((48,2)),tone*R(.8,1.1),mi)      # křídla
+    if t<.8:
+        for sd in(-1,1): petal(M,b+f*s*.10,v*1.0+u*sd*.42+f*.12,f,s*.80,s*.34,-.30,mi,tone*R(.95,1.25),4,SPOON,dish=-.35)
+        petal(M,b+f*s*.13+v*s*.10,v+f*.16,f,s*.42,s*.13,-.16,3,1.15,3,SPOON)
+def whorls(M,at,H,L,size):
+    """hrozen vlčího bobu v přeslenech; dole řidší, k vrcholu stříbřitá poupata"""
+    z=0.;w=0;tn=R(.82,1.15)
+    while z<L-.004:
+        t=z/L;c=at(1-(L-z)/H);s=size*(1-.72*t**2.1);k=int(round(mix(7,4,t)))
+        for j in range(k): e=ray(j/k*6.283+w*.61+R(-.16,.16));pea(M,c+np.array([0,0,R(-.003,.003)]),e,s*R(.88,1.08),t,1 if t<.86 else 2,tn*R(.85,1.15))
+        z+=size*mix(1.02,.34,t)*R(.9,1.1);w+=1
 def palmleaf(M,at,H,L):
-    for _ in range(int(R(9,13))):
-        q=R(.08,1-L/H-.04);b=at(q);a=R(0,6.28);e=np.array([math.cos(a),math.sin(a),0]);k=R(.05,.10);c=b+e*k+np.array([0,0,k*.7]);tube(M,[b,c],[.0014,.001],4,mi=0)
-        for j in range(8): y=j/8*6.283;leafblade(M,c,y,R(.1,.55),R(.034,.055),.0062,R(.1,.5),tone=R(.8,1.2),fold=.35,seg=4,cross=2)
+    for _ in range(int(R(11,15))):
+        q=R(.04,max(.08,1-L/H-.05));b=at(q);a=R(0,6.28);e=ray(a);k=R(.05,.12);c=b+e*k+np.array([0,0,k*R(.5,1.)]);tube(M,[b,b+(c-b)*.5+np.array([0,0,.008]),c],[.0014,.0012,.0009],4,mi=0)
+        n=int(R(7,10));ln=R(.034,.052);tl=R(-.75,.75);ya=R(0,6.28);tn=R(.75,1.25)      # list je celý nakloněný, proto je zblízka vidět hvězda, ne čárka
+        for j in range(n): y=ya+j/n*6.283;leafblade(M,c,y,.30+tl*math.cos(y-a),ln*R(.85,1.1),.0062,R(.1,.6),tone=tn*R(.9,1.1),fold=.55,seg=5,cross=2,prof=OBO)
 def lances(M,at,H,L):
-    n=int((H-L)/.016)
-    for i in range(n): q=mix(.10,1-L/H,i/n);leafblade(M,at(q),i*2.39996,R(.2,.8),R(.09,.14)*(1-.45*(i/n)),R(.007,.010),R(.5,1.1),tone=R(.75,1.2),fold=.2,seg=6,cross=2)
+    n=int((H-L)/.0125);h=R(.85,1.15)
+    for i in range(n): q=mix(.07,1-L/H+.01,i/n);leafblade(M,at(q),i*2.39996+R(-.15,.15),R(.15,.7),R(.085,.135)*h*(1-.45*(i/n)**2)*min(1,.45+q*3),R(.0062,.0092),R(.5,1.2),tone=R(.72,1.2),fold=.22,seg=7,cross=2)
 def lupine(name='lupine_a'):
-    M=spikes(name,3,21,(.42,.74),(.13,.24),.0155,1,2,palmleaf,bobs);grass(M,50,.5,.34,.4)
-    M.obj(name,[mat('list',col=(.11,.17,.075),trans=.3),mat('kvet',col=(.17,.125,.42),rough=.6,trans=.3,glow=(1.3,1.1,1.5)),mat('spicka',col=(.22,.27,.30),trans=.2),mat('svetly',col=(.42,.32,.64),trans=.3,glow=(1.3,1.1,1.4))]);B.save(name)
+    M=start(3)
+    for _ in range(19): x,y=spot(.40,.28);H=R(.40,.72);at=stem(M,x,y,H,.20,.0032);L=R(.12,.23);palmleaf(M,at,H,L);whorls(M,at,H,L,R(.0135,.0160))
+    grass(M,70,.5,.34,.4)
+    M.obj(name,[mat('list',col=(.115,.18,.07),trans=.3),mat('kvet',col=(.150,.105,.42),rough=.55,trans=.32,glow=(1.3,1.1,1.5)),mat('poupe',col=(.24,.27,.27),trans=.2),mat('skvrna',col=(.62,.55,.70),trans=.3,glow=(1.2,1.1,1.2))]);B.save(name)
 def fire(name='fire_a'):
-    M=spikes(name,5,15,(.85,1.4),(.26,.42),.030,1,2,lances,cross,.45,.3)
-    M.obj(name,[mat('list',col=G,trans=.3),mat('kvet',col=(.43,.085,.30),rough=.6,trans=.35,glow=(1.4,1,1.4)),mat('poupe',col=(.32,.045,.13),trans=.15),mat('nitky',col=(.75,.6,.7))]);B.save(name)
+    M=start(5)
+    for _ in range(17): x,y=spot(.46,.30);H=R(.85,1.42);at=stem(M,x,y,H,.15,.0034);L=R(.24,.38);lances(M,at,H,L);fireweed(M,at,H,L,x,y)
+    grass(M,60,.5,.32,.5)
+    M.obj(name,[mat('list',col=(.095,.165,.055),trans=.3),mat('kvet',col=(.56,.125,.40),rough=.55,trans=.38,glow=(1.35,1.05,1.35)),mat('poupe',col=(.30,.040,.13),trans=.15),mat('nitky',col=(.72,.62,.62)),mat('stopka',col=(.24,.070,.085),trans=.1)]);B.save(name)
 def pick(name='pick_a'):
     def big(M,at,H,L):
-        for _ in range(3): a=R(0,6.28);x,y,_z=at(0);k=R(.5,.85)*H;c=np.array([x+math.cos(a)*.13,y+math.sin(a)*.1,k]);tube(M,[(x,y,-.05),(x+math.cos(a)*.06,y+math.sin(a)*.05,k*.6),c],[.006,.005,.004],5);leafblade(M,c,a,R(.6,1.2),R(.15,.21),R(.045,.06),R(.6,1.2),tone=R(.85,1.2),fold=.22,seg=10,cross=4,prof=lambda q:np.clip(q*7+.3,0,1)*np.clip((1-q)*1.25,0,1)**.75)
-    M=spikes(name,7,13,(.62,.95),(.09,.15),.017,1,2,big,bobs,.48,.3)
+        for _ in range(3):
+            a=R(0,6.28);x,y,_z=at(0);k=R(.5,.85)*H;T=np.linspace(0,1,8);w=R(.09,.16);P=np.stack([x+math.cos(a)*w*T**1.7,y+math.sin(a)*w*.75*T**1.7,-.05+(k+.05)*T],1);tube(M,P,np.linspace(.0058,.0032,8),6)
+            leafblade(M,P[-1],a+R(-.3,.3),R(.7,1.25),R(.15,.21),R(.044,.058),R(.6,1.3),tone=R(.75,1.2),fold=.22,seg=14,cross=6,prof=lambda q:np.clip(q*9+.30,0,1)**.6*np.clip((1-q)*1.18,0,1)**.72)      # srdčitý list
+    def star(M,c,e,s,t,mi):                                                     # drobný šestičetný květ
+        f=unit(e+np.array([0,0,R(-.1,.4)]));u=unit(np.cross(f,[0,0,1.]));v=np.cross(u,f);q=c+f*s*.5;tn=R(.75,1.2)
+        if t>.74: bud(M,c,c+f*s*1.1,s*.16,2,tn);return
+        for i in range(6): a=i*1.047+.5;petal(M,q,u*math.cos(a)+v*math.sin(a)+f*.35,f,s*.62,s*.17,.1,3 if i==1 else mi,tn*R(.9,1.1),3)
+    M=spikes(name,7,13,(.62,.95),(.09,.15),.0165,1,2,big,star,.48,.3)
     M.obj(name,[mat('list',col=(.09,.19,.05),rough=.35,trans=.25),mat('kvet',col=(.20,.15,.62),trans=.3,glow=(1.3,1.1,1.5)),mat('spicka',col=(.24,.24,.42),trans=.2),mat('svetly',col=(.40,.32,.80),trans=.3,glow=(1.3,1.1,1.4))]);B.save(name)
 def paint(name='paint_a'):
     M=start(11)
@@ -67,8 +106,12 @@ def paint(name='paint_a'):
         x,y=spot(.36,.26);H=R(.24,.48);at=stem(M,x,y,H,.18,.003);n=int(H/.02)
         for i in range(n): leafblade(M,at(mix(.05,.75,i/n)),i*2.4,R(.5,1.1),R(.035,.055),.0034,R(-.1,.4),tone=R(.8,1.2),seg=4,cross=2)
         L=R(.055,.095)/H
-        for i in range(54):
-            t=i/54;c=at(1-L*(1-t));a=i*2.39996;e=np.array([math.cos(a),math.sin(a),0]);k=mix(.75,1.5,t);d=e*math.cos(k)+np.array([0,0,math.sin(k)]);petal(M,c,d,-e,R(.022,.034),R(.0036,.0056),-.15,1 if t>.12 else 2,R(.72,1.3),4,lambda q:np.clip(q*3+.45,0,1)*np.clip((1-q)*3.4,0,1)**.6)
+        tn=R(.78,1.18);sl=R(.8,1.15)
+        for i in range(46):                                                      # listeny jsou trojklané, dole zelené, konce šarlatové
+            t=i/46;c=at(1-L*(1-t));a=i*2.39996+R(-.15,.15);e=np.array([math.cos(a),math.sin(a),0]);k=mix(.45,1.45,t)+R(-.14,.14);d=e*math.cos(k)+np.array([0,0,math.sin(k)]);s=unit(np.cross(d,[0,0,1.]) if abs(d[2])<.98 else [1,0,0]);ln=R(.021,.032)*sl*(1-.25*t);b=c+d*ln*.34
+            petal(M,c,d,-e,ln*.55,.0036,-.05,2 if t<.7 else 1,tn*R(.8,1.15),3,lambda q:np.clip(q*2+.5,0,1))
+            for y,g in ((0,1.),(.42,.74),(-.42,.74)): petal(M,b,unit(d+s*y),-e,ln*.80*g,.0021 if y else .0030,R(-.22,-.05),1,tn*R(.75,1.3),4,lambda q:np.clip(q*3+.5,0,1)*np.clip((1-q)*2.6,0,1)**.6,dish=.3)
+            if t>.35 and i%4==0: tube(M,[c,c+d*ln*1.12],[.0009,.0006],4,mi=2)
     grass(M,60,.42,.3,.34);M.obj(name,[mat('list',col=(.13,.17,.075),trans=.25),mat('listeny',col=(.62,.075,.03),rough=.6,trans=.3,glow=(1.4,1.1,.9)),mat('prechod',col=(.42,.12,.03),trans=.2)]);B.save(name)
 def balsam(name='balsam_a',seed=13):
     M=start(seed)
@@ -81,10 +124,14 @@ def bush(M,n,rx,ry,h,heads,leaf,spread=.28):
     for _ in range(n):
         x,y=spot(rx*.5,ry*.5);H=R(*h);at=stem(M,x,y,H*.62,.25,.004)
         for i in range(int(H/.035)): leafblade(M,at(R(.1,1)),R(0,6.28),R(.1,.9),R(*leaf[0]),leaf[1],R(.2,.9),tone=R(.7,1.2),seg=5,cross=2)
-        for _ in range(heads): q=R(.35,1);b=at(q);a=R(0,6.28);k=R(.3,1)*spread;e=b+np.array([math.cos(a)*k,math.sin(a)*k*.75,(1-q)*H*.62+H*.38*R(.55,1.05)-k*.25]);tube(M,[b,mix(b,e,.5)+np.array([0,0,-.015]),e],[.0024,.0019,.0014],4);[leafblade(M,mix(b,e,R(.2,.9)),R(0,6.28),R(.2,.9),leaf[0][0]*.7,leaf[1]*.7,.4,tone=R(.8,1.2),seg=3,cross=2) for _ in range(3)];yield e
+        for _ in range(heads):
+            q=R(.30,1);b=at(q);a=R(0,6.28);k=R(.3,1)*spread;e=b+np.array([math.cos(a)*k,math.sin(a)*k*.75,(1-q)*H*.62+H*.38*R(.55,1.05)-k*.25]);T=np.linspace(0,1,8);o=b+np.array([math.cos(a)*k*.75,math.sin(a)*k*.55,(e[2]-b[2])*.30])      # větvička vyrůstá do strany a obrací se vzhůru
+            P=((1-T)**2)[:,None]*b+(2*T*(1-T))[:,None]*o+(T**2)[:,None]*e;tube(M,P,np.linspace(.0019,.0009,8),5)
+            for g in np.linspace(.12,.94,7): w=np.array([np.interp(g,T,P[:,m]) for m in range(3)]);leafblade(M,w,R(0,6.28),R(.2,.95),leaf[0][0]*R(.45,.85)*(1.1-.5*g),leaf[1]*.72,R(.3,.9),tone=R(.8,1.25),fold=.3,seg=4,cross=2)
+            yield e
 def aster(name='aster_a'):
     M=start(17)
-    for e in bush(M,12,.7,.5,(.45,.85),13,((.05,.09),.007)): daisy(M,e,[R(-.7,.7),R(-1.2,.2),R(.35,1.)],R(.015,.021),22,.0021,1,2,.28)
+    for e in bush(M,12,.7,.5,(.45,.85),13,((.05,.09),.007)): daisy(M,e,[R(-.7,.7),R(-1.2,.2),R(.35,1.)],R(.0165,.0225),24,.0019,1,2,.27)
     grass(M,50,.45,.3,.5);M.obj(name,[mat('list',col=(.095,.15,.055),trans=.3),mat('kvet',col=(.30,.115,.56),rough=.6,trans=.3,glow=(1.35,1.1,1.5)),mat('terc',col=(.72,.40,.03),rough=.9)]);B.save(name)
 def tith(name='tith_a'):
     M=start(19)

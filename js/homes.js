@@ -50,8 +50,9 @@ export function homes({ V, R, rand, height, tipi, lite }) {
   /* kvádr (prkno, trám, kámen) s mírně nerovnými hranami */
   function brick(k, c, X, Y, Z, a, h, d, tone = 1, size = 1.2, turn = false) {
     const b = bag(k), C = [], j = min(a, h, d) * .06; for (const z of [-1, 1]) for (const y of [-1, 1]) for (const x of [-1, 1]) C.push(c.clone().addScaledVector(X, x * a / 2 + R(-j, j)).addScaledVector(Y, y * h / 2 + R(-j, j)).addScaledVector(Z, z * d / 2 + R(-j, j)));
-    const o1 = rand() * 4, o2 = rand() * 4, F = [[4, 5, 6, 7, Z, 1, a, h], [1, 0, 3, 2, Z, -1, a, h], [5, 1, 7, 3, X, 1, d, h], [0, 4, 2, 6, X, -1, d, h], [6, 7, 2, 3, Y, 1, a, d], [0, 1, 4, 5, Y, -1, a, d]];
-    for (const [p, q, r, s, N, g, w, v] of F) { const o = b.p.length / 3; [p, q, r, s].forEach((e, i) => { b.p.push(C[e].x, C[e].y, C[e].z); b.n.push(N.x * g, N.y * g, N.z * g); const m = [(i % 2) * w / size + o1, (i >> 1) * v / size + o2]; b.u.push(...(turn ? [m[1], m[0]] : m)); b.c.push(...grey(tone)); }); b.i.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); }
+    const o1 = rand() * 4, o2 = rand() * 4, wood = k === 'planks', f1 = wood && o1 * 8 % 1 < .5 ? -1 : 1, f2 = (wood && o2 * 8 % 1 < .5 ? -1 : 1) * (wood ? .52 + .5 * (o1 * 21 % 1) : 1), foot = wood && !turn && h > 1.1 && Y.y > .9 ? .60 : 1,          // každé prkno má jinou kresbu a u země je vlhkem tmavší
+      F = [[4, 5, 6, 7, Z, 1, a, h], [1, 0, 3, 2, Z, -1, a, h], [5, 1, 7, 3, X, 1, d, h], [0, 4, 2, 6, X, -1, d, h], [6, 7, 2, 3, Y, 1, a, d], [0, 1, 4, 5, Y, -1, a, d]];
+    for (const [p, q, r, s, N, g, w, v] of F) { const o = b.p.length / 3; [p, q, r, s].forEach((e, i) => { b.p.push(C[e].x, C[e].y, C[e].z); b.n.push(N.x * g, N.y * g, N.z * g); const m = [(i % 2) * w / size * (turn ? f2 : f1) + o1, (i >> 1) * v / size * (turn ? f1 : f2) + o2], sh = e & 2 ? 1 : foot; b.u.push(...(turn ? [m[1], m[0]] : m)); b.c.push(...grey(tone).map((q) => q * sh)); }); b.i.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); }
   }
   /* štípané šindele: úzké, různě tmavé, s nerovným spodním okrajem */
   const SHAKES = { lap: 1.32, side: .96, lift: .04, base: .02, tones: [.55, 1.2], jitter: .15, seg: 1, grain: [.42, .17] };
