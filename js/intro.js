@@ -69,34 +69,53 @@ async function go(event) {
 
 function fly() {
   const W = innerWidth, H = innerHeight, up = H > W, short = calm();
-  const across = up ? W : H, span = Math.min(across * (up ? .83 : .82), 1020);
+  const across = up ? W : H, span = Math.min(across * (up ? .91 : .88), 1020);
   const el = $('eagle'), intro = $('intro');
   bird = flight(el, span, false, short);
-  const duration = short ? 1950 : 5100, lead = span * .185;
-  const length = (up ? H : W) + lead + span * .32;
+  const duration = short ? 1950 : 4750, lead = span * .30;
+  const length = (up ? H : W) + lead + span * .36;
   intro.style.setProperty('--soft', Math.min(290, length * .22) + 'px');
   intro.style.setProperty('--edge', '-500px');
   intro.classList.add(up ? 'wipe-up' : 'wipe');
+  const motion = short ? null : {};
+  const ramp = (a, b, x) => {
+    const k = Math.max(0, Math.min(1, (x - a) / (b - a)));
+    return k * k * (3 - 2 * k);
+  };
   let t0;
   function frame(now) {
     if (!active) return;
     t0 ??= now;
     const t = Math.min(1, (now - t0) / duration), time = t * duration / 1000;
-    const phase = t * Math.PI * 2, arc = short ? 0 : across * .061;
-    // Krátký průlet kolem kamery a dlouhý klouzavý oblouk. Směr je tečnou
-    // k dráze a náklon předchází zakřivení, než orel srovná křídla.
-    const d = length * (t + .018 * Math.sin(phase - .8) + .018 * Math.sin(.8)) - lead;
-    const a = phase + .11, v = across * .5 + arc * (Math.sin(a) + .11 * Math.sin(2 * a));
-    const forward = length * (1 + .036 * Math.PI * Math.cos(phase - .8));
-    const side = 2 * Math.PI * arc * (Math.cos(a) + .22 * Math.cos(2 * a));
-    const heading = (up ? -Math.PI / 2 : 0) + Math.atan2(side, forward);
-    const bank = short ? 0 : -.36 * (Math.sin(a + .24) + .37 * Math.sin(2 * a + .48));
-    const near = Math.sin(Math.PI * t);
-    const size = short ? .75 : .65 + .33 * near - .045 * Math.sin(phase + .3);
-    const yaw = short ? 0 : .15 * Math.cos(a) - .08 * bank;
-    const tilt = short ? .26 : .41 + .22 * near;
+    // Průlet po oblouku. Projekce zrychlí u kamery, sklon dráhy
+    // odpovídá poměru příčné a dopředné rychlosti.
+    const { sin, cos, PI, atan2 } = Math, phase = 2 * PI * t;
+    const pass = sin(PI * t), arc = short ? 0 : across * .077;
+    const d = length * (short ? t : t - .21 * sin(phase) / (2 * PI)) - lead;
+    const v = across * .5 + arc * (sin(phase - .3) + .25 * cos(PI * t));
+    const forward = length * (short ? 1 : 1 - .21 * cos(phase));
+    const side = PI * arc * (2 * cos(phase - .3) - .25 * pass);
+    const heading = (up ? -PI / 2 : 0) + atan2(side, forward);
+    const bank = short ? 0 : -.41 * sin(phase + .16) - .051 * sin(PI * t + .23);
+    const size = short ? .75 : 1 / (1.84 - .86 * pass * pass + .13 * t);
+    const yaw = short ? 0 : .24 * cos(PI * t + .45) - .12 * bank;
+    const tilt = short ? .26 : .55 + .43 * pass + .07 * sin(phase - .35);
+    if (motion) {
+      // Dva silné záběry, dlouhé plachtění a jeden záběr při odletu.
+      // Fáze běží i při plachtění. Síla přechází do klidu s křídly v rovině.
+      const beat = (time - .36) / .60;
+      motion.phase = beat;
+      motion.effort = .86 * ramp(-.18, .24, beat) * (1 - ramp(1.7, 2.19, beat))
+        + .68 * ramp(4.82, 5.22, beat) * (1 - ramp(5.75, 6.18, beat));
+      motion.roll = -.54 * cos(phase + .16);
+      motion.look = bank + .32 * motion.roll;
+      motion.gust = .36 * sin(3.9 * time) + .19 * sin(6.6 * time + .8);
+      motion.shear = .25 * sin(2.4 * time - .63);
+      motion.dive = .24 * ramp(.22, .39, t) * (1 - ramp(.44, .68, t));
+      motion.lift = .25 * ramp(.54, .76, t);
+    }
     el.style.transform = `translate3d(${up ? v : d}px,${up ? H - d : v}px,0) translate(-50%,-50%)`;
-    bird.draw(time, heading, bank, size, yaw, tilt);
+    bird.draw(time, heading, bank, size, yaw, tilt, motion);
     el.hidden = false;
     intro.style.setProperty('--edge', (d - span * .08) + 'px');
     if (t < 1) frameId = requestAnimationFrame(frame); else finish();
