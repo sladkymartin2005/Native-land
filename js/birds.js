@@ -104,7 +104,7 @@ export class Bird {
 export class Flock {
   constructor(sp, count, kit, w) {
     Object.assign(this, { sp, w, k: BIRDS[sp], list: [] }); const { k } = this, { view, d, world, free, bank, taken } = w; this.at = V(); this.spin = rnd() < .5 ? 1 : -1; this.wait = any(4, 16);
-    const add = (size = any(.94, 1.06)) => { const b = new Bird(w, kit, size); b.k = k; this.list.push(b); return b; }, face = (o, r) => [r * sin(view.yaw + o), -r * cos(view.yaw + o)], lim = view.aspect < 1 ? .32 : .6;
+    const add = (size = any(.94, 1.06)) => { const b = new Bird(w, kit, size); b.k = k; if (k.how === 'swim' || k.how === 'bask') b.meshes.forEach((m) => { m.userData.wet = true; }); this.list.push(b); return b; }, face = (o, r) => [r * sin(view.yaw + o), -r * cos(view.yaw + o)], lim = view.aspect < 1 ? .32 : .6;
     if (k.how === 'soar') { for (let i = 0; i < min(count, 3); i++) { const b = add(), q = any(30, 46) * (kit.info.scale > 1.6 ? 1.2 : 1), [x, z] = face(any(-lim, lim), q); b.c = V(x, 2 + q * any(.19, .31) + i * 2.5, z); b.r = any(10, 17); const a = any(0, TAU); b.pos.set(x + b.r * cos(a), b.c.y, z + b.r * sin(a)); b.h = -a * 1 + (this.spin > 0 ? PI : 0); b.v = k.v; } }
     if (k.how === 'rove') for (let i = 0; i < count; i++) { const b = add(), [x, z] = this.airy(i); b.pos.set(x, any(...k.high), z); b.goal = V(...this.airy(i, 1)); b.h = any(0, TAU); b.v = k.v; b.power = 1; b.flap = any(.5, 2); }
     if (k.how === 'skein') for (let i = 0; i < min(count, w.lite ? 9 : 13); i++) { const b = add(), m = i % 2 ? 1 : -1, j = floor((i + 1) / 2); b.slot = [m * j * (1.35 + .1 * rnd()) * kit.info.scale * .75, -j * 1.5 * kit.info.scale]; b.away = true; b.v = k.v; b.drift = any(0, 9); }

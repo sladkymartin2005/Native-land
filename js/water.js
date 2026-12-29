@@ -105,7 +105,7 @@ export function stream({ renderer, keep, lite, rich, mid, slope, bank, stones, s
     void main(){vec2 X=vec2(ONE.x,0.),Y=vec2(0.,ONE.y);vec4 s=texture(q,uv_);float c=texture(p,uv_).r;s.xy-=vec2(at(uv_+X,c)-at(uv_-X,c),at(uv_+Y,c)-at(uv_-Y,c))/(2.*CELL);s.xy*=texture(bed,uv_).r;o=s;}`);
   let i = 0, k = 0, old = 0;
   function step(dt) {
-    old += dt; dt = min(dt, .05); if (dt <= 0) return; U.dt.value = dt; U.t.value = old % 600; U.p.value = P[k].texture;
+    old += dt; dt = min(dt, .07); if (dt <= 0) return; U.dt.value = dt; U.t.value = old % 600; U.p.value = P[k].texture;
     run(move, Q[i]); U.q.value = Q[i].texture; run(part, div);
     for (let n = 0; n < (lite ? 10 : 18); n++) { U.p.value = P[k].texture; k ^= 1; run(relax, P[k]); }
     U.p.value = P[k].texture; i ^= 1; run(push, Q[i]); U.q.value = Q[i].texture; flow.value = Q[i].texture; i ^= 1;
@@ -115,7 +115,7 @@ export function stream({ renderer, keep, lite, rich, mid, slope, bank, stones, s
 }
 
 /* ---------- hladina ---------- */
-export function surface({ renderer, scene, keep, lite, rich, W, sea, river, mid, slope, bank, edge, height, ws, wc, seed, eye, night, GLINT, NOISE, SKY, CLOUD, uniforms, sea_, run_, span, reach }) {
+export function surface({ renderer, scene, keep, lite, rich, W, sea, river, mid, slope, bank, edge, height, ws, wc, seed, eye, night, GLINT, NOISE, SKY, CLOUD, uniforms, sea_, run_, span, reach, lights }) {
   const P = [], K = [], C = [], I = [], rough = W.rough ?? (sea ? 1 : .35), amp = W.k === 'lake' ? .012 + .075 * rough : .065 + .25 * rough, beat = TAU / (W.k === 'lake' ? mix(1.9, 2.9, rough) : mix(3.4, 5.2, rough));
   if (river) {
     /* podél koryta hustší síť blízko kamery */
@@ -160,7 +160,7 @@ export function surface({ renderer, scene, keep, lite, rich, W, sea, river, mid,
       #ifdef GRAB
       uniform sampler2D image;uniform highp sampler2D deep_;uniform mat4 proj,unproj,world;
       #endif
-      uniform mat4 viewM;${SPIN}${NOISE}${SKY}${CLOUD}
+      uniform mat4 viewM,mirM;${SPIN}${NOISE}${SKY}${CLOUD}
       vec2 onto(vec3 w,mat4 P){vec4 c=P*viewM*vec4(w,1.);return c.xy/max(c.w,.001)*.5+.5;}
       float lace(vec2 q){float a=1.-abs(2.*vnoise(q*1.9+1.3*vnoise(q*.8))-1.),b=1.-abs(2.*vnoise(q*4.7+3.)-1.),c=vnoise(q*13.);return .52*a+.33*b+.15*c;}
       void main(){
@@ -185,10 +185,10 @@ export function surface({ renderer, scene, keep, lite, rich, W, sea, river, mid,
         /* zdálky splynou jednotlivé vlnky v lesk: jejich rozptyl nahradí drsnost, proto se hladina netřpytí v bodech */
         float grz=1.-abs(e.y),sg=sqrt(var*.5+.00002);vec2 tilt_=normalize(e.xz+1e-5)*sg*.85*grz*grz;vec3 n=normalize(vec3(-sl.x-tilt_.x,1.,-sl.y-tilt_.y));if(dot(n,-e)<.02)n=normalize(n-e*(.02-dot(n,-e)));
         float cosv=clamp(dot(-e,n),0.,1.),F=.02+.98*pow(1.-cosv,5.*exp(-2.69*sg))/(1.+22.7*pow(sg,1.5));F=min(F,1.);
-        vec4 sc=shadeM*vec4(p,1.);float lit=0.;for(int i=0;i<9;i++){float q=sqrt((float(i)+.5)/9.),v_=float(i)*2.3999632+jit*6.2831853;lit+=step(sc.z-.002,unpackRGBAToDepth(texture2D(shade,sc.xy+n.xz*.012+q*vec2(cos(v_),sin(v_))*WIDE)));}lit*=cloudLit(p.xz)/9.;
+        vec4 sc=shadeM*vec4(p,1.);float lit=0.;for(int i=0;i<9;i++){${lite ? 'if(i==3&&(lit==0.||lit==3.)){lit*=3.;break;}' : ''}float j_=${lite ? 'mod(float(i)*3.+floor(float(i)/3.),9.)' : 'float(i)'},q=sqrt((j_+.5)/9.),v_=j_*2.3999632+jit*6.2831853;lit+=step(sc.z-.002,unpackRGBAToDepth(texture2D(shade,sc.xy+n.xz*.012+q*vec2(cos(v_),sin(v_))*WIDE)));}lit*=cloudLit(p.xz)/9.;
         /* odraz: kam odražený paprsek opravdu míří, několik plošek podle drsnosti */
         vec3 re=vec3(0.);{const int K=${lite ? 5 : 7};vec2 at[K],ax=normalize(e.xz+1e-5);float far_=${river ? '16.' : '60.'};
-          for(int i=0;i<K;i++){vec3 nn=normalize(n+vec3(ax.x,0.,ax.y)*(float(i)/float(K-1)*2.-1.)*sg*1.5),r=reflect(e,nn);r.y=max(abs(r.y),.004);vec2 q=onto(p+vec3(r.x,-r.y,r.z)*far_,projectionMatrix_);at[i]=clamp(vec2(q.x,1.-q.y),.002,.998);}
+          for(int i=0;i<K;i++){vec3 nn=normalize(n+vec3(ax.x,0.,ax.y)*(float(i)/float(K-1)*2.-1.)*sg*1.5),r=reflect(e,nn);r.y=max(abs(r.y),.004);vec4 q=mirM*vec4(p+vec3(r.x,-r.y,r.z)*far_,1.);q.xy=q.xy/max(q.w,.001)*.5+.5;at[i]=clamp(vec2(q.x,1.-q.y),.002,.998);}
           float wide=length((at[K-1]-at[0])*vec2(textureSize(mirror,0)))/float(K-1),lod=log2(max(1.,wide*1.1)),ws=0.;
           for(int i=0;i<K;i++){float g=float(i)/float(K-1)*2.-1.,w=exp(-g*g*1.7);re+=w*min(textureLod(mirror,at[i],lod).rgb,vec3(5.));ws+=w;}re/=ws;}
         vec3 h=normalize(L-e);float s2_=max(var*1.1+.0011,.0011),nh=max(dot(n,h),.001),t2=(1.-nh*nh)/(nh*nh),D_=exp(-t2/s2_)/(3.14159*s2_*nh*nh*nh*nh);vec3 glint=light*lit*D_*(.02+.98*pow(1.-max(dot(-e,h),0.),5.))*.25/max(cosv,.14)*max(L.y,.05)*.55;glint*=${(+GLINT * 5).toFixed(3)}/(${(+GLINT * 5).toFixed(3)}+max(glint.r,max(glint.g,glint.b)));
@@ -221,19 +221,27 @@ export function surface({ renderer, scene, keep, lite, rich, W, sea, river, mid,
         #endif
         col=mix(col,white,foam*.80);al=mix(al,1.,foam*.80);
         float shore=smoothstep(0.,.018,thick);gl_FragColor=vec4(col,al)*shore;}` }));
-  m.fragmentShader = m.fragmentShader.replaceAll('projectionMatrix_', 'projM').replace('uniform mat4 viewM;', 'uniform mat4 viewM,projM;'); m.uniforms.projM = { value: new T.Matrix4() };
+  m.fragmentShader = m.fragmentShader.replaceAll('projectionMatrix_', 'projM').replace('uniform mat4 viewM,mirM;', 'uniform mat4 viewM,mirM,projM;'); m.uniforms.projM = { value: new T.Matrix4() }; m.uniforms.mirM = { value: new T.Matrix4() };
   const mesh = new T.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = 2; scene.add(mesh);
-  /* těsně před kreslením hladiny se odloží, co je zatím vidět: dno, kameny i hloubka; z toho se skládá lom */
-  const gl = renderer.getContext(); let copy = null;
-  if (rich) mesh.onBeforeRender = (r, s, cam) => {
+  const gl = renderer.getContext(), hold = (cam) => { const U = m.uniforms; U.unproj.value.copy(cam.projectionMatrixInverse); U.world.value.copy(cam.matrixWorld); U.viewM.value.copy(cam.matrixWorldInverse); U.projM.value.copy(cam.projectionMatrix); m.uniformsNeedUpdate = true; }; let copy = null;
+  const fresh = (w, h) => { if (copy && copy.width === w && copy.height === h) return false; copy?.depthTexture.dispose(); copy?.dispose(); copy = new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, depthTexture: new T.DepthTexture(w, h, T.UnsignedIntType) }); return true; };
+  /* Lom na telefonu: dno a to, co stojí ve vodě (vrstva 6), se nakreslí zvlášť předem. Čip iPhonu kreslí po dlaždicích a kopie rozkresleného obrazu uprostřed snímku by ho nutila
+     odložit a znovu načíst celý obraz i s vyhlazováním hran, asi sto megabajtů na snímek. */
+  const low = new T.PerspectiveCamera(); low.layers.set(6); low.matrixAutoUpdate = false; if (lite && rich) for (const l of lights) l.layers.enable(6);
+  const floor_ = (cam, w, h) => { fresh(w, h); low.matrixWorld.copy(cam.matrixWorld); low.matrixWorldInverse.copy(cam.matrixWorldInverse); low.projectionMatrix.copy(cam.projectionMatrix); low.projectionMatrixInverse.copy(cam.projectionMatrixInverse); low.matrixWorldAutoUpdate = false;
+    const [a, b, c, d] = box_, x = floor(clamp(a, 0, 1) * w), y = floor(clamp(b, 0, 1) * h); copy.scissorTest = false; renderer.setRenderTarget(copy); renderer.setClearColor(0, 0); renderer.clear(); copy.scissorTest = true; copy.scissor.set(x, y, max(1, Math.ceil(clamp(c, 0, 1) * w) - x), max(1, Math.ceil(clamp(d, 0, 1) * h) - y)); renderer.autoClear = false; renderer.setRenderTarget(copy); renderer.render(scene, low); renderer.autoClear = true; m.uniforms.image.value = copy.texture; m.uniforms.deep_.value = copy.depthTexture; };
+  /* na počítači se těsně před kreslením hladiny odloží, co je zatím vidět: dno, kameny i hloubka; z toho se skládá lom */
+  if (lite && rich) mesh.onBeforeRender = (r, s, cam) => hold(cam);
+  else if (rich) mesh.onBeforeRender = (r, s, cam) => {
     const to = renderer.getRenderTarget(); if (!to?.depthTexture) return; const U = m.uniforms;
-    if (!copy || copy.width !== to.width || copy.height !== to.height) { copy?.depthTexture.dispose(); copy?.dispose(); copy = new T.WebGLRenderTarget(to.width, to.height, { type: T.HalfFloatType, depthTexture: new T.DepthTexture(to.width, to.height, T.UnsignedIntType) }); renderer.setRenderTarget(copy); renderer.clear(); renderer.setRenderTarget(to); }
+    if (fresh(to.width, to.height)) { renderer.setRenderTarget(copy); renderer.clear(); renderer.setRenderTarget(to); }
     const a = renderer.properties.get(to), b = renderer.properties.get(copy), src = a.__webglMultisampledFramebuffer ?? a.__webglFramebuffer; U.image.value = copy.texture; U.deep_.value = copy.depthTexture;
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, src); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, b.__webglFramebuffer); gl.blitFramebuffer(0, 0, to.width, to.height, 0, 0, to.width, to.height, gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT, gl.NEAREST); gl.bindFramebuffer(gl.FRAMEBUFFER, src);
-    U.unproj.value.copy(cam.projectionMatrixInverse); U.world.value.copy(cam.matrixWorld); U.viewM.value.copy(cam.matrixWorldInverse); U.projM.value.copy(cam.projectionMatrix); m.uniformsNeedUpdate = true;
+    hold(cam);
   }; else mesh.onBeforeRender = (r, s, cam) => { m.uniforms.viewM.value.copy(cam.matrixWorldInverse); m.uniforms.projM.value.copy(cam.projectionMatrix); m.uniformsNeedUpdate = true; };
   /* je voda v záběru? Když ne, nic z toho se nepočítá */
   const marks = []; for (let i = 0; i < I.length; i += 3 * max(1, floor(I.length / 3 / 420))) { const e = I[i] * 3; marks.push(new T.Vector3(P[e], 0, P[e + 2])); }
-  const v = new T.Vector3(), seen = (cam) => { for (const p of marks) { v.copy(p).project(cam); if (v.z < 1 && abs(v.x) < 1.12 && abs(v.y) < 1.12) return true; } return false; };
-  return { mesh, seen, dispose() { copy?.depthTexture.dispose(); copy?.dispose(); } };
+  /* a kde: podle výřezu se pod hladinou kreslí jen potřebná část obrazu */
+  const v = new T.Vector3(); let box_ = [0, 0, 1, 1]; const seen = (cam) => { let a = 9, b = 9, c = -9, d = -9, on = false, all = false; for (const p of marks) { v.copy(p).project(cam); if (v.z >= 1) { all = true; continue; } if (abs(v.x) < 1.12 && abs(v.y) < 1.12) on = true; a = min(a, v.x); b = min(b, v.y); c = max(c, v.x); d = max(d, v.y); } if (all) { a = b = -1; c = 1; } box_ = [a * .5 + .42, b * .5 + .42, c * .5 + .58, d * .5 + .58]; return on; };
+  return { mesh, seen, under: lite && rich ? floor_ : null, mirror: m.uniforms.mirM.value, dispose() { copy?.depthTexture.dispose(); copy?.dispose(); } };
 }

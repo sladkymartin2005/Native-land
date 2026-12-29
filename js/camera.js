@@ -135,24 +135,30 @@ export async function visit(id, indoors) {
     setTimeout(() => { room?.close(); camp?.dispose(); root.close(); root.remove(); finish(); }, calm() ? 0 : 340);
   }
   const small = phone();
-  let yaw = 0, pitch = -.045, az = 0, el = pitch, zoom = 1, near = 1, drag, pinch = 0, limit = 3, lean = false, thrifty = false, prev = 0, frames = 0, total = 0, aspect = 1, fov = 48;
+  let yaw = 0, pitch = -.045, az = 0, el = pitch, zoom = 1, near = 1, drag, pinch = 0, limit = 3, lean = false, thrifty = false, prev = 0, frames = 0, total = 0, late = 0, bad = 0, pace = 0, aspect = 1, fov = 48;
   const sharp = () => Math.min(devicePixelRatio, limit);          // rozlišení displeje; za běhu se nikdy nesnižuje
   const reduce = calm(), wide = () => 2 * Math.atan(Math.tan((aspect < 1 ? 62 : 46) * Math.PI / 360) / zoom) * 180 / Math.PI;
+  /* iPhone ohlásí otočení dřív, než změní rozměry okna. Velikost proto hlídá i ResizeObserver a každý snímek ji ještě porovná, jinak by se obraz na výšku roztáhl přes displej na šířku. */
+  let seenW = 0, seenH = 0;
   function resize() {
-    aspect = root.clientWidth / root.clientHeight; fov = wide();
-    camp?.size(root.clientWidth, root.clientHeight, sharp());
+    const w = root.clientWidth, h = root.clientHeight; if (!w || !h) return; seenW = w; seenH = h;
+    aspect = w / h; fov = wide(); camp?.size(w, h, sharp());
   }
+  const fit = () => { if (camp && !room && (root.clientWidth !== seenW || root.clientHeight !== seenH)) resize(); };
   function tick(now) {
-    if (closed || document.hidden) return;
+    if (closed || document.hidden) return; if (now - prev < pace - 5) { frame = requestAnimationFrame(tick); return; } fit();
     const dt = clamp((now - prev) / 1000, 0, .12); prev = now;          // po dlouhém výpočtu může být čas snímku starší než poslední měření; záporný čas rozbije vítr i světlo
     total += dt; frames++;
     // ostrost je po celou dobu plná (přání majitele): pomalejšímu přístroji se jen řidčeji překresluje odraz ve vodě a ubere se vrstev srsti, což není vidět
-    if (frames >= 90) { if (!thrifty && total > 90 / (small ? 31 : 45)) thrifty = !camp.lighten(); total = frames = 0; }
+    /* Plynulost je hlavně pravidelnost: když telefon šedesát snímků za sekundu neudrží stále, kreslí jich přesně třicet. Střídání krátkých a dlouhých snímků vypadá jako trhání. */
+    if (dt > .0235) late++;
+    if (frames >= 60) { bad = late > 9 ? bad + 1 : 0; if (small && !pace) { if (bad > 1) pace = 1000 / 30; } else if (!thrifty && total > 60 / (small ? 28 : 45)) thrifty = !camp.lighten(); total = frames = late = 0; }
     const f = reduce ? 1 : 1 - Math.exp(-dt * 13);
     yaw += (az - yaw) * f; pitch += (el - pitch) * f; if (zoom !== near) { zoom = reduce || Math.abs(near / zoom - 1) < .002 ? near : zoom * (near / zoom) ** (1 - Math.exp(-dt * 7)); fov = wide(); }
     camp.render(dt, yaw, pitch, fov, aspect); sound?.look(yaw); frame = requestAnimationFrame(tick);
   }
-  listen(window, 'resize', resize);
+  const watch = new ResizeObserver(fit); watch.observe(root); control.signal.addEventListener('abort', () => watch.disconnect(), { once: true });
+  for (const g of ['resize', 'orientationchange']) listen(window, g, fit);
   for (const g of ['gesturestart', 'dblclick']) listen(root, g, (e) => e.preventDefault());          // stránka se nesmí přiblížit sama
   listen(window, 'hashchange', close);
   listen(root, 'cancel', (e) => { e.preventDefault(); room ? leave() : close(); });
@@ -226,13 +232,17 @@ export async function visit(id, indoors) {
       step(p) { if (closed || mine !== turn) throw Error('stale'); part = Math.max(0, (p - .7) / .25); show(); return new Promise((r) => { const c = new MessageChannel(); c.port1.onmessage = r; requestAnimationFrame(() => c.port2.postMessage(0)); setTimeout(r, 120); }); },          // mezi kroky stavby se mlha stihne překreslit
     } }); } catch (e) { if (closed || mine !== turn) { gl.getExtension('WEBGL_lose_context')?.loseContext(); return; } throw gl.isContextLost() ? Error('webglcontextlost') : e; }          // chyba scény, kterou už nahradila jiná, se nepočítá
     if (closed || mine !== turn) { made.dispose(); return; }
+    fog.to(.96); aspect = root.clientWidth / root.clientHeight; fov = wide(); made.size(root.clientWidth, root.clientHeight, sharp());
+    await made.warm(yaw, pitch, fov, aspect, () => new Promise((r) => { requestAnimationFrame(() => setTimeout(() => r(!closed && mine === turn))); setTimeout(() => r(!closed && mine === turn), 120); }));
+    if (closed || mine !== turn) { made.dispose(); return; }
     if (gl.isContextLost()) { made.dispose(); throw Error('webglcontextlost'); }
     camp = made; { const life = made.life; let last = []; sound?.scene(scene, time, () => (camp === made && life ? last = life.whereabouts() : last)); }
     const seen = [...new Set((camp.life?.names ?? []).map((n) => L(NAME[n])))]; if (seen.length) foot.querySelector('p').insertAdjacentHTML('beforeend', ` <small class="near">${label('Teď je tu', 'Here now')}: ${esc(seen.join(', '))}.</small>`);
-    fog.to(.96); resize(); camp.render(0, yaw, pitch, fov, aspect);
-    if (sharp() > 2 && camp.cost() > 36) { limit = 2; resize(); camp.render(0, yaw, pitch, fov, aspect); }          // displeje s trojnásobnou hustotou: o rozlišení se rozhodne jednou, ještě pod mlhou
-    thrifty = false; fog.part();
-    root.classList.remove('turning'); root.classList.add('ready'); if (!root.contains(document.activeElement)) root.focus(); prev = performance.now(); frames = total = 0; cancelAnimationFrame(frame); frame = requestAnimationFrame(tick);
+    resize(); camp.render(0, yaw, pitch, fov, aspect);
+    let spent = small || sharp() > 2 ? camp.cost() : 0;
+    if (sharp() > 2 && spent > 30) { limit = 2; resize(); spent = camp.cost(); camp.render(0, yaw, pitch, fov, aspect); }          // displeje s trojnásobnou hustotou: o rozlišení se rozhodne jednou, ještě pod mlhou
+    thrifty = false; pace = small && spent > 17 ? 1000 / 30 : 0; fog.part();          // také tempo se zvolí hned, aby se po otevření neměnilo
+    root.classList.remove('turning'); root.classList.add('ready'); if (!root.contains(document.activeElement)) root.focus(); prev = performance.now(); frames = total = late = bad = 0; cancelAnimationFrame(frame); frame = requestAnimationFrame(tick);
   }
   /* jiná denní doba: poslední pohled zůstane na pozadí a nová scéna se přes něj rozsvítí; směr pohledu se nemění */
   function change(t) {

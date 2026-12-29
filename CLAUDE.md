@@ -140,7 +140,7 @@ Zkoušej 375×667 (iPhone SE na výšku), 667×375 (na šířku), 1440×900 (Mac
 - **Skutečný vzhled, nic kresleného:** povrchy, stromy, keře a kameny ze skenů a fotografií CC0 (Poly Haven), obloha a světlo z HDR fotografií, hory na obzoru ze skutečných výšek a družicových barev. Stromy jsou předem vykreslené pohledy na 3D skeny
   (kamera stojí na místě, takže se od modelu neliší, a telefon je utáhne); neměnit je na kreslené ani na hrubé modely.
 - `js/camera.js` = okno, ovládání a uložení snímku; `js/camp.js` = scéna a dokončení obrazu (terén s displacementem, vítr v poryvech, stíny mraků, stíny PCSS, SSAO, kouř, paprsky, bloom);
-  `js/water.js` = voda, `js/clouds.js` = mraky, `js/light.js` = odražené světlo, `js/lens.js` = hloubka ostrosti, `js/stones.js` = kameny, `js/pelt.js` = svaly a prameny srsti (viz Voda, světlo a srst);
+  `js/water.js` = voda, `js/ground.js` = předem spočítaný povrch země na telefonu, `js/clouds.js` = mraky, `js/light.js` = odražené světlo, `js/lens.js` = hloubka ostrosti, `js/stones.js` = kameny, `js/pelt.js` = svaly a prameny srsti (viz Voda, světlo a srst);
   `js/fire.js` = oheň; `js/homes.js` = stavby (týpí, wigwam, dlouhý dům, hliněný dům, pueblo, hogan, iglú, prkenný dům…) a drobné věci kolem nich.
 - **Divoká zvířata** (přání majitele 27. 12. 2026): `js/beasts.js` = savci (kostra, chůze s nohama na terénu, dýchání, mrkání, srst), `js/birds.js` = ptáci a aligátor, `js/fauna.js` = náhodný výběr, stáda, chování,
   stíny a ústup trávy. Které druhy kde žijí, určuje `WILD` v `scripts/build_scenes.py` (`'druh min-max váha~'`, `~` = spíš za šera):
@@ -192,4 +192,11 @@ Zkoušej 375×667 (iPhone SE na výšku), 667×375 (na šířku), 1440×900 (Mac
 - **Obraz osady i vnitřku je celou dobu v plném rozlišení displeje** (přání majitele 28. 12. 2026): za běhu se rozlišení, vyhlazování hran ani tráva nikdy neubírají. Dřív je `tick()` po pár sekundách snižoval a obraz zůstal rozmazaný.
   Pomalejšímu přístroji `lighten()` jen řidčeji překreslí odraz a ubere vrstvy srsti. Displeje s trojnásobnou hustotou rozhodnou o rozlišení jednou, ještě pod mlhou (`cost`, nejméně 2). Cíl je 30 snímků za sekundu na iPhonu SE 2020;
   když to nestačí, zrychli výpočet, neubírej na ostrosti. Neměnné skvrny země jsou proto předpočítané (`spots` v `js/camp.js`) a čtou se jen povrchy, které jsou v daném místě vidět.
+- **Plynulost na iPhonu** (přání majitele 29. 12. 2026: „ať je to maximálně plynulé“). Kvalita se nesnížila, jen se nic nepočítá zbytečně znovu:
+  - **Země** (`js/ground.js`, jen telefon): barva, stíny a odražené světlo se jednou pod mlhou spočítají do obrázku celého okolí, za běhu se jen čte a přidají se stíny mraků a zvířat, stopy, světlo pod vodou a mihotání ohně. Při přiblížení se počítá v každém bodě přesně (`exact`). Nad hranou kopce musí být doplněná barva země, jinak je na obzoru černá čára.
+  - **Uprostřed snímku se na telefonu nesmí kopírovat rozdělaný obraz** (grafika iPhonu by ho celý musela uložit a znovu načíst). Dno pod vodou se proto kreslí zvlášť (`under`, vrstva 6 = vše, co může být pod vodou, u zvířat `userData.wet`).
+  - Odraz ve vodě se kreslí o 12 % širší (`MARGIN`) a při otáčení se jen přepočítá, kam patří. Vlnky, řeka a odraz se střídají po snímcích (`tick` v `js/camp.js`).
+  - Tempo je pravidelné: buď každý snímek obrazovky, nebo přesně 30 za sekundu (`pace` v `js/camera.js`), rozhodne se pod mlhou podle `cost()`. Střídání krátkých a dlouhých snímků vypadá jako trhání.
+  - Osada se pod mlhou nakreslí do všech stran (`warm`), aby se první otočení nezaseklo.
+- **Otočení telefonu:** iPhone hlásí změnu dřív, než má okno nové rozměry. Velikost obrazu se proto porovnává s oknem v každém snímku (`fit` v `js/camera.js` a `js/inside.js`); spoléhat jen na událost `resize` obraz roztáhlo do placata.
 - Kontrolovat čtyři směry, pohyb vody a větví, snížený pohyb, statickou náhradu a obě orientace telefonu.

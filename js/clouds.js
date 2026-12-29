@@ -45,12 +45,12 @@ export function clouds({ renderer, keep, lite, d, L }) {
           float k=exp(-sg*st);c+=T*(1.-k)*lit;wsum+=T*(1.-k);far+=T*(1.-k)*t;T*=k;if(T<.012)break;}t+=st;}
       if(wsum>0.){far/=wsum;float f=exp(-far/21000.);c*=f;T=1.-(1.-T)*f;}          // daleké mraky blednou do oparu
       o=vec4(min(c,vec3(9.)),T);}`);
-  const rows = lite ? 48 : 40, tile = (to, i) => { const cols = 8, x = w / cols, y = Math.ceil(h / (rows / cols)); to.scissorTest = true; to.scissor.set(i % cols * x, Math.floor(i / cols) * y, x, y); run(m, to); to.scissorTest = false; };
+  const rows = lite ? 96 : 40, tile = (to, i) => { const cols = 8, x = w / cols, y = Math.ceil(h / (rows / cols)); to.scissorTest = true; to.scissor.set(i % cols * x, Math.floor(i / cols) * y, x, y); run(m, to); to.scissorTest = false; };
   let i = 0, k = 1, age = 0; const CYCLE = 3; let next = CYCLE;
   return {
     uniforms,
     /* první obloha se spočítá ještě pod mlhou */
-    async fill(wait) { time.value = 0; for (let j = 0; j < rows; j++) { tile(box[0], j); if (j % 8 === 7) await wait(); } uniforms.vaultA.value = uniforms.vaultB.value = box[0].texture; uniforms.vaultOn.value = 1; },
+    async fill(wait) { time.value = 0; for (let j = 0; j < rows; j++) { tile(box[0], j); if (j % (lite ? 16 : 8) === (lite ? 15 : 7)) await wait(); } uniforms.vaultA.value = uniforms.vaultB.value = box[0].texture; uniforms.vaultOn.value = 1; },
     step(dt) {
       age += dt; if (i < Math.min(rows, Math.ceil(age / CYCLE * rows * 1.15))) { time.value = next; tile(box[k], i++); }
       if (age >= CYCLE && i >= rows) { uniforms.vaultA.value = uniforms.vaultB.value; uniforms.vaultB.value = box[k].texture; k = (k + 1) % 3; i = 0; age = 0; next += CYCLE; }

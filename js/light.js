@@ -14,7 +14,7 @@ export function bounce({ renderer, keep, lite, rich, d, L, SKY, skyU, sun, base 
       float y=clamp(w.y,LV[0],LV[4]),l=y<LV[1]?(y-LV[0])/(LV[1]-LV[0]):y<LV[2]?1.+(y-LV[1])/(LV[2]-LV[1]):y<LV[3]?2.+(y-LV[2])/(LV[3]-LV[2]):3.+(y-LV[3])/(LV[4]-LV[3]),i=min(floor(l),3.),k=l-i;q.x=clamp(q.x,${(.5 / n).toFixed(5)},${(1 - .5 / n).toFixed(5)});
       vec2 a=vec2((q.x+i)/5.,q.y),b=vec2((q.x+i+1.)/5.,q.y);vec4 A=mix(textureLod(giA,a,0.),textureLod(giA,b,0.),k),B=mix(textureLod(giB,a,0.),textureLod(giB,b,0.),k);if(A.a<.02)return vec4(0.);A.rgb/=A.a;B/=A.a;
       vec3 up=vec3(B.x+B.y*.5,B.x,B.x-B.y*.5);vec3 e=A.rgb*.25+(up*n.y+vec3(B.z*n.x+B.w*n.z))*.5;return vec4(max(e,A.rgb*.03),giOn*in_*smoothstep(.02,.18,A.a));}`;
-  if (!rich) return { uniforms, READ, shoot() {}, step() {} };
+  if (!rich) return { uniforms, READ, shoot() {}, step: () => false };
   const { make, run } = press(renderer, keep), box = keep(new T.WebGLMultipleRenderTargets(n * 5, n, 2, { type: T.HalfFloatType, depthBuffer: false }));
   const size = lite ? 384 : 640, top = keep(new T.WebGLRenderTarget(size, size, { type: T.HalfFloatType, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, depthTexture: new T.DepthTexture(size, size, T.UnsignedIntType) })), HIGH = base + 45;
   const eye = new T.OrthographicCamera(-wide / 2, wide / 2, wide / 2, -wide / 2, 1, 60); eye.position.set(mid[0], HIGH, mid[1]); eye.up.set(0, 0, -1); eye.lookAt(mid[0], 0, mid[1]); eye.layers.set(3); eye.updateMatrixWorld();
@@ -42,7 +42,7 @@ export function bounce({ renderer, keep, lite, rich, d, L, SKY, skyU, sun, base 
         c=min(c,vec3(12.));m0+=c;my+=c*r.y;mh+=dot(c,vec3(.3,.6,.1))*r.xz;}
       float w=4.*PI_/${rays}.;m0*=w;my*=w;mh*=w;o0=vec4(m0,1.);o1=vec4(my.g*.6+my.r*.2+my.b*.2,my.r-my.b,mh);}`, { blending: T.CustomBlending, transparent: true, blendSrc: T.ConstantAlphaFactor, blendDst: T.OneMinusConstantAlphaFactor, blendSrcAlpha: T.ConstantAlphaFactor, blendDstAlpha: T.OneMinusConstantAlphaFactor });
   let count = 0; const most = lite ? 40 : 56;
-  const step = (k = 1) => { while (k-- > 0 && count < most) { seed.value = count * 7 + 1; trace.blendAlpha = 1 / ++count; run(trace, box); } };
+  const step = (k = 1) => { while (k-- > 0 && count < most) { seed.value = count * 7 + 1; trace.blendAlpha = 1 / ++count; run(trace, box); } return count < most; };
   return {
     uniforms, READ, step,
     /* vyfotit osadu shora bez slunce a oblohy = jen barvy povrchů; potom první paprsky */

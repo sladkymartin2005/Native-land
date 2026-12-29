@@ -150,7 +150,8 @@ export async function inside(host, kind, time, { small, progress }) {
     if (!still || Math.abs(az - yaw) + Math.abs(el - pitch) > 1e-3 || seen < .2) raf = requestAnimationFrame(draw); else raf = 0;
   }
   const go = () => { if (!raf && !closed) { prev = performance.now(); raf = requestAnimationFrame(draw); } }, on = (t, k, f) => t.addEventListener(k, f, { signal });
-  on(window, 'resize', () => { size(); go(); }); on(document, 'visibilitychange', () => { cancelAnimationFrame(raf); raf = 0; if (!document.hidden) go(); });
+  const fit = () => { if (canvas.clientWidth && (canvas.clientWidth !== W || canvas.clientHeight !== H)) { size(); go(); } }, watch = new ResizeObserver(fit); watch.observe(canvas); signal.addEventListener('abort', () => watch.disconnect(), { once: true });          // iPhone ohlásí otočení dřív, než změní rozměry
+  for (const g of ['resize', 'orientationchange']) on(window, g, fit); on(document, 'visibilitychange', () => { cancelAnimationFrame(raf); raf = 0; if (!document.hidden) go(); });
   let last = 0; const turnBy = (x, y, base) => { const k = 2 * lens[1] / H; az = base[2] + (base[0] - x) * k; el = clamp(base[3] + (y - base[1]) * k, -1.2, 1.35); };
   on(canvas, 'pointerdown', (e) => { if (drag) return; canvas.setPointerCapture(e.pointerId); drag = [e.clientX, e.clientY, az = yaw, el = pitch, e.pointerId]; spin = [0, 0]; last = [e.clientX, e.clientY, e.timeStamp]; go(); });
   on(canvas, 'pointermove', (e) => { if (!drag || e.pointerId !== drag[4]) return; turnBy(e.clientX, e.clientY, drag); const d = e.timeStamp - last[2]; if (d > 8) { const k = 2 * lens[1] / H * 1000 / d; spin = [spin[0] * .4 + (last[0] - e.clientX) * k * .6, spin[1] * .4 + (e.clientY - last[1]) * k * .6].map((v) => clamp(v, -3, 3)); last = [e.clientX, e.clientY, e.timeStamp]; } go(); });
