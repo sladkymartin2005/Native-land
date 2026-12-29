@@ -52,13 +52,22 @@ export function mesh(small) {
     data[k++] = 1 - v / 689; data[k++] = (900 + u) / 2112; data[k++] = light;
   }
 
-  // own = vlastní rozvrh máchnutí (js/fly.js: mává, když stoupá)
-  function pose(t, bank, orbit, still, own) {
+  // V řízeném letu dostáváme plynulou fázi a sílu záběru z js/fly.js.
+  function pose(t, bank, orbit, still, motion) {
     k = 0;
-    const series = still ? [] : own ?? (orbit ? CIRCLE : PASS);
-    const time = orbit && !own ? t % 21 : t;
-    const arm = beat(time, series), hand = beat(time - .055, series), tips = beat(time - .102, series);
-    const power = orbit ? .72 : 1;
+    const series = still ? [] : orbit ? CIRCLE : PASS;
+    const time = orbit ? t % 21 : t;
+    function joint(delay) {
+      if (!motion) return beat(time - delay, series);
+      const phase = motion.phase - delay * 1.8;
+      const a = 2 * PI * phase - .24 * sin(2 * PI * phase);
+      const rate = cos(a);
+      return { lift: sin(a), rate, up: Math.max(0, rate) ** 2 };
+    }
+    const arm = joint(0), hand = joint(.055), tips = joint(.102);
+    const power = motion ? motion.effort : orbit ? .72 : 1;
+    const { dive = 0, lift: load = 0, roll = 0, flare = 0 } = motion || {};
+    const effort = motion ? power : 1;
     const heave = power * (-18 * hand.lift - 5 * hand.rate);
     for (const side of [-1, 1]) {
       let x = 0, y = -40, z = 2;
@@ -66,15 +75,16 @@ export function mesh(small) {
         const s = i / span, q = (i - .5) / span;
         const shoulder = smooth(.045, .12, q), elbow = smooth(.19, .32, q);
         const wrist = smooth(.42, .58, q), fingers = smooth(.67, .99, q);
-        const air = .018 * sin(3.9 * t - s * 3 + side * .7) + .009 * sin(7.5 * t - 4 * s - side);
+        const air = (motion && still ? 0 : 1) * (.018 * sin(3.9 * t - s * 3 + side * .7) + .009 * sin(7.5 * t - 4 * s - side));
         const fold = power * hand.up;
         // Lomení v lokti: při návratu se loket přitáhne dozadu a zápěstí vede
         // dopředu. Dlouhé letky za zápěstím se skládají a zpožděně se narovnají.
         const sweep = shoulder * (.105 - .39 * elbow + .41 * wrist + .125 * fingers
+          + dive * (.18 * elbow + .59 * wrist) - flare * .22 * wrist
           + fold * (.39 - .62 * elbow + .89 * wrist) - .12 * power * hand.lift * wrist);
         const lift = arm.lift + (hand.lift - arm.lift) * wrist + (tips.lift - hand.lift) * fingers;
-        const angle = shoulder * (.065 + air + power * (.73 * lift - .21 * hand.up * wrist)
-          + fingers * (.13 - .19 * power * tips.rate + .036 * sin(6.7 * t + side))
+        const angle = shoulder * (.065 + air + .09 * load - .15 * dive * wrist - .052 * roll * side * wrist + power * (.73 * lift - .21 * hand.up * wrist)
+          + fingers * (.13 - .19 * power * tips.rate + (motion && still ? 0 : .036) * sin(6.7 * t + side))
           - side * bank * (.06 + .13 * wrist));
         if (i) {
           const length = 960 / span;
@@ -84,16 +94,16 @@ export function mesh(small) {
         }
         // Zkroucení kolem nosníku a klenutí profilu od náběžné k odtokové hraně.
         const twist = shoulder * (power * (.13 * arm.rate + .35 * hand.rate * wrist)
-          - .095 - .12 * bank * side + air);
+          - .095 - .11 * flare + .055 * dive - .12 * bank * side + air);
         const ux = side * (76 + 824 * s), center = 214 + 204 * Math.min(.74, s);
         const width = .80 + .49 * smooth(.05, .72, s) - .18 * fingers;
         for (let j = 0; j <= chord; ++j) {
           const v = 95 + j * 465 / chord;
           const d = (v - center) * width, u = (v - 330) / 118;
           const slot = smooth(.73, .98, s) * (1 - smooth(2, 2.6, abs(u)));
-          const slip = slot * (u * (6 - 20 * fold + 8 * abs(bank)) + 2.9 * sin(8 * t + side + 3 * u));
+          const slip = slot * (u * (6 - 14 * dive + 9 * flare - 20 * fold + 8 * abs(bank)) + 2.9 * sin(8 * t + side + 3 * u));
           const arch = 29 * (1 - .68 * wrist) * (1 - Math.min(1, d * d / 38000));
-          const flutter = slot * (9 * sin(2.2 * u + 6.5 * t + side) - 13 * u * tips.rate);
+          const flutter = slot * (9 * sin(2.2 * u + 6.5 * t + side) - 13 * u * tips.rate * effort);
           vertex(side * x, y + d * cos(twist) + slip, heave + z + d * sin(twist) + arch + flutter,
             ux, v, .88 + .12 * shoulder - .16 * fold * wrist);
         }
@@ -101,13 +111,13 @@ export function mesh(small) {
     }
 
     // Rýdovací pera se rozvírají od kořene, ocas při zatáčení kormidluje.
-    const rudder = .28 * bank + .026 * sin(2.7 * t) + .024 * hand.rate;
-    const fan = .57 * abs(bank) + .14 * arm.up - .07 * arm.rate;
+    const rudder = .28 * bank + .047 * roll + .026 * sin(2.7 * t) + .024 * hand.rate * effort;
+    const fan = .57 * abs(bank) + (.14 * arm.up - .07 * arm.rate) * effort + .21 * load - .31 * dive + .27 * flare;
     for (let i = 0; i <= 18; i++) for (let j = 0; j <= 12; j++) {
       const f = i / 18, u = (j - 6) / 6, d = (44 + 104 * f) * u;
       const x = d * (.73 + fan * f), y = f * (255 - 16 * u * u + 2.6 * sin(11 * u));
       vertex(x * cos(rudder) - y * sin(rudder), 63 + y * cos(rudder) + x * sin(rudder),
-        heave - 9 - 18 * u * u + f * (12 + 23 * arm.rate + 36 * abs(bank)),
+        heave - 9 - 18 * u * u + f * (12 + 23 * arm.rate * effort - 42 * flare + 16 * dive + 36 * abs(bank)),
         1056 + d, 377 + f * 312, .41 + .55 * smooth(.23, .66, f));
     }
 
@@ -120,7 +130,7 @@ export function mesh(small) {
         1056 + u * r * .8 - 24 * f, 174 + f * 263, 1 - .24 * smooth(.68, 1, f));
     }
     const look = orbit ? .5 + .5 * sin(1.7 * t) : smooth(2.13, 2.39, t) - smooth(2.88, 3.13, t);
-    const turn = -.22 + bank * .32 + .26 * look + .012 * sin(2.8 * t);
+    const turn = motion ? -.17 + .45 * motion.look + .04 * sin(t * 1.2) : -.22 + bank * .32 + .26 * look + .012 * sin(2.8 * t);
     for (let i = 0; i <= 16; i++) for (let j = 0; j <= 16; j++) {
       const f = i / 16, u = (j - 8) / 8;
       // Hranice hlavy ve fotografii sleduje týl, vpravo vynechává výřez křídla.
