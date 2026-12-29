@@ -14,11 +14,13 @@ async function flyTest(browser) {
  await p.evaluate(async()=>{
   await Promise.all([...document.querySelectorAll('#eagle-textures img')].map(i=>i.decode()));
   const raf=window.requestAnimationFrame.bind(window);
+  const timeout=window.setTimeout.bind(window);
+  window.setTimeout=(fn,ms,...a)=>timeout(fn,ms===7400&&fn.name==='finish'?180000:ms,...a);
   window.requestAnimationFrame=f=>f.name==='frame'&&String(f).includes('bird.draw')?(window.shot=f,0):raf(f);
   document.querySelector('#intro-go').click();
  });
  await p.waitForFunction(()=>window.shot!==undefined,null,{timeout:6000});
- for(const t of [0,910,1480,2380,3350,4120,4750]){
+ for(const t of [0,1030,1650,2380,3350,4750]){
  await p.evaluate(t=>window.shot(1000+t),t);
  if(t>0&&t<4750){
  const info=await p.evaluate(()=>{let c=document.querySelector('#eagle canvas');return [!!c,!!c?.getContext('webgl2'),getComputedStyle(document.querySelector('#eagle')).transform]});
