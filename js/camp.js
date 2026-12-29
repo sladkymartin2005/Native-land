@@ -8,10 +8,12 @@ import { hearth, smoke, SHIMMER } from 'nl/fire';
 import { choose, fauna, herdU, PUSH, FEET } from 'nl/fauna';
 import { waves, stream, surface } from 'nl/water';
 import { clouds, VAULT } from 'nl/clouds';
+import { aurora, VEILS, OVAL } from 'nl/aurora';
 import { lens } from 'nl/lens';
 import { pile } from 'nl/stones';
 import { bounce } from 'nl/light';
 import { ground } from 'nl/ground';
+import { census, pick, thing } from 'nl/what';
 
 const { sin, cos, hypot, PI, max, min, abs, exp, sqrt, atan2, floor, round } = Math, TAU = 2 * PI;
 const clamp = (v, a, b) => max(a, min(b, v)), mix = (a, b, t) => a + (b - a) * t, smooth = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
@@ -109,7 +111,7 @@ export const TIMES = ['dawn', 'day', 'dusk', 'night'];
 export function compose(data, id, time = 'day') {
   const c = data.camps[id], l = data.lands[c.land], both = (k) => ({ ...l[k], ...c[k] }), day = both('sky');
   const alt = time === 'day' ? {} : time === 'night' ? { sky: { ...day, ...data.night, day, height: max(26, day.height) } } : l.times?.[time] ? { ...l.times[time], ...c.times?.[time] } : {};
-  return { ...l, ...c, time, sky: day, ground: both('ground'), grass: both('grass'), rocks: both('rocks'), plants: [...(c.plants ?? l.plants), ...(c.more ?? [])], ...alt };
+  return { ...l, ...c, id, time, sky: day, ground: both('ground'), grass: both('grass'), rocks: both('rocks'), plants: [...(c.plants ?? l.plants), ...(c.more ?? [])], ...alt };
 }
 
 export async function createCamp({ canvas, gl, scene: d, load, small, lean, still }) {
@@ -141,8 +143,10 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
   const tents = { p: [], n: [], u: [], f: [], c: [], i: [] }, kit = homes({ V, R, rand, height, tipi, lite });
   // co by vyšlo do vody, posune se na břeh
   const dry = (x, z, need) => { for (let i = 0; W && i < 40 && bank(x, z) < need; i++) { if (river) z += z < mid(x) ? -.4 : .4; else { x -= ws * .4; z += wc * .4; } } return [x, z]; };
-  for (const [k, x, z, s, face, warm, o] of d.homes) kit.build[k](...dry(x, z, (k === 'vault' || k === 'plank' || k === 'hall' ? s * .8 : s) + 2), s, face, warm ?? 0, o ?? {});
-  for (const [k, x, z, ...a] of d.props ?? []) kit.props[k](...(typeof x === 'number' ? dry(x, z, k === 'boat' ? 1.1 : 2.8) : [x, z]), ...a);
+  const known = census(kit, tents);                                          // co kde stojí, aby šlo na věci klepnout (js/what.js)
+  for (const home of d.homes) { const [k, x, z, s, face, warm, o] = home; known.add(k, face, () => kit.build[k](...dry(x, z, (k === 'vault' || k === 'plank' || k === 'hall' ? s * .8 : s) + 2), s, face, warm ?? 0, o ?? {}), { home, last: k === 'alcove', open: o?.open }); }
+  for (const prop of d.props ?? []) { const [k, x, z, ...a] = prop, what = thing(d.id, prop); if (typeof x === 'number') known.add(k, typeof a[0] === 'number' && !['pot', 'basket'].includes(k) ? a[0] : 0, () => kit.props[k](...dry(x, z, k === 'boat' ? 1.1 : 2.8), ...a), { what });
+    else { kit.props[k](x, z, ...a); x.slice(1).forEach((q, i) => { const p = x[i]; known.line(k, p, q, height((p[0] + q[0]) / 2, (p[1] + q[1]) / 2), .7, z ?? (k === 'palisade' ? 3.6 : .7), { what }); }); } }
   /* oheň hoří na volném místě: dost daleko od stěn, na suchu a tak, aby na něj bylo od kamery vidět */
   const open = (x, z, m) => { for (const [a, b, w, l, t] of kit.mark) { const dx = x - a, dz = z - b, c = cos(t), s = sin(t); if (abs(dx * c - dz * s) < w + m && abs(dx * s + dz * c) < l + m) return false; } return true; };
   const near = (names, m) => (d.props ?? []).filter(([k, x]) => names.includes(k) && typeof x === 'number').map(([, x, z]) => [...dry(x, z, 2.8), m]), things = [...near(['rack', 'shade'], 3.2), ...near(['crib'], 4.2), ...near(['pot', 'basket', 'wood'], 1.5), ...(d.flag ? [[...dry(d.flag.x, d.flag.z, 2.2), 3.6]] : []), ...d.homes.map(([, x, z, r, f]) => [x + sin(f) * (r + 1.6), z + cos(f) * (r + 1.6), 2.9])];   // poslední = volno před vchody
@@ -156,9 +160,9 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
     if (at || !lit.length) lit.push(at ?? [a, b]);
   }
   d.fires = lit;
-  for (const [x, z] of d.fires) kit.props.fire(x, z, open(x + 2.4, z, .5) ? 1 : -1);
+  for (const [x, z] of d.fires) known.add('fire', 0, () => kit.props.fire(x, z, open(x + 2.4, z, .5) ? 1 : -1));
   // vlajka jen tam, kde ji v té době a na tom místě doložil pramen
-  const mast = d.flag && kit.props.mast(...dry(d.flag.x, d.flag.z, 2.2), d.flag.h); if (mast) for (const k of [.03, .5, .97]) mast.tie(d.flag.h - .12 - k * d.flag.w / d.flag.ratio);
+  const mast = d.flag && kit.props.mast(...dry(d.flag.x, d.flag.z, 2.2), d.flag.h); if (mast) for (const k of [.03, .5, .97]) mast.tie(d.flag.h - .12 - k * d.flag.w / d.flag.ratio); if (mast) { const q = mast.at(0); known.list.push({ k: 'flag', x: q.x, z: q.z, c: 1, s: 0, y0: q.y, y1: q.y + d.flag.h, h: d.flag.h, r: d.flag.w, L: Array.from({ length: 10 }, (_, i) => (i > 6 ? [-d.flag.w * .8, d.flag.w * .8, -d.flag.w * .8, d.flag.w * .8] : [-.1, .1, -.1, .1])) }); }
   const shades = (x, z, r, h) => d.fires.some(([a, b]) => { const l = Math.hypot(a, b), n = (x * a + z * b) / l; return n > 1 && n < l && h > 1.55 * (1 - n / l) && abs(x * b - z * a) / l < .5 + h * .35; });     // rostlina by zakryla oheň
   const smokeFrom = kit.smoke, clear = (x, z, m = 0) => {
     for (const [a, b] of d.fires) { const j = .45 * sin(x * 2.3 + z * 1.7) * sin(z * 2.9 - x * 1.1) + .2 * sin(x * 7.1 - z * 5.3); if (Math.hypot(x - a, z - b) < 1.6 + m + j) return false; }      // kolem ohně je ušlapáno a kytky ho nezakrývají
@@ -211,7 +215,7 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
 
   const full = !!gl.getExtension('EXT_color_buffer_float'), rich = full || !!gl.getExtension('EXT_color_buffer_half_float');
   const geo = (o, index) => { const g = new T.BufferGeometry(); for (const k in o) g.setAttribute(k, new T.Float32BufferAttribute(o[k][0], o[k][1])); if (index) g.setIndex(index); return g; };
-  let comet = null, stars = null;
+  let comet = null, stars = null, veil = null;
 
   await step(0.74);
   /* ---------- obloha a světlo z HDR fotografie ---------- */
@@ -226,23 +230,25 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
       void main(){vec3 r=normalize(v);float el=degrees(asin(clamp(r.y,-1.,1.))),k=radians(drift.x)*smoothstep(drift.y,drift.y+9.,el);vec3 c;
         if(k>0.){float t=clock/70.,a=fract(t+.5),b=fract(t);c=mix(skyAt(turned(r,k*(a-.5))),skyAt(turned(r,k*(b-.5))),abs(1.-2.*a));}else c=skyAt(r);
         if(drift.z>0.&&r.y>.02){vec2 q=r.xz/(r.y+.09)*vec2(1.1,2.6);q=mat2(.86,.5,-.5,.86)*q-vec2(clock*.012,0.);float w=fbm(q*.8+1.9*fbm(q*.55+4.)),m=smoothstep(.40,.78,w)*smoothstep(.42,.62,fbm(q*.21+11.))*smoothstep(3.,14.,el);c=mix(c,c*.55+dot(c,vec3(.4))*vec3(1.05,1.02,1.)+vec3(.16),m*drift.z);}gl_FragColor=vec4(vault(c+vec3(${disc.map((v) => v.toFixed(1))})*smoothstep(.99990,.99997,dot(r,L)),r,el),1.);}` });
-  if (night) heavens(skyMat);
+  if (night) { heavens(skyMat); await veil?.fill(() => step(.74)); }
   const sky = new T.Mesh(new T.SphereGeometry(10, 48, 32), skyMat); sky.renderOrder = -10; sky.frustumCulled = false;
   { const s = new T.Scene(), p = new T.PMREMGenerator(renderer); s.add(sky); scene.environment = keep(p.fromScene(s, 0, .1, 50)).texture; p.dispose(); }
   scene.add(sky); if (stars) scene.add(stars);
   /* noc: skutečné hvězdy tak, jak v noci stojí nad tímhle místem (zeměpisná šířka a hvězdný čas), Mléčná dráha, měsíc a občas padající hvězda.
-     Hvězdný čas je zvolený tak, aby byl před kamerou střed Mléčné dráhy, na dalekém severu Orion. */
+     Hvězdný čas je zvolený tak, aby byl před kamerou střed Mléčné dráhy, na dalekém severu Orion; kde bývá polární záře (js/aurora.js), dívá se kamera k severu. */
   function heavens(m) {
     const lat = (d.lat ?? 40) * PI / 180, sun_ = lat > .99 ? [5.6, 0] : [17.76, -29], ra = sun_[0] * PI / 12, de = sun_[1] * PI / 180, alt = 21 * PI / 180, ch = (sin(alt) - sin(lat) * sin(de)) / (cos(lat) * cos(de));
-    const H = abs(ch) < 1 ? -Math.acos(ch) : lat > .99 ? -.15 : .14, lst = ra + H, az0 = atan2(-cos(de) * sin(H), sin(de) * cos(lat) - cos(de) * cos(H) * sin(lat)) - (d.yaw ?? 0) - .12, c = cos(az0), n = sin(az0);
+    const H = abs(ch) < 1 ? -Math.acos(ch) : lat > .99 ? -.15 : .14, lst = ra + H, az0 = rich && OVAL[d.id] ? -(d.yaw ?? 0) - .2 : atan2(-cos(de) * sin(H), sin(de) * cos(lat) - cos(de) * cos(H) * sin(lat)) - (d.yaw ?? 0) - .12, c = cos(az0), n = sin(az0);
     const local = (e) => { const h = lst - atan2(e.y, e.x), q = hypot(e.x, e.y), E = -q * sin(h), N = e.z * cos(lat) - q * cos(h) * sin(lat); return V(E * c - N * n, e.z * sin(lat) + q * cos(h) * cos(lat), -(N * c + E * n)); };
     const M = new T.Matrix3(), [a, b, g] = [V(1, 0, 0), V(0, 1, 0), V(0, 0, 1)].map(local); M.set(a.x, b.x, g.x, a.y, b.y, g.y, a.z, b.z, g.z);
+    veil = rich ? aurora({ renderer, keep, lite, d, north: [-n, -c] }) : null; const lit = veil?.on;
     comet = { a: { value: V(0, -1, 0) }, b: { value: V(0, -1, 0) }, t: { value: 2 }, next: 25 + 50 * Math.random(), life: 1 };
-    m.uniforms = { ...skyU, clock, turned: { value: M }, ma: comet.a, mb: comet.b, mt: comet.t, face: { value: tex.moon } };
-    m.fragmentShader = `varying vec3 v;uniform float clock,mt;uniform mat3 turned;uniform vec3 ma,mb;uniform sampler2D face;${SKY}${NOISE}
+    m.uniforms = { ...skyU, ...veil?.uniforms, clock, turned: { value: M }, ma: comet.a, mb: comet.b, mt: comet.t, face: { value: tex.moon } };
+    m.fragmentShader = `varying vec3 v;uniform float clock,mt;uniform mat3 turned;uniform vec3 ma,mb;uniform sampler2D face;${SKY}${NOISE}${lit ? VEILS : ''}
       void main(){vec3 r=normalize(v),e=r*turned;vec3 c=skyAt(r);float air_=exp(-.11/(max(r.y,0.)+.045));
         vec3 w=textureLod(pano,vec2(fract(atan(e.y,e.x)/6.2831853),(degrees(asin(clamp(e.z,-1.,1.)))+60.)/150.),0.).rgb;w*=w;
         c+=w*vec3(.064,.068,.076)*air_*(1.-.55*pow(max(dot(r,moon),0.),3.));
+        ${lit ? 'c+=veils(r,degrees(asin(clamp(r.y,-1.,1.))));' : ''}
         float cl=smoothstep(.50,.80,fbm(r.xz/(max(r.y,0.)+.16)*vec2(.9,2.2)+vec2(-clock*.006,3.)))*smoothstep(.03,.16,r.y)*smoothstep(.75,.3,r.y);c=mix(c,vec3(.022,.031,.047)+vec3(.05,.06,.075)*pow(max(dot(r,moon),0.),6.),cl*.42);
         {vec3 x=normalize(cross(vec3(0.,1.,0.),moon)),y=cross(moon,x);vec2 q=-vec2(dot(r,x),-dot(r,y))/sin(radians(${MOON.toFixed(2)}));if(dot(r,moon)>.9&&dot(q,q)<1.1){q=mat2(.93,.37,-.37,.93)*q;vec3 f=texture2D(face,q*.5+.5).rgb;c+=f*f*vec3(1.55,1.50,1.40)*smoothstep(1.03,.985,length(q));}}          // tmavou část Měsíce překrývá modř oblohy
         // meteor: tenká čárka, která se rozsvítí, pohasne a na chvíli po sobě nechá slabou stopu
@@ -753,7 +759,7 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
     const tan_ = Math.tan(fov * PI / 360), zoom = Math.tan((aspect < 1 ? 62 : 46) * PI / 360) / tan_; rocks?.select(yaw, Math.atan(tan_ * aspect / max(.25, cos(abs(pitch) + fov * PI / 360))), canvas.height / (2 * tan_));
     /* Vlny, proud a odraz se na telefonu nepočítají všechny v jednom snímku, jinak by každý čtvrtý trval déle a obraz by cukal. Při 60 snímcích za sekundu se střídají ve čtyřech, při 30 ve dvou. */
     const n = tick++, all = !lite || dt <= 0, quick = dt < .024, wet = !!lake?.seen(camera); if (water) { water.visible = false; late_ += dt * (still ? .06 : 1); if (wet) { if (all || !quick || n % 2 === 0) sea_.step(clock.value); if (run_ && (all || (quick ? n % 4 === 3 : n % 2 === 1))) { run_.step(late_); late_ = 0; } } }
-    life?.update(dt, camera); banner?.update(dt); meteors(dt); vault.step(dt * (still ? .06 : 1)); gi.step();
+    life?.update(dt, camera); banner?.update(dt); meteors(dt); vault.step(dt * (still ? .06 : 1)); veil?.step(dt * (still ? .06 : 1)); gi.step();
     fire?.haze(camera);
     if (land_ && land_.on !== zoom > 1.15) land_.exact(land_.on = zoom > 1.15);          // dalekohled: země se počítá v každém bodě přesně, protože obrázek by byl po zvětšení měkký
     if (lamps.length) { const t = clock.value; lamps.forEach((l, i) => { const q = fire.flicker(i); l.intensity = ember * q; l.position.set(d.fires[i][0] + .10 * sin(t * 7.1 + i), blaze.at.value[i].y + .22 * (q - 1), d.fires[i][1] + .10 * sin(t * 5.7 + i * 2)); }); land_?.flicker(fire.flicker(0)); blaze.warm.value.set(1, .40, .11).multiplyScalar(lamps[0].intensity / PI); }
@@ -788,5 +794,5 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
   await Promise.race([Promise.all(made), new Promise((r) => setTimeout(r, 6000))]); await vault.fill(() => step(.95));
   if (rich) { for (const l of [sun, ...lamps]) l.layers.enable(3); if (water) water.visible = false; renderer.setRenderTarget(mirror); renderer.render(scene, camera); renderer.setRenderTarget(null); gi.shoot({ scene, lamps, spots: hearths, ember }); } await step(.95);
   if (land_) { while (gi.step(6)) await step(.96); await land_.fill(() => step(.97)); }          // napřed stíny, potom odražené světlo
-  return { size, render, warm, cost, dispose, lighten, life, banner, fire, eye, info: renderer.info };
+  return { size, render, warm, cost, dispose, lighten, life, banner, fire, eye, lights: !!veil?.on, info: renderer.info, pick: (dir, tol) => pick({ list: known.list, height, bank: W && bank, life, kind: W?.k }, V(0, eye, 0), dir, tol) ?? (veil?.on && dir.y > .14 ? { k: 'aurora', at: [dir.x * 500, eye + dir.y * 500, dir.z * 500] } : null) };
 }

@@ -77,7 +77,7 @@ export async function soar(from, quest) {
 
   /* ---------- let ---------- */
   let place = '';
-  let tail = 0, gaze = 0, n = 0, time = 0, yaw = P.h, tip = -.12, prev = 0, W = 0, H = 0, ratio = 1, mist = 1, agl = 1500, begun = 0, flaps = [], nextFlap = .6, pace = 0, slow = 0, seen = 0, fullTiles = small ? 9 : 14; const G = { d: 1e9, b: 0 }, metre = () => CIRC * cos(lat(P.v) * PI / 180);
+  let tail = 0, gaze = 0, n = 0, time = 0, yaw = P.h, tip = -.12, prev = 0, W = 0, H = 0, ratio = 1, mist = 1, agl = 1500, begun = 0, flaps = [], nextFlap = .6, pace = 0, slow = 0, seen = 0, first = 0, calmed = 0, fullTiles = small ? 9 : 14; const G = { d: 1e9, b: 0 }, metre = () => CIRC * cos(lat(P.v) * PI / 180);
   function fit() { const w = root.clientWidth, h = root.clientHeight; if (!w || w === W && h === H) return; W = w; H = h; ratio = min(devicePixelRatio, 2); canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio); }
   const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = (a) => { const l = hypot(...a) || 1; return a.map((v) => v / l); }, axes = (h, p, b = 0) => { const f = [sin(h) * cos(p), cos(h) * cos(p), sin(p)], r0 = [cos(h), -sin(h), 0], u0 = cross(r0, f), r = r0.map((v, i) => v * cos(b) - u0[i] * sin(b)), u = r0.map((v, i) => v * sin(b) + u0[i] * cos(b)); return [r, f, u]; };
   function step(dt) {
@@ -103,7 +103,9 @@ export async function soar(from, quest) {
   }
   function draw(dt, dry) {
     fit(); time += dt; n++; view.k = 1 - exp(-dt * 2.8); step(dt); if (closed) return; const c = view();
-    if (!begun) { if (n % 2) seen = max(seen, land.made); const p = clamp(land.made / fullTiles, 0, 1), s = Math.round(p * 100); wait.firstElementChild.textContent = s + ' %'; wait.setAttribute('aria-valuenow', s); if (p >= 1) { begun = time; P.z = max(P.z, land.ground(P.u, P.v) + 1500); root.classList.remove('late'); root.classList.add('ready'); } else P.z = land.ground(P.u, P.v) + 1700; } else if (!down) mist = still ? 0 : max(0, 1 - (time - begun) / 2.6);
+    if (!begun) { /* mlha se rozestoupí, až když je krajina ostrá; na pomalém připojení nejpozději po devíti sekundách od prvních kusů */
+      const left = land.waiting, now = performance.now(); if (land.made >= fullTiles) first ||= now; calmed = land.made >= fullTiles && !left ? calmed + 1 : 0;
+      seen = max(seen, min(.99, max(land.made / (small ? 130 : 190), first && (now - first) / 9000))); const p = calmed > 3 || first && now - first > 9000 ? 1 : seen, s = Math.round(p * 100); wait.firstElementChild.textContent = s + ' %'; wait.setAttribute('aria-valuenow', s); if (p >= 1) { begun = time; P.z = max(P.z, land.ground(P.u, P.v) + 1500); root.classList.remove('late'); root.classList.add('ready'); } else P.z = land.ground(P.u, P.v) + 1700; } else if (!down) mist = still ? 0 : max(0, 1 - (time - begun) / 2.6);
     land.update({ u: P.u, v: P.v, z: P.z, agl, metre: metre(), planes: c.planes, n }, dt, begun ? (small ? 1 : 2) : 4); if (Q?.aim && begun && !down && n % 6 === 0 && Q.look(G.d, G.b)) around(byId(Q.here)); if (dry) return;
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT); const mi = mist * mist * (3 - 2 * mist);
     land.draw(c.VP, new Float32Array([...c.r, ...c.u, ...c.f]), [c.fx, c.half], time, mi); eagle(c, mi); if (begun && n % 3 === 0) places(c); if (n % 20 === 0) where(); if (n % 2 === 0) bearing();

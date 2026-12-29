@@ -1000,6 +1000,11 @@ dialog.lookout { animation: arrive .75s ease-out; transition: opacity .32s ease-
 :is(.look-veil, .in-wait) p { position: absolute; left: 0; right: 0; top: calc(45% - 17px); font: 650 27px/34px var(--disp); font-variant-numeric: lining-nums tabular-nums !important; text-shadow: 0 1px 10px #10251f8c; transition: opacity .4s; }
 .look-veil.part::before, .look-veil.part svg, .look-veil.part p, .look-veil.part .orbit { opacity: 0; }
 .look-veil.part i { opacity: 0; } .look-veil.part i:nth-child(1) { transform: translate3d(-62%, 3%, 0) scale(1.25); } .look-veil.part i:nth-child(2) { transform: translate3d(62%, -2%, 0) scale(-1.25, 1.25); }
+/* co je to: jméno věci přímo na místě, se stopkou k ní */
+.look-what { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; transition: opacity .2s; } .look-what[hidden], .within .look-what, .lookout:not(.ready) .look-what { display: none; }
+.look-what::before { content: ""; position: absolute; left: -1px; bottom: 3px; width: 2px; height: 20px; background: var(--maize); } .look-what::after { content: ""; position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--maize); box-shadow: 0 0 0 2px #0d292480; }
+.look-what button { position: absolute; left: 0; bottom: 22px; min-height: 44px; padding: 0 17px; border-radius: 22px; background: var(--maize); color: #102a24; font-size: 15px; font-weight: 700; white-space: nowrap; pointer-events: auto; }
+.look-what.low::before { bottom: auto; top: 3px; } .look-what.low button { bottom: auto; top: 22px; }
 /* uvnitř obydlí */
 .lookout > .in-view { position: absolute; inset: 0; background: #0b1512; } .lookout.within > canvas:not(.in-view), .lookout.within > .look-veil, .lookout.within [data-cam=save], .lookout.within [data-cam=zoom] { display: none; }
 .in-door { pointer-events: auto; min-height: 46px; margin-top: 12px; padding: 0 20px; border-radius: 23px; background: var(--maize); color: #102a24; font-size: 15px; font-weight: 700; text-shadow: none; } .within .in-door { background: #0d2924e0; box-shadow: inset 0 0 0 1px #ffffff4d; color: #fff; }
@@ -1192,6 +1197,7 @@ dialog.soar { background: linear-gradient(#7f9db4, #c3cdd0 62%, #b9c3c2); }
 .sc-b .sc-way { margin-top: 11px; padding-top: 10px; border-top: 1px solid #ffffff30; font-weight: 600; color: #ffe6ad; font-variant-numeric: lining-nums tabular-nums; }
 .soar-tag .pi { grid-row: 1 / 3; } .soar-tag em { grid-row: 1 / 3; width: 20px; font: 650 24px/1 var(--disp); text-align: center; color: var(--maize); } .soar-tag.dim span { background: #5a3f0de6; }
 .soar .soar-hint { top: auto; bottom: calc(118px + env(safe-area-inset-bottom)); }
+@media (max-width: 700px) and (min-height: 501px) { .soar:not(.quest) .soar-hint { top: calc(var(--ty) + 88px); bottom: auto; } }
 @media (max-height: 500px) { .soar-rose { width: 62px; height: 62px; } .soar-card { left: calc(var(--lx) + 80px); top: var(--ty); width: min(330px, calc(100% - var(--lx) - var(--rx) - 190px)); max-height: calc(100% - 96px); overflow: auto; } .sc-h { min-height: 48px; padding: 6px 12px 6px 14px; } .lookout .sc-h b { font-size: 19px; } .sc-b { padding: 0 14px 12px; } .sc-b p { font-size: 14px; } .soar .soar-hint { bottom: 14px; } .soar:not(.flown) footer { opacity: 0; } }
 @media (min-width: 836px) and (min-height: 501px) { .soar-rose { width: 92px; height: 92px; } .soar-card { left: calc(var(--lx) + 108px); top: var(--ty); width: 400px; } }
 img.scene { display: block; width: 100%; object-fit: cover; }

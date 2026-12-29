@@ -278,6 +278,13 @@ const CREDITS = [
     [['Pohled dovnitř: vigvam', 'View inside: wigwam'], 'University of Minnesota, Ojibwe People’s Dictionary; NativeTech', ['podklad', 'reference'], 'https://ojibwe.lib.umn.edu/collection/carrie-a-lyford-explaining-the-different-types-of-dwellings'],
     [['Pohled dovnitř: prkenný dům', 'View inside: plank house'], 'The Oregon Encyclopedia; Portland State University', ['podklad', 'reference'], 'https://oregonencyclopedia.org/articles/chinookan_plank_houses'],
     [['Pohled dovnitř: pueblo', 'View inside: pueblo'], 'Smithsonian Institution; National Park Service', ['podklad', 'reference'], 'https://folklife-media.si.edu/docs/festival/program-book-articles/FESTBK1981_08.pdf'],
+    [['Popisky v osadách: domy z rákosu', 'Labels in settlements: tule houses'], 'National Park Service, Nez Perce National Historical Park', ['podklad', 'reference'], 'https://www.nps.gov/nepe/learn/nature/freshwaterplants.htm'],
+    [['Popisky v osadách: prkenné domy', 'Labels in settlements: plank houses'], 'The Canadian Encyclopedia', ['podklad', 'reference'], 'https://www.thecanadianencyclopedia.ca/en/article/plank-house'],
+    [['Popisky v osadách: dlabané čluny', 'Labels in settlements: dugout canoes'], 'The Canadian Encyclopedia', ['podklad', 'reference'], 'https://www.thecanadianencyclopedia.ca/en/article/dugout-canoe'],
+    [['Popisky v osadách: tomol', 'Labels in settlements: tomol'], 'Santa Barbara Maritime Museum', ['podklad', 'reference'], 'https://sbmm.org/chumash-tomol-plank-canoe/'],
+    [['Popisky v osadách: yihakan', 'Labels in settlements: yihakan'], 'Encyclopedia Virginia', ['podklad', 'reference'], 'https://encyclopediavirginia.org/entries/houses-in-early-virginia-indian-society/'],
+    [['Popisky v osadách: ptáci', 'Labels in settlements: birds'], 'Cornell Lab of Ornithology, All About Birds', ['podklad', 'reference'], 'https://www.allaboutbirds.org'],
+    [['Polární záře v noci', 'Northern lights at night'], 'The Canadian Encyclopedia', ['podklad', 'reference'], 'https://www.thecanadianencyclopedia.ca/en/article/northern-lights'],
     [['Porost v údolí Little Bighornu', 'Vegetation of the Little Bighorn Valley'], 'National Park Service', ['podklad', 'reference'], 'https://irma.nps.gov/DataStore/FileSource/Get/2190511?filename=1+libirpt.pdf'],
   ]],
   [['Mapa', 'Map'], [

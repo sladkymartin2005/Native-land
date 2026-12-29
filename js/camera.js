@@ -99,8 +99,8 @@ const NEAR = 3, ZOOM = ['<path d="M12 5v14M5 12h14"/>', '<path d="M5 12h14"/>'].
 let book = null;
 const scenes = () => (book ??= fetch('data/scenes.json?v=' + V).then((r) => { if (!r.ok) throw Error('scenes'); return r.json(); }).catch((e) => { book = null; throw e; }));
 /* Program scény (three.js a osady) je velký, proto se načítá zvlášť: okno s mlhou a orlem se tak ukáže hned po klepnutí. */
-let createCamp, compose, NAME, engine = null;
-const program = () => (engine ??= Promise.all([import('nl/camp'), import('nl/fauna')]).then(([a, b]) => { ({ createCamp, compose } = a); NAME = b.NAME; }).catch((e) => { engine = null; throw e; }));
+let createCamp, compose, NAME, about, engine = null;
+const program = () => (engine ??= Promise.all([import('nl/camp'), import('nl/fauna'), import('nl/what')]).then(([a, b, c]) => { ({ createCamp, compose } = a); NAME = b.NAME; about = c.about; return c.prime(); }).catch((e) => { engine = null; throw e; }));
 export const warm = () => Promise.all([program(), scenes()]);                    // v profilu národa se předem načte program a popis scén
 
 export async function visit(id, indoors) {
@@ -120,6 +120,7 @@ export async function visit(id, indoors) {
   ${button('exit', label('Zavřít', 'Close'), svg('<path d="M6 6l12 12M18 6 6 18"/>'))}</div>
   <div class="look-controls look-ear">${button('sound', '', '')}</div>
   <div class="look-times" role="group" aria-label="${label('Denní doba', 'Time of day')}">${TIMES.map((t) => `<button type="button" data-time="${t}" aria-pressed="${t === time}" aria-label="${esc(L(DAY[t][0]) + ', ' + L(DAY[t][2]).toLowerCase())}" title="${esc(L(DAY[t][2]))}">${svg(DAY[t][1])}<span>${esc(L(DAY[t][0]))}</span></button>`).join('')}</div>
+  <div class="look-what" hidden><button type="button" data-cam="forget"></button></div>
   <div class="in-wait" hidden><p></p></div>
   <footer></footer>`;
   root.style.backgroundImage = `url(${file(id + '.webp')}), url(media/thumb/${id}.webp?v=${V})`;                          // než se scéna načte, je vidět její snímek
@@ -155,7 +156,7 @@ export async function visit(id, indoors) {
     if (frames >= 60) { bad = late > 9 ? bad + 1 : 0; if (small && !pace) { if (bad > 1) pace = 1000 / 30; } else if (!thrifty && total > 60 / (small ? 28 : 45)) thrifty = !camp.lighten(); total = frames = late = 0; }
     const f = reduce ? 1 : 1 - Math.exp(-dt * 13);
     yaw += (az - yaw) * f; pitch += (el - pitch) * f; if (zoom !== near) { zoom = reduce || Math.abs(near / zoom - 1) < .002 ? near : zoom * (near / zoom) ** (1 - Math.exp(-dt * 7)); fov = wide(); }
-    camp.render(dt, yaw, pitch, fov, aspect); sound?.look(yaw); frame = requestAnimationFrame(tick);
+    camp.render(dt, yaw, pitch, fov, aspect); pin(); sound?.look(yaw); frame = requestAnimationFrame(tick);
   }
   const watch = new ResizeObserver(fit); watch.observe(root); control.signal.addEventListener('abort', () => watch.disconnect(), { once: true });
   for (const g of ['resize', 'orientationchange']) listen(window, g, fit);
@@ -164,6 +165,7 @@ export async function visit(id, indoors) {
   listen(root, 'cancel', (e) => { e.preventDefault(); room ? leave() : close(); });
   listen(window, 'keydown', (e) => {
     if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); room ? leave() : close(); return; }
+    if (e.key === 'Enter' && !room && !e.target.closest?.('button')) { e.preventDefault(); return ask(root.clientWidth / 2, root.clientHeight / 2, [20, 60, 120, 200]); }
     if (!e.key.startsWith('Arrow')) return;
     e.preventDefault(); e.stopPropagation();
     if (room) return room.key({ ArrowRight: 1, ArrowLeft: -1 }[e.key] || 0, { ArrowUp: 1, ArrowDown: -1 }[e.key] || 0);
@@ -175,12 +177,27 @@ export async function visit(id, indoors) {
     if ((near > 1) === on) return; near = on ? NEAR : 1;
     const b = root.querySelector('[data-cam=zoom]'); b.innerHTML = ZOOM[+on]; b.title = L(on ? ['Oddálit', 'Zoom out'] : ['Přiblížit', 'Zoom in']); b.setAttribute('aria-label', b.title);
   }
+  /* „Co je to?“: klepnutí na dům, věc nebo zvíře ukáže jméno na místě a text dole (js/what.js); klepnutí do prázdna vrátí popis osady */
+  const what = root.querySelector('.look-what'), plate = what.firstChild; let hit = null, plain = '';
+  const axes = () => { const a = Math.sin(yaw), b = Math.cos(yaw), c = Math.cos(pitch), s = Math.sin(pitch); return [[b, 0, a], [-a * s, c, b * s], [a * c, s, -b * c]]; };
+  function ask(x, y, wide_ = [20]) {
+    if (!camp || room || going) return; const w = root.clientWidth, h = root.clientHeight, k = Math.tan(fov * Math.PI / 360), u = (2 * x / w - 1) * k * aspect, v = (1 - 2 * y / h) * k, l = Math.hypot(u, v, 1), [R, U, F] = axes(), d = [0, 1, 2].map((i) => (R[i] * u + U[i] * v + F[i]) / l);
+    let got = null; for (const px of wide_) got ??= camp.pick({ x: d[0], y: d[1], z: d[2] }, px * 2 * k / h); const say = got && (got.k === 'flag' ? [L(['Vlajka', 'Flag']), L(scene.flag.note)] : about(id, got, (s) => L(NAME[s]))); if (!say) return forget();
+    if (!hit) plain = foot.innerHTML; hit = got; plate.textContent = say[0]; what.hidden = false;
+    foot.innerHTML = `<h2>${esc(say[0])}</h2><p>${esc(say[1])}</p>${got.home && home && !['mound', 'alcove'].includes(got.k) && (got.k === 'tipi') === (home === 'tipi') ? `<button type="button" class="in-door" data-cam="in">${label('Nahlédnout dovnitř', 'Look inside')}</button>` : ''}`; tidy(foot); foot.setAttribute('role', 'status'); pin();
+  }
+  function forget() { if (!hit) return; hit = null; what.hidden = true; foot.innerHTML = plain; foot.removeAttribute('role'); }
+  function pin() {
+    if (!hit) return; const p = hit.follow ? hit.follow() : hit.at; if (!p) return forget(); const q = [p[0], p[1] - camp.eye, p[2]], [x, y, z] = axes().map((a) => a[0] * q[0] + a[1] * q[1] + a[2] * q[2]), k = Math.tan(fov * Math.PI / 360), w = root.clientWidth, h = root.clientHeight, X = (x / z / k / aspect + 1) / 2 * w, Y = (1 - y / z / k) / 2 * h, off = z < .1 || X < 0 || X > w || Y < 60 || Y > h;
+    what.style.opacity = off ? 0 : 1; if (off) return; const m = plate.offsetWidth / 2 + 10; what.style.transform = `translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`; plate.style.translate = `calc(-50% + ${(clamp(X, m, w - m) - X).toFixed(1)}px)`; what.classList.toggle('low', Y < (h < 500 ? 135 : 190));
+  }
   function info(on) { const p = root.querySelector('.look-info'); p.hidden = !on; root.querySelector('.look-tag').setAttribute('aria-expanded', on); }
-  const touch = new Map();
+  const touch = new Map(); let tap = null;
   function hands() {
     touch.clear(); const gap = () => { const [a, b] = [...touch.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
     listen(canvas, 'wheel', (e) => { e.preventDefault(); if (Math.abs(e.deltaY) > 3) magnify(e.deltaY < 0); });
-    listen(canvas, 'pointerdown', (e) => { info(false); canvas.setPointerCapture(e.pointerId); touch.set(e.pointerId, [e.clientX, e.clientY]); drag = touch.size === 1 ? [e.clientX, e.clientY, az, el] : null; if (touch.size === 2) pinch = gap(); });
+    listen(canvas, 'pointerdown', (e) => { info(false); canvas.setPointerCapture(e.pointerId); touch.set(e.pointerId, [e.clientX, e.clientY]); drag = touch.size === 1 ? [e.clientX, e.clientY, az, el] : null; tap = touch.size === 1 && e.button === 0 ? [e.clientX, e.clientY, e.timeStamp] : null; if (touch.size === 2) pinch = gap(); });
+    listen(canvas, 'pointerup', (e) => { if (tap && touch.size === 1 && e.timeStamp - tap[2] < 500 && Math.hypot(e.clientX - tap[0], e.clientY - tap[1]) < 9) ask(e.clientX, e.clientY); tap = null; });
     listen(canvas, 'lostpointercapture', (e) => { touch.delete(e.pointerId); drag = null; });
     listen(canvas, 'pointermove', (e) => {
       if (touch.has(e.pointerId)) touch.set(e.pointerId, [e.clientX, e.clientY]); if (touch.size === 2) { const k = gap() / pinch; if (k > 1.18 || k < .85) { magnify(k > 1); pinch = gap(); } return; }
@@ -208,7 +225,7 @@ export async function visit(id, indoors) {
   listen(root, 'click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.time) return change(b.dataset.time);
-    ({ exit: close, save, sound() { sound.toggle(); ears(); }, in: enter, out: leave, zoom() { magnify(near === 1); }, info() { info(root.querySelector('.look-info').hidden); } })[b.dataset.cam]?.();
+    ({ exit: close, save, sound() { sound.toggle(); ears(); }, in: enter, out: leave, forget, zoom() { magnify(near === 1); }, info() { info(root.querySelector('.look-info').hidden); } })[b.dataset.cam]?.();
   });
   listen(document, 'visibilitychange', () => {
     cancelAnimationFrame(frame); sound?.hide(document.hidden);
@@ -237,7 +254,8 @@ export async function visit(id, indoors) {
     if (closed || mine !== turn) { made.dispose(); return; }
     if (gl.isContextLost()) { made.dispose(); throw Error('webglcontextlost'); }
     camp = made; { const life = made.life; let last = []; sound?.scene(scene, time, () => (camp === made && life ? last = life.whereabouts() : last)); }
-    const seen = [...new Set((camp.life?.names ?? []).map((n) => L(NAME[n])))]; if (seen.length) foot.querySelector('p').insertAdjacentHTML('beforeend', ` <small class="near">${label('Teď je tu', 'Here now')}: ${esc(seen.join(', '))}.</small>`);
+    if (camp.lights) { const p = document.createElement('p'); p.textContent = L(['Polární záře je vypočítaná ve skutečných výškách, asi 100 až 280 km nad zemí. Její tvar je pokaždé jiný.', 'The northern lights are calculated at their real height, about 60 to 175 miles (100 to 280 km) above the ground. Their shape is different every time.']); root.querySelector('.look-info').append(p); }
+    foot.querySelector('p').insertAdjacentHTML('beforeend', ` <small>${matchMedia('(pointer: coarse)').matches ? label('Klepnutím na dům, věc nebo zvíře zjistíš, co to je.', 'Tap a house, an object or an animal to find out what it is.') : label('Kliknutím na dům, věc nebo zvíře zjistíš, co to je.', 'Click a house, an object or an animal to find out what it is.')}</small>`); const seen = [...new Set((camp.life?.names ?? []).map((n) => L(NAME[n])))]; if (seen.length) foot.querySelector('p').insertAdjacentHTML('beforeend', ` <small class="near">${label('Teď je tu', 'Here now')}: ${esc(seen.join(', '))}.</small>`);
     resize(); camp.render(0, yaw, pitch, fov, aspect);
     let spent = small || sharp() > 2 ? camp.cost() : 0;
     if (sharp() > 2 && spent > 30) { limit = 2; resize(); spent = camp.cost(); camp.render(0, yaw, pitch, fov, aspect); }          // displeje s trojnásobnou hustotou: o rozlišení se rozhodne jednou, ještě pod mlhou
@@ -246,14 +264,14 @@ export async function visit(id, indoors) {
   }
   /* jiná denní doba: poslední pohled zůstane na pozadí a nová scéna se přes něj rozsvítí; směr pohledu se nemění */
   function change(t) {
-    if (t === time || (canvas.hidden && !room) || !all || going) return;
+    if (t === time || (canvas.hidden && !room) || !all || going) return; forget();
     time = t; if (!room) turn++; for (const b of root.querySelectorAll('[data-time]')) b.setAttribute('aria-pressed', b.dataset.time === t);
     if (room) room.time(t); else again();
   }
   const keep = () => { camp.render(0, yaw, pitch, fov, aspect); const c = document.createElement('canvas'), k = Math.min(1, 1100 / canvas.width); c.width = canvas.width * k; c.height = canvas.height * k; c.getContext('2d').drawImage(canvas, 0, 0, c.width, c.height); root.style.backgroundImage = `url(${c.toDataURL('image/jpeg', .8)})`; };          // poslední pohled zůstane na pozadí
   /* dovnitř a ven: telefon scénu venku mezitím uvolní, aby mu stačila paměť, a po návratu ji postaví znovu */
   async function enter() {
-    if (room || going || !home) return; going = true; const wait = root.querySelector('.in-wait'), say = wait.firstChild; say.textContent = '0 %'; fog.inside(wait); root.classList.add('busy'); hush(); wait.hidden = false; void wait.offsetWidth; wait.classList.add('on');
+    if (room || going || !home) return; forget(); going = true; const wait = root.querySelector('.in-wait'), say = wait.firstChild; say.textContent = '0 %'; fog.inside(wait); root.classList.add('busy'); hush(); wait.hidden = false; void wait.offsetWidth; wait.classList.add('on');
     if (!reduce) await new Promise((r) => setTimeout(r, 380)); if (closed) return; cancelAnimationFrame(frame); drag = null; info(false);
     if (camp && small) { keep(); camp.dispose(); camp = null; turn++; } else if (!camp) turn++;
     try { const r = await inside(root, home, time, { small, progress: (p) => { say.textContent = Math.round(p * 100) + ' %'; } }); if (closed) return r.close(); room = r; sound?.within(home); r.lost(() => leave()); root.classList.add('ready'); }
@@ -265,6 +283,7 @@ export async function visit(id, indoors) {
     if (camp && built === time) { prev = performance.now(); frames = total = 0; frame = requestAnimationFrame(tick); } else { turn++; again(); }
   }
   function again() {
+    forget();
     cancelAnimationFrame(frame); drag = null;
     if (camp) keep();
     hush(); fog.again(); root.classList.add('turning'); root.classList.remove('ready'); const old = camp, fresh = document.createElement('canvas'); camp = null; canvas.replaceWith(fresh); canvas = fresh; hands(); old?.dispose();
