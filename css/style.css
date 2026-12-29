@@ -1209,8 +1209,5 @@ img.scene { display: block; width: 100%; object-fit: cover; }
 .look-info summary { padding: 12px 0; font-weight: 600; cursor: pointer; color: var(--maize); }
 .look-info details p { margin-bottom: 12px; }
 .look-info a { display: block; padding: 10px 0; color: #fff; text-decoration: underline; }
-.season-switch { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
-.season-switch button, .look-info .period-switch { padding: 10px 12px; min-height: 42px; border-radius: 22px; background: #ffffff19; color: #fff; font-size: 14px; }
-.season-switch button[aria-pressed=true] { background: var(--maize); color: #14251e; }
-.look-info .period-switch { margin-top: 10px; }
-.within .season-switch, .within .season-switch + p, .within .period-switch { display: none; }
+.look-info .period-switch { margin-top: 10px; padding: 10px 12px; min-height: 44px; border-radius: 20px; background: #ffffff19; color: #fff; font-size: 14px; }
+.within .period-switch { display: none; }

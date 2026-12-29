@@ -108,34 +108,10 @@ ${HERD(samples)}
 
 /* scéna = krajina (společná) + to, co je u národa jiné */
 export const TIMES = ['dawn', 'day', 'dusk', 'night'];
-export function compose(data, id, time = 'day', season = '', period = false) {
+export function compose(data, id, time = 'day', period = false) {
   const c = data.camps[id], l = data.lands[c.land], both = (k) => ({ ...l[k], ...c[k] }), day = both('sky');
   const alt = time === 'day' ? {} : time === 'night' ? { sky: { ...day, ...data.night, day, height: max(26, day.height) } } : l.times?.[time] ? { ...l.times[time], ...c.times?.[time] } : {};
-  const scene = { ...l, ...c, id, time, season, sky: day, ground: both('ground'), grass: both('grass'), rocks: both('rocks'), plants: [...(c.plants ?? l.plants), ...(c.more ?? [])], ...alt };
-  if (period) scene.flag = null;
-  if (!season) return scene;
-  // Krajina je sdílená mezi osadami. Neměníme zdrojová data ani počty
-  // rostlin, aby po přepnutí zůstaly stromy a obydlí na původním místě.
-  const mild = ['swamp','south','desert','canyon','agaves','maize','rain'].includes(c.land);
-  const amplitude = c.land === 'ice' ? 0 : mild ? .36 : 1;
-  const [height, green, tint] = {
-    spring: [.69, .39, [.9,1.22,.81]],
-    summer: [1.12, .13, [1.02,1.03,.86]],
-    autumn: [.89, -.17, [1.26,.91,.72]],
-    winter: [.52, -.41, [.89,.87,1.1]]
-  }[season];
-  const g = scene.grass;
-  scene.grass = { ...g, h: (g.h ?? 1) * (1 + amplitude * (height - 1)), green: (g.green ?? 0) + amplitude * green };
-  scene.ground = { ...scene.ground };
-  for (const k of ['g1','g2']) if (scene.ground[k]) scene.ground[k] = scene.ground[k].map((v,i) => v * (1 + amplitude * (tint[i] - 1)));
-  if (c.land === 'ice') {
-    // Sněhové osady zachovají sníh i obydlí. Mění se tón sněhu a síla světla.
-    const [albedo, light] = { spring: [[1,.99,.96],1.04], summer: [[.87,.88,.86],1.12], autumn: [[1,.94,.87],.92], winter: [[.89,.96,1.08],.79] }[season];
-    for (const k of ['g1','g2','tb','tc']) if (scene.ground[k]) scene.ground[k] = scene.ground[k].map((v,i) => v * albedo[i]);
-    if (time !== 'night') scene.sky = { ...scene.sky, light: scene.sky.light.map(v => v * light) };
-  }
-  scene.seasonWeight = c.land === 'ice' ? 1 : amplitude;
-  return scene;
+  return { ...l, ...c, id, time, sky: day, ground: both('ground'), grass: both('grass'), rocks: both('rocks'), plants: [...(c.plants ?? l.plants), ...(c.more ?? [])], ...alt, ...(period && { flag: null }) };
 }
 
 export async function createCamp({ canvas, gl, scene: d, load, small, lean, still }) {
@@ -473,13 +449,6 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
   const cardGeo = (() => { const P = [], U = [], I = [], n = 8; for (let j = 0; j <= n; j++) for (let i = 0; i <= 1; i++) { P.push(i - .5, j / n, 0); U.push(i, j / n); if (j < n && i < 1) { const e = j * 2; I.push(e, e + 1, e + 2, e + 1, e + 3, e + 2); } } return geo({ position: [P, 3], normal: [P.map((_, i) => i % 3 === 2 ? 1 : 0), 3], uv: [U, 2] }, I); })();
   const plantGeos = [];
   function plant(kind, all, { tint = [1, 1, 1], cast = true, sway = 1, dye } = {}) {
-    const deciduous = /^(cotton|willow|oak|aspen|maple|burch_[ab])$/.test(kind);
-    const foliage = deciduous && d.season && ({
-      spring: [[.82,1.44,.42],[1.14,1.3,.46]],
-      summer: [[.59,1.17,.52],[.75,1.06,.38]],
-      autumn: kind === 'maple' ? [[3.15,.45,.22],[3.25,1.2,.22]] : [[2.3,1.18,.25],[1.56,1.28,.38]],
-      winter: [[.98,.83,.68],[1.11,1.03,.89]]
-    })[d.season];
     if (!all.length) return; const [x0, x1, y0, y1, flex] = book[kind], map = tex['p-' + kind], w = x1 - x0, h = y1 - y0;
     for (const [x, z, s] of all) if (hypot(x, z) < 136 && h * s > .8) blocks.push([x, z, h * s > 5 ? .25 + h * s * .022 : w * s * .36]);
     for (const [x, z, s] of all) if (hypot(x, z) < 96 && h * s > 1.3) leafy.push([x, z, w * s * (h * s < 10 ? .42 : .24)]);
@@ -499,12 +468,7 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
           gl_FragColor=vec4(o,smoothstep(.3,.62,c.a));}` }));
     for (const list of slices(all)) {
       const g = cardGeo.clone(), look = new Float32Array(list.length * 4), dyes = new Float32Array(list.length * 4), o = new T.InstancedMesh(g, m, list.length); plantGeos.push(g);
-      list.sort((a, b) => hypot(a[0], a[1]) - hypot(b[0], b[1])).forEach(([x, z, s, y = 0], i) => { const f = rand() < .5 ? -1 : 1, a = atan2(-x, -z), c = V((x0 + x1) / 2 * f * s, 0, 0).applyAxisAngle(UP, a); o.setMatrixAt(i, M.compose(V(x + c.x, height(x, z) + y0 * s + y, z + c.z), qt.setFromAxisAngle(UP, a), V(w * s * f, h * s, 1))); look.set([f, rand() * 6.28, R(.82, 1.14), rand()], i * 4); if (dye && rand() < dye.part * (d.fall ?? 1)) { const c = dye.c[floor(rand() * dye.c.length)], k = R(.85, 1.15); dyes.set([c[0] * k, c[1] * k * R(.85, 1.15), c[2], R(.72, 1)], i * 4); }
-        if (foliage) {
-          const variation = .5 + .5 * sin(x * .71 + z * .42);
-          dyes.set([...foliage[variation > .5 ? 1 : 0], (.64 + .32 * variation) * d.seasonWeight], i * 4);
-        }
-      });
+      list.sort((a, b) => hypot(a[0], a[1]) - hypot(b[0], b[1])).forEach(([x, z, s, y = 0], i) => { const f = rand() < .5 ? -1 : 1, a = atan2(-x, -z), c = V((x0 + x1) / 2 * f * s, 0, 0).applyAxisAngle(UP, a); o.setMatrixAt(i, M.compose(V(x + c.x, height(x, z) + y0 * s + y, z + c.z), qt.setFromAxisAngle(UP, a), V(w * s * f, h * s, 1))); look.set([f, rand() * 6.28, R(.82, 1.14), rand()], i * 4); if (dye && rand() < dye.part * (d.fall ?? 1)) { const c = dye.c[floor(rand() * dye.c.length)], k = R(.85, 1.15); dyes.set([c[0] * k, c[1] * k * R(.85, 1.15), c[2], R(.72, 1)], i * 4); } });
       g.setAttribute('look', new T.InstancedBufferAttribute(look, 4)); g.setAttribute('dye', new T.InstancedBufferAttribute(dyes, 4)); fence(o, 1); scene.add(o);
     }
     const near = cast ? all.filter(([x, z]) => hypot(x - sx, z - sz) < 62) : []; if (!near.length) return;

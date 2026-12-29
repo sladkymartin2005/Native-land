@@ -24,26 +24,23 @@ function close(v, index, userData, uv) {
 }
 // Silueta srsti odvozená od vah kostry. Stejná úprava všech úrovní
 // detailu drží prameny na povrchu při přechodu k blízkému modelu.
-export function coatShape(g, name, season, weight = 1) {
+export function coatShape(g, name) {
   const { hair, position, normal, coat, skinWeight, skinIndex } = g.attributes;
   const bison = name === 'bison', bear = name.endsWith('bear');
   const ruff = bison ? .062 : bear ? .032 : name === 'wolf' ? .038 : name === 'elk' ? .029 : .016;
-  const winter = season === 'winter' ? weight : season === 'summer' ? -.32 * weight : 0;
   for (let i = 0; i < position.count; i++) {
     const length = hair.getW(i);
     if (length <= 0 || coat.getW(i) > .08) continue;
-    let neck = 0, shoulder = 0, body = 0;
+    let neck = 0, shoulder = 0;
     for (let j = 0; j < 4; j++) {
       const k = skinIndex.array[4*i+j], w = skinWeight.array[4*i+j] / 255;
       if (k === 3 || k === 4) neck += w;
       if (k === 2 || k === 10 || k === 15) shoulder += w;
-      if (k < 3) body += w;
     }
     const collar = neck + shoulder * (bison ? 1 : bear ? .85 : .45);
-    const shape = collar * ruff + (neck + body) * winter * .014;
-    const bulge = shape * length * .35 / g.userData.s;
+    const bulge = collar * ruff * length * .35 / g.userData.s;
     position.setXYZ(i, position.getX(i) + bulge * normal.getX(i), position.getY(i) + bulge * normal.getY(i), position.getZ(i) + bulge * normal.getZ(i));
-    hair.setW(i, min(1, length * (1 + .26 * collar + .17 * winter * (neck + body))));
+    hair.setW(i, min(1, length * (1 + .26 * collar)));
   }
 }
 
