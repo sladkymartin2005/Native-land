@@ -1202,3 +1202,15 @@ img.scene { display: block; width: 100%; object-fit: cover; }
 .flyc { position: relative; display: block; width: 100%; margin-top: 12px; overflow: hidden; border-radius: 16px; background: var(--s800); color: #fff; text-align: left; transition: transform .16s var(--ease); } .flyc:active { transform: scale(.985); }
 .flyc .scene { height: auto; aspect-ratio: 16 / 9; } .flyt { display: block; padding: 13px 16px 15px; } .flyt small { display: block; margin-top: 4px; font-size: 15px; line-height: 1.34; color: #e6ece2; } .flyo { display: flex; align-items: center; gap: 10px; font: 650 24px/1.1 var(--disp); } .flyo .eagle-mark { width: 40px; height: auto; }
 #tools .eagle-mark { --eb: #f3f6f1; --ew: var(--maize); }
+
+.look-info { overscroll-behavior: contain; touch-action: pan-y; }
+.look-info h3 { margin: 15px 0 5px; font-size: 19px; line-height: 1.15; color: #fff; }
+.look-info details { border-bottom: 1px solid #ffffff36; }
+.look-info summary { padding: 12px 0; font-weight: 600; cursor: pointer; color: var(--maize); }
+.look-info details p { margin-bottom: 12px; }
+.look-info a { display: block; padding: 10px 0; color: #fff; text-decoration: underline; }
+.season-switch { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+.season-switch button, .look-info .period-switch { padding: 10px 12px; min-height: 42px; border-radius: 22px; background: #ffffff19; color: #fff; font-size: 14px; }
+.season-switch button[aria-pressed=true] { background: var(--maize); color: #14251e; }
+.look-info .period-switch { margin-top: 10px; }
+.within .season-switch, .within .season-switch + p, .within .period-switch { display: none; }

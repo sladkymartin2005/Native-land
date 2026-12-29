@@ -22,11 +22,38 @@ function close(v, index, userData, uv) {
   put('skinIndex', Uint8Array, 4, false, 1, (e) => [0, 1, 2, 3].map((k) => e.b[k]?.[0] ?? 0)); put('skinWeight', Uint8Array, 4, true, 255, (e) => [0, 1, 2, 3].map((k) => e.b[k]?.[1] ?? 0)); if (uv) put('uv', Uint16Array, 2, true, 65535, (e) => e.u);
   g.setIndex(new T.BufferAttribute(n > 65535 ? Uint32Array.from(index) : Uint16Array.from(index), 1)); g.userData = userData; return g;
 }
-export function refine(g, size) {
+// Silueta srsti odvozená od vah kostry. Stejná úprava všech úrovní
+// detailu drží prameny na povrchu při přechodu k blízkému modelu.
+export function coatShape(g, name, season, weight = 1) {
+  const { hair, position, normal, coat, skinWeight, skinIndex } = g.attributes;
+  const bison = name === 'bison', bear = name.endsWith('bear');
+  const ruff = bison ? .062 : bear ? .032 : name === 'wolf' ? .038 : name === 'elk' ? .029 : .016;
+  const winter = season === 'winter' ? weight : season === 'summer' ? -.32 * weight : 0;
+  for (let i = 0; i < position.count; i++) {
+    const length = hair.getW(i);
+    if (length <= 0 || coat.getW(i) > .08) continue;
+    let neck = 0, shoulder = 0, body = 0;
+    for (let j = 0; j < 4; j++) {
+      const k = skinIndex.array[4*i+j], w = skinWeight.array[4*i+j] / 255;
+      if (k === 3 || k === 4) neck += w;
+      if (k === 2 || k === 10 || k === 15) shoulder += w;
+      if (k < 3) body += w;
+    }
+    const collar = neck + shoulder * (bison ? 1 : bear ? .85 : .45);
+    const shape = collar * ruff + (neck + body) * winter * .014;
+    const bulge = shape * length * .35 / g.userData.s;
+    position.setXYZ(i, position.getX(i) + bulge * normal.getX(i), position.getY(i) + bulge * normal.getY(i), position.getZ(i) + bulge * normal.getZ(i));
+    hair.setW(i, min(1, length * (1 + .26 * collar + .17 * winter * (neck + body))));
+  }
+}
+
+export function refine(g, size, name) {
   const v = open(g), ix = g.index.array, body = g.userData.body ?? ix.length, place = v.map((e) => e.p.map((x) => Math.round(x * 16000)).join()), spot = new Map(), at = place.map((k) => spot.get(k) ?? (spot.set(k, spot.size), spot.size - 1)), edges = new Map(), key = (a, b) => (a < b ? a * 1e6 + b : b * 1e6 + a);
   const each = (f) => { for (let i = 0; i < ix.length; i += 3) for (let k = 0; k < 3; k++) f(ix[i + k], ix[i + (k + 1) % 3]); };
-  each((a, b) => { const k = key(at[a], at[b]), e = edges.get(k) ?? { l: hypot(...sub(v[a].p, v[b].p)), bend: 0, ways: new Set() }; e.ways.add(key(a, b)); e.bend = max(e.bend, Math.acos(clamp(dot(v[a].n, v[b].n), -1, 1))); if (v[a].c[3] > .6 || v[b].c[3] > .6) e.eye = true; edges.set(k, e); });
-  for (const e of edges.values()) { e.seam = e.ways.size > 1; e.cut = !e.eye && e.l * (1 + 1.6 * min(e.bend, 1.2)) > size; }
+  each((a, b) => { const k = key(at[a], at[b]), e = edges.get(k) ?? { l: hypot(...sub(v[a].p, v[b].p)), bend: 0, ways: new Set() }; // Jemnější obrys hlavy, uší, krku a přechodu lopatky.
+    if (name && !e.detail) e.detail = v[a].b.some(([bone, w]) => w > .24 && bone >= 2 && bone <= 7);
+    e.ways.add(key(a, b)); e.bend = max(e.bend, Math.acos(clamp(dot(v[a].n, v[b].n), -1, 1))); if (v[a].c[3] > .6 || v[b].c[3] > .6) e.eye = true; edges.set(k, e); });
+  for (const e of edges.values()) { e.seam = e.ways.size > 1; e.cut = !e.eye && e.l * (1 + 1.6 * min(e.bend, 1.2)) > size * (e.detail ? .68 : 1); }
   const made = new Map(), mid = (a, b) => {
     const e = edges.get(key(at[a], at[b])); if (!e.cut) return -1; const k = key(a, b); if (made.has(k)) return made.get(k); const A = v[a], B = v[b], m = A.p.map((x, i) => (x + B.p[i]) / 2);
     if (!e.seam) { const da = dot(sub(m, A.p), A.n), db = dot(sub(m, B.p), B.n), f = .62 * smooth(1.5, .7, e.bend), q = [0, 1, 2].map((i) => -(da * A.n[i] + db * B.n[i]) / 2 * f), l = hypot(...q), cap = e.l * .16, s = l > cap ? cap / l : 1; for (let i = 0; i < 3; i++) m[i] += q[i] * s; }
