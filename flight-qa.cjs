@@ -19,7 +19,7 @@ await p.goto(url+'#camera/cheyenne');
  if(phase==='autumn') {
  await p.evaluate(()=>document.querySelector('.lookout [data-cam=info]').click());
  assert.equal(await p.locator('.look-info [data-season]').count(),5);
- await p.locator('.look-info details summary').first().click();
+ await p.locator('.look-info details summary').first().evaluate(n=>n.click());
  assert.ok((await p.locator('.look-info details[open]').innerText()).length>80);
  await p.screenshot({path:'/tmp/qa/history.jpg',timeout:140000});
  await p.evaluate(()=>document.querySelector('.lookout [data-season=autumn]').click());
@@ -31,6 +31,23 @@ await p.goto(url+'#camera/cheyenne');
  if(phase==='autumn')assert.equal(await p.locator('[data-season=autumn]').getAttribute('aria-pressed'),'true');
  console.log('OK camp',phase);
  }
+ const counts=await p.evaluate(async()=>{
+ const {parse,KIND}=await import('nl/beasts'),{coatShape,refine}=await import('nl/pelt');
+ const data=await (await fetch('media/camera/fauna.json')).json(),results=[];
+ for(const n of Object.keys(KIND)){
+ const buf=await (await fetch('media/camera/f-'+n+'.bin')).arrayBuffer(),body=parse(buf,data[n],n);
+ let changes=0;
+ for(const g of body){
+ const pos=g.attributes.position.array.slice();coatShape(g,n,'winter',1);
+ changes+=pos.filter((v,i)=>v!==g.attributes.position.array[i]).length;
+ }
+ const hi=refine(body[0],.035,n);
+ if(hi.attributes.position.count<body[0].attributes.position.count||!changes)throw Error('model '+n);
+ results.push([n,changes]);hi.dispose();body.forEach(g=>g.dispose());
+ }
+ return results;
+ });
+ console.log('OK modely',JSON.stringify(counts));
  await p.close();assert.deepEqual(errors,[]);
 }
 async function test(browser, width, height, lang) {

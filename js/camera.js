@@ -268,7 +268,7 @@ export async function visit(id, indoors) {
     panel.scrollTop = 0;
   }
   async function build() {
-    const mine = turn; scene = compose(all, id, time);
+    const mine = turn; scene = compose(all, id, time, season, period);
     foot.innerHTML = `<h2>${esc(L(scene.title))}</h2><b>${esc(L(scene.place))}${season ? ' · ' + L(seasons.find(v => v[0] === season).slice(1)) : ''}</b><p>${esc(L(scene.note))}${scene.flag ? ' ' + esc(L(scene.flag.note)) : ''}</p>${home ? `<button type="button" class="in-door" data-cam="in">${label('Nahlédnout dovnitř', 'Look inside')}</button>` : ''}`; tidy(foot); built = time;
     root.querySelector('.look-info').innerHTML = [['Stavby vycházejí z popisů a dobových pramenů uvedených v profilu národa. Hory na obzoru mají skutečný tvar i výšku a jsou jen tam, odkud jsou opravdu vidět. Blízké okolí, rostliny a rozmístění domů jsou odhad.', 'The dwellings follow the descriptions and period sources listed in the nation’s profile. Mountains on the horizon have their real shape and height and appear only where they can really be seen. The nearby ground, plants and layout of homes are an estimate.'],
       scene.wild?.length && ['Zvířata patří k tomuto kraji a při každé návštěvě mohou být jiná.', 'The animals belong to this region and may differ with every visit.'],
