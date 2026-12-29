@@ -1,7 +1,7 @@
 /* Obrazovky v panelu: objevování, národy, profil, oblast, jazyková rodina, místo, porovnání, deník, nastavení. */
 import { S, D, L, t, esc, gone, lost, far, wide, num, nation, profile, nName, search, similar, matches, anyFilter, byName, people, norm, span, period, periodText, popNow, inside, distTo, dist, favs, seen, toggleFav, markSeen, store, V, YEAR_MAX, headPic, isPhone, emit, today, streak, jot } from 'nl/core';
 import { HOUSES, PIGNAME, ECO, ECOLOR } from 'nl/strings';
-import { houseIcon, icon, PIGMENT } from 'nl/art';
+import { houseIcon, icon, PIGMENT, eagleMark } from 'nl/art';
 import { addView, open, setDetent, detent, rerender, current } from 'nl/panel';
 import * as map from 'nl/map';
 import { placeIcon, beast } from 'nl/ink';
@@ -10,7 +10,6 @@ import { legalLine, legalList } from 'nl/legal';
 import { landPic, bandPic, nationPic, storyPic } from 'nl/scene';
 import { homeland, nearState, scalePair, twoLands, routeMark, loadShapes } from 'nl/shapes';
 import { noteBox } from 'nl/journal';
-import { flySection } from 'nl/quest';
 
 const go = (name, arg) => `data-go="${name}"${arg != null ? ` data-arg="${esc(arg)}"` : ''}`;
 const btn = (cls, attrs, ic, label) => `<button type="button" class="${cls}" ${attrs}>${ic ? icon(ic) : ''}${label ? `<span>${esc(label)}</span>` : ''}</button>`;
@@ -55,7 +54,7 @@ addView('explore', () => {
         </article>
         <button type="button" class="xask" ${go('daily')}>${icon('quiz')}<span><b>${esc(t('dayQ'))}</b><small>${esc((store.get('daily', null) || {}).d === today() ? t('dayDone') : t('dayAsk'))}${streak() > 1 ? `, ${esc(t('runN', streak()))}` : ''}</small></span>${icon('next')}</button>
       </div>
-      ${flySection()}
+      ${S.noFly ? '' : `<section class="blk pad"><h3>${esc(t('flyH'))}</h3><button type="button" class="flyc" data-act="fly"><img class="scene" src="media/fly/let.webp?v=${V}" width="1200" height="750" alt="" decoding="async"><span class="flyt"><span class="flyo">${eagleMark()}${esc(t('flyGo'))}</span><small>${esc(t('flyP'))}</small></span></button></section>`}
       ${D.stories.length ? `<section class="blk"><div class="pad"><h3>${esc(t('storyH'))}</h3></div><div class="hs tales">${dayStories().map((s) => storyCard(s)).join('')}</div><div class="pad">${btn('btn line', go('stories'), null, t('allStories'))}</div></section>` : ''}
       <section class="blk"><div class="pad"><h3>${esc(t('landsH'))}</h3><p class="note">${esc(t('landsP'))}</p></div>
         <div class="hs lands">${Object.keys(D.regions).map((r) => `<button type="button" class="land" ${go('region', r)} style="${pigStyle(r)}">${landPic(r)}<b>${esc(L(D.regions[r].name))}</b><small>${esc(t('nN', count('region', r)))}</small></button>`).join('')}</div></section>

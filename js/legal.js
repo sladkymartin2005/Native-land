@@ -17,7 +17,6 @@ const KEYS = [
   [['layers', 'paper', 'colorBy', 'ownNames'], ['Vzhled mapy', 'Map appearance'], ['Podklad, velikost názvů, zapnuté vrstvy, barvení území a vlastní jména národů.', 'Base map, label size, active layers, how lands are colored, and nations’ own names.']],
   [['size'], ['Velikost písma', 'Text size'], ['Aby text zůstal tak velký, jak sis ho nastavil.', 'So text stays the size you chose.']],
   [['seen', 'read', 'spots', 'log'], ['Deník', 'Journal'], ['Které národy, příběhy, místa a osady máš za sebou a který den to bylo.', 'Which nations, stories, places and settlements you have opened, and on which day.']],
-  [['quests'], ['Výpravy', 'Expeditions'], ['U které indicie jsi ve výpravě v letu orla, aby se dalo pokračovat.', 'Which clue you have reached in each eagle flight expedition, so you can continue.']],
   [['notes'], ['Poznámky', 'Notes'], ['Text, který si k národu nebo místu napíšeš. Čteš ho jen ty.', 'Text you write about a nation or a place. Only you can read it.']],
   [['trip'], ['Plán cesty', 'Trip plan'], ['Naposledy vybraná oblast a zastávky.', 'The area and stops you chose last.']],
   [['favs'], ['Oblíbené', 'Favorites'], ['Národy, které si označíš srdcem.', 'Nations you mark with a heart.']],

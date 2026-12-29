@@ -14,7 +14,6 @@ import { setMeans } from 'nl/names';
 import { tripTap } from 'nl/trip';
 import { drop, renew, saved } from 'nl/offline';
 import { openNote } from 'nl/journal';
-import { restart } from 'nl/quest';
 import { fine } from 'nl/base';
 import { sheet } from 'nl/sheet';
 import { ahead } from 'nl/stock';
@@ -103,7 +102,6 @@ function route(name, arg, fromMap) {
   if (name === 'event') { const e = D.events[+arg]; lend('events'); open('event', arg, { replace: true, det: isPhone() ? 'mini' : 'full' }); map.fly(e.p, isPhone() ? 3.7 : 4.2); map.pin(e.p); return; }
   if (name === 'region') { open('region', arg); const T = D.terr.filter((x) => x.n.region === arg && x.n.main.includes(x.i) && x.n.era !== 'ancient'); map.fit(T.map((x) => x.box), { maxZoom: 5 }); return; }
   if (name === 'family') { open('family', arg); const T = D.terr.filter((x) => x.n.family === arg && x.n.main.includes(x.i) && x.n.era !== 'ancient'); map.fit(T.map((x) => x.box), { maxZoom: 5 }); return; }
-  if (name === 'quest') { const q = D.quests.find((x) => x.id === arg); open('quest', arg); if (q && !fromFlight) map.fly(q.from, 5); return; }
   if (name === 'compare') { open('compare', arg); return; }
   if (name === 'legal' || name === 'about') { open(name, arg, { det: 'full' }); return; }
   open(name, arg);
@@ -117,10 +115,10 @@ const ACT = {
     if (!navigator.geolocation) return toast(t('hereNo')); toast(t('hereWait'), 13000);
     navigator.geolocation.getCurrentPosition(({ coords: c }) => { $('toast').hidden = true; route('place', [+c.longitude.toFixed(2), +c.latitude.toFixed(2), '@']); }, (e) => toast(t(e.code === 1 ? 'hereDenied' : 'hereNo'), 7000), { timeout: 12000, maximumAge: 6e5 });
   },
-  fly() { takeOff('', location.pathname + location.search); }, quest(id) { takeOff('', location.pathname + location.search + '#quest/' + id, id); }, request(id) { restart(id); rerender(); },
+  fly() { takeOff('', location.pathname + location.search); },
   jot: openNote, print() { window.print(); },
   means() { setMeans(true); }, unmean() { setMeans(false); }, nextq: nextQ, intro() { close(); showIntro(() => layout()); },
-  reset() { if (confirm(t('resetQ'))) { for (const k of ['seen', 'favs', 'read', 'spots', 'log']) store.set(k, []); store.set('notes', {}); store.set('quests', {}); store.set('best', null); store.set('daily', null); rerender(); } },
+  reset() { if (confirm(t('resetQ'))) { for (const k of ['seen', 'favs', 'read', 'spots', 'log']) store.set(k, []); store.set('notes', {}); store.set('best', null); store.set('daily', null); rerender(); } },
   /* smaže všechno, co aplikace v tomto prohlížeči uložila, a otevře ji znovu jako poprvé */
   wipe() { if (!confirm(t('wipeQ'))) return; drop(); const ok = wipe(); toast(t(ok ? 'wiped' : 'wipeFail'), 4000); if (ok) setTimeout(() => { wipe(); location.replace(location.pathname); }, 1500); },
 };
@@ -256,7 +254,7 @@ async function setLang(l) { if (S.lang === l) return; S.lang = l; store.set('lan
 
 /* ---------- adresa: #cherokee, #story/trail, #region/plains, #compare/a/b ---------- */
 let own = '';
-on('route', (c) => { const h = c && c.name === 'nation' ? c.arg : c && ['story', 'region', 'family', 'compare', 'legal', 'name', 'trip', 'quest'].includes(c.name) ? c.name + '/' + c.arg : ''; own = '#' + h; history.replaceState(null, '', h ? own : location.pathname + location.search); });
+on('route', (c) => { const h = c && c.name === 'nation' ? c.arg : c && ['story', 'region', 'family', 'compare', 'legal', 'name', 'trip'].includes(c.name) ? c.name + '/' + c.arg : ''; own = '#' + h; history.replaceState(null, '', h ? own : location.pathname + location.search); });
 on('closed', () => { own = '#'; history.replaceState(null, '', location.pathname + location.search); });
 let visiting = false;
 /* příprava osady předem: v profilu se načte program, při doteku nebo najetí myší i první podklady */
@@ -293,16 +291,15 @@ async function visitCamp(id, previous, indoors) {
 }
 /* let orla: začíná nad středem mapy nebo nad vybraným národem (#fly/navajo, #fly/-112.1,36.1) a po něm zůstane mapa tam, kde orel skončil */
 const flyTo = (h) => (/^#fly(?:\/([a-z]+|-?[\d.]+,-?[\d.]+))?$/.exec(h) || [])[1] ?? (h === '#fly' ? '' : null);
-let extra = null, fromFlight = false; S.noFly = !fine || typeof WebGL2RenderingContext !== 'function';
+let extra = null; S.noFly = !fine || typeof WebGL2RenderingContext !== 'function';
 const START = [-111.05, 43.42, .32];                                       // u západního úpatí Tetonů, čelem k nim
 function above() { const c = window.nlMap?.getCenter(), p = c && [c.lng, c.lat]; return p && window.nlMap.getZoom() > 4.2 && D.terr.some((T) => T.n.main.includes(T.i) && inside(p, T)) ? p : START; }
-async function takeOff(where, previous, quest) {
+async function takeOff(where, previous) {
   if (visiting) return; if (S.noFly) return toast(t('flyNo'), 6000); visiting = true; await extra; const atlas = $('atlas'), prior = document.activeElement; atlas.inert = true; let r = null;
   const at = nation(where) ? D.camps[where]?.p : where?.includes(',') ? where.split(',').map(Number) : null;
-  try { const { soar } = await import('./fly.js?v=' + V); r = await soar(at || above(), quest); } catch (e) { console.warn(e); toast(t(navigator.onLine ? 'loadFail' : 'flyNet'), 5000); }
+  try { const { soar } = await import('./fly.js?v=' + V); r = await soar(at || above()); } catch (e) { console.warn(e); toast(t(navigator.onLine ? 'loadFail' : 'flyNet'), 5000); }
   atlas.inert = false; visiting = false; if (r) window.nlMap?.jumpTo({ center: r.at, zoom: Math.max(5.6, Math.min(8, window.nlMap.getZoom())) });
   if (r?.camp) { history.replaceState(null, '', previous); location.hash = '#camera/' + r.camp; } else if (location.hash.startsWith('#fly')) history.replaceState(null, '', previous); else if (location.hash && location.hash !== own) fromHash();
-  if (r?.quest && !r.camp) { fromFlight = true; route('quest', r.quest); fromFlight = false; }
   prior?.focus({ preventScroll: true });
 }
 function fromHash(from = location.hash) {
@@ -310,7 +307,7 @@ function fromHash(from = location.hash) {
   if (!D.byId.size && !campOf(from)) return false;
   if (campOf(from)) { visitCamp(campOf(from), location.pathname + location.search + (own || ''), from.endsWith('/inside')); return true; }
   let h = from.slice(1); if (!h) return false; try { h = decodeURIComponent(h); } catch (e) { /* poškozená adresa → „Tady nic není“ */ }
-  const has = (o) => o && Object.hasOwn(o, arg), i = h.indexOf('/'), name = i < 0 ? 'nation' : h.slice(0, i), arg = i < 0 ? h : h.slice(i + 1); if (name === 'nation' ? nation(arg) : name === 'story' ? D.stories.some((s) => s.id === arg) : name === 'compare' ? /^[^/]+(\/[^/]+)?$/.test(arg) && arg.split('/').every(nation) : name === 'legal' ? DOCS.includes(arg) : name === 'name' ? D.means.some((x) => x.id === arg) : name === 'quest' ? D.quests.some((x) => x.id === arg) : name === 'trip' ? /^([A-Z]{2}-[A-Z]{2,3}|[a-z]+)$/.test(arg) : has({ region: D.regions, family: D.families }[name])) { route(name, arg); return true; } open('gone', null, { root: true }); return true; }
+  const has = (o) => o && Object.hasOwn(o, arg), i = h.indexOf('/'), name = i < 0 ? 'nation' : h.slice(0, i), arg = i < 0 ? h : h.slice(i + 1); if (name === 'nation' ? nation(arg) : name === 'story' ? D.stories.some((s) => s.id === arg) : name === 'compare' ? /^[^/]+(\/[^/]+)?$/.test(arg) && arg.split('/').every(nation) : name === 'legal' ? DOCS.includes(arg) : name === 'name' ? D.means.some((x) => x.id === arg) : name === 'trip' ? /^([A-Z]{2}-[A-Z]{2,3}|[a-z]+)$/.test(arg) : has({ region: D.regions, family: D.families }[name])) { route(name, arg); return true; } open('gone', null, { root: true }); return true; }
 addEventListener('hashchange', () => { if (!visiting && location.hash !== own) fromHash(); });
 
 /* ---------- aktualizace: version.json hlídá i aplikace na ploše a sama se přenačte ---------- */
@@ -350,7 +347,7 @@ addEventListener('beforeprint', sheet);
   extra = Promise.all([loadExtra(), loadShapes()]);
   await map.initMap(); map.goHome(true);
   extra.then(() => { map.redraw(); map.drawFauna(); map.drawCamps(); const c = current(); if (c && ['explore', 'journal', 'nation', 'quiz'].includes(c.name)) rerender(); warm(); });
-  const at = campOf(start) ? location.hash : start; if (/^#(quest|name|fly)/.test(at)) await extra; if (deep && at.length > 1 && !campOf(at)) fromHash(at);                    // během první osady mohla přijít adresa jiné stránky
+  const at = campOf(start) ? location.hash : start; if (/^#(name|fly)/.test(at)) await extra; if (deep && at.length > 1 && !campOf(at)) fromHash(at);                    // během první osady mohla přijít adresa jiné stránky
   if (resumed) toast(t('updated'), 3000);
   saved(); setTimeout(renew, 6000);                                                      // stažená aplikace se na pozadí vymění za novou verzi
 })();

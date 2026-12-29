@@ -15,8 +15,9 @@ export const store = {
   get(k, d = null) { if (k in mem) return mem[k]; try { const v = localStorage.getItem('nl2:' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('nl2:' + k, JSON.stringify(v)); delete mem[k]; } catch (e) { mem[k] = v; } },
 };
-// odznaky a sbírání zvířat v aplikaci už nejsou, jejich starý zápis se uklidí
-try { ['badges', 'fauna'].forEach((k) => localStorage.removeItem('nl2:' + k)); } catch (e) { /* nic */ }
+// odznaky, sbírání zvířat a výpravy podle indicií v aplikaci už nejsou, jejich starý zápis se uklidí
+try { ['badges', 'fauna', 'quests'].forEach((k) => localStorage.removeItem('nl2:' + k)); } catch (e) { /* nic */ }
+{ const l = store.get('log', []), k = l.filter((x) => x[1] !== 'q'); if (k.length < l.length) store.set('log', k); }
 // jazyk zvolený ve staré verzi aplikace platí dál
 let old = null, known = false; try { old = localStorage.getItem('lang'); known = Object.keys(localStorage).some((k) => k.startsWith('nl2:')); } catch (e) { /* nic */ }
 /* první otevření: podle jazyka telefonu nebo počítače. Kdo už aplikaci používal a jazyk nepřepínal, má dál češtinu. */
@@ -50,7 +51,7 @@ export const wide = (km2) => { const v = S.lang === 'en' ? km2 / 2.59 : km2, k =
 export const norm = (s) => String(s || '').toLocaleLowerCase('cs').normalize('NFD').replace(/[\u0300-\u036f\u0331ʼ'’]/g, '');
 
 /* ---------- data ---------- */
-export const D = { nations: [], byId: new Map(), regions: {}, families: {}, sources: [], land: { regions: {}, extra: {}, hero: {}, stories: {} }, terr: [], cities: [], names: [], profiles: {}, gallery: {}, stories: [], events: [], topics: {}, glow: [], places: [], fauna: [], means: [], quests: [], camps: {}, eagle: null, exo: {} };
+export const D = { nations: [], byId: new Map(), regions: {}, families: {}, sources: [], land: { regions: {}, extra: {}, hero: {}, stories: {} }, terr: [], cities: [], names: [], profiles: {}, gallery: {}, stories: [], events: [], topics: {}, glow: [], places: [], fauna: [], means: [], camps: {}, eagle: null, exo: {} };
 export async function loadProfiles() {
   const l = S.lang;
   if (!D.profiles[l]) D.profiles[l] = await getJson(`data/profiles.${l}.json`).catch(() => ({}));
@@ -59,8 +60,8 @@ export async function loadProfiles() {
 const nb = (s) => (s ? s.replace(/(^|[\s(„])([ksvzouaiKSVZOUAI]) (?=\S)/g, '$1$2\u00a0').replace(/(\d) (?=\d{3}(?!\d)|tisíc|mili|km|%|př\. n)/g, '$1\u00a0').replace(/(\d\.) (?=[a-záčďéěíňóřšťúůýž])/g, '$1\u00a0') : s);          // „12. století“ zůstane pohromadě
 /* druhá vlna: místa, zvířata a lem území, na které se s prvním zobrazením nečeká */
 export async function loadExtra() {
-  const [pl, fa, gl, camps, means, quests] = await Promise.all([getJson('data/places.json').catch(() => []), getJson('data/fauna.json').catch(() => ({ list: [] })), getJson('data/base/glow.geojson').catch(() => ({ features: [] })), getJson('data/camps.json').catch(() => ({})), getJson('data/placenames.json').catch(() => []), getJson('data/quests.json').catch(() => [])]);
-  D.places = pl; D.fauna = fa.list; D.eagle = fa.eagle; D.glow = gl.features; D.camps = camps; D.means = means; D.quests = pl.length ? quests : [];
+  const [pl, fa, gl, camps, means] = await Promise.all([getJson('data/places.json').catch(() => []), getJson('data/fauna.json').catch(() => ({ list: [] })), getJson('data/base/glow.geojson').catch(() => ({ features: [] })), getJson('data/camps.json').catch(() => ({})), getJson('data/placenames.json').catch(() => [])]);
+  D.places = pl; D.fauna = fa.list; D.eagle = fa.eagle; D.glow = gl.features; D.camps = camps; D.means = means;
   for (const c of D.cities) if (c.cs !== c.en) D.exo[c.en] = c.cs;
 }
 export async function loadData() {
