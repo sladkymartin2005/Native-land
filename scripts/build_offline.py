@@ -1,6 +1,6 @@
 """Seznam souborů pro použití bez internetu (data/offline.json): cesta, otisk a velikost. Podle otisku se po vydání nové verze stáhne jen to, co se změnilo.
    Spouští se při KAŽDÉM vydání, nejlépe přes scripts/release.py, který zároveň zvýší číslo verze.
-   app = mapa (bez nejpodrobnějších dlaždic a vody zblízka, ty by zabraly přes 100 MB), profily, příběhy, fotografie a program; camps = co navíc potřebuje která osada (scripts/offline/camps.json, vnitřky obydlí, zvuky)."""
+   app = mapa (bez nejpodrobnějších dlaždic, vody zblízka a krajiny pro let orla, ty by zabraly přes 150 MB), profily, příběhy, fotografie a program; camps = co navíc potřebuje která osada (scripts/offline/camps.json, vnitřky obydlí, zvuky)."""
 import os, json, hashlib, re
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); J = lambda p: json.load(open(os.path.join(R, p), encoding='utf-8'))
 def main():
@@ -15,7 +15,7 @@ def main():
         for d, _, fs in os.walk(os.path.join(R, top)):
             for f in fs:
                 p = os.path.relpath(os.path.join(d, f), R).replace(os.sep, '/')
-                if f.startswith('.') or p == 'data/offline.json' or p.startswith(('media/camera/', 'media/sounds/', 'data/lines/', 'data/tiles/8/', 'data/water/')) and p != 'data/water/names.json' or re.search(r'\.(map|md|txt)$', f): continue
+                if f.startswith('.') or p == 'data/offline.json' or p.startswith(('media/camera/', 'media/sounds/', 'data/lines/', 'data/tiles/8/', 'data/water/', 'data/fly/')) and p != 'data/water/names.json' or re.search(r'\.(map|md|txt)$', f): continue
                 app.append(p)
     out = {'v': str(J('version.json')['v']), 'tiles': J('data/tiles/index.json')['v'], 'app': sorted(add(p) for p in sorted(app))}
     need, scenes = J('scripts/offline/camps.json'), J('data/scenes.json')['camps']; inner = J('data/inside.json') if os.path.exists(os.path.join(R, 'data/inside.json')) else {}; snd = J('data/sounds.json') if os.path.exists(os.path.join(R, 'data/sounds.json')) else None; camps = {}

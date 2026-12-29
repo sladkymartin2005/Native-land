@@ -10,6 +10,7 @@ import { legalLine, legalList } from 'nl/legal';
 import { landPic, bandPic, nationPic, storyPic } from 'nl/scene';
 import { homeland, nearState, scalePair, twoLands, routeMark, loadShapes } from 'nl/shapes';
 import { noteBox } from 'nl/journal';
+import { flySection } from 'nl/quest';
 
 const go = (name, arg) => `data-go="${name}"${arg != null ? ` data-arg="${esc(arg)}"` : ''}`;
 const btn = (cls, attrs, ic, label) => `<button type="button" class="${cls}" ${attrs}>${ic ? icon(ic) : ''}${label ? `<span>${esc(label)}</span>` : ''}</button>`;
@@ -54,6 +55,7 @@ addView('explore', () => {
         </article>
         <button type="button" class="xask" ${go('daily')}>${icon('quiz')}<span><b>${esc(t('dayQ'))}</b><small>${esc((store.get('daily', null) || {}).d === today() ? t('dayDone') : t('dayAsk'))}${streak() > 1 ? `, ${esc(t('runN', streak()))}` : ''}</small></span>${icon('next')}</button>
       </div>
+      ${flySection()}
       ${D.stories.length ? `<section class="blk"><div class="pad"><h3>${esc(t('storyH'))}</h3></div><div class="hs tales">${dayStories().map((s) => storyCard(s)).join('')}</div><div class="pad">${btn('btn line', go('stories'), null, t('allStories'))}</div></section>` : ''}
       <section class="blk"><div class="pad"><h3>${esc(t('landsH'))}</h3><p class="note">${esc(t('landsP'))}</p></div>
         <div class="hs lands">${Object.keys(D.regions).map((r) => `<button type="button" class="land" ${go('region', r)} style="${pigStyle(r)}">${landPic(r)}<b>${esc(L(D.regions[r].name))}</b><small>${esc(t('nN', count('region', r)))}</small></button>`).join('')}</div></section>
@@ -163,7 +165,7 @@ addView('nation', (id) => {
     title: nName(n), tab: 'nations', hero: true, pig,
     html: `<header class="hero" data-mini>${nationPic(n, true)}<div class="hero-t"><h2>${esc(nName(n)).replace(' /', '\u00a0/')}</h2><p>${esc(ownSub(n) || L(D.regions[n.region].name))}</p></div></header>
       <div data-mini class="under">${stepper(n)}${ov.length ? `<div class="hs over"><span>${esc(t('overlap'))}:</span>${ov.map((x) => `<button type="button" class="chip" ${go('nation', x)}>${esc(nName(nation(x)))}</button>`).join('')}</div>` : ''}</div>
-      ${D.camps && D.camps[id] ? `<a class="visit" href="#camera/${id}"><img src="media/eve/${id}.webp?v=${V}" width="448" height="280" alt="" decoding="async"><span><b>${esc(t('visitCamp'))}</b>${L(D.camps[id].n).split(' · ').map((x) => `<small>${esc(x)}</small>`).join('')}</span>${icon('next')}</a>${D.camps[id].in ? `<a class="visit-in" href="#camera/${id}/inside">${esc(t('lookIn'))}${icon('next')}</a>` : ''}` : ''}
+      ${D.camps && D.camps[id] ? `<a class="visit" href="#camera/${id}"><img src="media/eve/${id}.webp?v=${V}" width="448" height="280" alt="" decoding="async"><span><b>${esc(t('visitCamp'))}</b>${L(D.camps[id].n).split(' · ').map((x) => `<small>${esc(x)}</small>`).join('')}</span>${icon('next')}</a>${D.camps[id].in ? `<a class="visit-in" href="#camera/${id}/inside">${esc(t('lookIn'))}${icon('next')}</a>` : ''}${S.noFly ? '' : `<a class="visit-in" href="#fly/${id}">${esc(t('flyOver'))}${icon('next')}</a>`}` : ''}
       <div class="acts">${btn(`act${favs().includes(id) ? ' on' : ''}`, `data-act="fav" data-arg="${id}" aria-pressed="${favs().includes(id)}"`, 'heart', t(favs().includes(id) ? 'faved' : 'fav'))}${btn('act', 'data-act="jot"', 'pen', t('jotBtn'))}${btn('act', go('pick', id), 'compare', t('compare'))}${btn('act', 'data-act="share"', 'share', t('share'))}</div>
       <nav class="hs snav" aria-label="${esc(t('sect'))}">${nav.map(([k, l]) => `<button type="button" data-jump="s-${k}">${esc(t(l))}</button>`).join('')}</nav>
       <div class="body"><p class="lead">${esc(L(n.text))}</p>

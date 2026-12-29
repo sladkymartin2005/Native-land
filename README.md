@@ -59,19 +59,21 @@ Po každé změně spusť `python3 scripts/release.py`. Zvýší číslo verze a
 ## Soukromí a právní stránky
 
 Aplikace nemá cookies, analytiku, účty ani formuláře. Ukládá do `localStorage` (předpona `nl2:`), a když o to člověk požádá, uloží aplikaci a osady k použití bez internetu (`nl-offline`). Kontaktuje jen
-GitHub Pages a `s3.amazonaws.com` (výšky pro reliéf). Texty jsou v `js/legal.js` a mají přímé adresy:
+GitHub Pages a `s3.amazonaws.com` (výšky pro reliéf zblízka a let orla). Texty jsou v `js/legal.js` a mají přímé adresy:
 `#legal/privacy`, `#legal/storage`, `#legal/terms`, `#legal/licences`, `#legal/respect`.
 
 ## Zdroje, autoři a licence
 
 Úplný seznam je v aplikaci: Nastavení → O datech a zdrojích, přehled licencí v Nastavení → Autorská práva a licence.
 
-- **Hory, údolí a mořské dno:** [Tilezen Joerd / Mapzen Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) přes AWS Open Data. Z nich jsou vypočítané stíny na mapě (`data/tiles`), výšky pro 3D (`data/heights`) i vrstevnice; vyrábí je `scripts/build_tiles.py`. Podrobné výšky pro velké přiblížení se stahují přímo ze serveru.
+- **Hory, údolí a mořské dno:** [Tilezen Joerd / Mapzen Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) přes AWS Open Data. Z nich jsou vypočítané stíny na mapě (`data/tiles`), výšky pro 3D (`data/heights`) i vrstevnice; vyrábí je `scripts/build_tiles.py`. Podrobné výšky pro velké přiblížení a let orla se stahují přímo ze serveru.
 - **Obrys Severní Ameriky a tvary 50 amerických států** v malých mapkách a ve srovnání rozlohy: Natural Earth (volné dílo), připravuje `scripts/build_outline.py`.
 - **Obrysy, jezera, řeky, hranice:** [Natural Earth](https://www.naturalearthdata.com) (volné dílo), připravuje `scripts/build_base.py`.
 - **Barvy krajiny na mapě:** [Blue Marble Next Generation](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/), NASA Earth Observatory, Reto Stöckli (volné dílo), družicový snímek z července 2004 převedený na tlumené atlasové barvy podle výšky (`scripts/build_tiles.py`).
 - **Silnice a státy v plánu cesty:** Natural Earth 1 : 10 mil. (volné dílo), trasy a vzdálenosti jsou přibližné (`scripts/build_trips.py`). Které místo jde navštívit, je ověřené na oficiálních stránkách v prosinci 2026.
-- **Podrobné pobřeží při velkém přiblížení:** Natural Earth 1 : 10 mil. (volné dílo), připravuje `scripts/build_coast.py`.
+- **Lesy, louky, voda, sníh a skály na mapě zblízka a v letu orla:** [ESA WorldCover 2021 v200](https://esa-worldcover.org), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). © ESA WorldCover project / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium. Zmenšeno, města počítaná jako tráva (`scripts/build_cover.py`, `build_tiles.py`, `build_fly.py`).
+- **Podrobné řeky, jezera a pobřeží (`data/water`, `data/base/streams.json`, `data/base/rivers.geojson`):** plochy vody a břehy z ESA WorldCover (CC BY 4.0), toky z [TDX-Hydro](https://geoglows.org), © National Geospatial-Intelligence Agency, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), průměrné průtoky a jména z modelu GEOGLOWS v2 (CC BY 4.0) a z Natural Earth. Vybráno, zjednodušeno a převedeno (`scripts/build_water.py`). **Tato data řek mají stejnou licenci jako originál, CC BY-SA 4.0.**
+- **Let orla (`js/fly.js`, `js/land.js`):** skutečné výšky z Terrain Tiles, barvy z Blue Marble, porost a voda viz výše. Koruny stromů, kresbu skal, stíny a vlnky dopočítává grafická karta. Orel je stejný jako v úvodu, obloha je fotografie z osad.
 - **Města a obce:** [GeoNames](https://www.geonames.org), CC BY 4.0, výběr (`scripts/build_places.py`).
 - **Siluety zvířat a znak orla:** [PhyloPic](https://www.phylopic.org), volná díla a CC0; orel Andy Wilson, ostatní autoři jsou v `content/fauna.txt` a u každého zvířete v aplikaci.
 - **Rezervace:** U.S. Census Bureau (volné dílo), Natural Resources Canada (Contains information licensed under the Open Government Licence – Canada).

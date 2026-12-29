@@ -49,6 +49,10 @@ function swell(src, m, n, e, soft, ch = 1) {
   const r = O * ch; for (let y = 0; y < O; y++) { const a = I[y] * r, k = y * 4, p = K[k], q = K[k + 1], s = K[k + 2], v = K[k + 3], o = y * r; for (let i = 0; i < r; i++) out[o + i] = mid[a + i] * p + mid[a + r + i] * q + mid[a + 2 * r + i] * s + mid[a + 3 * r + i] * v; }
   return out;
 }
+/* okraj o dva body přesněji: velké tvary jsou skutečné i za hranou dlaždice (G), drobný rozdíl proti nim se za ni protáhne beze změny */
+function hem(F, G) {
+  const on = (i) => max(P, min(W - 1 - P, i)); for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) { if (j >= P && j < W - P && i === P) i = W - P; const p = j * W + i, q = on(j) * W + on(i); F[p] = G[p] + F[q] - G[q]; }
+}
 const SOFT = [0, 0, .5, .85, 1, 1];
 /* hrubé výšky, ze kterých už jsou stíny v hotové dlaždici: přesně tytéž body, i se sousedními dlaždicemi */
 async function coarse(F, { z, x, y, k, rough }, signal) {
@@ -68,14 +72,18 @@ async function coarse(F, { z, x, y, k, rough }, signal) {
 const hash = (x, y) => { let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 function light(sx, sy) { const n = sqrt(sx * sx + sy * sy + 1); return (.66 * (.6 * sx + .6 * sy + .62) + .18 * (.85 * sx + .62) + .16 * (.85 * sy + .62)) / n / .62 - 1; }
 
+const papers = new Map();
+function paper(url) { let j = papers.get(url); if (!j) { j = get(url).then((b) => createImageBitmap(b)); papers.set(url, j); if (papers.size > 9) papers.delete(papers.keys().next().value); } else { papers.delete(url); papers.set(url, j); } return j; }
 async function draw(job, signal) {
-  const { z, x, y, base, k, dem: urls } = job, img = await createImageBitmap(await get(base, signal)), c = board(T), g = c.getContext('2d', { willReadFrequently: true });
-  /* barva z poslední hotové dlaždice */
+  const { z, x, y, base, near = [], k, dem: urls } = job, c = board(T), g = c.getContext('2d', { willReadFrequently: true });
+  /* barva z poslední hotové dlaždice; na jejím okraji pokračuje do sousedních, jinak by mezi nimi byl vidět šev */
   const n = 1 << k, s = T / n, m = s + 6, X = (x - (x >> k << k)) * s, Y = (y - (y >> k << k)) * s, all = board(m), h = all.getContext('2d', { willReadFrequently: true }); h.imageSmoothingEnabled = false;
-  for (let e = 3; e >= 0; e--) for (const [a, b] of e ? [[-e, 0], [e, 0], [0, -e], [0, e], [-e, -e], [e, e], [-e, e], [e, -e]] : [[0, 0]]) { const l = max(0, X - 3), t = max(0, Y - 3), r = min(T, X + s + 3), q = min(T, Y + s + 3); h.drawImage(img, l, t, r - l, q - t, 3 + l - X + a, 3 + t - Y + b, r - l, q - t); } img.close();
+  const [img, ...pic] = await Promise.all([paper(base), ...near.map(([, , u]) => paper(u).catch(() => null))]);
+  for (let e = 3; e >= 0; e--) for (const [a, b] of e ? [[-e, 0], [e, 0], [0, -e], [0, e], [-e, -e], [e, e], [-e, e], [e, -e]] : [[0, 0]]) { const l = max(0, X - 3), t = max(0, Y - 3), r = min(T, X + s + 3), q = min(T, Y + s + 3); h.drawImage(img, l, t, r - l, q - t, 3 + l - X + a, 3 + t - Y + b, r - l, q - t); }
+  near.forEach(([a, b], i) => pic[i] && h.drawImage(pic[i], 3 - X + a * T, 3 - Y + b * T));
   const src = read(all, m).data, col = new Float32Array(m * m * 3); for (let i = 0, a = 0, b = 0; i < m * m; i++, a += 4, b += 3) { col[b] = src[a]; col[b + 1] = src[a + 1]; col[b + 2] = src[a + 2]; }
   const big = swell(col, m, n, 0, SOFT[k], 3), im = g.createImageData(T, T), d = im.data; for (let i = 0, a = 0, b = 0; i < T * T; i++, a += 4, b += 3) { d[a] = big[b]; d[a + 1] = big[b + 1]; d[a + 2] = big[b + 2]; d[a + 3] = 255; }
-  let F, G; if (urls) try { F = spread(await heights(urls, signal)); G = await coarse(F, job, signal); } catch (e) { if (signal.aborted) throw e; F = null; }
+  let F, G; if (urls) try { F = spread(await heights(urls, signal)); G = await coarse(F, job, signal); hem(F, G); } catch (e) { if (signal.aborted) throw e; F = null; }
   if (!F || signal.aborted) { g.putImageData(im, 0, 0); return c.transferToImageBitmap(); }
   const px = 40075016 / 2 ** z / T, rise = RISE[z] ?? 1.1;
   for (let j = 0, q = 0; j < T; j++) {

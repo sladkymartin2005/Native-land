@@ -1,11 +1,12 @@
-"""Čáry, podle kterých se na mapě sázejí názvy řek: z data/base/rivers.geojson vyhladí tok a najde na něm nejrovnější úseky.
-Výsledek zapíše do data/base/names.json (řeky pole l). Pohoří mají čáry zadané ručně tamtéž.   python3 scripts/build_ranges.py"""
-import json, math, os
+"""Čáry, podle kterých se na mapě sázejí názvy řek: z řek Natural Earth 1 : 50 mil. (GeoJSON, vlastnost n = jméno řeky) vyhladí tok a najde na něm nejrovnější úseky.
+Výsledek zapíše do data/base/names.json (řeky pole l). Pohoří mají čáry zadané ručně tamtéž.   python3 scripts/build_ranges.py <řeky.geojson>
+(soubor data/base/rivers.geojson jména nemá; ten, ze kterého jsou dnešní čáry, vypíše: git show 0d38786:data/base/rivers.geojson)"""
+import json, math, os, sys
 import numpy as np
 from shapely.geometry import shape
 from shapely.ops import linemerge, unary_union
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/data/base/'; names = json.load(open(R + 'names.json')); G = {}
-for f in json.load(open(R + 'rivers.geojson'))['features']: G.setdefault(f['properties'].get('n'), []).append(shape(f['geometry']))
+for f in json.load(open(sys.argv[1]))['features']: G.setdefault(f['properties'].get('n'), []).append(shape(f['geometry']))
 STEP, WIDE, SMOOTH = .08, {4: 7.5, 4.8: 4.6, 5: 4.2, 5.2: 4.2, 5.4: 3.6}, .34
 for x in names:
     if not x.get('r'): continue

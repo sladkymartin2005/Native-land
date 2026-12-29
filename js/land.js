@@ -27,14 +27,14 @@ vec4 pic(vec2 q,vec2 c){return texture(C,(8.+clamp(crop.xy+q*crop.z,-.02,1.02)*2
 void main(){vec2 q=vec2(uv.x,uv.y);ivec2 P=((base.xy*512)+ivec2(q*512.))<<base.z;vec3 h=bend(q);vec2 g=vec2(h.y,-h.z)/px;                                     // sklon k východu a k severu
   float n=.32*vn(P,7)+.27*vn(P,6)+.2*vn(P,5)+.13*vn(P,4)+.08*vn(P,3),fine=vn(P,3)*.5+vn(P,2)*.5,slope=1.-1./sqrt(1.+dot(g,g));
   float t=pic(q,vec2(1.,0.)).g,sn=pic(q,vec2(1.,1.)).g,w=pic(q,vec2(0.,1.)).g;float sharp=clamp(float(4-base.z)*.5+.5,0.,1.);
-  float m=mix(t,smoothstep(.3,.7,t+(n-.5)*1.15-slope*.12),sharp),snow=mix(sn,smoothstep(.36,.6,sn+(n-.5)*.6-max(0.,slope-.22)*1.4),sharp);
-  if(wet>.5)w=texture(W,q).a;else w=mix(w,smoothstep(.36,.64,w),sharp);
+  float m=mix(t,smoothstep(.3,.7,t+(n-.5)*1.15-slope*.12),sharp),snow=mix(sn,smoothstep(.46,.68,sn+(n-.5)*.7-max(0.,slope-.22)*1.4),sharp);
+  if(wet>.5){vec2 wob=(vec2(vn(P,4),vn(P+ivec2(4928,1984),4))-.5)*46.+(vec2(vn(P,3),vn(P+ivec2(832,3648),3))-.5)*30.;w=texture(W,q+wob*sharp/(256.*px)).a;}else w=mix(w,smoothstep(.36,.64,w),sharp);
   vec3 c=pow(pic(q,vec2(0.)).rgb,vec3(1.39));c=pow(c,vec3(2.2))*1.9;float l=dot(c,vec3(.3,.6,.1));c=mix(vec3(l),c,.86)/(1.+1.7*l);l/=1.+1.7*l;
   /* družice rozlišuje asi půl kilometru; les ztmaví, holá místa mezi stromy zesvětlí */
-  float k0=exp((t-m)*1.05),leafy=smoothstep(1.15,1.7,c.g/(c.r+.002));c*=k0;c.r=max(c.r,c.g*mix(1.03,.5,m));{float y=dot(c,vec3(.3,.6,.1)),g_=smoothstep(.0,.12,c.g-c.r*.96);c=max(vec3(.002),mix(vec3(y),c,1.+(1.-m)*mix(-.12+.36*clamp((c.r-c.b)/(c.r+c.b+.01)*1.6-.35,0.,1.),-.28,g_)));}c=mix(c,mix(mix(vec3(.017,.027,.016),vec3(.030,.054,.015),leafy),l*k0*vec3(.74,1.0,.56),.35),.86*m);        // les je vždy zelenější než okolí, podle toho ho pozná i kresba zblízka
+  float k0=exp((t-m)*1.05),leafy=smoothstep(1.15,1.7,c.g/(c.r+.002));c*=k0;c.r=max(c.r,c.g*mix(1.03,.5,m));{float y=dot(c,vec3(.3,.6,.1)),g_=smoothstep(.0,.12,c.g-c.r*.96);c=max(vec3(.002),mix(vec3(y),c,1.+(1.-m)*mix(-.12+.36*clamp((c.r-c.b)/(c.r+c.b+.01)*1.6-.35,0.,1.),-.28,g_)));c.b=max(c.b,c.g*.37);}c=mix(c,mix(mix(vec3(.017,.027,.016),vec3(.030,.054,.015),leafy),l*k0*vec3(.74,1.0,.56),.35),.86*m);        // les je vždy zelenější než okolí, podle toho ho pozná i kresba zblízka
   float red=clamp((c.r-c.b)/(c.r+c.b+.01)*1.6-.35,0.,1.),r=smoothstep(.16,.42,slope)*(1.-.75*m);float bed=fract(h.x/57.+n*.9+vn(P,9)*1.7),band=smoothstep(.08,.4,bed)*smoothstep(1.,.7,bed);vec3 strata=mix(vec3(1.),mix(vec3(.80,.62,.52),vec3(1.16,1.14,1.08),band),smoothstep(.1,.26,slope)*(.15+.85*red));
-  vec3 rock=mix(vec3(l)*vec3(1.12,1.02,.92),c,.15+.85*red)*1.1+.01;c=mix(c,rock,r)*mix(vec3(1.),strata,step(float(base.z),3.5));c*=.86+.28*fine+.22*(n-.5)*(1.-m);
-  c=mix(c,vec3(.72,.78,.88),snow);
+  {float y=dot(c,vec3(.3,.6,.1));c/=1.+2.6*max(0.,y-.17)*(1.-red);}vec3 rock=mix(vec3(mix(min(l,.13)+.18*max(0.,l-.13),l,red))*vec3(1.06,1.01,.96),c,.15+.85*red)*1.1+.01;c=mix(c,rock,r)*mix(vec3(1.),strata,step(float(base.z),3.5));c*=.86+.28*fine+.22*(n-.5)*(1.-m);
+  c=mix(c,vec3(.50,.55,.63)*(.84+.32*n),snow);
   /* drobné hrboly: koruny stromů a suť */
   int s=base.z+1;ivec2 e=ivec2(1<<base.z,0);vec2 b=vec2(vn(P+e.xy,s+1)-vn(P-e.xy,s+1)+.6*(vn(P+e.xy,s)-vn(P-e.xy,s)),vn(P-e.yx,s+1)-vn(P+e.yx,s+1)+.6*(vn(P-e.yx,s)-vn(P+e.yx,s)));float near=clamp(float(5-base.z)*.3,0.,1.);
   for(int k=3;k<6;k++){ivec2 d=ivec2(1<<(k-1),0);b+=(.26+.2*float(k-3))*r*vec2(vn(P+d.xy,k)-vn(P-d.xy,k),vn(P-d.yx,k)-vn(P+d.yx,k));}
@@ -46,7 +46,7 @@ void main(){vec2 q=vec2(uv.x,uv.y);ivec2 P=((base.xy*512)+ivec2(q*512.))<<base.z
   if(L>0.)for(float d=px*1.6;d<26000.;d=d*1.15+px*.55){float ray=h.x+k*d;if(ray>6300.)break;far=min(far,(ray-land(q+dir*d))/(d*.022+px*.35)+.5);if(far<0.)break;}
   far=smoothstep(0.,1.,clamp(far,0.,1.));
   vec3 deep=mix(vec3(.020,.062,.080),vec3(.045,.095,.095),clamp(.5+(n-.5),0.,1.));float shore=smoothstep(.02,.6,w);c=mix(c*ao,deep,shore);
-  o=vec4(sqrt(clamp(c,0.,1.)),mix(.12+.88*L*far,0.,shore));}`;
+  o=vec4(sqrt(clamp(c,0.,1.)),mix(.5+.5*L*far,0.,shore));}`;
 
 /* ---------- země a obloha ---------- */
 export const AIR = `uniform sampler2D dome;uniform vec3 sunD;uniform float turnS;
@@ -62,7 +62,8 @@ precision highp float;layout(location=0) in vec3 g;layout(location=1) in vec2 hh
 void main(){float h=mix(hh.y,hh.x,m);p=vec3(org.x+g.x*size,org.y-g.y*size,h+org.z-g.z*skirt);p.z-=dot(p.xy,p.xy)/12742000.;uv=g.xy;gl_Position=VP*vec4(p,1.);}`;
 const GROUND_F = (a) => `#version 300 es
 precision highp float;precision highp sampler2D;in vec3 p;in vec2 uv;out vec4 o;uniform sampler2D A,B,grain;uniform vec3 up,cl;uniform float m,time,eye,rep,mist;${a}
-void main(){vec4 t=texture(A,uv);if(m<1.)t=mix(texture(B,up.xy+uv*up.z),t,m);float d=length(p),lit=max(0.,(t.a-.12)/.88),w=1.-smoothstep(.015,.085,t.a);vec3 v=p/d,c=t.rgb*t.rgb;
+void main(){vec4 t=texture(A,uv);if(m<1.)t=mix(texture(B,up.xy+uv*up.z),t,m);float d=length(p),lit=mix(.42,clamp((t.a-.5)*2.,0.,1.),smoothstep(.45,.5,t.a)),w=1.-smoothstep(.18,.30,t.a);          // průhlednost: 0 = voda, 0,5 až 1 = stín až plné slunce; mezi tím je jen břeh
+ vec3 v=p/d,c=t.rgb*t.rgb;
   vec2 q=uv*rep;                                                            // zrnitost je přišitá k dlaždici, aby po zemi neklouzala
   /* zblízka: koruny stromů, tráva a kamení */
   float near=exp(-d/3000.),mid_=exp(-d/16000.);if(mid_>.02&&w<.99){float g=(c.g-c.r)/(c.g+c.r+.002),wood=smoothstep(.0,.08,g),dry_=smoothstep(.0,.35,(c.r-c.b)/(c.r+c.b+.01))*(1.-wood);vec4 a=texture(grain,q),b=texture(grain,q.yx*3.+.37),e=texture(grain,q*.25+.61);

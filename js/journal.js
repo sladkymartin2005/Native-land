@@ -7,6 +7,7 @@ import { placeIcon } from 'nl/ink';
 import { discovery } from 'nl/shapes';
 import { legalLine } from 'nl/legal';
 import { row, card, cut, living } from 'nl/views';
+import { questPic } from 'nl/quest';
 
 const go = (name, arg) => `data-go="${name}" data-arg="${esc(arg)}"`;
 const notes = () => store.get('notes', {});
@@ -23,6 +24,7 @@ const KIND = {
   n: (id) => { const n = nation(id); return n && { pig: n.region, go: go('nation', id), pic: nationPic(n), name: nName(n), sub: L(D.regions[n.region].name) }; },
   s: (id) => { const s = D.stories.find((x) => x.id === id); return s && { pig: s.region || nation((s.nations || [])[0])?.region, go: go('story', id), pic: storyPic(s), name: L(s.title), sub: t('jotS') }; },
   p: (id) => { const p = D.places.find((x) => x.id === id); return p && { pig: nation(p.nations[0])?.region, go: go('spot', id), pic: `<span class="jl-i">${placeIcon(p.k)}</span>`, name: L(p.n), sub: t('pl_' + p.k) }; },
+  q: (id) => { const q = D.quests.find((x) => x.id === id); return q && !S.noFly && { pig: q.r, go: go('quest', id), pic: questPic(id), name: L(q.n), sub: t('jotQ') }; },
   c: (id) => { const n = nation(id), c = D.camps?.[id]; return n && c && { pig: n.region, href: '#camera/' + id, pic: `<img src="media/eve/${id}.webp?v=${V}" width="448" height="280" alt="" loading="lazy" decoding="async">`, name: L(c.n).split(' · ')[0], sub: `${t('jotC')}, ${nName(n)}` }; },
 };
 function entry([, k, id], N) {

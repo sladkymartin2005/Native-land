@@ -1,11 +1,14 @@
 /* Let orla: člověk sám letí nad skutečnou krajinou Severní Ameriky (js/land.js) a může přistát v kterékoli osadě.
    Ovládání: tažení prstem nebo myší jako páčka (do stran zatáčí, nahoru stoupá, dolů klesá), na klávesnici šipky. Když nic nedělá, orel plachtí rovně.
-   Rychlost roste s výškou nad zemí: nízko je vidět krajina zblízka, z výšky se rychle přeletí celé hory. Nic se neukládá. */
+   Rychlost roste s výškou nad zemí: nízko je vidět krajina zblízka, z výšky se rychle přeletí celé hory.
+   Klepnutím na jméno místa k němu orel doletí a krouží nad ním (focus). Ve výpravě (js/quest.js) vede k místům indicie, správným směrem fouká vítr v zádech (tail). */
 import { L, S, D, t, V, esc, calm, nation, nName, tidy, inside, dist, far } from 'nl/core';
 import { mesh, feathers } from 'nl/flight';
 import { createLand, program, AIR, mx, my, lon, lat } from 'nl/land';
 import { phone, path, prints } from 'nl/stock';
 import { nature } from 'nl/sound';
+import { follow } from 'nl/quest';
+import { placeIcon } from 'nl/ink';
 
 const { sin, cos, tan, asin, atan, atan2, PI, min, max, abs, floor, hypot, exp, sqrt } = Math, CIRC = 40075016, TAU = 2 * PI, clamp = (v, a, b) => max(a, min(b, v)), wrap = (a) => ((a + 3 * PI) % TAU + TAU) % TAU - PI;
 const svg = (p) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">' + p + '</svg>';
@@ -23,23 +26,25 @@ precision highp float;uniform sampler2D skin;uniform vec3 sunL,ambL;uniform mat3
 in vec3 w;in vec3 uv;out vec4 o;
 void main(){vec3 n=normalize(cross(dFdx(w),dFdy(w))),e=-transpose(view)*vec3(0.,0.,1.);if(dot(n,e)>0.)n=-n;vec4 t=texture(skin,uv.xy);float row=uv.y*2112.;
   if(row<1800.&&abs(row-900.)>675.){float u=abs(row-900.),v=689.*(1.-uv.x);if(u>722.&&v>418.+.49*(u-722.))discard;if(u>809.&&u<846.&&v>230.&&v<281.-.96*(u-809.))discard;float s=smoothstep(675.,760.,u);vec2 d=vec2(3.2/689.,1.4/2112.)*s;vec4 l=texture(skin,uv.xy-d),r=texture(skin,uv.xy+d);if(l.a>t.a)t=l;if(r.a>t.a)t=r;}
-  if(t.a<.42)discard;vec3 c=t.rgb/t.a;float s=smoothstep(.015,.13,min(c.g,c.b)-c.r);c=mix(c,vec3(.12,.093,.076),s);c+=vec3(.05,.03,.016)*(1.-smoothstep(.17,.61,c.r));c=pow(c,vec3(2.2))*1.25;
-  float l=max(0.,dot(n,sunD)),back=max(0.,-dot(n,sunD))*.16;vec3 k=c*uv.z*(sunL*(l+back)+ambL*(.72+.38*n.z));o=vec4(film(mix(k,haze(vec3(0.,1.,0.)),mist*.18)),1.);}`;
+  float cov=clamp((t.a-.42)/max(fwidth(t.a),.001)+.5,0.,1.);if(cov<.02)discard;vec3 c=t.rgb/t.a;float s=smoothstep(.015,.13,min(c.g,c.b)-c.r);c=mix(c,vec3(.12,.093,.076),s);c+=vec3(.05,.03,.016)*(1.-smoothstep(.17,.61,c.r));c=pow(c,vec3(2.2))*1.25;
+  float l=max(0.,dot(n,sunD)),back=max(0.,-dot(n,sunD))*.16;vec3 k=c*uv.z*(sunL*(l+back)+ambL*(.72+.38*n.z));o=vec4(film(mix(k,haze(vec3(0.,1.,0.)),mist*.18)),cov);}`;
 
-export async function soar(from) {
+export async function soar(from, quest) {
   const root = document.createElement('dialog'), small = phone(), still = calm(), control = new AbortController(), signal = control.signal; root.className = 'lookout soar'; let finish; const done = new Promise((r) => { finish = r; });
   const label = (a, b) => esc(L([a, b])), button = (k, title, icon) => `<button type="button" data-cam="${k}" aria-label="${title}" title="${title}">${icon}</button>`, listen = (el, type, fn, o) => el.addEventListener(type, fn, { signal, ...o });
   root.setAttribute('aria-label', L(['Let orla', 'Eagle flight']));
-  root.innerHTML = `<canvas></canvas><div class="soar-tags"></div><div class="soar-wait" role="progressbar" aria-valuemin="0" aria-valuemax="100"><p></p></div>
+  root.innerHTML = `<canvas></canvas><div class="soar-tags"></div><div class="soar-rose" aria-hidden="true"><img src="media/compass-dial-${S.lang}.webp?v=${V}" alt=""><img src="media/compass-needle.webp?v=${V}" alt=""><img src="media/compass-case.webp?v=${V}" alt=""><i hidden></i></div><section class="soar-card" hidden></section><div class="soar-wait" role="progressbar" aria-valuemin="0" aria-valuemax="100"><p></p></div>
   <div class="look-controls">${button('sound', '', '')}${button('exit', label('Ukončit let', 'End flight'), svg('<path d="M6 6l12 12M18 6 6 18"/>'))}</div>
   <p class="soar-hint" aria-live="polite">${label(matchMedia('(hover:none)').matches ? 'Táhni prstem: do stran zatáčíš, nahoru stoupáš, dolů klesáš.' : 'Leť šipkami nebo tažením myši: do stran zatáčíš, nahoru stoupáš, dolů klesáš.', matchMedia('(hover:none)').matches ? 'Drag to fly: sideways to turn, up to climb, down to descend.' : 'Fly with the arrow keys or drag the mouse: sideways to turn, up to climb, down to descend.')}</p>
   <footer><small></small><h2></h2><p></p><button type="button" class="in-door" data-cam="land" hidden></button></footer>`;
   document.body.append(root); root.showModal(); root.tabIndex = -1; root.focus();
-  const canvas = root.querySelector('canvas'), tags = root.querySelector('.soar-tags'), wait = root.querySelector('.soar-wait'), [over, title, note] = ['footer small', 'footer h2', 'footer p'].map((q) => root.querySelector(q)), go = root.querySelector('[data-cam=land]');
+  const canvas = root.querySelector('canvas'), tags = root.querySelector('.soar-tags'), wait = root.querySelector('.soar-wait'), [over, title, note] = ['footer small', 'footer h2', 'footer p'].map((q) => root.querySelector(q)), go = root.querySelector('[data-cam=land]'), rose = root.querySelector('.soar-rose'), card = root.querySelector('.soar-card'), [dial, needle, , arrow] = rose.children;
+  const Q = quest ? follow(quest, card, said) : null; if (Q) { from = [...Q.start, Q.turn ?? 0]; root.classList.add('quest'); }
   let closed = false, frame = 0, land = null, next = null; const P = { u: mx(from[0]), v: my(from[1]), z: 3000, h: from[2] ?? 0, bank: 0, climb: 0, speed: 600 }, stick = { x: 0, y: 0 }, held = new Set();
   const sound = nature(); for (const g of ['pointerup', 'touchend', 'click', 'keydown']) listen(root, g, () => sound?.wake(), { capture: true }); sound?.wake();
   const ears = () => { const b = root.querySelector('[data-cam=sound]'), o = sound ? sound.on : false; b.hidden = !sound; b.innerHTML = EAR[+o]; b.setAttribute('aria-pressed', o); b.title = L(o ? ['Vypnout zvuk', 'Turn sound off'] : ['Zapnout zvuk', 'Turn sound on']); b.setAttribute('aria-label', b.title); }; ears();
-  function close(to) { if (closed) return; closed = true; next = to ?? null; sound?.close(); control.abort(); cancelAnimationFrame(frame); root.classList.add('leave'); setTimeout(() => { land?.dispose(); gl?.getExtension('WEBGL_lose_context')?.loseContext(); root.close(); root.remove(); finish({ at: [lon(P.u), lat(P.v)], camp: next }); }, still ? 0 : 340); }
+  function close(to) { if (closed) return; closed = true; next = to ?? null; sound?.close(); control.abort(); cancelAnimationFrame(frame); root.classList.add('leave'); setTimeout(() => { land?.dispose(); gl?.getExtension('WEBGL_lose_context')?.loseContext(); root.close(); root.remove(); finish({ at: [lon(P.u), lat(P.v)], camp: next, quest }); }, still ? 0 : 340); }
+  const late = setTimeout(() => root.classList.add('late'), 8000); signal.addEventListener('abort', () => clearTimeout(late));
   listen(root, 'cancel', (e) => { e.preventDefault(); close(); }); listen(window, 'hashchange', () => close());
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' }); if (!gl) { close(); throw Error('WebGL'); }
   listen(canvas, 'webglcontextlost', (e) => { e.preventDefault(); if (!closed) { root.classList.add('lost'); close(); } });
@@ -61,66 +66,80 @@ export async function soar(from) {
   for (const g of ['gesturestart', 'dblclick', 'contextmenu']) listen(root, g, (e) => e.preventDefault());
   listen(window, 'keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); return close(); } const k = KEY[e.key.length === 1 ? e.key.toLowerCase() : e.key]; if (!k || e.metaKey || e.ctrlKey) return; e.preventDefault(); e.stopPropagation(); held.add(k); used(); }, { capture: true });
   listen(window, 'keyup', (e) => held.delete(KEY[e.key.length === 1 ? e.key.toLowerCase() : e.key]), { capture: true }); listen(window, 'blur', () => { held.clear(); });
-  listen(root, 'click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.to) return settle(b.dataset.to); ({ exit: () => close(), sound() { sound.toggle(); ears(); }, land: () => settle(go.dataset.to) })[b.dataset.cam]?.(); });
+  listen(root, 'click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.q) { if (Q && !Q.over) return Q.tap(b.dataset.q); return b.dataset.q === 'fold' ? card.classList.toggle('fold') : leave(); } if (b.dataset.to) return settle(b.dataset.to); if (b.dataset.at) return visit(spots.find((s) => s.id === b.dataset.at)); ({ exit: () => close(), sound() { sound.toggle(); ears(); }, land: () => settle(go.dataset.to) })[b.dataset.cam]?.(); });
+  /* zastavení u místa: orel k němu doletí a krouží, kamera se dívá na místo; jakmile člověk sám zatáhne, vede orla on */
+  let focus = null, side = 1, idle = 9; function around(s) { focus = s; side = sin(wrap(atan2(s.u - P.u, P.v - s.v) - P.h)) > 0 ? -1 : 1; idle = 9; }
+  function visit(s) { if (!s || Q && !Q.over) return; around(s); used(); const p = s.place; card.classList.remove('fold'); card.innerHTML = `<button type="button" class="sc-h" data-q="fold"><span><small>${esc(t('pl_' + p.k))}</small><b>${esc(L(p.n))}</b></span></button><div class="sc-b"><p>${esc(L(p.x))}</p><button type="button" class="btn line" data-q="free">${esc(t('qsFree'))}</button></div>`; card.hidden = false; }
+  function leave() { focus = null; card.hidden = true; }
+  function said(m) { if (m === 'home') return close(); if (m === 'end') return; focus = null; if (m === 'free') { root.classList.remove('quest'); place = ''; } }
   /* přistání: orel se snese k osadě a pohled se zavře do mlhy, za ní už je osada */
   let down = null; function settle(id) { if (down || !D.camps[id]) return; const c = D.camps[id].p; down = { id, u: mx(c[0]), v: my(c[1]), t: 0, from: { u: P.u, v: P.v, z: P.z, h: P.h } }; root.classList.add('landing'); }
 
   /* ---------- let ---------- */
-  let n = 0, time = 0, yaw = P.h, tip = -.12, prev = 0, W = 0, H = 0, ratio = 1, mist = 1, agl = 1500, begun = 0, flaps = [], nextFlap = .6, pace = 0, slow = 0, seen = 0, fullTiles = small ? 9 : 14; const metre = () => CIRC * cos(lat(P.v) * PI / 180);
+  let place = '';
+  let tail = 0, gaze = 0, n = 0, time = 0, yaw = P.h, tip = -.12, prev = 0, W = 0, H = 0, ratio = 1, mist = 1, agl = 1500, begun = 0, flaps = [], nextFlap = .6, pace = 0, slow = 0, seen = 0, fullTiles = small ? 9 : 14; const G = { d: 1e9, b: 0 }, metre = () => CIRC * cos(lat(P.v) * PI / 180);
   function fit() { const w = root.clientWidth, h = root.clientHeight; if (!w || w === W && h === H) return; W = w; H = h; ratio = min(devicePixelRatio, 2); canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio); }
   const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = (a) => { const l = hypot(...a) || 1; return a.map((v) => v / l); }, axes = (h, p, b = 0) => { const f = [sin(h) * cos(p), cos(h) * cos(p), sin(p)], r0 = [cos(h), -sin(h), 0], u0 = cross(r0, f), r = r0.map((v, i) => v * cos(b) - u0[i] * sin(b)), u = r0.map((v, i) => v * sin(b) + u0[i] * cos(b)); return [r, f, u]; };
   function step(dt) {
-    const m = metre(), sx = clamp(stick.x + held.has('r') - held.has('l'), -1, 1), sy = clamp(stick.y + held.has('u') - held.has('d'), -1, 1), soft = (k) => 1 - exp(-dt * k);
+    const m = metre(), soft = (k) => 1 - exp(-dt * k); let sx = clamp(stick.x + held.has('r') - held.has('l'), -1, 1), sy = clamp(stick.y + held.has('u') - held.has('d'), -1, 1); idle = sx || sy ? 0 : idle + dt;
+    const goal = focus || (Q?.aim ? byId(Q.aim) : null); if (goal) { const X = (goal.u - P.u) * m, Y = (P.v - goal.v) * m; G.d = hypot(X, Y); G.b = atan2(X, Y); }
+    G.see = 0; if (focus && !down) {
+      const R = 3800, near = clamp(1 - (G.d - R) / (1.5 * R), 0, 1.3); if (idle > 2.5) { const want = G.b + side * near * PI / 2, top = land.ground(focus.u, focus.v) + clamp(G.d * .13, 1250, 6000); sx = clamp(wrap(want - P.h) * 1.7, -1, 1) * .8; sy = clamp((top - P.z) / 900, -1, 1); G.see = clamp((near - .25) * 2, 0, 1); }
+    }
     if (down) {
       down.t = min(1, down.t + dt / 3.4); const k = down.t, e = k * k * (3 - 2 * k), g = land.ground(down.u, down.v), f = down.from, want = atan2((down.u - f.u), -(down.v - f.v)); P.h += wrap(want - P.h) * soft(2.5); P.u = f.u + (down.u - f.u) * e * .985; P.v = f.v + (down.v - f.v) * e * .985; P.z = f.z + (g + 260 - f.z) * e; P.bank += (clamp(wrap(want - P.h) * 1.2, -.7, .7) - P.bank) * soft(3); P.climb += (-.3 * sin(PI * k) - P.climb) * soft(3); mist = max(mist, clamp((k - .62) / .33, 0, 1)); if (k >= 1) close(down.id); return;
     }
     const ahead = P.speed / m, floor_ = max(land.ground(P.u, P.v), land.ground(P.u + sin(P.h) * ahead * 1.2, P.v - cos(P.h) * ahead * 1.2), land.ground(P.u + sin(P.h) * ahead * 2.4, P.v - cos(P.h) * ahead * 2.4)); agl = max(60, P.z - land.ground(P.u, P.v)); const room = P.z - floor_;
     P.bank += (sx * .92 - P.bank) * soft(sx ? 2.3 : 1.7); P.h = wrap(P.h + sin(P.bank) * .56 * dt);
     let climb = sy * .52; if (room < 420) climb = max(climb, (420 - room) / 420 * .75); if (P.z > 7600) climb = min(climb, (8200 - P.z) / 1200); P.climb += (climb - P.climb) * soft(climb > P.climb && room < 300 ? 4 : 1.9);
-    P.speed += (clamp(.30 * agl + 120, 170, 2300) - P.speed) * soft(.9); const v = P.speed * dt; P.z = max(P.z + sin(P.climb) * v * (P.climb > 0 ? .75 : .9), floor_ + 90); P.u += sin(P.h) * cos(P.climb) * v / m; P.v = clamp(P.v - cos(P.h) * cos(P.climb) * v / m, my(75), my(8)); P.u = clamp(P.u, mx(-171), mx(-51));
+    const push = !focus && Q?.aim && G.d > 26000 ? clamp((cos(wrap(G.b - P.h)) - .82) / .13, 0, 1) : 0; tail += (push - tail) * soft(.7);
+    P.speed += (clamp(.30 * agl + 120, 170, 2300) + tail * min(2600, G.d * .022) * clamp(agl / 2600, .3, 1) - P.speed) * soft(.9); const v = P.speed * dt; P.z = max(P.z + sin(P.climb) * v * (P.climb > 0 ? .75 : .9), floor_ + 90); P.u += sin(P.h) * cos(P.climb) * v / m; P.v = clamp(P.v - cos(P.h) * cos(P.climb) * v / m, my(75), my(8)); P.u = clamp(P.u, mx(-171), mx(-51));
   }
   function view() {
-    const aspect = W / H, half = tan((aspect < 1 ? 66 : 54) * PI / 360), fx = half * aspect, k = clamp((agl - 300) / 5200, 0, 1), want = -.10 - .30 * k + P.climb * .55; yaw += wrap(P.h - yaw) * view.k; tip += (want - tip) * view.k; const [r, f, u] = axes(yaw, tip, P.bank * .32), near = 25, fa = 420000, A = (fa + near) / (near - fa), B = 2 * fa * near / (near - fa), b = f.map((v) => -v);
+    const aspect = W / H, half = tan(((aspect < 1 ? 66 : 54) + 5 * tail) * PI / 360), fx = half * aspect, k = clamp((agl - 300) / 5200, 0, 1), see = G.see || 0, want = (-.10 - .30 * k + P.climb * .55) * (1 - see) - see * (atan2(max(200, P.z - land.ground(P.u, P.v)), max(900, G.d)) - (aspect < 1 ? .17 : .07)), aside = aspect < 1 ? 0 : -atan(fx * .34), pace_ = view.k * (focus ? .5 : 1); gaze += (see - gaze) * pace_; yaw += wrap(P.h + wrap(G.b + aside - P.h) * see - yaw) * pace_; tip += (want - tip) * pace_; const [r, f, u] = axes(yaw, tip, P.bank * .32), near = 25, fa = 420000, A = (fa + near) / (near - fa), B = 2 * fa * near / (near - fa), b = f.map((v) => -v);
     const VP = new Float32Array(16); for (let i = 0; i < 3; i++) { VP[i * 4] = r[i] / fx; VP[i * 4 + 1] = u[i] / half; VP[i * 4 + 2] = b[i] * A; VP[i * 4 + 3] = f[i]; } VP[14] = B;
     const row = (j, s) => { const p = [0, 1, 2, 3].map((i) => VP[i * 4 + 3] + s * VP[i * 4 + j]), l = hypot(p[0], p[1], p[2]); return p.map((q) => q / l); };
     return { r, f, u, VP, fx, half, planes: [row(0, 1), row(0, -1), row(1, 1), row(1, -1)] };
   }
   function draw(dt, dry) {
     fit(); time += dt; n++; view.k = 1 - exp(-dt * 2.8); step(dt); if (closed) return; const c = view();
-    if (!begun) { if (n % 2) seen = max(seen, land.made); const p = clamp(land.made / fullTiles, 0, 1), s = Math.round(p * 100); wait.firstElementChild.textContent = s + ' %'; wait.setAttribute('aria-valuenow', s); if (p >= 1) { begun = time; P.z = max(P.z, land.ground(P.u, P.v) + 1500); root.classList.add('ready'); } else P.z = land.ground(P.u, P.v) + 1700; } else if (!down) mist = still ? 0 : max(0, 1 - (time - begun) / 2.6);
-    land.update({ u: P.u, v: P.v, z: P.z, agl, metre: metre(), planes: c.planes, n }, dt, begun ? (small ? 1 : 2) : 4); if (dry) return;
+    if (!begun) { if (n % 2) seen = max(seen, land.made); const p = clamp(land.made / fullTiles, 0, 1), s = Math.round(p * 100); wait.firstElementChild.textContent = s + ' %'; wait.setAttribute('aria-valuenow', s); if (p >= 1) { begun = time; P.z = max(P.z, land.ground(P.u, P.v) + 1500); root.classList.remove('late'); root.classList.add('ready'); } else P.z = land.ground(P.u, P.v) + 1700; } else if (!down) mist = still ? 0 : max(0, 1 - (time - begun) / 2.6);
+    land.update({ u: P.u, v: P.v, z: P.z, agl, metre: metre(), planes: c.planes, n }, dt, begun ? (small ? 1 : 2) : 4); if (Q?.aim && begun && !down && n % 6 === 0 && Q.look(G.d, G.b)) around(byId(Q.here)); if (dry) return;
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT); const mi = mist * mist * (3 - 2 * mist);
-    land.draw(c.VP, new Float32Array([...c.r, ...c.u, ...c.f]), [c.fx, c.half], time, mi); eagle(c, mi); if (begun && n % 3 === 0) places(c); if (n % 20 === 0) where();
+    land.draw(c.VP, new Float32Array([...c.r, ...c.u, ...c.f]), [c.fx, c.half], time, mi); eagle(c, mi); if (begun && n % 3 === 0) places(c); if (n % 20 === 0) where(); if (n % 2 === 0) bearing();
   }
   /* orel: mává, když stoupá nebo letí nízko, jinak plachtí a jen občas přidá pár záběrů */
   function eagle(c, mi) {
+    if (globalThis.nlFly?.bare) return;                                       // jen pro obrázky na karty (scripts/fly_shots.cjs)
     if (time > nextFlap && !still) { const up = P.climb > .1, k = up ? 5 : 2 + floor(Math.random() * 2), g = [time]; for (let i = 0; i < k; i++) g.push((up ? .5 : .57) + .05 * Math.random()); flaps.push(g); if (flaps.length > 3) flaps.shift(); nextFlap = time + g.slice(1).reduce((a, b) => a + b, 0) + (up ? .25 : 4.5 + 5 * Math.random()); }
-    pose(time, P.bank * .8, true, still, flaps.slice(-1)); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(bird.p); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, data); gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
-    const [r, f, u] = axes(P.h, P.climb * .8 + .2, P.bank), s = 2.1 / 1800, q = bird.u, wide = W / H < 1 ? 5 : 4.3; gl.uniformMatrix3fv(q.body, false, new Float32Array([...r.map((v) => v * s), ...f.map((v) => -v * s), ...u.map((v) => v * s)])); gl.uniformMatrix3fv(q.view, false, new Float32Array([0, 1, 2].flatMap((i) => [c.r[i], c.u[i], -c.f[i]])));
-    gl.uniform3f(q.seat, wrap(P.h - yaw) * .9, -.62 + .05 * sin(time * 1.3) - (P.climb - tip * .4) * .25, -wide); const near = 1, fa = 30; gl.uniform4f(q.lens, 1 / c.fx, 1 / c.half, (fa + near) / (near - fa), 2 * fa * near / (near - fa));
-    gl.uniform1i(q.skin, 4); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, skin); gl.uniform1i(q.dome, 2); gl.uniform3fv(q.sunD, sun); gl.uniform1f(q.turnS, turn); gl.uniform3fv(q.sunL, LOOK.sun); gl.uniform3fv(q.ambL, LOOK.amb.map((v) => v * 1.9)); gl.uniform1f(q.mist, mi); gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0); gl.bindVertexArray(null);
+    pose(time, P.bank * .8, true, still, flaps.slice(-1)); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(bird.p); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, data); gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+    const turned = 3.2 - 2.4 * gaze, off = clamp(wrap(P.h - yaw), -turned, turned), [r, f, u] = axes(yaw + off, P.climb * .8 + .2 + .12 * gaze, P.bank * (1 - .75 * gaze)), s = 2.1 / 1800, q = bird.u, wide = W / H < 1 ? 5 : 4.3; gl.uniformMatrix3fv(q.body, false, new Float32Array([...r.map((v) => v * s), ...f.map((v) => -v * s), ...u.map((v) => v * s)])); gl.uniformMatrix3fv(q.view, false, new Float32Array([0, 1, 2].flatMap((i) => [c.r[i], c.u[i], -c.f[i]])));
+    gl.uniform3f(q.seat, clamp(off * .9, -.8, .8) * (1 - .4 * gaze), -.62 + .05 * sin(time * 1.3) - (P.climb - tip * .4) * .25, -wide); const near = 1, fa = 30; gl.uniform4f(q.lens, 1 / c.fx, 1 / c.half, (fa + near) / (near - fa), 2 * fa * near / (near - fa));
+    gl.uniform1i(q.skin, 4); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, skin); gl.uniform1i(q.dome, 2); gl.uniform3fv(q.sunD, sun); gl.uniform1f(q.turnS, turn); gl.uniform3fv(q.sunL, LOOK.sun); gl.uniform3fv(q.ambL, LOOK.amb.map((v) => v * 1.9)); gl.uniform1f(q.mist, mi); gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.bindVertexArray(null);
   }
 
+  function bearing() { const a = (-yaw * 180 / PI).toFixed(1); dial.style.transform = needle.style.transform = `rotate(${a}deg)`; const on = !!Q?.hint; arrow.hidden = !on; if (on) arrow.style.transform = `rotate(${(wrap(G.b - yaw) * 180 / PI).toFixed(1)}deg)`; }
+
   /* ---------- jména v krajině ---------- */
-  const spots = Object.entries(D.camps).filter(([id]) => nation(id)).map(([id, c]) => ({ id, p: c.p, u: mx(c.p[0]), v: my(c.p[1]), name: nName(nation(id)), el: null, a: 0 })), show = small ? 3 : 6;
+  const spots = Object.entries(D.camps).filter(([id]) => nation(id)).map(([id, c]) => ({ id, u: mx(c.p[0]), v: my(c.p[1]), name: nName(nation(id)), el: null })).concat(D.places.map((p) => ({ id: p.id, place: p, u: mx(p.p[0]), v: my(p.p[1]), name: L(p.n), el: null }))), byId = (id) => spots.find((s) => s.place && s.id === id), show = small ? 3 : 6;
   function hidden(X, Y, Z) { for (let i = 1; i < 14; i++) { const k = i / 14, x = X * k, y = Y * k; if (land.ground(P.u + x / cam.m, P.v - y / cam.m) - P.z - (x * x + y * y) / 12742000 > Z * k + 40) return true; } return false; } const cam = { m: 1 };
   function places(c) {
-    const m = cam.m = metre(), l = []; for (const s of spots) { const X = (s.u - P.u) * m, Y = (P.v - s.v) * m, d = hypot(X, Y); s.d = d; if (d < 130000 && X * c.f[0] + Y * c.f[1] > 300) l.push([s, X, Y]); else s.want = false; }
+    const m = cam.m = metre(), l = []; const known = Q && !Q.over ? Q.known : null, aim = known && Q.aim; for (const s of spots) { const X = (s.u - P.u) * m, Y = (P.v - s.v) * m, d = hypot(X, Y), dim = !!aim && s.place && s.id === aim; s.d = d; if (s.dim !== dim) { s.dim = dim; s.el?.remove(); s.el = null; } if (d < (dim ? 34000 : s.place ? 90000 : 130000) && (!known || dim || s.place && known.includes(s.id)) && X * c.f[0] + Y * c.f[1] > 300) l.push([s, X, Y]); else s.want = false; }
     l.sort((a, b) => a[0].d - b[0].d); let left = show; const taken = [];
     for (const [s, X, Y] of l) {
       const Z = land.ground(s.u, s.v) - P.z - (X * X + Y * Y) / 12742000 + 60, w = X * c.f[0] + Y * c.f[1] + Z * c.f[2], sx = (X * c.r[0] + Y * c.r[1] + Z * c.r[2]) / w / c.fx, sy = (X * c.u[0] + Y * c.u[1] + Z * c.u[2]) / w / c.half; s.want = left > 0 && w > 0 && abs(sx) < .96 && sy < .92 && sy > -.7;
       if (s.want && (n % 18 === 0 || s.veil === undefined)) s.veil = hidden(X, Y, Z); if (s.want && s.veil) s.want = false; if (!s.want) continue; const x = (sx + 1) / 2 * W, y = (1 - sy) / 2 * H; let lift = 34; while (taken.some(([a, b]) => abs(a - x) < 120 && abs(b - (y - lift)) < 40) && lift < 260) lift += 42; taken.push([x, y - lift]); left--;
-      if (!s.el) { s.el = document.createElement('button'); s.el.type = 'button'; s.el.className = 'soar-tag'; s.el.dataset.to = s.id; s.el.innerHTML = `<span>${FIRE}<b>${esc(s.name)}</b><small></small></span><i></i>`; tags.append(s.el); }
+      if (!s.el) { s.el = document.createElement('button'); s.el.type = 'button'; s.el.className = 'soar-tag'; if (s.dim) { s.el.disabled = true; s.el.classList.add('dim'); } else s.el.dataset[s.place ? 'at' : 'to'] = s.id; s.el.innerHTML = `<span>${s.dim ? '<em>?</em>' : s.place ? placeIcon(s.place.k) : FIRE}<b>${esc(s.dim ? L(['Něco tu je', 'Something is here']) : s.name)}</b><small></small></span><i></i>`; tags.append(s.el); }
       s.el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`; s.lift = s.lift === undefined ? lift : s.lift + (lift - s.lift) * .2; s.el.style.setProperty('--lift', s.lift.toFixed(1) + 'px'); const k = far(s.d / 1000); if (s.k !== k) { s.k = k; s.el.querySelector('small').textContent = k; }
     }
     for (const s of spots) if (s.el) { s.el.classList.toggle('on', !!s.want); s.el.tabIndex = s.want ? 0 : -1; }
   }
-  let place = '', close_ = null;
+  let close_ = null;
   function where() {
     const p = [lon(P.u), lat(P.v)], T = D.terr.filter((T) => T.n.era !== 'ancient' && T.n.main.includes(T.i) && inside(p, T)), names = [...new Set(T.map((x) => nName(x.n)))], key = names.join() || '-', high = Math.round(P.z / 10) * 10, H_ = S.lang === 'en' ? Math.round(P.z / .3048 / 100) * 100 : high, num = (v) => v.toLocaleString(S.lang === 'en' ? 'en-US' : 'cs-CZ');
     if (key !== place) { place = key; over.textContent = L(names.length ? names.length > 1 ? ['Letíš nad domovinami', 'Flying over the homelands of'] : ['Letíš nad domovinou', 'Flying over the homeland of'] : ['Letíš nad krajinou', 'Flying over']); title.textContent = names.slice(0, 2).join(', ') || L(['Severní Amerika', 'North America']); tidy(title); }
     note.textContent = L([`${num(high)} m nad mořem`, `${num(H_)} ft above sea level`]);
-    const s = [...spots].sort((a, b) => a.d - b.d)[0], id = s && s.d < 26000 ? s.id : null; if (id !== close_) { close_ = id; go.hidden = !id; if (id) { go.dataset.to = id; go.textContent = L([`Přistát v osadě: ${s.name}`, `Land at the settlement: ${s.name}`]); } }
+    const s = Q && !Q.over || focus ? null : spots.filter((x) => !x.place).sort((a, b) => a.d - b.d)[0], id = s && s.d < 26000 ? s.id : null; if (id !== close_) { close_ = id; go.hidden = !id; if (id) { go.dataset.to = id; go.textContent = L([`Přistát v osadě: ${s.name}`, `Land at the settlement: ${s.name}`]); } }
   }
   function tick(now) {
     if (closed || document.hidden) return; frame = requestAnimationFrame(tick); if (now - prev < pace - 5) return; const dt = clamp((now - prev) / 1000, 0, .1); prev = now; draw(dt);

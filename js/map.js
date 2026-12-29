@@ -3,7 +3,7 @@ import * as M from 'nl/maplibre';
 import { S, D, L, t, on, emit, onMap, inside, dist, getJson, calm, isPhone, V, nation, esc, store, norm } from 'nl/core';
 import { PIGMENT } from 'nl/art';
 import { ECOLOR } from 'nl/strings';
-import { serveTiles, fine, streams, streamLines, waterCell, waterNames, nameLine } from 'nl/base';
+import { serveTiles, fine, detail, streams, streamLines, waterCell, waterNames, nameLine } from 'nl/base';
 import { addFauna, addIcons, PLCOL } from 'nl/ink';
 import { startCompass, scaleBar } from 'nl/compass';
 
@@ -394,7 +394,7 @@ export function meansNow(v) { if (meanHere === v) return; meanHere = v; if (map 
 /* ---------- vrstvy ---------- */
 const lazy = {};
 async function need(src, url, conv) { if (lazy[src]) return true; try { const d = await getJson(url); map.getSource(src).setData(conv ? conv(d) : d); lazy[src] = 1; return true; } catch (e) { emit('toast', t('layerFail')); return false; } }
-const GROUP = { large: [], names: [], geo: ['n-sea', 'n-river', 'n-brook', 'n-lake', 'n-range', 'n-land', 'n-grid'], events: ['ev-d', 'ev-n'], borders: ['borders'], cities: ['city'], means: [], places: ['place'], camps: ['camp'], resus: ['resus-f', 'resus-l'], resca: ['resca-f', 'resca-l'], relief: ['hills'], fauna: ['fauna'] };
+const GROUP = { large: [], names: [], geo: ['n-sea', 'n-river', 'n-brook', 'n-lake', 'n-range', 'n-land', 'n-grid'], events: ['ev-d', 'ev-n'], borders: ['borders'], cities: ['city'], means: [], places: ['place'], camps: ['camp'], resus: ['resus-f', 'resus-l'], resca: ['resca-f', 'resca-l'], relief: fine ? [] : ['hills'], fauna: ['fauna'] };
 export const layerOn = (k) => layersOn[k];
 /* now = jen na chvíli, volba člověka v nastavení se nemění */
 export async function setLayer(k, v, now) {
@@ -405,6 +405,7 @@ export async function setLayer(k, v, now) {
   if (v && k === 'borders') await need('borders', 'data/base/borders.geojson');
   if (v && k === 'resus') await need('resus', 'data/reservations-us.geojson');
   if (v && k === 'resca') await need('resca', 'data/reservations-ca.geojson');
+  if (k === 'relief' && fine && detail.on !== layersOn[k]) { detail.on = layersOn[k]; map.getSource('paint').setTiles(['nl://{z}/{x}/{y}' + (detail.on ? '' : '?0')]); }
   GROUP[k].forEach((id) => map.setLayoutProperty(id, 'visibility', layersOn[k] ? 'visible' : 'none'));
   if (k === 'cities' && v) loadTowns(); if (k === 'means') { quiet(); emit('means'); }
   refresh();
@@ -476,7 +477,7 @@ export async function initMap() {
   if (noRelief) layersOn.relief = false;                 // rychlé zkoušení bez výškových dat
   document.body.dataset.paper = paper;
   serveTiles(M); const st = style();
-  if (!layersOn.relief) st.layers.forEach((l) => { if (GROUP.relief.includes(l.id)) l.layout = { visibility: 'none' }; });
+  detail.on = layersOn.relief; if (!layersOn.relief) st.layers.forEach((l) => { if (GROUP.relief.includes(l.id)) l.layout = { visibility: 'none' }; });
   try {
     map = new M.Map({ container: 'map', style: st, attributionControl: false, ...homeView(), minZoom: 0.8, maxZoom: 11, maxPitch: 72, dragRotate: true, pitchWithRotate: true, touchPitch: true, fadeDuration: 250, renderWorldCopies: false, canvasContextAttributes: { antialias: !isPhone() } });
   } catch (e) { map = null; document.body.classList.add('nogl'); const say = () => { document.getElementById('map').innerHTML = `<p>${t('noGl')}</p>`; }; say(); on('lang', say); return; }

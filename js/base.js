@@ -7,12 +7,13 @@ const inRow = (r, x) => { if (r) for (let i = 0; i < r.length; i += 2) if (x >= 
 const once = (url) => { let job = null; return () => job ??= getJson(url).catch((e) => { job = null; throw e; }); };
 export const tileIndex = once('data/tiles/index.json'), heightIndex = once('data/heights/index.json');
 export const tileUrl = (idx, z, x, y) => `data/tiles/${z}/${x}_${y}.webp?v=${idx.v}`;
-const parse = (url) => url.slice(url.indexOf('://') + 3).split('/').map(Number);
+const parse = (url) => url.slice(url.indexOf('://') + 3).split('?')[0].split('/').map(Number);
 const board = (n) => { const c = document.createElement('canvas'); c.width = c.height = n; return c; };
 const get = async (url, signal) => { const r = await fetch(url, { signal }); if (!r.ok) throw new Error(url + ' ' + r.status); return r; };
 
 /* Zblízka (úrovně 9 až 12) se svahy, skály a les dopočítají z podrobných výšek v js/shade.js. Když to přístroj neumí nebo není internet, zvětší se poslední hotová dlaždice. */
 const crew = [], waiting = new Map(); let turn = 0, count = 0;
+export const detail = { on: true };                                         // „Podrobný reliéf zblízka“ v nastavení mapy
 export const fine = typeof Worker === 'function' && typeof OffscreenCanvas === 'function';
 function hand() {
   if (crew.length < 2) { const w = new Worker(new URL('js/shade.js?v=' + V, document.baseURI)); w.onmessage = ({ data }) => { const f = waiting.get(data.id); waiting.delete(data.id); f?.(data); }; w.onerror = () => { for (const f of waiting.values()) f({ no: 1 }); waiting.clear(); }; crew.push(w); }
@@ -21,12 +22,14 @@ function hand() {
 export const shade = (job, signal) => new Promise((done) => { const id = ++count, w = hand(); waiting.set(id, done); signal.addEventListener('abort', () => { if (waiting.delete(id)) { w.postMessage({ id, stop: 1 }); done({ no: 1 }); } }); w.postMessage({ id, ...job }); });
 async function close(z, x, y, k, idx, signal) {
   const far = navigator.onLine && Date.now() > rest, up = z + 1, l = [0, 1, 2, 3].map((i) => `${FAR}${up}/${2 * x + i % 2}/${2 * y + (i >> 1)}.png`);
-  const r = await shade({ z, x, y, k, base: new URL(tileUrl(idx, z - k, x >> k, y >> k), document.baseURI).href, dem: far ? l : null, rough: `${FAR}*.png` }, signal);
+  const at = (a, b) => new URL(tileUrl(idx, z - k, a, b), document.baseURI).href, near = [], [l0, l1, m0, m1] = [x, x + 1, y, y + 1].map((v, i) => (v & (1 << k) - 1) === 0 ? (i % 2 ? 1 : -1) : 0);          // sousední hotové dlaždice, když tahle leží na jejich hranici
+  for (let b = m0; b <= m1; b++) for (let a = l0; a <= l1; a++) if ((a || b) && inRow(idx[z - k]?.[(y >> k) + b], (x >> k) + a)) near.push([a, b, at((x >> k) + a, (y >> k) + b)]);
+  const r = await shade({ z, x, y, k, base: at(x >> k, y >> k), near, dem: far ? l : null, rough: `${FAR}*.png` }, signal);
   return r.img;
 }
 async function picture({ url }, { signal }) {
   const [z, x, y] = parse(url), idx = await tileIndex(); let k = 0; while (z - k > 3 && !inRow(idx[z - k]?.[y >> k], x >> k)) k++;
-  if (z > TOP && fine && z - k > 5) { const img = await close(z, x, y, k, idx, signal); if (img) return { data: img }; if (signal.aborted) throw new DOMException('', 'AbortError'); }
+  if (z > TOP && fine && detail.on && z - k > 5) { const img = await close(z, x, y, k, idx, signal); if (img) return { data: img }; if (signal.aborted) throw new DOMException('', 'AbortError'); }
   let r; while (!r) try { r = await get(tileUrl(idx, z - k, x >> k, y >> k), signal); } catch (e) { if (signal.aborted || z - k < 3) throw e; k++; }          // bez internetu nejpodrobnější dlaždice nejsou, poslouží hrubší
   if (!k) return { data: await r.arrayBuffer() };
   const s = 512 >> k, img = await createImageBitmap(await r.blob()), n = Math.max(64, s), c = board(n), g = c.getContext('2d');
