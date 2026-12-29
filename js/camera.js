@@ -1,5 +1,5 @@
 /* Okno osady: pohled do krajiny, ovládání a uložení snímku. Scénu kreslí js/camp.js, zvuky přírody přehrává js/sound.js. */
-import { L, t, calm, V, esc, tidy } from 'nl/core';
+import { L, t, calm, V, esc, tidy, loadProfiles, profile } from 'nl/core';
 import { file, fetcher, prints, phone } from 'nl/stock';
 import { flight } from 'nl/flight';
 import { inside } from 'nl/inside';
@@ -104,6 +104,8 @@ const program = () => (engine ??= Promise.all([import('nl/camp'), import('nl/fau
 export const warm = () => Promise.all([program(), scenes()]);                    // v profilu národa se předem načte program a popis scén
 
 export async function visit(id, indoors) {
+  let season = '', period = false;
+  const seasons = [['', 'Původní', 'Original'], ['spring', 'Jaro', 'Spring'], ['summer', 'Léto', 'Summer'], ['autumn', 'Podzim', 'Autumn'], ['winter', 'Zima', 'Winter']];
   const root = document.createElement('dialog');
   root.className = 'lookout';
   let finish, camp, scene, frame, closed = false, all, turn = 0, room = null, going = false, built = '', home;
@@ -113,7 +115,7 @@ export async function visit(id, indoors) {
   const button = (key, title, icon) => `<button type="button" data-cam="${key}" aria-label="${title}" title="${title}">${icon}</button>`;
   root.innerHTML = `<canvas></canvas>${VEIL}
   <button type="button" class="look-tag" data-cam="info" aria-expanded="false" aria-controls="look-info" aria-label="${label('Pravděpodobná podoba: co je tu odhad', 'Reconstruction: what is estimated here')}"><span>${label('Pravděpodobná podoba', 'Reconstruction')}</span>${svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.200v.1" stroke-width="2.200"/>')}</button>
-  <div id="look-info" class="look-info" role="note" hidden></div>
+  <div id="look-info" class="look-info" role="region" aria-label="${label('Osada a její historie', 'Settlement and history')}" hidden></div>
   <div class="look-controls">
   ${button('save', label('Uložit snímek', 'Save view'), svg('<path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/>'))}
   ${button('zoom', label('Přiblížit', 'Zoom in'), ZOOM[0])}
@@ -225,6 +227,15 @@ export async function visit(id, indoors) {
   listen(root, 'click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.time) return change(b.dataset.time);
+    if (b.hasAttribute('data-season') || b.hasAttribute('data-period')) {
+      if (!camp || room || going || closed || canvas.hidden) return;
+      if (b.hasAttribute('data-period')) period = !period;
+      else {
+        if (season === b.dataset.season) return;
+        season = b.dataset.season;
+      }
+      info(false); turn++; again(); return;
+    }
     ({ exit: close, save, sound() { sound.toggle(); ears(); }, in: enter, out: leave, forget, zoom() { magnify(near === 1); }, info() { info(root.querySelector('.look-info').hidden); } })[b.dataset.cam]?.();
   });
   listen(document, 'visibilitychange', () => {
@@ -232,15 +243,36 @@ export async function visit(id, indoors) {
     if (!document.hidden && camp && !room) { prev = performance.now(); frame = requestAnimationFrame(tick); }
   });
   async function load() {
-    [all] = await Promise.all([scenes(), prints(), program()]); if (closed) return; if (!all.camps[id]) return close(); home = all.camps[id].inside;
-    scene = compose(all, id, time); yaw = az = scene.yaw ?? 0; if (indoors && home) return enter(); await build();
+    [all] = await Promise.all([scenes(), prints(), program(), loadProfiles()]); if (closed) return; if (!all.camps[id]) return close(); home = all.camps[id].inside;
+    scene = compose(all, id, time, season, period); yaw = az = scene.yaw ?? 0; if (indoors && home) return enter(); await build();
+  }
+  function details() {
+    const panel = root.querySelector('.look-info'), p = profile(id);
+    const setting = `<div class="season-switch" role="group" aria-label="${label('Roční období','Season')}">
+      ${seasons.map(([key,cs,en]) => `<button type="button" data-season="${key}" aria-pressed="${key === season}">${label(cs,en)}</button>`).join('')}</div>
+      <p>${label('Orientační proměny přírody. Volba Původní vrátí výchozí podobu.', 'Illustrative seasonal changes. Original restores the default view.')}</p>`;
+    const flag = all.camps[id].flag;
+    const history = p ? [
+      [label('Dějiny národa','Nation history'),p.history],
+      [label('Obživa','Food and livelihoods'),[p.food]],
+      [label('Kultura','Culture'),[p.culture]],
+      [label('Současnost','Today'),[p.today]]
+    ].map(([title,items]) => items?.length ? `<details><summary>${title}</summary>${items.filter(Boolean).map(t => '<p>'+esc(t)+'</p>').join('')}</details>` : '').join('') : '';
+    const links = (p?.links || []).filter(([,url]) => /^https:\/\//.test(url)).map(([name,url]) =>
+      `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(name)} ↗</a>`).join('');
+    panel.insertAdjacentHTML('afterbegin', `${setting}
+      ${flag ? `<button class="period-switch" type="button" data-period aria-pressed="${period}">${period ? label('Zobrazit dnešní vlajku','Show modern flag') : label('Skrýt dnešní vlajku','Hide modern flag')}</button>` : ''}
+      <h3>${esc(L(scene.title))}</h3><p>${esc(L(scene.place))}</p>
+      ${history}${links ? `<details><summary>${label('Odkazy z profilu','Profile links')}</summary>${links}</details>` : ''}
+      <h3>${label('Co je odhad','What is estimated')}</h3>`);
+    panel.scrollTop = 0;
   }
   async function build() {
-    const mine = turn; scene = compose(all, id, time);
-    foot.innerHTML = `<h2>${esc(L(scene.title))}</h2><b>${esc(L(scene.place))}</b><p>${esc(L(scene.note))}${scene.flag ? ' ' + esc(L(scene.flag.note)) : ''}</p>${home ? `<button type="button" class="in-door" data-cam="in">${label('Nahlédnout dovnitř', 'Look inside')}</button>` : ''}`; tidy(foot); built = time;
+    const mine = turn; scene = compose(all, id, time, season, period);
+    foot.innerHTML = `<h2>${esc(L(scene.title))}</h2><b>${esc(L(scene.place))}${season ? ' · ' + L(seasons.find(v => v[0] === season).slice(1)) : ''}</b><p>${esc(L(scene.note))}${scene.flag ? ' ' + esc(L(scene.flag.note)) : ''}</p>${home ? `<button type="button" class="in-door" data-cam="in">${label('Nahlédnout dovnitř', 'Look inside')}</button>` : ''}`; tidy(foot); built = time;
     root.querySelector('.look-info').innerHTML = [['Stavby vycházejí z popisů a dobových pramenů uvedených v profilu národa. Hory na obzoru mají skutečný tvar i výšku a jsou jen tam, odkud jsou opravdu vidět. Blízké okolí, rostliny a rozmístění domů jsou odhad.', 'The dwellings follow the descriptions and period sources listed in the nation’s profile. Mountains on the horizon have their real shape and height and appear only where they can really be seen. The nearby ground, plants and layout of homes are an estimate.'],
       scene.wild?.length && ['Zvířata patří k tomuto kraji a při každé návštěvě mohou být jiná.', 'The animals belong to this region and may differ with every visit.'],
-      time === 'night' && ['Hvězdy a Mléčná dráha jsou skutečné a natočené podle zeměpisné šířky tohoto místa.', 'The stars and the Milky Way are real and tilted for the latitude of this place.']].filter(Boolean).map((s) => `<p>${esc(L(s))}</p>`).join(''); tidy(root.querySelector('.look-info'));
+      time === 'night' && ['Hvězdy a Mléčná dráha jsou skutečné a natočené podle zeměpisné šířky tohoto místa.', 'The stars and the Milky Way are real and tilted for the latitude of this place.']].filter(Boolean).map((s) => `<p>${esc(L(s))}</p>`).join(''); details(); tidy(root.querySelector('.look-info'));
     const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
     if (!gl) throw Error('WebGL');
     let made, all_ = 0, got = 0, part = 0; const show = () => { if (mine === turn) fog.to(.04 + .62 * got / Math.max(24, all_) + .3 * part); };
