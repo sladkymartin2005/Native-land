@@ -7,12 +7,10 @@ import { mesh, feathers } from 'nl/flight';
 import { createLand, program, AIR, mx, my, lon, lat } from 'nl/land';
 import { phone, path, prints } from 'nl/stock';
 import { nature } from 'nl/sound';
+import { icon } from 'nl/icons';
 import { placeIcon } from 'nl/ink';
 
 const { sin, cos, tan, asin, atan, atan2, PI, min, max, abs, floor, hypot, exp, sqrt } = Math, CIRC = 40075016, TAU = 2 * PI, clamp = (v, a, b) => max(a, min(b, v)), wrap = (a) => ((a + 3 * PI) % TAU + TAU) % TAU - PI;
-const svg = (p) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">' + p + '</svg>';
-const EAR = ['<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500Z"/><path d="m16 9.500 5 5m0-5-5 5"/>', '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500Z"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6m2.700-8.700a8 8 0 0 1 0 11.400"/>'].map(svg);
-const FIRE = svg('<path d="M12 3.500c.6 3 4.600 4.800 4.600 9a4.600 4.600 0 0 1-9.200 0c0-1.900 1-3 1.900-4 .3 1.300.9 1.900 1.500 2.200-.3-2.700.2-5.300 1.200-7.200Z"/><path d="M5 20.500l14-3M5 17.500l14 3"/>');
 
 /* Odpolední slunce od západojihozápadu. Fotografie oblohy má slunce výš, proto se u obzoru stlačí (lift), jinak by nesedělo se stíny. */
 const SUN = [252, 21], LOOK = { sky: 'hills', at: .6, height: 42.78, sun: [4.05, 3.5, 2.65], amb: [.46, .56, .70], fog: 64000, cloud: .6, expo: .88, crisp: .55 };
@@ -35,14 +33,14 @@ async function flight(from, lean) {
   const label = (a, b) => esc(L([a, b])), button = (k, title, icon) => `<button type="button" data-cam="${k}" aria-label="${title}" title="${title}">${icon}</button>`, listen = (el, type, fn, o) => el.addEventListener(type, fn, { signal, ...o });
   root.setAttribute('aria-label', L(['Let orla', 'Eagle flight']));
   root.innerHTML = `<canvas></canvas><div class="soar-tags"></div><div class="soar-rose" aria-hidden="true"><img src="media/compass-dial-${S.lang}.webp?v=${V}" alt=""><img src="media/compass-needle.webp?v=${V}" alt=""><img src="media/compass-case.webp?v=${V}" alt=""></div><section class="soar-card" hidden></section><div class="soar-wait" role="progressbar" aria-valuemin="0" aria-valuemax="100"><p></p></div>
-  <div class="look-controls">${button('sound', '', '')}${button('exit', label('Ukončit let', 'End flight'), svg('<path d="M6 6l12 12M18 6 6 18"/>'))}</div>
+  <div class="look-controls">${button('sound', '', '')}${button('exit', label('Ukončit let', 'End flight'), icon('close'))}</div>
   <p class="soar-hint" aria-live="polite">${label(matchMedia('(hover:none)').matches ? 'Táhni prstem: do stran zatáčíš, nahoru stoupáš, dolů klesáš.' : 'Leť šipkami nebo tažením myši: do stran zatáčíš, nahoru stoupáš, dolů klesáš.', matchMedia('(hover:none)').matches ? 'Drag to fly: sideways to turn, up to climb, down to descend.' : 'Fly with the arrow keys or drag the mouse: sideways to turn, up to climb, down to descend.')}</p>
   <footer><small></small><h2></h2><p></p><button type="button" class="in-door" data-cam="land" hidden></button></footer>`;
   document.body.append(root); root.showModal(); root.tabIndex = -1; root.focus();
   const canvas = root.querySelector('canvas'), tags = root.querySelector('.soar-tags'), wait = root.querySelector('.soar-wait'), [over, title, note] = ['footer small', 'footer h2', 'footer p'].map((q) => root.querySelector(q)), go = root.querySelector('[data-cam=land]'), rose = root.querySelector('.soar-rose'), card = root.querySelector('.soar-card'), [dial, needle] = rose.children;
   let closed = false, frame = 0, land = null, next = null, again = null; const P = { u: mx(from[0]), v: my(from[1]), z: 3000, h: from[2] ?? 0, bank: 0, climb: 0, speed: 600 }, stick = { x: 0, y: 0 }, held = new Set();
   const sound = nature(); for (const g of ['pointerup', 'touchend', 'click', 'keydown']) listen(root, g, () => sound?.wake(), { capture: true }); sound?.wake();
-  const ears = () => { const b = root.querySelector('[data-cam=sound]'), o = sound ? sound.on : false; b.hidden = !sound; b.innerHTML = EAR[+o]; b.setAttribute('aria-pressed', o); b.title = L(o ? ['Vypnout zvuk', 'Turn sound off'] : ['Zapnout zvuk', 'Turn sound on']); b.setAttribute('aria-label', b.title); }; ears();
+  const ears = () => { const b = root.querySelector('[data-cam=sound]'), o = sound ? sound.on : false; b.hidden = !sound; b.innerHTML = icon(o ? 'sound' : 'muted'); b.setAttribute('aria-pressed', o); b.title = L(o ? ['Vypnout zvuk', 'Turn sound off'] : ['Zapnout zvuk', 'Turn sound on']); b.setAttribute('aria-label', b.title); }; ears();
   function close(to) { if (closed) return; closed = true; next = to ?? null; sound?.close(); control.abort(); cancelAnimationFrame(frame); root.classList.add('leave'); setTimeout(() => { land?.dispose(); gl?.getExtension('WEBGL_lose_context')?.loseContext(); root.close(); root.remove(); finish({ at: [lon(P.u), lat(P.v)], camp: next, again }); }, still ? 0 : 340); }
   const late = setTimeout(() => root.classList.add('late'), 8000); signal.addEventListener('abort', () => clearTimeout(late));
   listen(root, 'cancel', (e) => { e.preventDefault(); close(); }); listen(window, 'hashchange', () => close());
@@ -212,7 +210,7 @@ async function flight(from, lean) {
     for (const [s, X, Y] of l) {
       const Z = land.ground(s.u, s.v) - P.z - (X * X + Y * Y) / 12742000 + 60, w = X * c.f[0] + Y * c.f[1] + Z * c.f[2], sx = (X * c.r[0] + Y * c.r[1] + Z * c.r[2]) / w / c.fx, sy = (X * c.u[0] + Y * c.u[1] + Z * c.u[2]) / w / c.half; s.want = left > 0 && w > 0 && abs(sx) < .96 && sy < .92 && sy > -.7;
       if (s.want && (n % 18 === 0 || s.veil === undefined)) s.veil = hidden(X, Y, Z); if (s.want && s.veil) s.want = false; if (!s.want) continue; const x = (sx + 1) / 2 * W, y = (1 - sy) / 2 * H; let lift = 34; while (taken.some(([a, b]) => abs(a - x) < 120 && abs(b - (y - lift)) < 40) && lift < 260) lift += 42; taken.push([x, y - lift]); left--;
-      if (!s.el) { s.el = document.createElement('button'); s.el.type = 'button'; s.el.className = 'soar-tag'; s.el.dataset[s.place ? 'at' : 'to'] = s.id; s.el.innerHTML = `<span>${s.place ? placeIcon(s.place.k) : FIRE}<b>${esc(s.name)}</b><small></small></span><i></i>`; tags.append(s.el); }
+      if (!s.el) { s.el = document.createElement('button'); s.el.type = 'button'; s.el.className = 'soar-tag'; s.el.dataset[s.place ? 'at' : 'to'] = s.id; s.el.innerHTML = `<span>${s.place ? placeIcon(s.place.k) : icon('camp')}<b>${esc(s.name)}</b><small></small></span><i></i>`; tags.append(s.el); }
       s.el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`; s.lift = s.lift === undefined ? lift : s.lift + (lift - s.lift) * .2; s.el.style.setProperty('--lift', s.lift.toFixed(1) + 'px'); const k = far(s.d / 1000); if (s.k !== k) { s.k = k; s.el.querySelector('small').textContent = k; }
     }
     for (const s of spots) if (s.el) { s.el.classList.toggle('on', !!s.want); s.el.tabIndex = s.want ? 0 : -1; }
@@ -222,7 +220,7 @@ async function flight(from, lean) {
     const p = [lon(P.u), lat(P.v)], T = D.terr.filter((T) => T.n.era !== 'ancient' && T.n.main.includes(T.i) && inside(p, T)), names = [...new Set(T.map((x) => nName(x.n)))], key = names.join() || '-', high = Math.round(P.z / 10) * 10, H_ = S.lang === 'en' ? Math.round(P.z / .3048 / 100) * 100 : high, num = (v) => v.toLocaleString(S.lang === 'en' ? 'en-US' : 'cs-CZ');
     if (key !== place) { place = key; over.textContent = L(names.length ? names.length > 1 ? ['Letíš nad domovinami', 'Flying over the homelands of'] : ['Letíš nad domovinou', 'Flying over the homeland of'] : ['Letíš nad krajinou', 'Flying over']); title.textContent = names.slice(0, 2).join(', ') || L(['Severní Amerika', 'North America']); tidy(title); }
     note.textContent = L([`${num(high)} m nad mořem`, `${num(H_)} ft above sea level`]);
-    const s = focus ? null : spots.filter((x) => !x.place).sort((a, b) => a.d - b.d)[0], id = s && s.d < 26000 ? s.id : null; if (id !== close_) { close_ = id; go.hidden = !id; if (id) { go.dataset.to = id; go.textContent = L([`Přistát v osadě: ${s.name}`, `Land at the settlement: ${s.name}`]); } }
+    const s = focus ? null : spots.filter((x) => !x.place).sort((a, b) => a.d - b.d)[0], id = s && s.d < 26000 ? s.id : null; if (id !== close_) { close_ = id; go.hidden = !id; if (id) { go.dataset.to = id; go.innerHTML = icon('camp') + esc(L([`Přistát v osadě: ${s.name}`, `Land at the settlement: ${s.name}`])); } }
   }
   function tick(now) {
     if (closed || document.hidden) return; frame = requestAnimationFrame(tick); if (now - prev < pace - 5) return; const dt = clamp((now - prev) / 1000, 0, .1); prev = now; draw(dt);

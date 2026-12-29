@@ -2,6 +2,7 @@
    Tady se vrstvy sečtou podle denní doby, oheň mihotá, plameny a kouř se přehrávají ze stejné simulace jako venku. Popisky ukazují, kde se spalo, vařilo a kudy odcházel kouř. */
 import { L, calm, V, esc, tidy } from 'nl/core';
 import { file, path, phone } from 'nl/stock';
+import { icon } from 'nl/icons';
 
 const { sin, cos, atan2, hypot, PI, min, max, exp, tan } = Math, clamp = (v, a, b) => max(a, min(b, v));
 
@@ -74,7 +75,6 @@ const HOME = {
 };
 const NAMES = { sleep: ['Kde se spalo', 'Where people slept'], cook: ['Kde se vařilo', 'Where they cooked'], smoke: ['Kudy odcházel kouř', 'Where the smoke went'] };
 
-const DOT = { sleep: '<path d="M3 18v-5h18v5M5 13V9.500a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2V13"/>', cook: '<path d="M5 10h14l-1.200 7.500a2 2 0 0 1-2 1.700H8.200a2 2 0 0 1-2-1.700ZM7 10a5 5 0 0 1 10 0"/>', smoke: '<path d="M8 20c-3-3 3-5 1-8s2-5 1-8M15 20c-3-3 3-5 1-8s2-5 1-8"/>' };
 /* síla a barva denního světla, světla ohně a expozice */
 const LIGHT = { dawn: [[.60, .47, .40], 1.05, 2.5], day: [[1, 1, 1], .9, 2.2], dusk: [[.70, .43, .25], 1.1, 2.4], night: [[.007, .010, .018], 1, 2.7] };
 
@@ -128,15 +128,15 @@ export async function inside(host, kind, time, { small, progress }) {
   if (data.fire) { gl.uniform3fv(u.fire, data.fire); gl.uniform4fv(u.front, data.front); gl.uniform1f(u.size, data.size); } gl.uniform3fv(u.hole, data.hole ?? [0, 0, 1]); gl.uniform1f(u.lit, home.lit ?? 1);
 
   /* značky */
-  const D = PI / 180; marks.innerHTML = home.spots.map(([k, , , , , n = NAMES[k]], i) => `<button type="button" data-spot="${i}" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${DOT[k]}</svg><span>${esc(L(n))}</span></button>`).join('');
-  const dots = [...marks.children], foot = host.querySelector('footer'), before = foot.innerHTML; host.querySelector('canvas').after(canvas, marks); host.classList.add('within');
+  const D = PI / 180; marks.innerHTML = home.spots.map(([k, , , , , n = NAMES[k]], i) => `<button type="button" data-spot="${i}" aria-pressed="false">${icon(k)}<span>${esc(L(n))}</span></button>`).join('');
+  const wide = [], dots = [...marks.children], foot = host.querySelector('footer'), before = foot.innerHTML; host.querySelector('canvas').after(canvas, marks); host.classList.add('within');
   let floor = 1e4; const level = () => { floor = foot.querySelector('h2').getBoundingClientRect().top - marks.getBoundingClientRect().top; };          // kde začíná popisek dole: nad ním značky plynule zmizí
-  const intro = () => { foot.innerHTML = `<h2>${esc(L(home.name))}</h2><p>${esc(L(['Tažením se rozhlédneš kolem sebe.', 'Drag to look around.']))}${home.note ? ' ' + esc(L(home.note)) : ''}</p><button type="button" class="in-door" data-cam="out">${esc(L(['Zpátky ven', 'Back outside']))}</button>`; tidy(foot); level(); };
-  const tell = (i) => { const s = home.spots[i]; dots.forEach((x, k) => x.setAttribute('aria-pressed', k === i)); foot.innerHTML = `<h2>${esc(L(s[5] ?? NAMES[s[0]]))}</h2><p>${esc(L(s[4]))}</p><button type="button" class="in-door" data-cam="out">${esc(L(['Zpátky ven', 'Back outside']))}</button>`; tidy(foot); level(); az = near(s[2][0] * D, yaw); el = clamp((s[2][1] - (H > W ? 7 : 3)) * D, -1.2, 1.35); };
+  const intro = () => { foot.innerHTML = `<h2>${esc(L(home.name))}</h2><p>${esc(L(['Tažením se rozhlédneš kolem sebe.', 'Drag to look around.']))}${home.note ? ' ' + esc(L(home.note)) : ''}</p><button type="button" class="in-door" data-cam="out">${icon('leave')}${esc(L(['Zpátky ven', 'Back outside']))}</button>`; tidy(foot); level(); };
+  const tell = (i) => { const s = home.spots[i]; dots.forEach((x, k) => x.setAttribute('aria-pressed', k === i)); foot.innerHTML = `<h2>${esc(L(s[5] ?? NAMES[s[0]]))}</h2><p>${esc(L(s[4]))}</p><button type="button" class="in-door" data-cam="out">${icon('leave')}${esc(L(['Zpátky ven', 'Back outside']))}</button>`; tidy(foot); level(); az = near(s[2][0] * D, yaw); el = clamp((s[2][1] - (H > W ? 7 : 3)) * D, -1.2, 1.35); };
   const near = (a, b) => b + ((a - b + PI) % (2 * PI) + 2 * PI) % (2 * PI) - PI; intro();
 
-  const still = calm(), top = host.querySelector('.look-times'); let roof = 0, eyes = 1, yaw = 0, pitch = -.3, az = 0, el = pitch, drag, clock = 3, prev = performance.now(), wake = still ? 1 : 0, now = LIGHT[time], mix = now.flat(), W = 1, H = 1, lens = [1, 1], q = min(devicePixelRatio, 3), seen = 0, spin = [0, 0];
-  const size = () => { level(); roof = top.getBoundingClientRect().bottom + 24; W = canvas.clientWidth; H = canvas.clientHeight; canvas.width = W * q; canvas.height = H * q; gl.viewport(0, 0, canvas.width, canvas.height); const t = tan((W < H ? 80 : 62) * D / 2); lens = [t * W / H, t]; gl.uniform2fv(u.lens, lens); };
+  const still = calm(), top = host.querySelector('.look-tag'); let roof = 0, side = 0, eyes = 1, yaw = 0, pitch = -.3, az = 0, el = pitch, drag, clock = 3, prev = performance.now(), wake = still ? 1 : 0, now = LIGHT[time], mix = now.flat(), W = 1, H = 1, lens = [1, 1], q = min(devicePixelRatio, 3), seen = 0, spin = [0, 0];
+  const size = () => { level(); roof = top.getBoundingClientRect().bottom + 24; side = roof + 74; wide.length = 0; W = canvas.clientWidth; H = canvas.clientHeight; canvas.width = W * q; canvas.height = H * q; gl.viewport(0, 0, canvas.width, canvas.height); const t = tan((W < H ? 80 : 62) * D / 2); lens = [t * W / H, t]; gl.uniform2fv(u.lens, lens); };
   const flick = (t) => .86 + .09 * sin(t * 7.3) * sin(t * 3.1 + 1) + .07 * sin(t * 13.7 + 2 * sin(t * 2.3)) + .05 * sin(t * 23.1 + 1.7);
   function draw(t) {
     if (closed || document.hidden) return; const dt = max(0, min(.1, (t - prev) / 1000)); prev = t; seen += dt;
@@ -146,7 +146,7 @@ export async function inside(host, kind, time, { small, progress }) {
     let sum = .35, ev = .35; for (const [, , [A, E], k] of home.spots) { const g = exp(-((near(A * D, yaw) - yaw) ** 2 + (E * D - pitch) ** 2) / .22); sum += g; ev += g * k; } eyes += (ev / sum - eyes) * (still ? 1 : 1 - exp(-dt * 1.6));          // oči si zvykají: v šeru se obraz pomalu zesvětlí
     const a = cos(yaw), s = sin(yaw), c = cos(pitch), p = sin(pitch);
     gl.uniformMatrix3fv(u.R, false, [a, -s, 0, s * c, a * c, p, -s * p, -a * p, c]); gl.uniform3f(u.day, mix[0], mix[1], mix[2]); gl.uniform1f(u.glow, mix[3] * (still ? .95 : data.calm ? 1 + .25 * (flick(clock) - .86) : flick(clock))); gl.uniform1f(u.expo, mix[4] * (home.ev ?? 1) * eyes); gl.uniform1f(u.amb, .34); gl.uniform1f(u.clock, clock); gl.uniform1f(u.wake, wake * wake); gl.drawArrays(gl.TRIANGLES, 0, 3);
-    dots.forEach((x, i) => { const [A, E] = home.spots[i][1], h = A * D, v = E * D, X = sin(h) * cos(v), Y = cos(h) * cos(v), Z = sin(v), rx = a * X - s * Y, fw = (s * X + a * Y) * c + Z * p, up = -(s * X + a * Y) * p + Z * c, on = fw > .15, sx = on ? rx / fw / lens[0] : 9, sy = on ? up / fw / lens[1] : 9; x.hidden = !(Math.abs(sx) < 1.05 && Math.abs(sy) < 1.05) || (1 - sy) / 2 * H < roof; if (x.hidden) return; const y = (1 - sy) / 2 * H, o = clamp((floor - y - 8) / 22, 0, 1); x.style.transform = `translate(${((sx + 1) / 2 * W).toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; x.style.opacity = o.toFixed(2); x.style.pointerEvents = o < .5 ? 'none' : ''; });
+    dots.forEach((x, i) => { const [A, E] = home.spots[i][1], h = A * D, v = E * D, X = sin(h) * cos(v), Y = cos(h) * cos(v), Z = sin(v), rx = a * X - s * Y, fw = (s * X + a * Y) * c + Z * p, up = -(s * X + a * Y) * p + Z * c, on = fw > .15, sx = on ? rx / fw / lens[0] : 9, sy = on ? up / fw / lens[1] : 9; x.hidden = !(Math.abs(sx) < 1.05 && Math.abs(sy) < 1.05) || (1 - sy) / 2 * H < roof; if (x.hidden) return; const y = (1 - sy) / 2 * H, half = (wide[i] ??= x.offsetWidth) / 2, o = Math.min(clamp((floor - y - 8) / 22, 0, 1), y > side ? 1 : clamp((W - 62 - (sx + 1) / 2 * W - half) / 24 + 1, 0, 1)); x.style.transform = `translate(${((sx + 1) / 2 * W).toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; x.style.opacity = o.toFixed(2); x.style.pointerEvents = o < .5 ? 'none' : ''; });
     if (!still || Math.abs(az - yaw) + Math.abs(el - pitch) > 1e-3 || seen < .2) raf = requestAnimationFrame(draw); else raf = 0;
   }
   const go = () => { if (!raf && !closed) { prev = performance.now(); raf = requestAnimationFrame(draw); } }, on = (t, k, f) => t.addEventListener(k, f, { signal });

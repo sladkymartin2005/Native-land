@@ -25,7 +25,7 @@ const MAKE = {
   own() { const n = pickN(known().filter((x) => x.own && !x.name.some((y) => y.toLowerCase().includes(x.own.toLowerCase().slice(0, 4)))), 1)[0]; return { k: 'own', n, o: opts(n, pickN(known().filter((x) => x !== n), 3)) }; },
 };
 const KINDS = { mix: ['where', 'person', 'home', 'who', 'person', 'fam', 'where', 'own'], map: ['where', 'who', 'where', 'where', 'who', 'where', 'who', 'where'], people: Array(8).fill('person'), house: Array(8).fill('home') };
-const META = [['mix', 'dice', 'qMix', 'qMixP'], ['map', 'target', 'qMap', 'qMapP'], ['people', 'person', 'qPeople', 'qPeopleP'], ['house', 'home', 'qHouse', 'qHouseP']];
+const META = [['mix', 'mix', 'qMix', 'qMixP'], ['map', 'target', 'qMap', 'qMapP'], ['people', 'person', 'qPeople', 'qPeopleP'], ['house', 'home', 'qHouse', 'qHouseP']];
 export function endQuiz() { if (!G) return; G = null; document.body.classList.remove('quiz'); map.setQuiz(false); map.pin(null); }
 export const quizOn = () => !!G;
 /* obrázky na kartách her: barevné domoviny, podobizny z galerie, obydlí */

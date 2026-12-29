@@ -25,6 +25,8 @@ const layersOn = { large: false, names: true, geo: true, events: false, borders:
 export const papers = ['terrain', 'paper', 'dusk'];
 const savedPaper = store.get('paper');
 export let paper = papers.includes(savedPaper) ? savedPaper : 'terrain';
+/* výplň území: zdálky drží tvar, zblízka zeslábne, aby pod ní krajina nezšedla; barvu tam nese lem uvnitř hranice */
+const wash = (k) => ['*', ['coalesce', ['feature-state', 'v'], 0], ['case', ['==', ['get', 'full'], 1], 1, k], ['case', ['boolean', ['feature-state', 'h'], false], ['+', ['get', 'o'], 0.14], ['get', 'o']]];
 function pigments(id) {
   const dark = id === 'dusk', light = id === 'paper';
   const ink = dark ? '#fff5db' : light ? '#342c22' : '#102624';
@@ -32,7 +34,7 @@ function pigments(id) {
   const ocean = dark ? '#0c2232' : light ? '#9ebcbe' : '#345664';                 // stejný odstín, jaký mají dlaždice: než se načtou, není vidět rozdíl a na 180. poledníku ani spára
   const ground = dark ? '#364d50' : light ? '#f5ebd2' : '#abb191';
   const water = dark ? '#6891a0' : light ? '#5d8991' : '#38768b';
-  const label = { 'text-color': ink, 'text-halo-color': halo, 'text-halo-width': 1.55, 'text-halo-blur': .35 };
+  const label = { 'text-color': ink, 'text-halo-color': halo, 'text-halo-width': 1.4, 'text-halo-blur': .5 };
   const small = { ...label, 'text-halo-width': 1.25, 'text-color': dark ? '#d2e3df' : '#384036' };
   return {
     bg: { 'background-color': ocean },
@@ -162,9 +164,9 @@ function style() {
       { id: 'resca-l', type: 'line', source: 'resca', paint: { 'line-color': ['match', ['get', 't'], 'c', '#2f6f7d', '#3a2a1c'], 'line-width': zi(3, 0.4, 7, 1), 'line-opacity': 0.8 } },
       { id: 'resus-f', type: 'fill', source: 'resus', paint: { 'fill-color': '#3a2a1c', 'fill-opacity': 0.42 } },
       { id: 'resus-l', type: 'line', source: 'resus', paint: { 'line-color': '#3a2a1c', 'line-width': zi(3, 0.5, 7, 1.2) } },
-      { id: 'terr-f', type: 'fill', source: 'terr', paint: { 'fill-color': ['get', 'c'], 'fill-opacity': ['*', ['coalesce', ['feature-state', 'v'], 0], ['case', ['boolean', ['feature-state', 'h'], false], ['+', ['get', 'o'], 0.14], ['get', 'o']]] } },
+      { id: 'terr-f', type: 'fill', source: 'terr', paint: { 'fill-color': ['get', 'c'], 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 4, wash(1), 6.4, wash(.42)] } },
       // hranice jsou přibližné: barva se od nich dovnitř ztrácí a čára je jen tečkovaná; u moře a jezer hranici tvoří sám břeh
-      { id: 'terr-g', type: 'line', source: 'glow', layout: { 'line-join': 'round' }, paint: { 'line-color': ['get', 'c'], 'line-width': zi(2, 3.6, 4, 10, 7, 26), 'line-offset': zi(2, -1.7, 4, -4.6, 7, -12), 'line-blur': zi(2, 1, 4, 5, 7, 14), 'line-opacity': ['*', ['coalesce', ['feature-state', 'v'], 0], ['case', ['boolean', ['feature-state', 'h'], false], 0.95, 0.66]] } },
+      { id: 'terr-g', type: 'line', source: 'glow', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': ['get', 'c'], 'line-width': zi(2, 3.6, 4, 11, 7, 30), 'line-offset': zi(2, -1.7, 4, -5, 7, -13.5), 'line-blur': zi(2, 1.2, 4, 6.5, 7, 19), 'line-opacity': ['*', ['coalesce', ['feature-state', 'v'], 0], ['case', ['boolean', ['feature-state', 'h'], false], 0.98, 0.74]] } },
       // voda leží nad barvou území, aby zůstala vodou: zdálky velké toky, uprostřed střední řeky, zblízka každá řeka, jezero a břeh (js/base.js, waterCell)
       { id: 'rivers', type: 'line', source: 'rivers', maxzoom: 6, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-opacity': zi(2, .5, 4, .85, 5.2, .85, 5.8, 0), 'line-width': riverWidth } },
       { id: 'streams', type: 'line', source: 'streams', minzoom: 5, maxzoom: 8, filter: ['>=', ['get', 'k'], ['step', ['zoom'], 5, 6, 4]], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-opacity': zi(5.1, 0, 5.7, .88, 7.2, .88, 7.8, 0), 'line-width': riverWidth } },
@@ -213,7 +215,7 @@ function style() {
 /* ---------- barvy území ---------- */
 function mix(hex, to, k) { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), a = p(hex), b = p(to); return '#' + a.map((v, i) => Math.round(v + (b[i] - v) * k).toString(16).padStart(2, '0')).join(''); }
 /* na mapě jsou barvy tlumené: sytá barva se smísí se šedí stejné světlosti */
-export const mute = (hex) => { const g = Math.round([1, 3, 5].reduce((s, i, k) => s + parseInt(hex.slice(i, i + 2), 16) * [0.3, 0.59, 0.11][k], 0)).toString(16).padStart(2, '0'); return mix(hex, '#' + g + g + g, 0.34); };
+export const mute = (hex) => { const g = Math.round([1, 3, 5].reduce((s, i, k) => s + parseInt(hex.slice(i, i + 2), 16) * [0.3, 0.59, 0.11][k], 0)).toString(16).padStart(2, '0'); return mix(hex, '#' + g + g + g, 0.12); };
 export function colorOf(n) {
   const base = S.colorBy === 'family' ? (D.families[n.family] || {}).color || '#777777' : S.colorBy === 'eco' ? ECOLOR[n.eco[0]] : (PIGMENT[n.region] || PIGMENT.plains).c;
   const same = D.nations.filter((x) => x.region === n.region), k = same.indexOf(n) % 4;      // sousedé stejné barvy se jemně liší světlostí
@@ -225,7 +227,7 @@ function terrData() {
   const order = D.terr.slice().sort((a, b) => b.area - a.area);
   order.forEach((T, r) => {
     const ci = S.compare ? S.compare.indexOf(T.n.id) : -1, c = ci === 0 ? '#0f918b' : ci === 1 ? '#b3213d' : colorOf(T.n), d = mix(c, '#0b1c1f', 0.45), big = Math.max(T.box[2] - T.box[0], T.box[3] - T.box[1]);
-    const p = { k: T.k, id: T.n.id, c, d, night: mix(c, '#e1e9d8', .48), o: T.kind === 'res' || T.kind === 'moved' ? 0.55 : .10 + .30 * Math.max(0, Math.min(1, (11 - big) / 9)) };        // velké území nese lem, malé výplň
+    const p = { k: T.k, id: T.n.id, full: T.kind === 'res' || T.kind === 'moved' ? 1 : 0, c, d, night: mix(c, '#e1e9d8', .48), o: T.kind === 'res' || T.kind === 'moved' ? 0.55 : .06 + .28 * Math.max(0, Math.min(1, (11 - big) / 9)) };        // velké území nese lem, malé výplň
     polys.push({ type: 'Feature', properties: p, geometry: T.geometry });
     pts.push({ type: 'Feature', properties: { ...p, n: keyName(T.n), r, s: T.area > 6e5 ? 3 : T.area > 9e4 ? 2 : 1, dot: big < 2.2 ? 1 : 0 }, geometry: { type: 'Point', coordinates: T.center } });
   });

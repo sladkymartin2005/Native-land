@@ -40,7 +40,7 @@ function chrome() {
   $('searchbtn').setAttribute('aria-label', t('searchPh'));
   $('searchbtn').innerHTML = `${icon('search')}<span>${esc(t('searchPh'))}</span><kbd aria-hidden="true">/</kbd>`;
   $('modes').innerHTML = [['home', 'modeHome', 'modeHomeTip'], ['today', 'modeToday', 'modeTodayTip'], ['time', 'modeTime', 'modeTime']].map(([k, l, tip]) => `<button type="button" data-mode="${k}" aria-pressed="${S.mode === k}" title="${esc(t(tip))}">${esc(t(l))}</button>`).join('');
-  $('tools').innerHTML = (S.noFly ? '' : `<button type="button" data-tool="fly" title="${esc(t('flyMap'))}" aria-label="${esc(t('flyMap'))}">${eagleMark()}</button>`) + [['mapset', 'layers', 'mapH'], ['measure', 'ruler', 'measure'], ['here', 'locate', 'hereBtn'], ['whole', 'home', 'whole'], ['in', 'plus', 'zoomIn'], ['out', 'minus', 'zoomOut']].map(([a, i, l]) => `<button type="button" data-tool="${a}" title="${esc(t(l))}" aria-label="${esc(t(l))}">${icon(i)}</button>`).join('');
+  $('tools').innerHTML = (S.noFly ? '' : `<button type="button" data-tool="fly" title="${esc(t('flyMap'))}" aria-label="${esc(t('flyMap'))}">${eagleMark()}</button>`) + [['mapset', 'layers', 'mapH'], ['measure', 'ruler', 'measure'], ['here', 'locate', 'hereBtn'], ['whole', 'globe', 'whole'], ['in', 'plus', 'zoomIn'], ['out', 'minus', 'zoomOut']].map(([a, i, l]) => `<button type="button" data-tool="${a}" title="${esc(t(l))}" aria-label="${esc(t(l))}">${icon(i)}</button>`).join('');
   $('setbtn').innerHTML = icon('settings'); $('setbtn').setAttribute('aria-label', t('settingsH'));
   $('attr').textContent = t('attr'); $('p-back').setAttribute('aria-label', t('back')); $('p-close').setAttribute('aria-label', t('close')); $('p-close').title = t('close'); $('p-back').title = t('back');
   $('intro-title').textContent = t('app');
@@ -183,7 +183,7 @@ function startMeasure() {
   const bar = $('ruler');
   bar.innerHTML = `<div role="status"><small>${esc(t('rulerTitle'))}</small><b></b></div>
     <button type="button" data-measure="undo" aria-label="${esc(t('undoPoint'))}" title="${esc(t('undoPoint'))}">${icon('undo')}</button>
-    <button type="button" data-measure="clear" aria-label="${esc(t('clearLine'))}" title="${esc(t('clearLine'))}">${icon('resetLine')}</button>
+    <button type="button" data-measure="clear" aria-label="${esc(t('clearLine'))}" title="${esc(t('clearLine'))}">${icon('trash')}</button>
     <button type="button" data-measure="end" aria-label="${esc(t('endMeasure'))}" title="${esc(t('endMeasure'))}">${icon('close')}</button>`;
   bar.hidden = false;
   map.measure('start');
