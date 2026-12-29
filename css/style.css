@@ -471,7 +471,7 @@ body[data-mode="time"] #attr, body[data-mode="time"] .maplibregl-ctrl-bottom-rig
 /* větší dotyková plocha u nízkých tlačítek */
 #modes button, .gh button, .facts button, .ecol button, .over .chip { position: relative; } #modes button::after, .gh button::after, .facts button::after, .over .chip::after { content: ""; position: absolute; inset: -6px 0; } #attr { padding: 14px 0 6px; }
 
-/* ---------- orel: znak, průvodce výpravou a let k náhodnému objevu ---------- */
+/* ---------- orel: znak, průvodce výpravou ---------- */
 .eagle-mark { display: block; width: 66px; height: auto; }
 #tools .eagle-mark { width: 36px; }
 #top, #tools, #peek { transition: opacity .25s, transform .4s var(--ease); }
@@ -1183,26 +1183,22 @@ dialog.soar { background: linear-gradient(#7f9db4, #c3cdd0 62%, #b9c3c2); }
 .soar.ready:not(.flown) .soar-hint { opacity: 1; }
 @media (max-height: 500px) { .soar-hint { top: calc(var(--ty) + 4px); max-width: min(440px, calc(100% - 260px)); font-size: 14px; } .soar-wait { bottom: 12%; } }
 
-/* výpravy: kompas a karta s indicií při letu, karty v panelu */
+/* let orla: kompas, karta místa a karta v panelu */
 .soar-rose { position: absolute; left: var(--lx); top: var(--ty); width: 76px; height: 76px; pointer-events: none; transition: opacity .6s; filter: drop-shadow(0 2px 6px #0006); } .soar-rose img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.soar-rose i { position: absolute; inset: -9px; } .soar-rose i::before { content: ''; position: absolute; left: 50%; top: 0; border: 8px solid transparent; border-top: 0; border-bottom: 13px solid var(--maize); transform: translateX(-50%); }
 .soar:not(.ready) :is(.soar-rose, .soar-card), .soar.landing :is(.soar-rose, .soar-card) { opacity: 0; visibility: hidden; }
 .soar-card { position: absolute; left: var(--lx); top: calc(var(--ty) + 90px); width: min(370px, calc(100% - var(--lx) - var(--rx))); border-radius: 16px; background: var(--glass); box-shadow: inset 0 0 0 1px #ffffff2e; transition: opacity .6s; }
 .soar-card[hidden] { display: none; }
 .sc-h { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 9px 14px 9px 16px; border-radius: 16px; color: #fff; text-align: left; } .sc-h span { flex: 1; min-width: 0; } .lookout .sc-h:active { transform: none; }
-.sc-h small { display: block; font-size: 13px; color: #d5dfd2; } .lookout .sc-h b { display: block; font: 650 21px/1.12 var(--disp); color: #fff; } .sc-h .i { flex: none; width: 20px; height: 20px; color: var(--maize); transform: rotate(180deg); transition: transform .2s; } .fold .sc-h .i { transform: none; }
+.sc-h small { display: block; font-size: 13px; color: #d5dfd2; } .lookout .sc-h b { display: block; font: 650 21px/1.12 var(--disp); color: #fff; }
 .sc-b { padding: 0 16px 15px; } .fold .sc-b { display: none; } .sc-b p { margin: 0; font-size: 15px; line-height: 1.42; color: #f3f6f0; }
-.sc-b .btn { margin-top: 12px; } .sc-b .btn.line { background: #ffffff1f; color: #fff; } .sc-a { display: flex; flex-wrap: wrap; gap: 0 10px; }
-.sc-b .sc-k { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; font-size: 13px; color: #d5dfd2; } .soar .pi { width: 18px; height: 18px; fill: #ffe6ad !important; }
-.sc-b .sc-way { margin-top: 11px; padding-top: 10px; border-top: 1px solid #ffffff30; font-weight: 600; color: #ffe6ad; font-variant-numeric: lining-nums tabular-nums; }
-.soar-tag .pi { grid-row: 1 / 3; } .soar-tag em { grid-row: 1 / 3; width: 20px; font: 650 24px/1 var(--disp); text-align: center; color: var(--maize); } .soar-tag.dim span { background: #5a3f0de6; }
+.sc-b .btn { margin-top: 12px; } .sc-b .btn.line { background: #ffffff1f; color: #fff; }
+.soar .pi { width: 18px; height: 18px; fill: #ffe6ad !important; }
+.soar-tag .pi { grid-row: 1 / 3; }
 .soar .soar-hint { top: auto; bottom: calc(118px + env(safe-area-inset-bottom)); }
-@media (max-width: 700px) and (min-height: 501px) { .soar:not(.quest) .soar-hint { top: calc(var(--ty) + 88px); bottom: auto; } }
+@media (max-width: 700px) and (min-height: 501px) { .soar .soar-hint { top: calc(var(--ty) + 88px); bottom: auto; } }
 @media (max-height: 500px) { .soar-rose { width: 62px; height: 62px; } .soar-card { left: calc(var(--lx) + 80px); top: var(--ty); width: min(330px, calc(100% - var(--lx) - var(--rx) - 190px)); max-height: calc(100% - 96px); overflow: auto; } .sc-h { min-height: 48px; padding: 6px 12px 6px 14px; } .lookout .sc-h b { font-size: 19px; } .sc-b { padding: 0 14px 12px; } .sc-b p { font-size: 14px; } .soar .soar-hint { bottom: 14px; } .soar:not(.flown) footer { opacity: 0; } }
 @media (min-width: 836px) and (min-height: 501px) { .soar-rose { width: 92px; height: 92px; } .soar-card { left: calc(var(--lx) + 108px); top: var(--ty); width: 400px; } }
 img.scene { display: block; width: 100%; object-fit: cover; }
 .flyc { position: relative; display: block; width: 100%; margin-top: 12px; overflow: hidden; border-radius: 16px; background: var(--s800); color: #fff; text-align: left; transition: transform .16s var(--ease); } .flyc:active { transform: scale(.985); }
 .flyc .scene { height: auto; aspect-ratio: 16 / 9; } .flyt { display: block; padding: 13px 16px 15px; } .flyt small { display: block; margin-top: 4px; font-size: 15px; line-height: 1.34; color: #e6ece2; } .flyo { display: flex; align-items: center; gap: 10px; font: 650 24px/1.1 var(--disp); } .flyo .eagle-mark { width: 40px; height: auto; }
-.tale.wide .tt { grid-template-columns: minmax(0, 1fr); }
-.flyb .qh { margin-top: 24px; font: 650 21px/1.15 var(--disp); }
 #tools .eagle-mark { --eb: #f3f6f1; --ew: var(--maize); }
