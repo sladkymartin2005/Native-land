@@ -15,7 +15,7 @@ def main():
         for d, _, fs in os.walk(os.path.join(R, top)):
             for f in fs:
                 p = os.path.relpath(os.path.join(d, f), R).replace(os.sep, '/')
-                if f.startswith('.') or p == 'data/offline.json' or p.startswith(('media/camera/', 'media/sounds/', 'data/lines/', 'data/tiles/8/', 'data/water/', 'data/fly/')) and p != 'data/water/names.json' or re.search(r'\.(map|md|txt)$', f): continue
+                if f.startswith('.') or p == 'data/offline.json' or p.startswith(('media/camera/', 'media/sounds/', 'data/lines/', 'data/tiles/8/', 'data/water/', 'data/fly/', 'media/fly/')) and p not in ('data/water/names.json', 'media/fly/let.webp') or re.search(r'\.(map|md|txt)$', f): continue
                 app.append(p)
     out = {'v': str(J('version.json')['v']), 'tiles': J('data/tiles/index.json')['v'], 'app': sorted(add(p) for p in sorted(app))}
     need, scenes = J('scripts/offline/camps.json'), J('data/scenes.json')['camps']; inner = J('data/inside.json') if os.path.exists(os.path.join(R, 'data/inside.json')) else {}; snd = J('data/sounds.json') if os.path.exists(os.path.join(R, 'data/sounds.json')) else None; camps = {}

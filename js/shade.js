@@ -105,18 +105,20 @@ async function draw(job, signal) {
 }
 /* Podklady pro let orla (js/fly.js): výšky dlaždice jako čísla, barvy z družice a obrys vody nakreslený ze skutečných břehů a řek. */
 const cells = new Map();
-function cell(url) { let j = cells.get(url); if (!j) { j = get(url).then((b) => b.text()).then(JSON.parse).then((d) => ({ q: d.q, w: d.w.map((r) => r.slice(2)), r: d.r })); j.catch(() => cells.delete(url)); cells.set(url, j); if (cells.size > 14) cells.delete(cells.keys().next().value); } return j; }
+function cell(url) { let j = cells.get(url); if (!j) { j = get(url).then((b) => b.text()).then(JSON.parse).then((d) => ({ q: d.q, w: d.w.map((r) => r.slice(2)), sea: d.w.map((r) => r[0]), r: d.r })); j.catch(() => cells.delete(url)); cells.set(url, j); if (cells.size > 14) cells.delete(cells.keys().next().value); } return j; }
 async function stage({ z, x, y, dem: url, pic, water }, signal) {
-  const [h, img, ...wet] = await Promise.all([dem(url).catch(() => null), pic ? get(pic, signal).then((b) => createImageBitmap(b, { colorSpaceConversion: 'none' })) : null, ...water.map((u) => cell(u).catch(() => null))]);
-  let mask = null;
+  const [h, img, ...wet] = await Promise.all([url ? dem(url).catch(() => null) : null, pic ? get(pic, signal).then((b) => createImageBitmap(b, { colorSpaceConversion: 'none' })) : null, ...water.map((u) => cell(u).catch(() => null))]);
+  let mask = null, H = h && h.slice();
   if (wet.some(Boolean)) {
     const c = board(T), g = c.getContext('2d'), n = 2 ** z * T, m = 40075016 / n * Math.cos(Math.atan(Math.sinh(Math.PI * (1 - 2 * (y + .5) / 2 ** z)))), X = (v) => (v + 180) / 360 * n - x * T, Y = (v) => (1 - Math.asinh(Math.tan(v * Math.PI / 180)) / Math.PI) / 2 * n - y * T;
     const line = (a, q, from) => { let u = 0, v = 0; for (let i = from; i < a.length; i += 2) { u += a[i]; v += a[i + 1]; g[i === from ? 'moveTo' : 'lineTo'](X(u / q), Y(v / q)); } };
     g.fillStyle = g.strokeStyle = '#fff'; g.lineCap = g.lineJoin = 'round';
     for (const d of wet) if (d) { for (const rings of d.w) { g.beginPath(); for (const r of rings) { line(r, d.q, 0); g.closePath(); } g.fill('evenodd'); } for (const r of d.r) { g.lineWidth = max(.9, 7.5 * sqrt(4 * 2 ** r[0]) / m); g.globalAlpha = min(1, 7.5 * sqrt(4 * 2 ** r[0]) / m + .15); g.beginPath(); line(r, d.q, 1); g.stroke(); } g.globalAlpha = 1; }
+    /* moře je všude v nule; ve výškách z různých zdrojů v něm jinak zůstávají schody */
+    if (H && wet.some((d) => d?.sea.includes(1))) { const e = board(256), k = e.getContext('2d', { willReadFrequently: true }); k.scale(.5, .5); k.fillStyle = '#fff'; for (const d of wet) if (d) d.w.forEach((rings, i) => { if (!d.sea[i]) return; k.beginPath(); for (const r of rings) { let u = 0, v = 0; for (let j = 0; j < r.length; j += 2) { u += r[j]; v += r[j + 1]; k[j ? 'lineTo' : 'moveTo'](X(u / d.q), Y(v / d.q)); } k.closePath(); } k.fill('evenodd'); }); const p = read(e, 256).data; for (let i = 0; i < 65536; i++) if (p[i * 4 + 3] > 40) H[i] *= max(0, 1 - p[i * 4 + 3] / 150); }
     mask = c.transferToImageBitmap();
   }
-  return { h: h && h.slice(), pic: img, mask };
+  return { h: H, pic: img, mask };
 }
 onmessage = async ({ data }) => {
   if (data.stop) { jobs.get(data.id)?.abort(); jobs.delete(data.id); return; }

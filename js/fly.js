@@ -15,7 +15,7 @@ const EAR = ['<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500Z"/><path d="m1
 const FIRE = svg('<path d="M12 3.500c.6 3 4.600 4.800 4.600 9a4.600 4.600 0 0 1-9.200 0c0-1.900 1-3 1.900-4 .3 1.300.9 1.900 1.500 2.200-.3-2.700.2-5.300 1.200-7.200Z"/><path d="M5 20.500l14-3M5 17.500l14 3"/>');
 
 /* Odpolední slunce od západojihozápadu. Fotografie oblohy má slunce výš, proto se u obzoru stlačí (lift), jinak by nesedělo se stíny. */
-const SUN = [252, 21], LOOK = { sky: 'hills', at: .6, height: 42.78, sun: [4.05, 3.5, 2.65], amb: [.40, .54, .78], fog: 64000, cloud: .6, expo: .8 };
+const SUN = [252, 21], LOOK = { sky: 'hills', at: .6, height: 42.78, sun: [4.05, 3.5, 2.65], amb: [.46, .56, .70], fog: 64000, cloud: .6, expo: .88, crisp: .55 };
 
 const EAGLE_V = `#version 300 es
 layout(location=0) in vec3 a;layout(location=1) in vec3 b;uniform mat3 body,view;uniform vec3 seat;uniform vec4 lens;out vec3 w;out vec3 uv;
@@ -28,7 +28,9 @@ void main(){vec3 n=normalize(cross(dFdx(w),dFdy(w))),e=-transpose(view)*vec3(0.,
   float cov=clamp((t.a-.42)/max(fwidth(t.a),.001)+.5,0.,1.);if(cov<.02)discard;vec3 c=t.rgb/t.a;float s=smoothstep(.015,.13,min(c.g,c.b)-c.r);c=mix(c,vec3(.12,.093,.076),s);c+=vec3(.05,.03,.016)*(1.-smoothstep(.17,.61,c.r));c=pow(c,vec3(2.2))*1.25;
   float l=max(0.,dot(n,sunD)),back=max(0.,-dot(n,sunD))*.16;vec3 k=c*uv.z*(sunL*(l+back)+ambL*(.72+.38*n.z));o=vec4(film(mix(k,haze(vec3(0.,1.,0.)),mist*.18)),cov);}`;
 
-export async function soar(from) {
+/* když přístroji dojde grafická paměť, let se sám otevře znovu na stejném místě a úsporněji */
+export async function soar(from) { const r = await flight(from, false); return r.again ? flight(r.again, true) : r; }
+async function flight(from, lean) {
   const root = document.createElement('dialog'), small = phone(), still = calm(), control = new AbortController(), signal = control.signal; root.className = 'lookout soar'; let finish; const done = new Promise((r) => { finish = r; });
   const label = (a, b) => esc(L([a, b])), button = (k, title, icon) => `<button type="button" data-cam="${k}" aria-label="${title}" title="${title}">${icon}</button>`, listen = (el, type, fn, o) => el.addEventListener(type, fn, { signal, ...o });
   root.setAttribute('aria-label', L(['Let orla', 'Eagle flight']));
@@ -38,14 +40,14 @@ export async function soar(from) {
   <footer><small></small><h2></h2><p></p><button type="button" class="in-door" data-cam="land" hidden></button></footer>`;
   document.body.append(root); root.showModal(); root.tabIndex = -1; root.focus();
   const canvas = root.querySelector('canvas'), tags = root.querySelector('.soar-tags'), wait = root.querySelector('.soar-wait'), [over, title, note] = ['footer small', 'footer h2', 'footer p'].map((q) => root.querySelector(q)), go = root.querySelector('[data-cam=land]'), rose = root.querySelector('.soar-rose'), card = root.querySelector('.soar-card'), [dial, needle] = rose.children;
-  let closed = false, frame = 0, land = null, next = null; const P = { u: mx(from[0]), v: my(from[1]), z: 3000, h: from[2] ?? 0, bank: 0, climb: 0, speed: 600 }, stick = { x: 0, y: 0 }, held = new Set();
+  let closed = false, frame = 0, land = null, next = null, again = null; const P = { u: mx(from[0]), v: my(from[1]), z: 3000, h: from[2] ?? 0, bank: 0, climb: 0, speed: 600 }, stick = { x: 0, y: 0 }, held = new Set();
   const sound = nature(); for (const g of ['pointerup', 'touchend', 'click', 'keydown']) listen(root, g, () => sound?.wake(), { capture: true }); sound?.wake();
   const ears = () => { const b = root.querySelector('[data-cam=sound]'), o = sound ? sound.on : false; b.hidden = !sound; b.innerHTML = EAR[+o]; b.setAttribute('aria-pressed', o); b.title = L(o ? ['Vypnout zvuk', 'Turn sound off'] : ['Zapnout zvuk', 'Turn sound on']); b.setAttribute('aria-label', b.title); }; ears();
-  function close(to) { if (closed) return; closed = true; next = to ?? null; sound?.close(); control.abort(); cancelAnimationFrame(frame); root.classList.add('leave'); setTimeout(() => { land?.dispose(); gl?.getExtension('WEBGL_lose_context')?.loseContext(); root.close(); root.remove(); finish({ at: [lon(P.u), lat(P.v)], camp: next }); }, still ? 0 : 340); }
+  function close(to) { if (closed) return; closed = true; next = to ?? null; sound?.close(); control.abort(); cancelAnimationFrame(frame); root.classList.add('leave'); setTimeout(() => { land?.dispose(); gl?.getExtension('WEBGL_lose_context')?.loseContext(); root.close(); root.remove(); finish({ at: [lon(P.u), lat(P.v)], camp: next, again }); }, still ? 0 : 340); }
   const late = setTimeout(() => root.classList.add('late'), 8000); signal.addEventListener('abort', () => clearTimeout(late));
   listen(root, 'cancel', (e) => { e.preventDefault(); close(); }); listen(window, 'hashchange', () => close());
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' }); if (!gl) { close(); throw Error('WebGL'); }
-  listen(canvas, 'webglcontextlost', (e) => { e.preventDefault(); if (!closed) { root.classList.add('lost'); close(); } });
+  listen(canvas, 'webglcontextlost', (e) => { e.preventDefault(); if (!closed) { root.classList.add('lost'); if (!lean) again = [lon(P.u), lat(P.v), P.h]; close(); } });
 
   /* ---------- příprava ---------- */
   const a0 = SUN[0] * PI / 180, e0 = SUN[1] * PI / 180, sun = [sin(a0) * cos(e0), cos(a0) * cos(e0), sin(e0)], turn = a0 - LOOK.at * TAU, look = { ...LOOK, lift: LOOK.height / SUN[1] - 1 };
@@ -74,7 +76,7 @@ export async function soar(from) {
 
   /* ---------- let ---------- */
   let place = '';
-  let gaze = 0, n = 0, time = 0, yaw = P.h, tip = -.12, prev = 0, W = 0, H = 0, ratio = 1, mist = 1, agl = 1500, begun = 0, pace = 0, slow = 0, seen = 0, first = 0, calmed = 0, fullTiles = small ? 9 : 14; const G = { d: 1e9, b: 0 }, metre = () => CIRC * cos(lat(P.v) * PI / 180);
+  let gaze = 0, n = 0, time = 0, yaw = P.h, tip = -.12, prev = 0, W = 0, H = 0, ratio = 1, mist = 1, agl = 1500, begun = 0, pace = 0, slow = 0, eased = 0, seen = 0, first = 0, calmed = 0, fullTiles = small ? 9 : 14; const G = { d: 1e9, b: 0 }, metre = () => CIRC * cos(lat(P.v) * PI / 180);
   function fit() { const w = root.clientWidth, h = root.clientHeight; if (!w || w === W && h === H) return; W = w; H = h; ratio = min(devicePixelRatio, 2); canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio); }
   const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = (a) => { const l = hypot(...a) || 1; return a.map((v) => v / l); }, axes = (h, p, b = 0) => { const f = [sin(h) * cos(p), cos(h) * cos(p), sin(p)], r0 = [cos(h), -sin(h), 0], u0 = cross(r0, f), r = r0.map((v, i) => v * cos(b) - u0[i] * sin(b)), u = r0.map((v, i) => v * sin(b) + u0[i] * cos(b)); return [r, f, u]; };
   // Rychlost nad mapou je zrychlená podle výšky. Křídla a setrvačnost
@@ -177,7 +179,7 @@ export async function soar(from) {
     fit(); time += dt; n++; view.k = 1 - exp(-dt * 2.8); step(dt); if (closed) return; trimFlight(dt); const c = view();
     if (!begun) { /* mlha se rozestoupí, až když je krajina ostrá; na pomalém připojení nejpozději po devíti sekundách od prvních kusů */
       const left = land.waiting, now = performance.now(); if (land.made >= fullTiles) first ||= now; calmed = land.made >= fullTiles && !left ? calmed + 1 : 0;
-      seen = max(seen, min(.99, max(land.made / (small ? 130 : 190), first && (now - first) / 9000))); const p = calmed > 3 || first && now - first > 9000 ? 1 : seen, s = Math.round(p * 100); wait.firstElementChild.textContent = s + ' %'; wait.setAttribute('aria-valuenow', s); if (p >= 1) { begun = time; P.z = max(P.z, land.ground(P.u, P.v) + 1500); root.classList.remove('late'); root.classList.add('ready'); } else P.z = land.ground(P.u, P.v) + 1700; } else if (!down) mist = still ? 0 : max(0, 1 - (time - begun) / 2.6);
+      seen = max(seen, min(.99, max(land.made / (small ? 170 : 260), first && (now - first) / 9000))); const p = calmed > 3 || first && now - first > 9000 ? 1 : seen, s = Math.round(p * 100); wait.firstElementChild.textContent = s + ' %'; wait.setAttribute('aria-valuenow', s); if (p >= 1) { begun = time; P.z = max(P.z, land.ground(P.u, P.v) + 1500); root.classList.remove('late'); root.classList.add('ready'); } else P.z = land.ground(P.u, P.v) + 1700; } else if (!down) mist = still ? 0 : max(0, 1 - (time - begun) / 2.6);
     land.update({ u: P.u, v: P.v, z: P.z, agl, metre: metre(), planes: c.planes, n }, dt, begun ? (small ? 1 : 2) : 4); if (dry) return;
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT); const mi = mist * mist * (3 - 2 * mist);
     skyMatrix.set(c.r); skyMatrix.set(c.u, 3); skyMatrix.set(c.f, 6);
@@ -225,9 +227,10 @@ export async function soar(from) {
   function tick(now) {
     if (closed || document.hidden) return; frame = requestAnimationFrame(tick); if (now - prev < pace - 5) return; const dt = clamp((now - prev) / 1000, 0, .1); prev = now; draw(dt);
     if (small && begun && !pace) { slow = dt > .0235 ? slow + 1 : max(0, slow - .25); if (slow > 14) pace = 1000 / 30; }          // pravidelných třicet snímků je lepší než střídavě krátké a dlouhé
+    else if (begun && !eased) { slow = dt > .042 ? slow + 1 : max(0, slow - .5); if (slow > 24) { eased = 1; land.ease(); } }          // pomalejší přístroj má stromy jen blíž, ostrost zůstává
   }
   listen(document, 'visibilitychange', () => { sound?.hide(document.hidden); cancelAnimationFrame(frame); if (!document.hidden && land) { prev = performance.now(); frame = requestAnimationFrame(tick); } });
-  try { land = await createLand(gl, { small, signal, sun, look, dome, turn }); await Promise.all([heaven, plumes]); } catch (e) { if (!closed) { close(); await done; throw e; } return done; }
+  try { land = await createLand(gl, { small, lean, signal, sun, look, dome, turn }); await Promise.all([heaven, plumes]); } catch (e) { if (!closed) { close(); await done; throw e; } return done; }
   if (closed) { land.dispose(); return done; }
   sound?.scene({ land: 'fly', fires: [], place: '' }, 'day', () => []); prev = performance.now(); if (globalThis.nlCheck) globalThis.nlFly = { P, stick, held, motion, wind, step: draw, stop() { prev = Infinity; }, get land() { return land; } }; frame = requestAnimationFrame(tick); return done;
 }
