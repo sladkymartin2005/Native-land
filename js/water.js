@@ -218,7 +218,10 @@ export function surface({ renderer, scene, keep, lite, rich, W, sea, river, mid,
           foam=smoothstep(1.-d,1.22-d*.8,l1*.86+.14*fine)*mix(.55,1.,d)+cap*smoothstep(.45,.75,l2);
           float rim=smoothstep(.075,.0,thick)*smoothstep(.0,.010,thick);foam+=rim*smoothstep(.40,.72,l1*.8+.2*fine)*${W.k === 'lake' ? '.30' : '.85'}*smoothstep(3.5,.3,off);}
         #else
-        float foam=0.;{float l1=mix(lace(qa*vec2(1.25,2.1),pix*2.1),lace(qb*vec2(1.25,2.1),pix*2.1),w),l2=mix(lace(qa*3.1,pix*3.1),lace(qb*3.1,pix*3.1),w),fine=fade(mix(vnoise(qa*19.),vnoise(qb*19.),w),pix*19.),d=min(f.z*(.55+.16*smoothstep(.25,1.4,sp)+.08*smoothstep(.5,2.,abs(curl))),.73);foam=smoothstep(1.-d,1.24-d*.8,.52*l1+.33*l2+.15*fine)*mix(.5,1.,d)+smoothstep(.07,.0,thick)*.18*l2*smoothstep(.2,.7,sp);}
+        /* pěna za kameny: okraj se podle proudu trhá a uvnitř jsou vidět bublinky a díry, jinak je z ní rovný bílý proužek */
+        float foam=0.;{float l1=mix(lace(qa*vec2(1.25,2.1),pix*2.1),lace(qb*vec2(1.25,2.1),pix*2.1),w),l2=mix(lace(qa*3.1,pix*3.1),lace(qb*3.1,pix*3.1),w),l3=${lite ? 'l2' : 'mix(lace(qa*7.3,pix*7.3),lace(qb*7.3,pix*7.3),w)'},fine=fade(mix(vnoise(qa*19.),vnoise(qb*19.),w),pix*19.);
+          vec2 jag=(vec2(mix(vnoise(qa*3.4),vnoise(qb*3.4),w),mix(vnoise(qa*3.4+9.),vnoise(qb*3.4+9.),w))-.5)*vec2(.70,.46);float fz=mix(f.z,texture2D(flow,u+jag/(2.*range.xy)).z,in_),d=min(fz*(.55+.16*smoothstep(.25,1.4,sp)+.08*smoothstep(.5,2.,abs(curl))),.66);
+          foam=smoothstep(1.-d,1.27-d*.75,.40*l1+.28*l2+.22*l3+.10*fine)*mix(.35,1.,d)+smoothstep(.07,.0,thick)*.18*l2*smoothstep(.2,.7,sp);}
         #endif
         foam=clamp(foam,0.,1.)*smoothstep(.0,.02,thick);
         vec3 col=re*F+(bed+sc_)*(1.-F)+glint*(1.-foam);vec3 white=vec3(.80)*(${night ? 'vec3(.045,.060,.090)' : 'vec3(.46)'}+light*.14*lit*(.75+.5*n.x*L.x+.5*n.z*L.z));
