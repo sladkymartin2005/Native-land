@@ -152,7 +152,7 @@ export function surface({ renderer, scene, keep, lite, rich, W, sea, river, mid,
       for(int i=0;i<3;i++){vec4 w=train(i,k.z,k.y,along,clock);float s=sin(w.x),c=cos(w.x);p.y+=w.y*c;p.xz-=IN*(w.y*s*.85-w.y*w.w*.9*max(c,0.)*max(c,0.));}
       p.y+=runup(along,clock)*smoothstep(5.,-.5,k.y);
       #else
-      vec2 u=vec2(p.x/(2.*range.x)+.5,(p.z-k.y)/(2.*range.y)+.5);p.y+=textureLod(flow,u,0.).a*1.35*smoothstep(1.,.92,abs(p.x)/range.x);
+      // Tlak mění sklon normály pro odlesky, nikoli výšku celé hladiny.
       #endif
       gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
     fragmentShader: `#include <packing>
@@ -179,7 +179,7 @@ export function surface({ renderer, scene, keep, lite, rich, W, sea, river, mid,
         float low=smoothstep(5.5,.6,off),rush=runup(along,clock);
         #else
         vec2 u=vec2(p.x/(2.*range.x)+.5,(p.z-k.y)/(2.*range.y)+.5);float pix=max(length(dFdx(p.xz)),length(dFdy(p.xz))),in_=smoothstep(1.,.90,abs(p.x)/range.x);vec4 f=mix(vec4(1.,0.,0.,0.),texture2D(flow,u),in_);vec2 v=vec2(f.x,f.y+k.z*f.x);float sp=length(v);
-        vec2 dx=vec2(range.z,0.),dy=vec2(0.,range.w);vec4 fr=texture2D(flow,u+dx),fl=texture2D(flow,u-dx),fu=texture2D(flow,u+dy),fd=texture2D(flow,u-dy);vec2 ge=vec2((fr.a-fl.a)/(4.*range.x*range.z),(fu.a-fd.a)/(4.*range.y*range.w));ge.x-=k.z*ge.y;sl+=ge*1.35*in_;
+        vec2 dx=vec2(range.z,0.),dy=vec2(0.,range.w);vec4 fr=texture2D(flow,u+dx),fl=texture2D(flow,u-dx),fu=texture2D(flow,u+dy),fd=texture2D(flow,u-dy);vec2 ge=vec2((fr.a-fl.a)/(4.*range.x*range.z),(fu.a-fd.a)/(4.*range.y*range.w));ge.x-=k.z*ge.y;sl+=clamp(ge,vec2(-.14),vec2(.14))*.68*in_;
         float curl=((fr.y-fl.y)/(4.*range.x*range.z)-(fu.x-fd.x)/(4.*range.y*range.w))*in_;
         /* vlnky unáší proud: dvě kopie se střídají, takže se obrázek nikdy neroztáhne */
         float t=clock*.55,A=fract(t),B=fract(t+.5),w=abs(1.-2.*A);vec2 qa=p.xz-v*(A-.5)*1.82,qb=p.xz-v*(B-.5)*1.82+vec2(7.3,3.1);
