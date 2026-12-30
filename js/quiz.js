@@ -1,7 +1,7 @@
 /* Kvíz: osm otázek z dat aplikace. */
 import { S, D, L, t, esc, nation, nName, profile, people, store, num, distTo, far, isPhone, emit, V, today, streak } from 'nl/core';
 import { icon, houseIcon } from 'nl/art';
-import { landPic } from 'nl/scene';
+import { landPic, nationPic } from 'nl/scene';
 import { discovery } from 'nl/shapes';
 import { addView, open, setDetent, rerender } from 'nl/panel';
 import * as map from 'nl/map';
@@ -64,7 +64,7 @@ function finish(ok, v, d) {
   rerender(); setDetent(isPhone() ? 'mini' : 'full');
 }
 export function nextQ() { if (!G) return; if (G.i + 1 >= G.qs.length) { const b = store.get('best', null); if (G.kind === 'mix' && (b == null || G.right > b)) store.set('best', G.right); const r = G; endQuiz(); LAST = r; map.goHome(); open('score', null, { root: true }); return; } G.i++; ask(); }
-let LAST = null;
+let LAST = null; const line = (s) => s[0].toLocaleUpperCase(S.lang) + s.slice(1).replace(/([^.!?])$/, '$1.');
 const TXT = { where: (q) => t('qWhere', nName(q.n)), who: () => t('qWho'), person: (q) => t('qPerson', q.p[0], q.p[2]), home: () => t('qHome'), fam: (q) => t('qFam', nName(q.n)), own: (q) => t('qOwn', q.n.own) };
 addView('play', () => {
   if (!G) return front();          // návrat do kvízu, který mezitím skončil
@@ -74,7 +74,7 @@ addView('play', () => {
   return { title: t('quizH'), tab: 'quiz', html: `<div class="body top qz" data-mini><div class="qtop"><span>${esc(t('question', G.i + 1, G.qs.length))}</span><span class="qd">${G.qs.map((_, i) => `<i class="${i < G.i ? 'was' : i === G.i ? 'on' : ''}"></i>`).join('')}</span></div>
     ${a && isPhone() ? '' : pic}<h2>${esc(TXT[q.k](q))}</h2>${q.k === 'person' && !a ? `<p class="note">${esc(q.p[1])}</p>` : ''}
     ${choices.length ? `<div class="qo">${choices.map(([id, l, r]) => `<button type="button" data-ans="${esc(id)}"${a ? ' disabled' : ''} class="${a ? (r ? 'ok' : a.v === id ? 'no' : 'dim') : ''}">${a && r ? icon('check') : a && a.v === id ? icon('close') : ''}${esc(l)}</button>`).join('')}</div>` : ''}
-    ${a ? `<div class="qa ${a.ok ? 'ok' : 'no'}" role="status"><p><b>${esc(t(a.ok ? 'right' : 'wrong'))}.</b> ${a.ok ? '' : esc(q.k === 'where' ? t('offBy', far(a.d)) : t('itWas', q.k === 'fam' ? L(D.families[q.n.family].name) : nName(q.n)))} ${q.k === 'person' ? esc(q.p[2].replace(/([^.!?])$/, '$1.')) : esc(fact)}</p><div class="two"><button type="button" class="btn rev" data-act="nextq">${icon('next')}<span>${esc(t(G.i + 1 < G.qs.length ? 'next' : 'finish'))}</span></button></div></div>` : ''}</div>` };
+    ${a ? `<div class="qa ${a.ok ? 'ok' : 'no'}" role="status"><p><b>${esc(t(a.ok ? 'right' : 'wrong'))}.</b> ${a.ok ? '' : esc(q.k === 'where' ? t('offBy', far(a.d)) : t('itWas', q.k === 'fam' ? L(D.families[q.n.family].name) : nName(q.n)))} ${q.k === 'person' ? esc(line(q.p[2])) : esc(fact)}</p><div class="two"><button type="button" class="btn rev" data-act="nextq">${icon('next')}<span>${esc(t(G.i + 1 < G.qs.length ? 'next' : 'finish'))}</span></button></div></div>` : ''}${!isPhone() && (a || q.k === 'where' || q.k === 'fam') ? `<div class="qland">${nationPic(q.n, true)}</div>` : ''}</div>` };          // krajina a obydlí národa: před odpovědí jen tam, kde nic neprozradí
 });
 addView('score', () => {
   if (!LAST) return front();
@@ -100,5 +100,5 @@ addView('daily', () => {
   const choices = q.fam ? q.fam.map((f) => [f, L(D.families[f].name), f === q.n.family]) : q.o.map((n) => [n.id, nName(n), n === q.n]), fact = ((profile(q.n.id) || {}).facts || [])[0] || L(q.n.text).split(/(?<=\.)\s/)[0];
   return { title: t('dayQ'), tab: 'explore', html: `<div class="body top qz"><p class="note">${esc(t('dayQ'))}${run > 1 ? `, ${esc(t('runN', run))}` : ''}</p>${q.k === 'home' ? `<div class="qpic">${houseIcon(q.n.house)}</div>` : ''}<h2>${esc(TXT[q.k](q))}</h2>${q.k === 'person' && !a ? `<p class="note">${esc(q.p[1])}</p>` : ''}
     <div class="qo">${choices.map(([id, l, r]) => `<button type="button" data-day="${esc(id)}"${a ? ' disabled' : ''} class="${a ? (r ? 'ok' : a.v === id ? 'no' : 'dim') : ''}">${a && r ? icon('check') : a && a.v === id ? icon('close') : ''}${esc(l)}</button>`).join('')}</div>
-    ${a ? `<div class="qa ${a.ok ? 'ok' : 'no'}" role="status"><p><b>${esc(t(a.ok ? 'right' : 'wrong'))}.</b> ${a.ok ? '' : esc(t('itWas', q.k === 'fam' ? L(D.families[q.n.family].name) : nName(q.n)))} ${q.k === 'person' ? esc(q.p[2].replace(/([^.!?])$/, '$1.')) : esc(fact)}</p><div class="two l"><button type="button" class="btn" data-go="nation" data-arg="${q.n.id}"><span>${esc(nName(q.n))}</span></button><button type="button" class="btn quiet" data-go="quiz"><span>${esc(t('quizH'))}</span></button></div></div><p class="note next">${esc(t('dayNext'))}</p>` : ''}</div>` };
+    ${a ? `<div class="qa ${a.ok ? 'ok' : 'no'}" role="status"><p><b>${esc(t(a.ok ? 'right' : 'wrong'))}.</b> ${a.ok ? '' : esc(t('itWas', q.k === 'fam' ? L(D.families[q.n.family].name) : nName(q.n)))} ${q.k === 'person' ? esc(line(q.p[2])) : esc(fact)}</p><div class="two l"><button type="button" class="btn" data-go="nation" data-arg="${q.n.id}"><span>${esc(nName(q.n))}</span></button><button type="button" class="btn quiet" data-go="quiz"><span>${esc(t('quizH'))}</span></button></div></div><p class="note next">${esc(t('dayNext'))}</p>` : ''}</div>` };
 });

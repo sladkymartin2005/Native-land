@@ -106,6 +106,7 @@ function route(name, arg, fromMap) {
   if (name === 'legal' || name === 'about') { open(name, arg, { det: 'full' }); return; }
   open(name, arg);
 }
+function openTab(k) { if (k === 'nations') S.filter.q = ''; endQuiz(); endStory(); map.pin(null); S.sel = null; S.overlap = null; if (S.compare) { S.compare = null; map.redraw(); } open(k, null, { root: true }); }
 const ACT = {
   fav(id) { const onN = toggleFav(id); rerender(); return onN; },
   async share() { const url = location.href.split('?')[0], n = nation(S.sel); try { if (navigator.share && matchMedia('(hover: none)').matches) await navigator.share({ title: n ? nName(n) + ' · ' + t('app') : t('app'), url }); else { await navigator.clipboard.writeText(url); toast(t('copied')); } } catch (e) { /* zrušeno */ } },
@@ -133,7 +134,7 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('button,a,.disc [data-go]'); if (!b || b.disabled) return; const d = b.dataset;
   if (d.go) return route(d.go, d.arg);
   if (d.act) return ACT[d.act](d.arg);
-  if (d.tab) { const c = current(); if (c && c.name === d.tab && isPhone()) return close(); if (d.tab === 'nations') S.filter.q = ''; endQuiz(); endStory(); map.pin(null); S.sel = null; S.overlap = null; if (S.compare) { S.compare = null; map.redraw(); } return open(d.tab, null, { root: true }); }
+  if (d.tab) { const c = current(); if (c && c.name === d.tab && isPhone()) return close(); return openTab(d.tab); }
   if (d.mode) { if (quizOn()) { endQuiz(); close(); } setMode(d.mode); if (d.mode === 'time' && isPhone()) close(); if (d.mode === 'today') { map.setLayer('resus', true); map.setLayer('resca', true); } else if (d.mode === 'home') { map.setLayer('resus', false); map.setLayer('resca', false); } if (S.sel) map.showNation(nation(S.sel)); return; }
   if (d.tool) { if (d.tool === 'measure') return startMeasure(); if (d.tool === 'here') return ACT.here(); if (d.tool === 'fly') return ACT.fly(); if (d.tool === 'mapset') return current() && current().name === 'mapset' ? back() : route('mapset'); if (d.tool === 'whole') return map.goHome(); return map.zoomBy(d.tool === 'in' ? 0.8 : -0.8); }
   if (d.filter) { setFilter(d.filter, d.v); route('nations'); frameFilter(); return; }
@@ -253,8 +254,8 @@ function photo(ref) {
 async function setLang(l) { if (S.lang === l) return; S.lang = l; store.set('lang', l); await loadProfiles(); chrome(); emit('lang'); map.redraw(); if (current()) rerender(); layout(); }
 
 /* ---------- adresa: #cherokee, #story/trail, #region/plains, #compare/a/b ---------- */
-let own = '';
-on('route', (c) => { const h = c && c.name === 'nation' ? c.arg : c && ['story', 'region', 'family', 'compare', 'legal', 'name', 'trip'].includes(c.name) ? c.name + '/' + c.arg : ''; own = '#' + h; history.replaceState(null, '', h ? own : location.pathname + location.search); });
+let own = ''; const PAGES = ['nations', 'stories', 'quiz', 'journal', 'explore'];          // záložky mají vlastní adresu (…/#quiz), dá se poslat i uložit
+on('route', (c) => { const h = c && c.name === 'nation' ? c.arg : c && ['story', 'region', 'family', 'compare', 'legal', 'name', 'trip'].includes(c.name) ? c.name + '/' + c.arg : c && PAGES.indexOf(c.name) >= 0 && c.name !== 'explore' ? c.name : ''; own = '#' + h; history.replaceState(null, '', h ? own : location.pathname + location.search); });
 on('closed', () => { own = '#'; history.replaceState(null, '', location.pathname + location.search); });
 let visiting = false;
 /* příprava osady předem: v profilu se načte program, při doteku nebo najetí myší i první podklady */
@@ -307,6 +308,7 @@ function fromHash(from = location.hash) {
   if (!D.byId.size && !campOf(from)) return false;
   if (campOf(from)) { visitCamp(campOf(from), location.pathname + location.search + (own || ''), from.endsWith('/inside')); return true; }
   let h = from.slice(1); if (!h) return false; try { h = decodeURIComponent(h); } catch (e) { /* poškozená adresa → „Tady nic není“ */ }
+  if (PAGES.includes(h)) { openTab(h); return true; }
   const has = (o) => o && Object.hasOwn(o, arg), i = h.indexOf('/'), name = i < 0 ? 'nation' : h.slice(0, i), arg = i < 0 ? h : h.slice(i + 1); if (name === 'nation' ? nation(arg) : name === 'story' ? D.stories.some((s) => s.id === arg) : name === 'compare' ? /^[^/]+(\/[^/]+)?$/.test(arg) && arg.split('/').every(nation) : name === 'legal' ? DOCS.includes(arg) : name === 'name' ? D.means.some((x) => x.id === arg) : name === 'trip' ? /^([A-Z]{2}-[A-Z]{2,3}|[a-z]+)$/.test(arg) : has({ region: D.regions, family: D.families }[name])) { route(name, arg); return true; } open('gone', null, { root: true }); return true; }
 addEventListener('hashchange', () => { if (!visiting && location.hash !== own) fromHash(); });
 
