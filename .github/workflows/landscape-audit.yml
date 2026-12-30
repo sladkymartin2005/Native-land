@@ -11,10 +11,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          node --check js/land.js
-          test -f scripts/check_shaders.cjs
           npm install --prefix "$RUNNER_TEMP/qa" --ignore-scripts --no-save playwright@1.63.0
           "$RUNNER_TEMP/qa/node_modules/.bin/playwright" install chromium --only-shell
+          echo "NODE_PATH=$RUNNER_TEMP/qa/node_modules" >> "$GITHUB_ENV"
+          node --check js/land.js
           python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/web.log 2>&1 &
           sleep 1
           node scripts/check_shaders.cjs cheyenne 375 667 1
