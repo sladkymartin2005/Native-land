@@ -56,7 +56,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scene: [tohono, iroquois, maya, arapaho, inuit, controls, phone, desktop]
+        scene: [tohono, iroquois, maya, arapaho, inuit, mobile, controls, phone, desktop]
     runs-on: ubuntu-24.04
     timeout-minutes: 28
     steps:
@@ -77,6 +77,7 @@ jobs:
           sleep 1
           case "${{ matrix.scene }}" in
             controls) node flight-qa.cjs ;;
+            mobile) node flight-qa.cjs fly cheyenne touch ;;
             phone) node scripts/check_shaders.cjs cheyenne 375 667 1 ;;
             desktop) node scripts/check_shaders.cjs cheyenne 1440 900 0 ;;
             *) node flight-qa.cjs fly "${{ matrix.scene }}" ;;

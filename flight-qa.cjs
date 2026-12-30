@@ -7,7 +7,8 @@ const en = 'Explore Indigenous North America.';
 const cz = 'Poznej původní národy Severní Ameriky.';
 async function flyTest(browser) {
  const id=process.argv[3]||'cheyenne';
- const p=await browser.newPage({viewport:{width:520,height:340},locale:'cs'});
+ const mobile=process.argv[4]==='touch';
+ const p=await browser.newPage({viewport:mobile?{width:375,height:667}:{width:520,height:340},hasTouch:mobile,isMobile:mobile,locale:'cs'});
  const errors=[];p.on('pageerror',e=>{errors.push(e.message);console.log('FAIL',e.stack.slice(0,600))});
  p.on('console',m=>{if(m.type()==='warning'||m.type()==='error')console.log(m.text().slice(0,240));if(/Error:|WebGL: INVALID|GL_INVALID|ERROR:/.test(m.text())){console.log('FAIL',m.text().slice(0,580));errors.push(m.text().slice(0,110))}});
  await p.addInitScript(()=>{globalThis.nlCheck=true});
@@ -23,7 +24,7 @@ async function flyTest(browser) {
     for(let i=0;i<32;i++)F.step(.1,1);
     F.step(.05);return [F.land.stats,F.P,F.tour];
  }));
- for(const [width,height] of id==='cheyenne'?[[1440,900],[375,667],[667,375]]:[[960,600]]){
+ for(const [width,height] of mobile?[[375,667],[667,375]]:id==='cheyenne'?[[1440,900],[375,667],[667,375]]:[[960,600]]){
    await p.setViewportSize({width,height});
    const r=await p.evaluate(()=>{
      const F=nlFly; for(let i=0;i<38;i++) F.step(.1,1); F.step(.02);
@@ -36,6 +37,10 @@ async function flyTest(browser) {
    if(width===1440)fs.writeFileSync('media/fly/let.webp',Buffer.from(await p.evaluate(()=>window.shot),'base64'));
    await p.waitForTimeout(1200);
    await p.screenshot({timeout:180000,path:'/tmp/qa/flight'+width+'.jpg',type:'jpeg',quality:90});
+   if(mobile&&width===375){
+     await p.evaluate(()=>nlFly.step(.05));
+     await p.screenshot({timeout:180000,path:'/tmp/qa/next375.jpg',type:'jpeg',quality:90});
+   }
    console.log(width,r);assert.ok(r[0]&&r[1]>=26&&r[1]<180&&!r[2]);
  }
  assert.ok(await p.evaluate(()=>{let f=nlFly;f.held.add('l');f.step(.04);return !f.tour&&Number.isFinite(f.P.z)}));

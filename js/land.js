@@ -120,6 +120,16 @@ void main(){vec4 t=texture(A,uv),k=texture(MA,uv);if(m<1.){t=mix(texture(B,up.xy
    float sideLight=dot(normalize(vec3(n.xy,1.)),sunD)-sunD.z;
    lit=clamp(lit+sideLight*.34*(1.-smoothstep(2300.,12000.,d))*(1.-yard),0.,1.);
  }
+ // Zimní podklad pouze u tří scén, které mají v osadě zasněženou zem.
+ // Na hraně se vynořují kameny, voda mimo osadu a strmé skály zůstávají.
+ if(site.w>0.&&green<0.&&length(rel)<430.){
+   SHIFT=textureLod(grain,rel*.011,0.).b;
+   vec3 drift=scan(7.,132.)*mix(vec3(1.),plain(7.,20.),.62);
+   float exposed=clamp(.65*(drift.g-1.)+.58*(SHIFT-.5),-.38,.38);
+   float thaw=smoothstep(.15,.83,length(rel)/350.+exposed);
+   float snow=(1.-thaw*(1.-yard))*(1.-smoothstep(.48,1.,length(n.xy))*(1.-yard));
+   c=mix(c,vec3(.46,.51,.56)*drift,snow*(1.-w));
+ }
  if(site.w>0.&&length(rel)<112.){
    vec3 track=textureLod(tracks,rel/192.+.5,max(0.,log2(d*.005))).rgb;
    track*=1.-smoothstep(82.,95.,length(rel));
@@ -135,7 +145,7 @@ void main(){vec4 t=texture(A,uv),k=texture(MA,uv);if(m<1.){t=mix(texture(B,up.xy
    field=mix(mix(field,scrub,arid),under,min(1.,track.b*1.2));
    if(green<0.)field=c;
    c=mix(c,field,fringe*.78*(1.-k.a)*(1.-w));
-   c=mix(c,vec3(.166,.102,.056)*soil,track.r*.89);
+   c=mix(c,green<0.?c*.76:vec3(.166,.102,.056)*soil,track.r*.89);
    lit=mix(lit,.48,yard)*(1.-track.g*.94);
  }
  // Jemnější modelování skutečných svahů. Barva se opírá o normálu z DEM,
@@ -195,7 +205,7 @@ export async function createLand(gl, { small, lean, signal, sun, look, dome, tur
   const TOP = 14, REACH = (small ? 1.45 : 2.1) * (lean ? .75 : 1), KEEP = (small ? 100 : 210) * (lean ? .5 : 1), RES = 512, KR = small ? 256 : 512, el = Math.asin(sun[2]);
   const vec = (a) => `vec3(${a.map((v) => v.toFixed(4)).join(',')})`, air = AIR.replace(/HIGH/g, look.lift.toFixed(3)).replace(/SUNEL/g, el.toFixed(4)).replace('EXPO', look.expo.toFixed(3));
   const fill = (t) => t.replace(/SUN\*/g, vec(look.sun) + '*').replace(/AMB/g, vec(look.amb)).replace('FOG', look.fog.toFixed(1)).replace(/CLOUD/g, look.cloud.toFixed(3)).replace('REACH', small ? '34000.' : '60000.').replace('WAVE', '1.0').replace(/WALL/g, small ? 'one' : 'cut'), aniso = gl.getExtension('EXT_texture_filter_anisotropic');
-  const [camp, skin, woods] = await Promise.all([village(gl, signal, air + DAY, sun, fill), scans(gl, small, aniso, signal), createWoods(gl, { small, signal, air: air + DAY, fill, sun, turn }).catch((e) => { if (signal.aborted) throw e; console.warn(e); return null; })]);
+  const [camp, skin, woods] = await Promise.all([village(gl, signal, air + DAY, sun, fill, small), scans(gl, small, aniso, signal), createWoods(gl, { small, signal, air: air + DAY, fill, sun, turn }).catch((e) => { if (signal.aborted) throw e; console.warn(e); return null; })]);
   const G = program(gl, GROUND_V, fill(GROUND_F(air + DAY))), SK = program(gl, FULL, SKY_F(air)), B = program(gl, FULL, BAKE.replace(/CRISP/g, look.crisp.toFixed(2))), fbo = gl.createFramebuffer(), dots = grain(gl), sea = waves(gl), blank = gl.createVertexArray();
   const plain = (d) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(d)); return t; }, empty = plain([90, 95, 70, 0]), none = plain([0, 0, 0, 0]);
   /* společná síť: čtyři čtvrtiny (rodič se kreslí jen tam, kde děti ještě nejsou) a svislý okraj, který zakryje spáry */

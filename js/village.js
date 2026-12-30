@@ -85,12 +85,11 @@ void main(){
   float thick=min(1.,w/h);
   float extent=length(vec2(h*length(v.xy),min(w,1.3*h)*v.z));
   int i=int(dye.w);
-  bool tuft=i>=48;
   // Poryv postupuje celým porostem ve světových souřadnicích,
   // základy zůstávají pevné i při kroužení kamery.
   float gust=sin(time*1.48-bed.x*.36-bed.y*.11)+.54*sin(time*2.7-bed.y*.6+bed.x*.14);
-  float sway=thick*(tuft?.115:.016)*h*k.y*k.y*(.72+gust);
-  float fade=1.-smoothstep(tuft?100.:340.,tuft?175.:620.,length(root));
+  float sway=thick*.016*h*k.y*k.y*(.72+gust);
+  float fade=1.-smoothstep(340.,620.,length(root));
   p=root+vec3(sway,.31*sway,.46*h)*fade+(r*(k.x-.5)*bed.z+up*(k.y-.5)*extent)*fade;
   uv=(vec2(i%8,i/8)+(vec2(k.x,1.-k.y)*128.+8.)/144.)/8.;
   // Využij už spočítané stíny střech a korun, včetně stínu uvnitř trsu.
@@ -117,6 +116,68 @@ void main(){
   c+=vec3(.024,.024,.009)*(.55+.45*light);
   o=vec4(film(mix(c,haze(normalize(p)),air(length(p),p.z))),alpha);
 }`;
+
+// Tráva z jednotlivých ohnutých stébel. Trs se v terénu pootočí podle
+// svého semínka, ne podle kamery. Upatí drží na místě i v poryvu.
+const grassV=`#version 300 es
+layout(location=0) in vec4 bed;
+layout(location=1) in vec4 dye;
+layout(location=2) in vec4 blade;
+uniform vec4 site;
+uniform mat4 VP;
+uniform float time;
+uniform highp sampler2D tracks;
+out vec3 p,reflectance;
+void main(){
+  vec3 root=site.xyz+vec3(bed.xy,0.);
+  float a=dye.w,c=cos(a),s=sin(a);
+  float fade=1.-smoothstep(80.,160.,length(root));
+  float gust=sin(time*1.48-bed.x*.36-bed.y*.11)+.54*sin(time*2.7-bed.y*.6+bed.x*.14);
+  vec2 foot=mat2(c,s,-s,c)*blade.xy*bed.z;
+  float lean=bed.w*blade.z*blade.z*(.08+.115*gust);
+  p=root+vec3(foot+vec2(lean,lean*.33),blade.z*bed.w-.026)*fade;
+  float shadow=textureLod(tracks,bed.xy/192.+.5,1.8).g;
+  reflectance=vec3(.184,.172,.074)*dye.rgb*blade.w*(1.-.56*shadow);
+  gl_Position=VP*vec4(p,1.);
+}`;
+const grassF=air=>`#version 300 es
+precision highp float;
+in vec3 p,reflectance;
+out vec4 o;
+${air}
+void main(){
+  vec3 col=reflectance*(AMB+SUN*.40);
+  o=vec4(film(mix(col,haze(normalize(p)),air(length(p),p.z))),1.);
+}`;
+
+function blades(gl,small){
+  const vertices=[], indices=[];
+  for(let i=0;i<(small ? 10 : 16);i++){
+    const a=2.399963*i, r=.055+.32*Math.sqrt((i*7%17)/17);
+    const u=cos(a),v=sin(a), h=.71+.24*cos(i*7.7)-.32*r;
+    const k=vertices.length/4, brightness=.94+.30*sin(i*1.34);
+    const point=(t,w)=>{
+      const d=r+.12*t*t;
+      vertices.push(u*d-v*w,v*d+u*w,h*t,brightness*(.32+.92*t));
+    };
+    point(0,-.021);point(0,.021);point(.57,-.014);point(.57,.014);point(1,0);
+    indices.push(k,k+1,k+2,k+2,k+1,k+3,k+2,k+3,k+4);
+  }
+  const vao=gl.createVertexArray(),vb=gl.createBuffer(),ib=gl.createBuffer(),seeds=gl.createBuffer();
+  gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vb);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,4,gl.FLOAT,false,0,0);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(indices),gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER,seeds);
+  for(let i=0;i<2;i++){
+    gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,4,gl.FLOAT,false,32,i*16);gl.vertexAttribDivisor(i,1);
+  }
+  gl.bindVertexArray(null);
+  return {vao,seeds,count:indices.length,dispose(){
+    gl.deleteVertexArray(vao);gl.deleteBuffer(vb);gl.deleteBuffer(ib);gl.deleteBuffer(seeds);
+  }};
+}
 
 // Stejné souřadnice břehů jako u kamery. Úzký pás topolů a vrb
 // sleduje meandr, na pobřeží zůstane strana obrácená k moři prázdná.
@@ -177,7 +238,7 @@ function meadow(scene, grass, extent, lots, rand, ctx, flora, herbs) {
       const H=h*(.34+rand()*.45)*s*(1+.19*humid), W=(1.03+.93*rand())*s;
       const f=clamp(vigour+rand()*.28-.22), k=(.54+rand()*.36)*(.83+.17*edge);
       const channel=i=>k*(dry[i]*(1-f)+lush[i]*f);
-      herbs.push(u,v,W*(rand()<.5?1:-1),H,channel(0),channel(1),channel(2),48+Math.floor(rand()*6));
+      herbs.push(u,v,W*(rand()<.5?1:-1),H,channel(0),channel(1),channel(2),rand()*PI*2);
       const span=W*(sparse ? .50 : .71);
       ctx.globalAlpha=.22+.35*f;
       ctx.drawImage(flora.under,u-span,v-span,span*2,span*2);
@@ -283,8 +344,9 @@ function vegetation(scene, rules, radius, sun, ctx, flora, lots, grass) {
       if(used)made++;
     }
   }
-  meadow(scene,grass,extent,lots,rand,ctx,flora,herbs);
-  return {grove:new Float32Array(grove),herbs:new Float32Array(herbs)};
+  const tufts=[];
+  meadow(scene,grass,extent,lots,rand,ctx,flora,tufts);
+  return {grove:new Float32Array(grove),herbs:new Float32Array(herbs),tufts:new Float32Array(tufts)};
 }
 
 function build(scene, sun, canvas, rules, flora, grass) {
@@ -395,7 +457,7 @@ function build(scene, sun, canvas, rules, flora, grass) {
   return { vertices:new Float32Array(data), radius, ...vegetation(scene,rules,radius,sun,ctx,flora,lots,grass) };
 }
 
-export async function village(gl, signal, air, sun, fill) {
+export async function village(gl, signal, air, sun, fill, small) {
   const get=async path=>{
     const r=await fetch(path+'?v='+V,{signal});
     if(!r.ok)throw Error(path+' '+r.status);
@@ -416,6 +478,7 @@ export async function village(gl, signal, air, sun, fill) {
   gradient.addColorStop(0,'#0000ff9a');gradient.addColorStop(1,'#0000ff00');
   grass.fillStyle=gradient;grass.fillRect(0,0,32,32);
   const flora={book,names:Object.keys(book).sort(),shade,under};
+  const lawn=blades(gl,small), meadowShader=program(gl,grassV,fill(grassF(air)));
   const herb=program(gl,herbV,fill(herbF(air))), hv=gl.createVertexArray(), hb=gl.createBuffer(), ht=gl.createTexture();
   gl.bindVertexArray(hv);gl.bindBuffer(gl.ARRAY_BUFFER,hb);
   for(let i=0;i<2;i++){
@@ -443,7 +506,7 @@ export async function village(gl, signal, air, sun, fill) {
   // Hustota lesa, keře, podíl listnáčů a svěžest trávy při přechodu k družicovým datům.
   // Záporná hustota znamená místní bezlesí.
   const rim=new Float32Array(4);
-  let current=null,plants=0,count=0,radius=0,fires=[],grove;
+  let current=null,tufts=0,plants=0,count=0,radius=0,fires=[],grove;
   return {
     site,map,rim,
     get dry(){return ['desert','canyon','basin','agaves'].includes(camps[current?.id]?.land)?1:0;},
@@ -465,6 +528,8 @@ export async function village(gl, signal, air, sun, fill) {
           tundra:[next.id==='dene' ? .06:-1,.09,.04],ice:[next.id==='gwichin' ? .05:-1,0,0]};
         rim.set([...forest[scene.land],grass.n===0 ? -1 : grass.green??.08]);
         const mesh=build(scene,sun,canvas,rules,flora,grass);
+        tufts=mesh.tufts.length/8;
+        gl.bindBuffer(gl.ARRAY_BUFFER,lawn.seeds);gl.bufferData(gl.ARRAY_BUFFER,mesh.tufts,gl.STATIC_DRAW);
         plants=mesh.herbs.length/8;
         gl.bindBuffer(gl.ARRAY_BUFFER,hb); gl.bufferData(gl.ARRAY_BUFFER,mesh.herbs,gl.STATIC_DRAW);
         fires=(scene.fires||[]).slice(0,2).flatMap(([x,z])=>[x-scene.camp[0],scene.camp[1]-z]);
@@ -482,7 +547,13 @@ export async function village(gl, signal, air, sun, fill) {
       if(!site[3])return;
       gl.disable(gl.CULL_FACE); gl.useProgram(shader.p); day(shader.u);
       gl.bindVertexArray(vao); gl.drawArrays(gl.TRIANGLES,0,count);
-      if(!plants || hypot(site[0],site[1],site[2])>650)return;
+      const range=hypot(site[0],site[1],site[2]);
+      if(tufts && range<160+radius+22){
+        gl.useProgram(meadowShader.p);day(meadowShader.u);gl.bindVertexArray(lawn.vao);
+        gl.uniform1i(meadowShader.u.tracks,11);
+        gl.drawElementsInstanced(gl.TRIANGLES,lawn.count,gl.UNSIGNED_SHORT,0,tufts);
+      }
+      if(!plants || range>650)return;
       gl.useProgram(herb.p);day(herb.u);gl.bindVertexArray(hv);
       gl.activeTexture(gl.TEXTURE12);gl.bindTexture(gl.TEXTURE_2D,ht);gl.uniform1i(herb.u.herbs,12);gl.uniform1i(herb.u.tracks,11);
       gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
@@ -497,6 +568,7 @@ export async function village(gl, signal, air, sun, fill) {
       gl.depthMask(true); gl.disable(gl.BLEND);
     },
     dispose(){
+      lawn.dispose();gl.deleteProgram(meadowShader.p);
       gl.deleteTexture(ht);gl.deleteVertexArray(hv);gl.deleteBuffer(hb);gl.deleteBuffer(quad);gl.deleteProgram(herb.p);shade.width=0;
       gl.deleteProgram(smoke.p); gl.deleteTexture(map); gl.deleteBuffer(vb); gl.deleteVertexArray(vao); gl.deleteProgram(shader.p); canvas.width=0; }
   };
