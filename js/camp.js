@@ -814,7 +814,18 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
   }
   /* Co je za zády, by se na grafiku posílalo až při prvním otočení a obraz by se na okamžik zasekl. Proto se osada předem nakreslí do všech stran i přiblížená, ještě pod mlhou. */
   async function warm(yaw, pitch, fov, aspect, wait) {
-    for (const [a, z] of [[1, 1], [2, 1], [3, 1], [0, 3], [0, 1]]) { render(1 / 60, yaw + a * PI / 2, a ? -.25 : pitch, 2 * Math.atan(Math.tan(fov * PI / 360) / z) * 180 / PI, aspect); if (!await wait()) return; }
+    // Čtyři úzké pohledy na výšku dřív nechaly mezi sebou mezery.
+    // Rozšiř jen skryté záběry, aby se u obzoru překryly i na telefonu.
+    const tangent = Math.tan(fov * PI / 360);
+    const wide = 2 * Math.atan(max(tangent, 1.08 / aspect)) * 180 / PI;
+    for (let i = 1; i <= 4; i++) {
+      render(1 / 60, yaw + i * PI / 2, -.20, wide, aspect);
+      if (!await wait()) return;
+    }
+    render(1 / 60, yaw, pitch, 2 * Math.atan(tangent / 3) * 180 / PI, aspect);
+    if (!await wait()) return;
+    render(1 / 60, yaw, pitch, fov, aspect);
+    await wait();
   }
   let sized = '';
   function size(w, h, ratio) {

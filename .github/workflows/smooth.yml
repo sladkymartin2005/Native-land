@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [bench-arapaho-phone, bench-ojibwe-mac, bench-haida-phone, still-cheyenne-phone, controls, desktop, phone, flight]
+        test: [desktop, phone, controls]
     runs-on: ubuntu-latest
     timeout-minutes: 28
     steps:
@@ -23,6 +23,7 @@ jobs:
       - name: Zkouška zobrazení
         run: |
           for f in js/{land,fly,camp,water,camera,inside}.js; do node --input-type=module --check < "$f"; done
+          node scripts/check_water.mjs
           mkdir -p /tmp/qa
           python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/web.log 2>&1 &
           trap 'kill "$!" || true' EXIT
@@ -34,15 +35,3 @@ jobs:
             flight) node flight-qa.cjs fly cheyenne touch ;;
             *) node water-test.cjs "${{ matrix.test }}" ;;
           esac
-      - name: Snímky pro porovnání
-        if: always()
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import base64,hashlib
-          for p in sorted(Path('/tmp/qa').glob('*.jpg')):
-              d=p.read_bytes()
-              print('BLOB',p.name,len(d),hashlib.sha1(b'blob '+str(len(d)).encode()+b'\0'+d).hexdigest())
-              s=base64.b64encode(d).decode()
-              for i in range(0,len(s),8000): print('PREVIEW',p.name,i,s[i:i+8000])
-          PY

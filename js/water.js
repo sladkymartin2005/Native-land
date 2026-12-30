@@ -12,9 +12,21 @@ const random = (s) => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>
 export function press(renderer, keep) {
   const g = keep(new T.BufferGeometry()); g.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
   const mesh = new T.Mesh(g), room = new T.Scene(), eye = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); mesh.frustumCulled = false; room.add(mesh);
+  // Při sérii výpočtů nepřepínej po každém průchodu zpět na obrazovku.
+  let batching = false;
+  function batch(draw, arg) {
+    const target = renderer.getRenderTarget(), clear = renderer.autoClear;
+    batching = true; renderer.autoClear = false;
+    try { return draw(arg); }
+    finally { batching = false; renderer.setRenderTarget(target); renderer.autoClear = clear; }
+  }
   return {
+    batch,
     make: (uniforms, fragmentShader, o = {}) => keep(new T.ShaderMaterial({ glslVersion: T.GLSL3, depthTest: false, depthWrite: false, blending: T.NoBlending, uniforms, vertexShader: 'out vec2 uv_;void main(){uv_=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'precision highp float;precision highp sampler2D;precision highp sampler3D;in vec2 uv_;' + fragmentShader, ...o })),
-    run(m, to, layer) { mesh.material = m; const was = renderer.getRenderTarget(), clear = renderer.autoClear; renderer.autoClear = false; renderer.setRenderTarget(to, layer); renderer.render(room, eye); renderer.setRenderTarget(was); renderer.autoClear = clear; },
+    run(m, to, layer) {
+      mesh.material = m;
+      if (batching) { renderer.setRenderTarget(to, layer); renderer.render(room, eye); return; }
+      const was = renderer.getRenderTarget(), clear = renderer.autoClear; renderer.autoClear = false; renderer.setRenderTarget(to, layer); renderer.render(room, eye); renderer.setRenderTarget(was); renderer.autoClear = clear; },
   };
 }
 
@@ -67,7 +79,7 @@ export function waves({ renderer, keep, lite, rich, rough, seed, river = false, 
   }
   for (const [c, i, j] of put) { if (c < first) continue; const o = (j * W + (c - first) * N + i) * 4, m = (((N - j) % N) * W + (c - first) * N + (N - i) % N) * 4; H[o + 2] = H[m]; H[o + 3] = -H[m + 1]; }
   const h0 = keep(new T.DataTexture(H, W, N, T.RGBAFormat, T.FloatType)); h0.needsUpdate = true;
-  const kind = !lite && full ? T.FloatType : T.HalfFloatType, box = () => keep(new T.WebGLRenderTarget(W, N, { type: kind, depthBuffer: false, minFilter: T.NearestFilter, magFilter: T.NearestFilter })), P = [box(), box()], { make, run } = press(renderer, keep);
+  const kind = !lite && full ? T.FloatType : T.HalfFloatType, box = () => keep(new T.WebGLRenderTarget(W, N, { type: kind, depthBuffer: false, minFilter: T.NearestFilter, magFilter: T.NearestFilter })), P = [box(), box()], { make, run, batch } = press(renderer, keep);
   const time = { value: 0 }, from = { value: null }, ns = { value: 1 }, axis = { value: 0 }, cell = { value: 0 }, CONST = `const int N=${N};const float TAU=6.2831853;`;
   const evolve = make({ h0: { value: h0 }, time }, `uniform sampler2D h0;uniform float time;out vec4 o;${CONST}const float L[3]=float[3](${TILE.map((v) => v.toFixed(1)).join()});
     void main(){ivec2 p=ivec2(gl_FragCoord.xy);int c=p.x/N+${first};ivec2 i=ivec2(p.x%N,p.y);vec4 h=texelFetch(h0,p,0);vec2 k=vec2(i-N*ivec2(greaterThanEqual(i,ivec2(N/2))))*TAU/L[c];float K=max(length(k),1e-4),w=sqrt(9.81*K*(1.+K*K*7.4e-6));
@@ -125,7 +137,7 @@ export function waves({ renderer, keep, lite, rich, rough, seed, river = false, 
     return due;
   }
   const output = layer => ({ value: layer?.out.texture ?? null });
-  return { D: D.map(output), S: S.map(output), net: output(net), step };
+  return { D: D.map(output), S: S.map(output), net: output(net), step: t => batch(step, t) };
 }
 
 /* ---------- řeka: proudění na mřížce ----------
@@ -139,7 +151,7 @@ export function stream({ renderer, keep, lite, rich, mid, slope, bank, stones, s
   }
   const data = (d) => { const t = keep(new T.DataTexture(Uint16Array.from(d, T.DataUtils.toHalfFloat), w, h, T.RGBAFormat, T.HalfFloatType)); t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true; return t; };
   const bed = data(M), start = data(F), flow = { value: start }, range = { value: new T.Vector4(span, 8, 1 / w, 1 / h) }; if (!rich) return { flow, range, step() {} };
-  const { make, run } = press(renderer, keep), box = () => keep(new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, depthBuffer: false })), temp = box(), P = [box(), box()], div = box();
+  const { make, run, batch } = press(renderer, keep), box = () => keep(new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, depthBuffer: false })), temp = box(), P = [box(), box()], div = box();
   const temporal = fields({ make, run }), state = temporal.pair(box);
   // Sousedství buněk je stálé. Místo čtyř čtení dna v každém kroku
   // tlaku stačí jediná čtveřice vah. Za pravým okrajem je volný odtok.
@@ -189,28 +201,36 @@ export function stream({ renderer, keep, lite, rich, mid, slope, bank, stones, s
   // Stabilní krok udržuje stejný vztah tlaku a rychlosti i při kolísání
   // počtu snímků. Zmeškané kroky nedoháníme naráz při otočení k řece.
   const period = 1 / 30;
+  // Posuň řešení proudu o půl kroku proti vlnám při 60 Hz.
   let phase = .5;
   function step(dt) {
     if (dt <= 0) return;
-    phase += min(dt, period) / period;
-    if (phase >= 1 - 1e-6) { solve(period); phase = max(0, phase - 1); }
-    temporal.show(i, phase);
-    flow.value = state.out.texture;
+    phase += min(dt, period * 1.5) / period;
+    if (phase >= 1 - 1e-6) { solve(period); phase = clamp(phase - 1, 0, 1); }
+    if (phase < 1e-5 || phase > 1 - 1e-5) {
+      flow.value = state.frames[phase < .5 ? 1 - i : i].texture;
+    } else {
+      temporal.show(i, phase);
+      flow.value = state.out.texture;
+    }
   }
   renderer.setRenderTarget(P[0]); renderer.clear(); renderer.setRenderTarget(P[1]); renderer.clear(); renderer.setRenderTarget(null);
-  return { flow, range, step, prime() { solve(period); flow.value = state.frames[i].texture; } };
+  return { flow, range, step: dt => batch(step, dt), prime() { batch(solve, period); flow.value = state.frames[i].texture; } };
 }
 
 /* ---------- hladina ---------- */
 export function surface({ renderer, scene, keep, lite, rich, W, sea, river, mid, slope, bank, edge, height, ws, wc, seed, eye, night, GLINT, NOISE, SKY, CLOUD, uniforms, sea_, run_, span, reach, lights }) {
   const P = [], K = [], C = [], I = [], rough = W.rough ?? (sea ? 1 : .35), amp = W.k === 'lake' ? .012 + .075 * rough : .065 + .25 * rough, beat = TAU / (W.k === 'lake' ? mix(1.9, 2.9, rough) : mix(3.4, 5.2, rough));
+  let row;
   if (river) {
     /* podél koryta hustší síť blízko kamery */
     const a = lite ? 280 : 460, b = lite ? 40 : 66, rw = (W.w ?? 4.5) / 4.5;
+    row = b + 1;
     for (let i = 0; i <= a; i++) for (let j = 0; j <= b; j++) { const s = i / a * 2 - 1, x = s * mix(34, reach + 6, abs(s) ** 3), m = mid(x), z = m + (j / b * 2 - 1) * (3.2 + 4.3 * rw) * hypot(1, slope(x)); P.push(x, 0, z); K.push(height(x, z), m, slope(x), 0); if (i < a && j < b) { const e = i * (b + 1) + j; I.push(e, e + 1, e + b + 1, e + 1, e + b + 2, e + b + 1); } }
   } else {
     /* síť rozdělená podle velikosti na obrazovce: kruhy kolem kamery, blízko centimetry, na obzoru desítky metrů; nad pevninou se nekreslí */
     const A = lite ? 330 : 620, N = lite ? 128 : 230, r0 = max(2, W.d * .55), q = (820 / r0) ** (1 / N), rows = [], limit = W.far ? 7 : 3.6;
+    row = A + 1;
     /* doba, za kterou vlna doběhne ke břehu: na mělčině jde pomaleji, a proto se tam vlny zhušťují a stáčejí podél břehu */
     const LUT = [0]; for (let i = 1; i <= 2000; i++) { const o = (i - .5) * .1, dep = .10 + 1.1 * smooth(0, 9, o) + 2.6 * smooth(7, 50, o); LUT.push(LUT[i - 1] + .1 / sqrt(G * min(dep, 3.2))); }
     const late = (o) => { if (o <= 0) return o * .9; const f = min(o * 10, 1999), i = floor(f); return mix(LUT[i], LUT[i + 1], f - i) + max(0, o - 200) * .18; }, wild = (x, z) => .35 * (.5 * sin(x * .9 + z * .4) + .28 * sin(x * 1.7 - z * 1.3 + 2));
@@ -346,7 +366,7 @@ export function surface({ renderer, scene, keep, lite, rich, W, sea, river, mid,
   }; else mesh.onBeforeRender = (r, s, cam) => { m.uniforms.viewM.value.copy(cam.matrixWorldInverse); m.uniforms.projM.value.copy(cam.projectionMatrix); m.uniformsNeedUpdate = true; };
   // Rozsah vychází z celých dílků sítě, ne z několika bodů. I při
   // rychlé otočce nebo pohledu podél řeky tak voda zůstane v záběru.
-  const chunks = [], row = river ? (lite ? 41 : 67) : (lite ? 331 : 621);
+  const chunks = [];
   const point = new T.Vector3(), boxes = new Map();
   for(let i=0;i<I.length;i+=3){
     const first=I[i], key=floor(first/row/8)*128+floor((first%row)/8);
