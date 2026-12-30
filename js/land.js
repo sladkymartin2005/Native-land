@@ -134,6 +134,14 @@ void main(){vec4 t=texture(A,uv),k=texture(MA,uv);if(m<1.){t=mix(texture(B,up.xy
    c=mix(c,vec3(.166,.102,.056)*soil,track.r*.89);
    lit=mix(lit,.48,yard)*(1.-track.g*.94);
  }
+ // Jemnější modelování skutečných svahů. Barva se opírá o normálu z DEM,
+ // takže se zvýrazní sklon terénu a světlo zůstane přirozené i v dálce.
+ if(d<12000.&&w<.99){
+   vec3 slopeNormal=normalize(vec3(n.xy,1.));
+   float slope=clamp(length(n.xy)*.62,0.,1.);
+   float slopeLight=clamp(.84+.20*dot(slopeNormal,sunD),.72,1.08);
+   c*=mix(vec3(1.),vec3(.94,.955,.92),slope*.24)*slopeLight;
+ }
  float shade_=cloud(cl.xy*.5+uv*cl.z*.5);
  vec3 col=c*(SUN*lit*shade_+AMB);
  if(w>.001){vec2 f1=texture(waves,Q*150.+time*vec2(.021,.013)).xy-.5,f2=texture(waves,Q.yx*47.-time*vec2(.006,.009)).xy-.5,f3=texture(waves,Q*600.+time*vec2(-.05,.08)).xy-.5;float gust=mix(.55,1.3,smoothstep(.36,.62,textureLod(grain,Q*3.+time*.0004,0.).b));vec2 f4=texture(waves,Q*13.+time*vec2(.0016,-.0012)).xy-.5;vec2 r=(f1*.55+f2.yx*.5+f3*.45+f4*.2)*WAVE*gust;float rough=1.-exp(-d/9000.);
