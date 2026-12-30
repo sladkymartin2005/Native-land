@@ -133,6 +133,7 @@ Playwright s Chromiem potřebuje pro mapu softwarové WebGL:
 `?norelief` v adrese vypne reliéf (rychlejší zkoušky), `document.documentElement.map-idle` = mapa je připravená, `window.nlMap` = mapa.
 Zkoušej 375×667 (iPhone SE na výšku), 667×375 (na šířku), 1440×900 (Mac): úvod, klepnutí na území, profil, hledání, filtry,
 „Kdo tu žil?“, příběh, kvíz, porovnání, časovou osu, angličtinu. Konzole bez chyb.
+Po každé změně výpočtů pro grafickou kartu (`js/camp.js`, `water.js`, `ground.js`, `pelt.js` a další) spusť i `scripts/check_shaders.cjs` na velikosti telefonu **i** počítače: telefon skládá jiné programy a chybný se jen tiše nevykreslí (30. 12. 2026 by tak na iPhonu chyběla zem).
 
 ## Jazyk a slova (přání majitele 27. 12. 2026)
 - **Letopočty česky vždy „kolem roku 1800“**, nikdy „kolem 1800“ (platí i ve skriptech). „Kolem 300 lidí“ je počet, ten zůstává.
