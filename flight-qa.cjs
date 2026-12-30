@@ -27,15 +27,15 @@ async function flyTest(browser) {
    await p.setViewportSize({width,height});
    const r=await p.evaluate(()=>{
      const F=nlFly; for(let i=0;i<38;i++) F.step(.1,1); F.step(.02);
-     if(innerWidth===1440){
+     if(innerWidth===1440||innerWidth===960){
        const c=document.querySelector('.soar canvas'), g=document.createElement('canvas');
        g.width=1200;g.height=750;g.getContext('2d').drawImage(c,0,0,1200,750);window.shot=g.toDataURL('image/webp',.89).split(',')[1];
      }
      return [F.tour,F.P.z-F.land.ground(F.P.u,F.P.v),document.querySelector('.soar canvas').getContext('webgl2').getError()];
    });
    if(width===1440)fs.writeFileSync('media/fly/let.webp',Buffer.from(await p.evaluate(()=>window.shot),'base64'));
-   await p.waitForTimeout(600);
-   await p.screenshot({path:'/tmp/qa/flight'+width+'.jpg',type:'jpeg',quality:90});
+   await p.waitForTimeout(1200);
+   await p.screenshot({timeout:180000,path:'/tmp/qa/flight'+width+'.jpg',type:'jpeg',quality:90});
    console.log(width,r);assert.ok(r[0]&&r[1]>=26&&r[1]<180&&!r[2]);
  }
  assert.ok(await p.evaluate(()=>{let f=nlFly;f.held.add('l');f.step(.04);return !f.tour&&Number.isFinite(f.P.z)}));
