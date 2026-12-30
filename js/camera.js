@@ -1,5 +1,5 @@
 /* Okno osady: pohled do krajiny, ovládání a uložení snímku. Scénu kreslí js/camp.js, zvuky přírody přehrává js/sound.js. */
-import { L, t, calm, V, esc, tidy, loadProfiles, profile } from 'nl/core';
+import { L, t, calm, frameClock, V, esc, tidy, loadProfiles, profile } from 'nl/core';
 import { file, fetcher, prints, phone } from 'nl/stock';
 import { flight } from 'nl/flight';
 import { inside } from 'nl/inside';
@@ -140,15 +140,19 @@ export async function visit(id, indoors) {
     aspect = w / h; fov = wide(); camp?.size(w, h, sharp());
   }
   const fit = () => { if (camp && !room && (root.clientWidth !== seenW || root.clientHeight !== seenH)) resize(); };
+  const due = frameClock();
   function tick(now) {
-    if (closed || document.hidden) return; if (now - prev < pace - 5) { frame = requestAnimationFrame(tick); return; } fit();
+    if (closed || document.hidden || !camp || room) return;
+    if (!due(now, prev, pace)) { frame = requestAnimationFrame(tick); return; }
+    fit();
     const dt = clamp((now - prev) / 1000, 0, .12); prev = now;          // po dlouhém výpočtu může být čas snímku starší než poslední měření; záporný čas rozbije vítr i světlo
     total += dt; frames++;
     // ostrost je po celou dobu plná (přání majitele): pomalejšímu přístroji se jen řidčeji překresluje odraz ve vodě a ubere se vrstev srsti, což není vidět
     /* Plynulost je hlavně pravidelnost: když telefon šedesát snímků za sekundu neudrží stále, kreslí jich přesně třicet. Střídání krátkých a dlouhých snímků vypadá jako trhání. */
     if (dt > .0235) late++;
     if (frames >= 60) { bad = late > 9 ? bad + 1 : 0; if (small && !pace) { if (bad > 1) pace = 1000 / 30; } else if (!thrifty && total > 60 / (small ? 28 : 45)) thrifty = !camp.lighten(); total = frames = late = 0; }
-    const f = reduce ? 1 : 1 - Math.exp(-dt * 13);
+    // Za prstem jen krátký doběh. Po výpadku snímku nepřeskoč celou zatáčku.
+    const f = reduce ? 1 : 1 - Math.exp(-Math.min(dt, .05) * (drag ? 28 : 18));
     yaw += (az - yaw) * f; pitch += (el - pitch) * f;
     camp.render(dt, yaw, pitch, fov, aspect); pin(); sound?.look(yaw, camp.windTime); frame = requestAnimationFrame(tick);
   }
@@ -183,21 +187,30 @@ export async function visit(id, indoors) {
   const bare = (on) => { root.classList.toggle('bare', on); if (on) { info(false); hint(''); } };
   const tip = root.querySelector('.look-hint'); let tipped = 0; function hint(s) { clearTimeout(tipped); tip.classList.toggle('on', !!s); if (s) { tip.textContent = s; tipped = setTimeout(hint, 6500, ''); } }
   function pin() {
-    if (!hit) return; const p = hit.follow ? hit.follow() : hit.at; if (!p) return forget(); const q = [p[0], p[1] - camp.eye, p[2]], [x, y, z] = axes().map((a) => a[0] * q[0] + a[1] * q[1] + a[2] * q[2]), k = Math.tan(fov * Math.PI / 360), w = root.clientWidth, h = root.clientHeight, X = (x / z / k / aspect + 1) / 2 * w, Y = (1 - y / z / k) / 2 * h, off = z < .1 || X < 0 || X > w || Y < 60 || Y > h;
-    what.style.opacity = off ? 0 : 1; if (off) return; const m = plate.offsetWidth / 2 + 10; what.style.transform = `translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`; plate.style.translate = `calc(-50% + ${(clamp(X, m, w - m) - X).toFixed(1)}px)`; what.classList.toggle('low', Y < (h < 500 ? 135 : 190));
+    if (!hit) return; const p = hit.follow ? hit.follow() : hit.at; if (!p) return forget(); const q = [p[0], p[1] - camp.eye, p[2]], [x, y, z] = axes().map((a) => a[0] * q[0] + a[1] * q[1] + a[2] * q[2]), k = Math.tan(fov * Math.PI / 360), w = seenW, h = seenH, X = (x / z / k / aspect + 1) / 2 * w, Y = (1 - y / z / k) / 2 * h, off = z < .1 || X < 0 || X > w || Y < 60 || Y > h;
+    if (off) { what.style.opacity = 0; return; }
+    const m = plate.offsetWidth / 2 + 10; what.style.opacity = 1; what.style.transform = `translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`; plate.style.translate = `calc(-50% + ${(clamp(X, m, w - m) - X).toFixed(1)}px)`; what.classList.toggle('low', Y < (h < 500 ? 135 : 190));
   }
   function info(on) { const p = root.querySelector('.look-info'); p.hidden = !on; root.querySelector('.look-tag').setAttribute('aria-expanded', on); }
   const touch = new Set(); let tap = null;
   function hands() {
-    touch.clear(); tap = null;
-    listen(canvas, 'pointerdown', (e) => { info(false); canvas.setPointerCapture(e.pointerId); touch.add(e.pointerId); drag = touch.size === 1 ? [e.clientX, e.clientY, az, el] : null; tap = touch.size === 1 && e.button === 0 ? [e.clientX, e.clientY, e.timeStamp] : null; });
-    listen(canvas, 'pointerup', (e) => { if (tap && touch.size === 1 && e.timeStamp - tap[2] < 500 && Math.hypot(e.clientX - tap[0], e.clientY - tap[1]) < 9 && camp && !going) { if (root.classList.contains('bare')) bare(false); else { const had = hit; ask(e.clientX, e.clientY) || had || bare(true); } } tap = null; });
-    listen(canvas, 'lostpointercapture', (e) => { touch.delete(e.pointerId); drag = null; });
-    listen(canvas, 'pointermove', (e) => {
-      if (!drag) return;
-      const k = fov * .018 / root.clientHeight;
-      az = drag[2] + (drag[0] - e.clientX) * k; el = clamp(drag[3] + (e.clientY - drag[1]) * k, -.9, 1.2);
-    });
+    touch.clear(); tap = drag = null;
+    const move = (e) => {
+      if (!drag || drag[4] !== e.pointerId || !seenH) return;
+      const dx = drag[0] - e.clientX, dy = e.clientY - drag[1];
+      if (dx * dx + dy * dy >= 81) tap = null;
+      const k = fov * .018 / seenH;
+      az = drag[2] + dx * k; el = clamp(drag[3] + dy * k, -.9, 1.2);
+    };
+    const release = (e) => {
+      touch.delete(e.pointerId);
+      if (drag?.[4] === e.pointerId) drag = tap = null;
+    };
+    listen(canvas, 'pointerdown', (e) => { info(false); canvas.setPointerCapture(e.pointerId); touch.add(e.pointerId); drag = touch.size === 1 ? [e.clientX, e.clientY, az, el, e.pointerId] : null; tap = touch.size === 1 && e.button === 0 ? [e.clientX, e.clientY, e.timeStamp] : null; });
+    listen(canvas, 'pointerup', (e) => { move(e); if (tap && touch.size === 1 && e.timeStamp - tap[2] < 500 && Math.hypot(e.clientX - tap[0], e.clientY - tap[1]) < 9 && camp && !going) { if (root.classList.contains('bare')) bare(false); else { const had = hit; ask(e.clientX, e.clientY) || had || bare(true); } } release(e); });
+    listen(canvas, 'lostpointercapture', release);
+    listen(canvas, 'pointercancel', release);
+    listen(canvas, 'pointermove', move);
     const mine = canvas; listen(canvas, 'webglcontextlost', () => { if (mine === canvas) fallback('webglcontextlost'); });
   }
   hands();
@@ -222,7 +235,7 @@ export async function visit(id, indoors) {
   });
   listen(document, 'visibilitychange', () => {
     cancelAnimationFrame(frame); sound?.hide(document.hidden);
-    if (!document.hidden && camp && !room) { prev = performance.now(); frame = requestAnimationFrame(tick); }
+    if (!document.hidden && camp && !room && !going) { prev = performance.now(); frame = requestAnimationFrame(tick); }
   });
   async function load() {
     [all] = await Promise.all([scenes(), prints(), program(), loadProfiles()]); if (closed) return; if (!all.camps[id]) return close(); home = all.camps[id].inside;

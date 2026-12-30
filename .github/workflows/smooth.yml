@@ -9,8 +9,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [bench-arapaho-phone, bench-ojibwe-mac, bench-haida-phone]
-    runs-on: ubuntu-22.04
+        test: [bench-arapaho-phone, bench-ojibwe-mac, bench-haida-phone, still-cheyenne-phone, controls, desktop, phone, flight]
+    runs-on: ubuntu-latest
     timeout-minutes: 28
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262

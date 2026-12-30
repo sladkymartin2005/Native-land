@@ -2,7 +2,7 @@
    Ovládání: tažení prstem nebo myší jako páčka (do stran zatáčí, nahoru stoupá, dolů klesá), na klávesnici šipky. Nad osadou nejprve krouží, po zásahu do řízení plachtí volně.
    Rychlost roste s výškou nad zemí: nízko je vidět krajina zblízka, z výšky se rychle přeletí celé hory.
    Klepnutím na jméno místa k němu orel doletí a krouží nad ním (focus). */
-import { L, S, D, t, V, esc, calm, nation, nName, tidy, inside, dist, far } from 'nl/core';
+import { L, S, D, t, V, esc, calm, frameClock, nation, nName, tidy, inside, dist, far } from 'nl/core';
 import { mesh, feathers } from 'nl/flight';
 import { createLand, program, AIR, mx, my, lon, lat } from 'nl/land';
 import { phone, path, prints } from 'nl/stock';
@@ -244,23 +244,33 @@ async function flight(from, lean, home) {
   }
   let close_ = null;
   function where() {
-    const p = [lon(P.u), lat(P.v)], T = D.terr.filter((T) => T.n.era !== 'ancient' && T.n.main.includes(T.i) && inside(p, T)), names = [...new Set(T.map((x) => nName(x.n)))], key = names.join() || '-', high = Math.round(P.z / 10) * 10, H_ = S.lang === 'en' ? Math.round(P.z / .3048 / 100) * 100 : high, num = (v) => v.toLocaleString(S.lang === 'en' ? 'en-US' : 'cs-CZ');
-    if (key !== place) { place = key; over.textContent = L(names.length ? names.length > 1 ? ['Letíš nad domovinami', 'Flying over the homelands of'] : ['Letíš nad domovinou', 'Flying over the homeland of'] : ['Letíš nad krajinou', 'Flying over']); title.textContent = names.slice(0, 2).join(', ') || L(['Severní Amerika', 'North America']); tidy(title); }
-    note.textContent = L([`${num(high)} m nad mořem`, `${num(H_)} ft above sea level`]);
     if (tour) {
-      place = 'tour'; over.textContent = L(['Model osady', 'Settlement reconstruction']);
-      title.textContent = nName(nation(home));
+      if (place !== 'tour') {
+        place = 'tour'; over.textContent = L(['Model osady', 'Settlement reconstruction']);
+        title.textContent = nName(nation(home));
+      }
       note.textContent = L([Math.round(agl) + ' m nad zemí', Math.round(agl / .3048) + ' ft above ground']);
+    } else {
+      const p = [lon(P.u), lat(P.v)], T = D.terr.filter((T) => T.n.era !== 'ancient' && T.n.main.includes(T.i) && inside(p, T)), names = [...new Set(T.map((x) => nName(x.n)))], key = names.join() || '-', high = Math.round(P.z / 10) * 10, H_ = S.lang === 'en' ? Math.round(P.z / .3048 / 100) * 100 : high, num = (v) => v.toLocaleString(S.lang === 'en' ? 'en-US' : 'cs-CZ');
+      if (key !== place) { place = key; over.textContent = L(names.length ? names.length > 1 ? ['Letíš nad domovinami', 'Flying over the homelands of'] : ['Letíš nad domovinou', 'Flying over the homeland of'] : ['Letíš nad krajinou', 'Flying over']); title.textContent = names.slice(0, 2).join(', ') || L(['Severní Amerika', 'North America']); tidy(title); }
+      note.textContent = L([`${num(high)} m nad mořem`, `${num(H_)} ft above sea level`]);
     }
-    const s = tour ? spots.find((x) => x.id === home) : focus ? null : spots.filter((x) => !x.place).sort((a, b) => a.d - b.d)[0], id = s && s.d < 26000 ? s.id : null; if (id !== close_) { close_ = id; go.hidden = !id; if (id) { go.dataset.to = id; go.innerHTML = icon('camp') + esc(L([`Přistát v osadě: ${s.name}`, `Land at the settlement: ${s.name}`])); } }
+    let s = tour ? spots.find((x) => x.id === home) : null;
+    if (!tour && !focus) for (const x of spots) if (!x.place && (!s || x.d < s.d)) s = x;
+    const id = s && s.d < 26000 ? s.id : null; if (id !== close_) { close_ = id; go.hidden = !id; if (id) { go.dataset.to = id; go.innerHTML = icon('camp') + esc(L([`Přistát v osadě: ${s.name}`, `Land at the settlement: ${s.name}`])); } }
   }
+  const due = frameClock();
   function tick(now) {
-    if (closed || document.hidden) return; frame = requestAnimationFrame(tick); if (now - prev < pace - 5) return; const dt = clamp((now - prev) / 1000, 0, .1); prev = now; draw(dt);
+    if (closed || document.hidden) return;
+    frame = requestAnimationFrame(tick);
+    if (!due(now, prev, pace)) return;
+    const dt = clamp((now - prev) / 1000, 0, .1); prev = now; draw(dt);
     if (small && begun && !pace) { slow = dt > .0235 ? slow + 1 : max(0, slow - .25); if (slow > 14) pace = 1000 / 30; }          // pravidelných třicet snímků je lepší než střídavě krátké a dlouhé
     else if (begun && !eased) { slow = dt > .042 ? slow + 1 : max(0, slow - .5); if (slow > 24) { eased = 1; land.ease(); } }          // pomalejší přístroj má stromy jen blíž, ostrost zůstává
   }
   listen(document, 'visibilitychange', () => { sound?.hide(document.hidden); cancelAnimationFrame(frame); if (!document.hidden && land) { prev = performance.now(); frame = requestAnimationFrame(tick); } });
   try { land = await createLand(gl, { small, lean, signal, sun, look, dome, turn }); await Promise.all([heaven, plumes]); } catch (e) { if (!closed) { close(); await done; throw e; } return done; }
   if (closed) { land.dispose(); return done; }
+  cancelAnimationFrame(frame);
   sound?.scene({ land: 'fly', fires: [], place: '' }, 'day', () => []); prev = performance.now(); if (globalThis.nlCheck) globalThis.nlFly = { P, stick, held, motion, wind, step: draw, stop() { prev = Infinity; }, get land() { return land; }, get tour() { return tour; } }; frame = requestAnimationFrame(tick); return done;
 }

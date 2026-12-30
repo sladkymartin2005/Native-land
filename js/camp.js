@@ -369,6 +369,28 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
   const std = (o) => new T.MeshStandardMaterial({ metalness: 0, roughness: .92, ...o });
 
   await step(0.78);
+  // Oko i jeho zrcadlo stojí na stejné svislici. Koule kolem dlouhých
+  // výsečí sahají až za oko, takže běžný test viditelnosti nestačí.
+  const sectors = [], casters = [];
+  function sector(mesh, angle, half, push = 0) {
+    sectors.push({ mesh, angle, half: half + .005, push });
+  }
+  function select(azimuth, tilt, tangent, aspect) {
+    const z = cos(tilt) - abs(sin(tilt)) * tangent;
+    const half = z <= 0 ? PI : atan2(tangent * aspect, z);
+    for (const s of sectors) {
+      const delta = abs(((azimuth - s.angle) % TAU + 3 * PI) % TAU - PI);
+      let edge = half + s.half;
+      if (s.push && delta > edge) {
+        // Každé zvíře může pohnout jen trávou v dosahu jeho tlap.
+        for (const p of U.push.value) if (p.z > 0) {
+          const r = hypot(p.x, p.y) - p.z;
+          edge += r <= s.push ? PI : Math.asin(s.push / r);
+        }
+      }
+      s.mesh.visible = delta <= edge;
+    }
+  }
   let land_ = null;
   const sea_ = W ? waves({ renderer, keep, lite, rich, full, river, seed: d.seed, sun: true, rough: W.rough ?? (sea ? 1 : river ? .22 : .35) }) : null;
   /* ---------- terén: kruhová síť, hustá u kamery, s výškovým mapováním (displacement) ---------- */
@@ -446,12 +468,24 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
         uniforms: { ...Object.fromEntries(['nA', 'nB', 'nC'].map((k) => [k, soil.uniforms[k]])), clock, cover, shadeM: { value: sun.shadow.matrix }, herd: U.herd, crop: U.crop, feet: U.feet, ...(W ? { net: sea_.net } : {}) } });
     }
     const m = land_?.live ?? exact();
-    cut.forEach((ix, q) => { const h = new T.BufferGeometry(); for (const n in g.attributes) h.setAttribute(n, g.attributes[n]); h.setIndex(ix); const a = (q + .5) / 8 * TAU; h.boundingSphere = new T.Sphere(V(sin(a) * RIM * .53, 0, -cos(a) * RIM * .53), RIM * .56); const o = add(h, m, false); o.renderOrder = 1; land_?.take(o); });          // až po ostatním: co je za trávou a domy, se nepočítá
+    cut.forEach((ix, q) => { const h = new T.BufferGeometry(); for (const n in g.attributes) h.setAttribute(n, g.attributes[n]); h.setIndex(ix); const a = (q + .5) / 8 * TAU; h.boundingSphere = new T.Sphere(V(sin(a) * RIM * .53, 0, -cos(a) * RIM * .53), RIM * .56); const o = add(h, m, false); o.renderOrder = 1; land_?.take(o);
+      // Nejbližší prstenec je 45 cm od oka, povrch se posune nejvýš o 5,5 cm.
+      sector(o, a, PI / 8 + .14); });          // až po ostatním: co je za trávou a domy, se nepočítá
   }
 
   // kamera se nehýbe, stačí tedy kreslit výseče, které jsou v záběru
   const PIES = 12, pie = (x, z) => floor(((atan2(x, -z) / TAU + 1.5) % 1) * PIES) % PIES;
   const slices = (list) => { const s = Array.from({ length: PIES }, () => []); for (const v of list) s[pie(v[0], v[1])].push(v); return s.filter((v) => v.length); };
+  function register(o, list, radius, push = 0) {
+    const [x0, z0] = list[0], a = ((pie(x0,z0) + .5) / PIES - .5) * TAU;
+    let margin = 0;
+    for (const v of list) {
+      const r = hypot(v[0], v[1]), size = radius(v);
+      if (r <= size) return; // část rostliny může dosáhnout až ke kameře
+      margin = max(margin, size / r);
+    }
+    sector(o, a, PI / PIES + Math.asin(margin), push);
+  }
   const fence = (o, extra) => { o.computeBoundingSphere(); o.boundingSphere.radius += extra; };
   const M = new T.Matrix4(), qt = new T.Quaternion(), UP = V(0, 1, 0);
   await step(0.82);
@@ -483,10 +517,11 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
       const g = cardGeo.clone(), look = new Float32Array(list.length * 4), dyes = new Float32Array(list.length * 4), o = new T.InstancedMesh(g, m, list.length); plantGeos.push(g);
       list.sort((a, b) => hypot(a[0], a[1]) - hypot(b[0], b[1])).forEach(([x, z, s, y = 0], i) => { const f = rand() < .5 ? -1 : 1, a = atan2(-x, -z), c = V((x0 + x1) / 2 * f * s, 0, 0).applyAxisAngle(UP, a); o.setMatrixAt(i, M.compose(V(x + c.x, height(x, z) + y0 * s + y, z + c.z), qt.setFromAxisAngle(UP, a), V(w * s * f, h * s, 1))); look.set([f, rand() * 6.28, R(.82, 1.14), rand()], i * 4); if (dye && rand() < dye.part * (d.fall ?? 1)) { const c = dye.c[floor(rand() * dye.c.length)], k = R(.85, 1.15); dyes.set([c[0] * k, c[1] * k * R(.85, 1.15), c[2], R(.72, 1)], i * 4); } });
       g.setAttribute('look', new T.InstancedBufferAttribute(look, 4)); g.setAttribute('dye', new T.InstancedBufferAttribute(dyes, 4)); fence(o, 1); scene.add(o);
+      register(o, list, v => (max(abs(x0), abs(x1)) + 1.8 * abs(flex * sway)) * v[2]);
     }
     const near = cast ? all.filter(([x, z]) => hypot(x - sx, z - sz) < 62) : []; if (!near.length) return;
     const sm = keep(new T.MeshBasicMaterial({ map, alphaTest: .45, side: T.DoubleSide, colorWrite: false, depthWrite: false })), sg = cardGeo.clone(), uv = sg.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * .5);
-    const o = new T.InstancedMesh(sg, sm, near.length); near.forEach(([x, z, s, y = 0], i) => o.setMatrixAt(i, M.compose(V(x, height(x, z) + y0 * s + y, z), qt.setFromAxisAngle(UP, PI - sunFace), V(w * s, h * s, 1)))); o.castShadow = true; o.frustumCulled = false; scene.add(o);
+    const o = new T.InstancedMesh(sg, sm, near.length); near.forEach(([x, z, s, y = 0], i) => o.setMatrixAt(i, M.compose(V(x, height(x, z) + y0 * s + y, z), qt.setFromAxisAngle(UP, PI - sunFace), V(w * s, h * s, 1)))); o.castShadow = true; o.frustumCulled = false; scene.add(o); casters.push(o);
   }
   /* rozmístění podle pravidel: vzdálenost, výška nad vodou, volný výhled na osadu */
   const seat = atan2(cx, -cz), seatR = hypot(cx, cz), front = d.yaw ?? 0;
@@ -501,11 +536,28 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
 
   /* ---------- tráva: trsy s průhledností (alpha masking) a skutečná stébla u kamery ---------- */
   const bend = (k) => `{float g=gust(nlW.xz),s=${k};nlW.x+=s*(.10+.34*g+.09*sin(clock*3.1+nlW.x*2.3+nlW.z*1.7));nlW.z+=s*(.05+.13*g+.07*sin(clock*2.6+nlW.x*3.1));nlW.y-=s*g*.10;for(int i=0;i<${PUSH};i++){vec2 e=nlW.xz-push[i].xy;float l=length(e),f=1.-smoothstep(.25,1.,l/max(push[i].z,.01));if(f>0.&&push[i].z>0.){nlW.xz+=e/max(l,.05)*f*s*.9;nlW.y-=f*s*1.5*push[i].w;}}}`;
-  function field(g, m, all) { return slices(all).map((list) => {
-    const o = new T.InstancedMesh(g, m, list.length), col = new T.Color();
-    list.forEach(([x, z, w, h, t, c, dy = 0], i) => { o.setMatrixAt(i, M.compose(V(x, height(x, z) + dy, z), qt.setFromAxisAngle(UP, t), V(w, h, w))); o.setColorAt(i, col.setRGB(...c)); });
-    o.receiveShadow = true; fence(o, .6); scene.add(o); return o;
-  }); }
+  function field(g, m, all) {
+    const p = g.attributes.position;
+    let spread = 0, top = 0;
+    for (let i = 0; i < p.count; i++) {
+      spread = max(spread, hypot(p.getX(i), p.getZ(i)));
+      top = max(top, abs(p.getY(i)));
+    }
+    // Několik nejbližších trsů nesmí držet v záběru celou louku.
+    const near = [], far = [];
+    for (const v of all) (v[0] ** 2 + v[1] ** 2 < 10 ? near : far).push(v);
+    return [...slices(near), ...slices(far)].map((list) => {
+      const o = new T.InstancedMesh(g, m, list.length), col = new T.Color();
+      list.forEach(([x, z, w, h, t, c, dy = 0], i) => { o.setMatrixAt(i, M.compose(V(x, height(x, z) + dy, z), qt.setFromAxisAngle(UP, t), V(w, h, w))); o.setColorAt(i, col.setRGB(...c)); });
+      const bend = top * top * .52;
+      let tallest = 0;
+      for (const v of list) tallest = max(tallest, v[3]);
+      register(o, list, v => {
+        return spread * v[2] + .10 + bend * v[3]; // šířka žilky a krajní poryv větru
+      }, .9 * bend * tallest);
+      o.receiveShadow = true; fence(o, .6); scene.add(o); return o;
+    });
+  }
   /* Trs jsou jednotlivá stébla z trojúhelníků, žádný obrázek: každé má vlastní výšku, ohyb, šířku, odstín a dvě strany lomené podél žilky, proto jsou od sebe vidět.
      Osa stébla je v position, směr a poloviční šířka v rib. V dálce se stéblo rozšíří tak, aby nikdy nebylo užší než obrazový bod: neblikají a zůstanou ostrá. */
   function tuft(count, seg, spread, thick, { heads = 0, least = 1, seed = 1, stiff = 1 } = {}) {
@@ -833,8 +885,15 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
       ahead.position.copy(camera.position); ahead.rotation.set(tilt, -azimuth, 0, 'YXZ'); ahead.updateMatrixWorld();
       if (lake) lake.mirror.multiplyMatrices(ahead.projectionMatrix, ahead.matrixWorldInverse);
       under.copy(ahead, false); under.layers.set(0); under.position.set(0, -eye, 0); under.rotation.set(-tilt, -azimuth, 0, 'YXZ');
+      if (sun.shadow.map) select(azimuth, -tilt, tan_ * MARGIN, aspect);
       above(under); renderer.setRenderTarget(mirror); renderer.render(scene, under);
     }
+    // Stínové karty po jednorázovém zápisu do mapy stínů už nic nekreslí.
+    if (sun.shadow.map && casters.length) {
+      for (const o of casters) o.visible = false;
+      casters.length = 0;
+    }
+    select(yaw, pitch, tan_, aspect);
     if (water) water.visible = wet; waterU.shade.value = sun.shadow.map.texture;
     if (!rich) { renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = d.sky.exposure; renderer.setRenderTarget(null); renderer.render(scene, camera); return; }
     if (wet) lake.under?.(camera, main.width, main.height);
