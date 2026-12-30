@@ -329,7 +329,7 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
   /* glow_ = odražené světlo z js/light.js: 'p' v každém bodě (stěny domů), 'v' ve vrcholech sítě (zem a kameny, levnější) */
   /* FILL = jak moc ve dne prosvětluje stíny okolí, které osada sama nemá: rozpálená země a skály do daleka a prach ve vzduchu. Bez toho byly stíny pod prudkým sluncem na Jihozápadě skoro černé (sky.fill v build_scenes.py). */
   const FILL = d.time === 'day' && d.sky.fill ? `iblIrradiance*=vec3(${d.sky.fill.map((v) => v.toFixed(2)).join()});` : '';
-  function tune(m, { vertex = '', begin = '', pars = '', wind = '', color = '', through = 0, flat = false, normal = '', rough = '', uniforms = {}, end = '', shiny = false, glow_ = '', turn = '', place = '', out = '', fine = false, calm = false }) {
+  function tune(m, { vertex = '', begin = '', pars = '', wind = '', color = '', through = 0, flat = false, normal = '', rough = '', uniforms = {}, end = '', shiny = false, glow_ = '', turn = '', place = '', out = '', fine = false, calm = false, lit = true }) {
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, { clock, thin, cover, herd: U.herd, crop: U.crop, push: U.push }, glow_ ? gi.uniforms : {}, uniforms);
       s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nuniform float clock;varying vec3 vW;\n${wind ? WIND + `uniform vec4 push[${PUSH}];` : ''}\n${glow_ === 'v' ? gi.READ + 'centroid varying vec4 vGi;' : ''}\n${vertex}`)
@@ -348,7 +348,7 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#define NL_CLOCK\n${fine ? '#define NL_FINE\n' : ''}#include <common>\nuniform float clock;uniform sampler2D herd;uniform vec4 crop;varying vec3 vW;\n${CLOUD}\n${ODD}\n${glow_ === 'p' ? gi.READ : glow_ ? 'centroid varying vec4 vGi;' : ''}\n${pars}`)
         .replace('#include <color_fragment>', `#include <color_fragment>\n${color}`);
       if (glow_) s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>\n{vec4 g=${glow_ === 'v' ? 'vGi' : 'giAt(vW,inverseTransformDirection(geometryNormal,viewMatrix))'};const vec3 Y=vec3(.3,.6,.1);float a=dot(g.rgb,Y),b=dot(iblIrradiance,Y);vec3 k=mix(vec3(a),g.rgb,.72)*max(a,b*.80)/max(a,1e-5);iblIrradiance=mix(iblIrradiance,k,g.a);${calm ? `iblIrradiance=mix(vec3(dot(iblIrradiance,Y)),iblIrradiance,.18)*vec3(${d.time === 'dusk' || d.time === 'dawn' ? '1.70,1.36,1.24' : '1.52,1.43,1.30'});` : ''}}`);
-      if (FILL) s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', `${FILL}\n#include <lights_fragment_end>`);
+      if (FILL && lit) s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', `${FILL}\n#include <lights_fragment_end>`);
       if (flat) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;');
       if (normal) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', normal);
       if (rough) s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', `float roughnessFactor=roughness;${rough}`);
@@ -364,7 +364,7 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
       /* pojistka jasu: odlesk na mokrém oku nebo kameni nesmí přetéct rozsah obrazu, jinak by na některých displejích svítil jako bílá tečka s černým středem */
       s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `${end}\nif(odd_(outgoingLight))outgoingLight=odd_(diffuseColor.rgb)?vec3(0.):diffuseColor.rgb*.5;outgoingLight=clamp(outgoingLight,vec3(0.),vec3(12.));\n#include <opaque_fragment>\n${out}`);
     };
-    m.customProgramCacheKey = () => [vertex, begin, pars, wind, color, through, flat, normal, rough, end, shiny, glow_, turn, place, out, fine, calm].join('|');
+    m.customProgramCacheKey = () => [vertex, begin, pars, wind, color, through, flat, normal, rough, end, shiny, glow_, turn, place, out, fine, calm, lit].join('|');
     return keep(m);
   }
   const add = (g, m, cast = true, take = true) => { const o = new T.Mesh(g, m); o.castShadow = cast; o.receiveShadow = take; o.layers.enable(3); scene.add(o); return o; };          // vrstva 3 = co vidí js/light.js shora

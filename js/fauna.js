@@ -52,9 +52,9 @@ export async function fauna(w, { picks, book, files }) {
   };
   const small = (x, z, m, wet, off) => free(x, z, m, wet, off, 20), world = { scene, height, bank, free: small, camera: w.camera, deep: null };
 
-  const material = tune(std({ side: T.FrontSide, envMapIntensity: 1.1 }), { shiny: true, ...FUR(undefined, true), pars: SELF + FUR().pars + w.sky, uniforms: w.skyU, through: .34, end: FUR().rim + '{float dh=length(vW-cameraPosition);if(dh>50.){vec3 e=normalize(vW-cameraPosition);e.y=max(e.y,.015);outgoingLight=mix(outgoingLight,hazeAt(e),smoothstep(60.,420.,dh)*.42);}}' }); material.alphaToCoverage = true;
+  const material = tune(std({ side: T.FrontSide, envMapIntensity: 1.1 }), { lit: false, shiny: true, ...FUR(undefined, true), pars: SELF + FUR().pars + w.sky, uniforms: w.skyU, through: .34, end: FUR().rim + '{float dh=length(vW-cameraPosition);if(dh>50.){vec3 e=normalize(vW-cameraPosition);e.y=max(e.y,.015);outgoingLight=mix(outgoingLight,hazeAt(e),smoothstep(60.,420.,dh)*.42);}}' }); material.alphaToCoverage = true;
   const haze = '{float dh=length(vW-cameraPosition);if(dh>50.){vec3 e=normalize(vW-cameraPosition);e.y=max(e.y,.015);outgoingLight=mix(outgoingLight,hazeAt(e),smoothstep(60.,420.,dh)*.42);}}', hair_ = STRAND(NAMES.length); hair_.pars = SELF + SHEEN + hair_.pars;
-  const lock = tune(std({ side: T.DoubleSide, roughness: .8, envMapIntensity: 1.1 }), { ...hair_, flat: true, pars: hair_.pars + w.sky, uniforms: w.skyU, through: .4, end: hair_.end + haze }); lock.alphaToCoverage = true;
+  const lock = tune(std({ side: T.DoubleSide, roughness: .8, envMapIntensity: 1.1 }), { lit: false, ...hair_, flat: true, pars: hair_.pars + w.sky, uniforms: w.skyU, through: .4, end: hair_.end + haze }); lock.alphaToCoverage = true;
   let shells = lite ? 14 : 22;
   for (const [n] of picks) {
     if (n in KIND) {

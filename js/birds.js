@@ -22,7 +22,7 @@ const next = () => pool[pi = (pi + 1) % 24], QE = (x, y, z) => next().setFromEul
 export function hatch(n, info, { bin, map }, w) {
   if (map) { map.colorSpace = T.SRGBColorSpace; map.flipY = false; map.anisotropy = 4; map.needsUpdate = true; w.trash.push(map); }
   const count = info.joints.length, fur = info.fur > 0 ? (w.lite ? 7 : 10) : 1, geos = parse(bin, info).map((g) => { const h = shelled(g, fur); w.trash.push(h); return h; });
-  const m = w.tune(w.std({ map, side: T.DoubleSide }), { ...FUR(count), pars: FUR(count).pars + w.sky, uniforms: w.skyU, through: info.ground ? .1 : .32, end: '{float dh=length(vW-cameraPosition);if(dh>40.){vec3 e=normalize(vW-cameraPosition);e.y=max(e.y,.015);outgoingLight=mix(outgoingLight,hazeAt(e),smoothstep(40.,420.,dh)*.7);}}' }); m.alphaToCoverage = true;
+  const m = w.tune(w.std({ map, side: T.DoubleSide }), { lit: false, ...FUR(count), pars: FUR(count).pars + w.sky, uniforms: w.skyU, through: info.ground ? .1 : .32, end: '{float dh=length(vW-cameraPosition);if(dh>40.){vec3 e=normalize(vW-cameraPosition);e.y=max(e.y,.015);outgoingLight=mix(outgoingLight,hazeAt(e),smoothstep(40.,420.,dh)*.7);}}' }); m.alphaToCoverage = true;
   return { geos, material: m, fur, info };
 }
 

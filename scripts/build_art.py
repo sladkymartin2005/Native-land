@@ -50,7 +50,7 @@ def paint(rgb, tones=14, chroma=.88, ink=.12, lift=.08, light=.93, fine=1):
     """velký štětec na plochy a tenký na to, co by velký smazal: kmeny, tyče, větve, došky, odlesky na vodě"""
     lab = oklab(s2l(rgb)); k = light / np.percentile(lab[..., 0], 99.2); lab = lab * k; z = rgb.shape[1] / 1600; a = strokes(strokes(lab, 5.6 * z * fine), 3.1 * z * fine); f = strokes(lab, 2.6 * z * min(1, fine * 1.5), q=6)
     d = np.abs(f - a); d = (d[..., 0] + .6 * np.hypot(d[..., 1], d[..., 2])).astype(np.float32); m = np.clip((cv2.GaussianBlur(d, (0, 0), 1.2 * z) - .018) / .05, 0, 1) * .75; m = m * m * (3 - 2 * m); a = a + (f - a) * m[..., None]; L = a[..., 0]
-    L2 = lift + (1 - lift) * (.62 * L + .38 * layers(L, tones)); L2 = L2 * (1 - ink * (1 - outline(L, z)) * (1 - m)); C = np.hypot(a[..., 1], a[..., 2]); c = chroma * np.minimum(1, .13 / np.maximum(C, 1e-6)) ** .35; c = c * (1 - .5 * np.clip((a[..., 1] * .8 - a[..., 2]) / .05, 0, 1))      # fialová a růžová z večerní oblohy ztichne nejvíc
+    L2 = lift + (1 - lift) * (.62 * L + .38 * layers(L, tones)); L2 = L2 * (1 - ink * (1 - outline(L, z)) * (1 - m)); C = np.hypot(a[..., 1], a[..., 2]); c = chroma * np.minimum(1, .13 / np.maximum(C, 1e-6)) ** .35; c = c * (1 - np.clip((a[..., 1] * .8 - a[..., 2]) / .05, 0, 1) * (.12 + .38 * np.clip((a[..., 1] + .018) / .025, 0, 1)))      # fialová a růžová z večerní oblohy ztichne nejvíc, čistá modrá jen málo (jinak je denní obloha břidlicová)
     a[..., 0] = L2; a[..., 1] *= c; a[..., 2] *= c; a[..., 1:] += np.clip(1 - L2 / .45, 0, 1)[..., None] * np.array([-.012, -.004], np.float32)
     return np.clip(l2s(np.clip(linear(a), 0, 1)), 0, 1).astype(np.float32)
 def put(img, name, w, q):
