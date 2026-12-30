@@ -6,13 +6,14 @@ import { program } from 'nl/land';
 const { min, max, floor, hypot, PI, ceil } = Math, KINDS = ['fir', 'firb', 'pine', 'aspen', 'maple', 'oak', 'bush'], LOTS = 8, SIDE = 32;          // dlaždice se dělí na 8 × 8 lánů po 32 × 32 stromech, rozestup asi 7 m
 const VERT = (a) => `#version 300 es
 precision highp float;precision highp int;precision highp sampler2D;layout(location=0) in vec2 k;layout(location=1) in vec4 seed;
-uniform mat4 VP;uniform vec3 org,cell_;uniform float size,range,tall,LEAF,cloudy;uniform ivec3 lot;uniform sampler2D HX,A,MA;uniform vec4 box[7],dim[7];uniform vec3 mean[7];out vec4 ta,tb;out vec4 lit;out vec3 tint,mistC;${a}
+uniform mat4 VP;uniform vec4 site;uniform vec3 org,cell_;uniform float size,range,tall,LEAF,cloudy;uniform ivec3 lot;uniform sampler2D HX,A,MA;uniform vec4 box[7],dim[7];uniform vec3 mean[7];out vec4 ta,tb;out vec4 lit;out vec3 tint,mistC;${a}
 float hash(uvec2 p){uint h=p.x*374761393u+p.y*668265263u;h=(h^(h>>13))*1274126177u;return float((h^(h>>16))&65535u)/65535.;}
 float high(vec2 p){vec2 q=clamp(p*256.-.5,0.,254.999),f=fract(q);ivec2 i=ivec2(q);return mix(mix(texelFetch(HX,i,0).r,texelFetch(HX,i+ivec2(1,0),0).r,f.x),mix(texelFetch(HX,i+ivec2(0,1),0).r,texelFetch(HX,i+1,0).r,f.x),f.y);}
 void main(){gl_Position=vec4(2.,2.,2.,1.);uvec2 id=uvec2(seed.xy)+uvec2(lot.xy)*${SIDE}u+uvec2(lot.z*977,lot.z*331);float h1=hash(id),h2=hash(id+7919u),h3=hash(id+104729u),h4=hash(id+15485u);
  vec2 uv=(vec2(lot.xy)+(seed.xy+vec2(h1,h2)*.86+.07)/${SIDE}.)/${LOTS}.;vec4 w=textureLod(MA,uv,0.),t=textureLod(A,uv,1.);if(t.a<.45)return;
  bool tree=h3<w.r*.93;bool bush=!tree&&h3<w.b*.34+.02&&w.g<.5&&w.a<.3;if(!tree&&!bush)return;
- float h=high(uv);vec3 p=vec3(org.x+uv.x*size,org.y-uv.y*size,h+org.z);p.z-=dot(p.xy,p.xy)/12742000.;float d=length(p),reach=bush?range*.3:range;
+ float h=high(uv);vec3 p=vec3(org.x+uv.x*size,org.y-uv.y*size,h+org.z);p.z-=dot(p.xy,p.xy)/12742000.;if(site.w>0.&&distance(p.xy,site.xy)<site.w+6.){gl_Position=vec4(2.,2.,2.,1.);return;}
+ float d=length(p),reach=bush?range*.3:range;
  /* s dálkou stromů ubývá, každý se napřed plynule zmenší */
  float grow=clamp((1.-smoothstep(.55,1.,d/reach)-seed.z)*5.,0.,1.);if(grow<=0.)return;
  int s;float leafy=LEAF*(1.-smoothstep(.0,.35,h1-.62)*.3);if(bush)s=6;else if(h4<leafy)s=h2<.66?5:h2<.86?4:3;else s=h2<.05?3:h1<tall?2:h2<.62?0:1;

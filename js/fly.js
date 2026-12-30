@@ -1,5 +1,5 @@
 /* Let orla: člověk sám letí nad skutečnou krajinou Severní Ameriky (js/land.js) a může přistát v kterékoli osadě.
-   Ovládání: tažení prstem nebo myší jako páčka (do stran zatáčí, nahoru stoupá, dolů klesá), na klávesnici šipky. Když nic nedělá, orel plachtí rovně.
+   Ovládání: tažení prstem nebo myší jako páčka (do stran zatáčí, nahoru stoupá, dolů klesá), na klávesnici šipky. Nad osadou nejprve krouží, po zásahu do řízení plachtí volně.
    Rychlost roste s výškou nad zemí: nízko je vidět krajina zblízka, z výšky se rychle přeletí celé hory.
    Klepnutím na jméno místa k němu orel doletí a krouží nad ním (focus). */
 import { L, S, D, t, V, esc, calm, nation, nName, tidy, inside, dist, far } from 'nl/core';
@@ -27,8 +27,8 @@ void main(){vec3 n=normalize(cross(dFdx(w),dFdy(w))),e=-transpose(view)*vec3(0.,
   float l=max(0.,dot(n,sunD)),back=max(0.,-dot(n,sunD))*.16;vec3 to=-normalize(e);float sheen=pow(max(0.,dot(n,normalize(sunD+to))),16.)*.020+pow(1.-max(0.,dot(n,to)),4.)*.012;vec3 k=c*uv.z*(sunL*(l+back)+ambL*(1.02+.46*n.z))+sunL*sheen*uv.z*(.35+l);o=vec4(film(mix(k,haze(vec3(0.,1.,0.)),mist*.18)),cov);}`;
 
 /* když přístroji dojde grafická paměť, let se sám otevře znovu na stejném místě a úsporněji */
-export async function soar(from) { const r = await flight(from, false); return r.again ? flight(r.again, true) : r; }
-async function flight(from, lean) {
+export async function soar(from, home) { const r = await flight(from, false, home); return r.again ? flight(r.again, true) : r; }
+async function flight(from, lean, home) {
   const root = document.createElement('dialog'), small = phone(), still = calm(), control = new AbortController(), signal = control.signal; root.className = 'lookout soar'; let finish; const done = new Promise((r) => { finish = r; });
   const label = (a, b) => esc(L([a, b])), button = (k, title, icon) => `<button type="button" data-cam="${k}" aria-label="${title}" title="${title}">${icon}</button>`, listen = (el, type, fn, o) => el.addEventListener(type, fn, { signal, ...o });
   root.setAttribute('aria-label', L(['Let orla', 'Eagle flight']));
@@ -39,6 +39,9 @@ async function flight(from, lean) {
   document.body.append(root); root.showModal(); root.tabIndex = -1; root.focus();
   const canvas = root.querySelector('canvas'), tags = root.querySelector('.soar-tags'), wait = root.querySelector('.soar-wait'), [over, title, note] = ['footer small', 'footer h2', 'footer p'].map((q) => root.querySelector(q)), go = root.querySelector('[data-cam=land]'), rose = root.querySelector('.soar-rose'), card = root.querySelector('.soar-card'), [dial, needle] = rose.children;
   let closed = false, frame = 0, land = null, next = null, again = null; const P = { u: mx(from[0]), v: my(from[1]), z: 3000, h: from[2] ?? 0, bank: 0, climb: 0, speed: 600 }, stick = { x: 0, y: 0 }, held = new Set();
+  const centre = { u: P.u, v: P.v, metre: CIRC * cos(from[1] * PI / 180) };
+  let tour = !!home, angle = 0, framing = tour ? 1 : 0;
+  if (tour) { P.v += 94 / centre.metre; P.speed = 12; P.h = .68; }
   const sound = nature(); for (const g of ['pointerup', 'touchend', 'click', 'keydown']) listen(root, g, () => sound?.wake(), { capture: true }); sound?.wake();
   const ears = () => { const b = root.querySelector('[data-cam=sound]'), o = sound ? sound.on : false; b.hidden = !sound; b.innerHTML = icon(o ? 'sound' : 'muted'); b.setAttribute('aria-pressed', o); b.title = L(o ? ['Vypnout zvuk', 'Turn sound off'] : ['Zapnout zvuk', 'Turn sound on']); b.setAttribute('aria-label', b.title); }; ears();
   function close(to) { if (closed) return; closed = true; next = to ?? null; sound?.close(); control.abort(); cancelAnimationFrame(frame); root.classList.add('leave'); setTimeout(() => { land?.dispose(); gl?.getExtension('WEBGL_lose_context')?.loseContext(); root.close(); root.remove(); finish({ at: [lon(P.u), lat(P.v)], camp: next, again }); }, still ? 0 : 340); }
@@ -74,7 +77,7 @@ async function flight(from, lean) {
 
   /* ---------- let ---------- */
   let place = '';
-  let gaze = 0, n = 0, time = 0, yaw = P.h, tip = -.12, prev = 0, W = 0, H = 0, ratio = 1, mist = 1, agl = 1500, begun = 0, pace = 0, slow = 0, eased = 0, seen = 0, first = 0, calmed = 0, fullTiles = small ? 9 : 14; const G = { d: 1e9, b: 0 }, metre = () => CIRC * cos(lat(P.v) * PI / 180);
+  let gaze = 0, n = 0, time = 0, yaw = tour ? 0 : P.h, tip = tour ? -.66 : -.12, prev = 0, W = 0, H = 0, ratio = 1, mist = 1, agl = tour ? 58 : 1500, begun = 0, pace = 0, slow = 0, eased = 0, seen = 0, first = 0, calmed = 0, fullTiles = small ? 9 : 14; const G = { d: 1e9, b: 0 }, metre = () => CIRC * cos(lat(P.v) * PI / 180);
   function fit() { const w = root.clientWidth, h = root.clientHeight; if (!w || w === W && h === H) return; W = w; H = h; ratio = min(devicePixelRatio, 2); canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio); }
   const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = (a) => { const l = hypot(...a) || 1; return a.map((v) => v / l); }, axes = (h, p, b = 0) => { const f = [sin(h) * cos(p), cos(h) * cos(p), sin(p)], r0 = [cos(h), -sin(h), 0], u0 = cross(r0, f), r = r0.map((v, i) => v * cos(b) - u0[i] * sin(b)), u = r0.map((v, i) => v * sin(b) + u0[i] * cos(b)); return [r, f, u]; };
   // Rychlost nad mapou je zrychlená podle výšky. Křídla a setrvačnost
@@ -148,27 +151,49 @@ async function flight(from, lean) {
   }
   function step(dt) {
     const m = metre(), soft = (k) => 1 - exp(-dt * k); let sx = clamp(stick.x + held.has('r') - held.has('l'), -1, 1), sy = clamp(stick.y + held.has('u') - held.has('d'), -1, 1); idle = sx || sy ? 0 : idle + dt;
+    // První oblouk se utahuje. Tečná rychlost a poloměr určují náklon,
+    // kamera má vlastní směr pohledu, po převzetí řízení se srovná za orla.
+    if (sx || sy || down || focus) tour = false;
+    framing += ((tour ? 1 : 0) - framing) * soft(1.7);
+    if (tour) {
+      const t = begun && !still ? time - begun : 0, approach = exp(-t / 5.5);
+      const radius = 44 + 50 * approach, inward = 50 / 5.5 * approach;
+      const speed = 11.6 + .6 * sin(t * .49), tangent = sqrt(speed * speed - inward * inward);
+      if (t) angle = wrap(angle + dt * tangent / radius);
+      P.u = centre.u + sin(angle) * radius / centre.metre;
+      P.v = centre.v + cos(angle) * radius / centre.metre;
+      P.h = wrap(atan2(tangent, inward) - angle);
+      const ground = land.ground(P.u, P.v), base = land.ground(centre.u, centre.v);
+      const goal = max(base + 37 + 21 * approach, ground + 30);
+      P.z = t ? max(ground + 27, P.z + (goal - P.z) * soft(1.7)) : goal;
+      P.speed = speed; agl = P.z - ground;
+      currents(dt, m, 0, 0, ground);
+      P.bank += (-atan(tangent * tangent / (9.81 * radius)) - P.bank) * soft(2.4);
+      P.climb += (-.23 * approach + wind.rise * .07 - P.climb) * soft(2);
+      G.see = 0;
+      return;
+    }
     if (focus) { const X = (focus.u - P.u) * m, Y = (P.v - focus.v) * m; G.d = hypot(X, Y); G.b = atan2(X, Y); }
     G.see = 0; if (focus && !down) {
       const R = 3800, near = clamp(1 - (G.d - R) / (1.5 * R), 0, 1.3); if (idle > 2.5) { const want = G.b + side * near * PI / 2, top = land.ground(focus.u, focus.v) + clamp(G.d * .13, 1250, 6000); sx = clamp(wrap(want - P.h) * 1.7, -1, 1) * .8; sy = clamp((top - P.z) / 900, -1, 1); G.see = clamp((near - .25) * 2, 0, 1); }
     }
     if (down) {
       rollRate *= exp(-dt * 5);
-      down.t = min(1, down.t + dt / 3.4); const k = down.t, e = k * k * (3 - 2 * k), g = land.ground(down.u, down.v), f = down.from, want = atan2((down.u - f.u), -(down.v - f.v)); P.h += wrap(want - P.h) * soft(2.5); P.u = f.u + (down.u - f.u) * e * .985; P.v = f.v + (down.v - f.v) * e * .985; P.z = f.z + (g + 260 - f.z) * e; P.bank += (clamp(wrap(want - P.h) * 1.2, -.7, .7) - P.bank) * soft(3); P.climb += (-.3 * sin(PI * k) - P.climb) * soft(3); mist = max(mist, clamp((k - .62) / .33, 0, 1)); if (k >= 1) close(down.id); return;
+      down.t = min(1, down.t + dt / 3.4); const k = down.t, e = k * k * (3 - 2 * k), g = land.ground(down.u, down.v), f = down.from, want = atan2((down.u - f.u), -(down.v - f.v)); P.h += wrap(want - P.h) * soft(2.5); P.u = f.u + (down.u - f.u) * e * .985; P.v = f.v + (down.v - f.v) * e * .985; P.z = f.z + (g + (home ? 28 : 260) - f.z) * e; P.bank += (clamp(wrap(want - P.h) * 1.2, -.7, .7) - P.bank) * soft(3); P.climb += (-.3 * sin(PI * k) - P.climb) * soft(3); mist = max(mist, clamp((k - .62) / .33, 0, 1)); if (k >= 1) close(down.id); return;
     }
-    const ground = land.ground(P.u, P.v), ahead = P.speed / m, floor_ = max(ground, land.ground(P.u + sin(P.h) * ahead * 1.2, P.v - cos(P.h) * ahead * 1.2), land.ground(P.u + sin(P.h) * ahead * 2.4, P.v - cos(P.h) * ahead * 2.4)); agl = max(60, P.z - ground); const room = P.z - floor_;
+    const ground = land.ground(P.u, P.v), ahead = P.speed / m, floor_ = max(ground, land.ground(P.u + sin(P.h) * ahead * 1.2, P.v - cos(P.h) * ahead * 1.2), land.ground(P.u + sin(P.h) * ahead * 2.4, P.v - cos(P.h) * ahead * 2.4)); agl = max(1, P.z - ground); const room = P.z - floor_;
     // Kriticky tlumená odezva náklonu, bez skoku při puštění páčky.
     const target = currents(dt, m, sx, sy, ground), delta = P.bank - target, w = sx ? 6.4 : 5.2;
     const a = rollRate + w * delta, decay = exp(-w * dt);
     P.bank = target + (delta + a * dt) * decay;
     rollRate = (rollRate - w * a * dt) * decay;
     P.h = wrap(P.h + tan(P.bank) * .43 * dt / clamp(1 + trim, .84, 1.25));
-    let climb = sy * .52 + wind.rise - .027 * P.bank * P.bank * (1 - abs(sy)); if (room < 420) climb = max(climb, (420 - room) / 420 * .75); climb = min(.8, climb); if (P.z > 7600) climb = min(climb, (8200 - P.z) / 1200); P.climb += (climb - P.climb) * soft(climb > P.climb && room < 300 ? 4 : 1.9);
+    let climb = sy * .52 + wind.rise - .027 * P.bank * P.bank * (1 - abs(sy)); if (room < 48) climb = max(climb, (48 - room) / 48 * .75); climb = min(.8, climb); if (P.z > 7600) climb = min(climb, (8200 - P.z) / 1200); P.climb += (climb - P.climb) * soft(climb > P.climb && room < 300 ? 4 : 1.9);
     trim += (.23 * motion.dive - .13 * motion.lift - .055 * P.bank * P.bank - trim) * soft(1.7);
-    P.speed += (clamp(.30 * agl + 120, 170, 2300) * (1 + trim) - P.speed) * soft(.9); const v = P.speed * dt; P.z = max(P.z + sin(P.climb) * v * (P.climb > 0 ? .75 : .9), floor_ + 90); P.u += (sin(P.h) * cos(P.climb) + wind.east) * v / m; P.v = clamp(P.v - (cos(P.h) * cos(P.climb) + wind.north) * v / m, my(75), my(8)); P.u = clamp(P.u, mx(-171), mx(-51));
+    P.speed += (min(2300, 13 + max(0, agl - 50) * .30 + 107 * clamp((agl - 65) / 340, 0, 1)) * (1 + trim) - P.speed) * soft(.9); const v = P.speed * dt; P.z = max(P.z + sin(P.climb) * v * (P.climb > 0 ? .75 : .9), floor_ + 30); P.u += (sin(P.h) * cos(P.climb) + wind.east) * v / m; P.v = clamp(P.v - (cos(P.h) * cos(P.climb) + wind.north) * v / m, my(75), my(8)); P.u = clamp(P.u, mx(-171), mx(-51));
   }
   function view() {
-    const aspect = W / H, half = tan((aspect < 1 ? 66 : 54) * PI / 360), fx = half * aspect, k = clamp((agl - 300) / 5200, 0, 1), see = G.see || 0, want = (-.10 - .30 * k + P.climb * .55) * (1 - see) - see * (atan2(max(200, P.z - land.ground(P.u, P.v)), max(900, G.d)) - (aspect < 1 ? .17 : .07)), aside = aspect < 1 ? 0 : -atan(fx * .34), pace_ = focus ? 1 - sqrt(1 - view.k) : view.k; gaze += (see - gaze) * pace_; yaw += wrap(P.h + (still ? 0 : .075 * motion.look * (1 - see)) + wrap(G.b + aside - P.h) * see - yaw) * pace_; tip += (want - tip) * pace_; const [r, f, u] = axes(yaw, tip, cameraRoll), near = 25, fa = 420000, A = (fa + near) / (near - fa), B = 2 * fa * near / (near - fa), b = f.map((v) => -v);
+    const aspect = W / H, half = tan((aspect < 1 ? 66 : 54) * PI / 360), fx = half * aspect, k = clamp((agl - 300) / 5200, 0, 1), see = G.see || 0, want = (-.10 - .30 * k + P.climb * .55) * (1 - see) - see * (atan2(max(200, P.z - land.ground(P.u, P.v)), max(900, G.d)) - (aspect < 1 ? .17 : .07)), aside = aspect < 1 ? 0 : -atan(fx * .34), pace_ = focus ? 1 - sqrt(1 - view.k) : view.k; gaze += (see - gaze) * pace_; yaw += wrap(tour ? -angle - yaw : P.h + (still ? 0 : .075 * motion.look * (1 - see)) + wrap(G.b + aside - P.h) * see - yaw) * pace_; const target = tour ? -atan2(P.z - land.ground(centre.u, centre.v), hypot(P.u - centre.u, P.v - centre.v) * centre.metre) - (aspect < 1 ? .17 : .11) : want - .25 * (1 - see) * clamp((300 - agl) / 250, 0, 1); tip += (target - tip) * pace_; const [r, f, u] = axes(yaw, tip, cameraRoll), near = clamp(agl * .19, 3, 25), fa = 420000, A = (fa + near) / (near - fa), B = 2 * fa * near / (near - fa), b = f.map((v) => -v);
     const VP = new Float32Array(16); for (let i = 0; i < 3; i++) { VP[i * 4] = r[i] / fx; VP[i * 4 + 1] = u[i] / half; VP[i * 4 + 2] = b[i] * A; VP[i * 4 + 3] = f[i]; } VP[14] = B;
     const row = (j, s) => { const p = [0, 1, 2, 3].map((i) => VP[i * 4 + 3] + s * VP[i * 4 + j]), l = hypot(p[0], p[1], p[2]); return p.map((q) => q / l); };
     return { r, f, u, VP, fx, half, planes: [row(0, 1), row(0, -1), row(1, 1), row(1, -1)] };
@@ -177,7 +202,7 @@ async function flight(from, lean) {
     fit(); time += dt; n++; view.k = 1 - exp(-dt * 2.8); step(dt); if (closed) return; trimFlight(dt); const c = view();
     if (!begun) { /* mlha se rozestoupí, až když je krajina ostrá; na pomalém připojení nejpozději po devíti sekundách od prvních kusů */
       const left = land.waiting, now = performance.now(); if (land.made >= fullTiles) first ||= now; calmed = land.made >= fullTiles && !left ? calmed + 1 : 0;
-      seen = max(seen, min(.99, max(land.made / (small ? 170 : 260), first && (now - first) / 9000))); const p = calmed > 3 || first && now - first > 9000 ? 1 : seen, s = Math.round(p * 100); wait.firstElementChild.textContent = s + ' %'; wait.setAttribute('aria-valuenow', s); if (p >= 1) { begun = time; P.z = max(P.z, land.ground(P.u, P.v) + 1500); root.classList.remove('late'); root.classList.add('ready'); } else P.z = land.ground(P.u, P.v) + 1700; } else if (!down) mist = still ? 0 : max(0, 1 - (time - begun) / 2.6);
+      seen = max(seen, min(.99, max(land.made / (small ? 170 : 260), first && (now - first) / 9000))); const p = calmed > 3 || first && now - first > 9000 ? 1 : seen, s = Math.round(p * 100); wait.firstElementChild.textContent = s + ' %'; wait.setAttribute('aria-valuenow', s); if (p >= 1) { begun = time; if (!tour) P.z = max(P.z, land.ground(P.u, P.v) + 1500); root.classList.remove('late'); root.classList.add('ready'); } else if (!tour) P.z = land.ground(P.u, P.v) + 1700; } else if (!down) mist = still ? 0 : max(0, 1 - (time - begun) / 2.6);
     land.update({ u: P.u, v: P.v, z: P.z, agl, metre: metre(), planes: c.planes, n }, dt, begun ? (small ? 1 : 2) : 4); if (dry) return;
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT); const mi = mist * mist * (3 - 2 * mist);
     skyMatrix.set(c.r); skyMatrix.set(c.u, 3); skyMatrix.set(c.f, 6);
@@ -195,7 +220,7 @@ async function flight(from, lean) {
       viewMatrix[3 * i] = c.r[i]; viewMatrix[3 * i + 1] = c.u[i]; viewMatrix[3 * i + 2] = -c.f[i];
     }
     gl.uniformMatrix3fv(q.body, false, bodyMatrix); gl.uniformMatrix3fv(q.view, false, viewMatrix);
-    gl.uniform3f(q.seat, clamp(off * .9, -.8, .8) * (1 - .4 * gaze) - .036 * motion.roll, -.54 + .45 * motion.air + .025 * motion.gust - .027 * motion.effort * sin(2 * PI * motion.phase - .6) - (P.climb - tip * .4) * .25, -wide); const near = 1, fa = 30; gl.uniform4f(q.lens, 1 / c.fx, 1 / c.half, (fa + near) / (near - fa), 2 * fa * near / (near - fa));
+    gl.uniform3f(q.seat, clamp(off * .9, -.8, .8) * (1 - .85 * framing) * (1 - .4 * gaze) - .036 * motion.roll, -.54 - .34 * framing + .45 * motion.air + .025 * motion.gust - .027 * motion.effort * sin(2 * PI * motion.phase - .6) - (P.climb - tip * .4) * .25, -wide); const near = 1, fa = 30; gl.uniform4f(q.lens, 1 / c.fx, 1 / c.half, (fa + near) / (near - fa), 2 * fa * near / (near - fa));
     gl.uniform1i(q.skin, 4); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, skin); gl.uniform1i(q.dome, 2); gl.uniform3fv(q.sunD, sun); gl.uniform1f(q.turnS, turn); gl.uniform3fv(q.sunL, LOOK.sun); gl.uniform3fv(q.ambL, LOOK.amb.map((v) => v * 1.9)); gl.uniform1f(q.mist, mi); gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.bindVertexArray(null);
   }
 
@@ -220,7 +245,12 @@ async function flight(from, lean) {
     const p = [lon(P.u), lat(P.v)], T = D.terr.filter((T) => T.n.era !== 'ancient' && T.n.main.includes(T.i) && inside(p, T)), names = [...new Set(T.map((x) => nName(x.n)))], key = names.join() || '-', high = Math.round(P.z / 10) * 10, H_ = S.lang === 'en' ? Math.round(P.z / .3048 / 100) * 100 : high, num = (v) => v.toLocaleString(S.lang === 'en' ? 'en-US' : 'cs-CZ');
     if (key !== place) { place = key; over.textContent = L(names.length ? names.length > 1 ? ['Letíš nad domovinami', 'Flying over the homelands of'] : ['Letíš nad domovinou', 'Flying over the homeland of'] : ['Letíš nad krajinou', 'Flying over']); title.textContent = names.slice(0, 2).join(', ') || L(['Severní Amerika', 'North America']); tidy(title); }
     note.textContent = L([`${num(high)} m nad mořem`, `${num(H_)} ft above sea level`]);
-    const s = focus ? null : spots.filter((x) => !x.place).sort((a, b) => a.d - b.d)[0], id = s && s.d < 26000 ? s.id : null; if (id !== close_) { close_ = id; go.hidden = !id; if (id) { go.dataset.to = id; go.innerHTML = icon('camp') + esc(L([`Přistát v osadě: ${s.name}`, `Land at the settlement: ${s.name}`])); } }
+    if (tour) {
+      place = 'tour'; over.textContent = L(['Model osady', 'Settlement reconstruction']);
+      title.textContent = nName(nation(home));
+      note.textContent = L([Math.round(agl) + ' m nad zemí', Math.round(agl / .3048) + ' ft above ground']);
+    }
+    const s = tour ? spots.find((x) => x.id === home) : focus ? null : spots.filter((x) => !x.place).sort((a, b) => a.d - b.d)[0], id = s && s.d < 26000 ? s.id : null; if (id !== close_) { close_ = id; go.hidden = !id; if (id) { go.dataset.to = id; go.innerHTML = icon('camp') + esc(L([`Přistát v osadě: ${s.name}`, `Land at the settlement: ${s.name}`])); } }
   }
   function tick(now) {
     if (closed || document.hidden) return; frame = requestAnimationFrame(tick); if (now - prev < pace - 5) return; const dt = clamp((now - prev) / 1000, 0, .1); prev = now; draw(dt);
@@ -230,5 +260,5 @@ async function flight(from, lean) {
   listen(document, 'visibilitychange', () => { sound?.hide(document.hidden); cancelAnimationFrame(frame); if (!document.hidden && land) { prev = performance.now(); frame = requestAnimationFrame(tick); } });
   try { land = await createLand(gl, { small, lean, signal, sun, look, dome, turn }); await Promise.all([heaven, plumes]); } catch (e) { if (!closed) { close(); await done; throw e; } return done; }
   if (closed) { land.dispose(); return done; }
-  sound?.scene({ land: 'fly', fires: [], place: '' }, 'day', () => []); prev = performance.now(); if (globalThis.nlCheck) globalThis.nlFly = { P, stick, held, motion, wind, step: draw, stop() { prev = Infinity; }, get land() { return land; } }; frame = requestAnimationFrame(tick); return done;
+  sound?.scene({ land: 'fly', fires: [], place: '' }, 'day', () => []); prev = performance.now(); if (globalThis.nlCheck) globalThis.nlFly = { P, stick, held, motion, wind, step: draw, stop() { prev = Infinity; }, get land() { return land; }, get tour() { return tour; } }; frame = requestAnimationFrame(tick); return done;
 }

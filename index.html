@@ -36,7 +36,7 @@
     try { var vx = new XMLHttpRequest(); vx.open('GET', 'version.json?t=' + Date.now(), false); vx.send(); if (vx.status === 200) window.APP_V = String(JSON.parse(vx.responseText).v || window.APP_V).replace(/[^\w.-]/g, ''); } catch (e) { /* bez připojení – výchozí verze */ }
     (function (v) {
       var im = { imports: { 'nl/maplibre': './vendor/maplibre/maplibre-gl.js?v=' + v } };
-      ['strings', 'core', 'icons', 'art', 'scene', 'ink', 'compass', 'base', 'map', 'panel', 'views', 'names', 'journal', 'sheet', 'trip', 'time', 'story', 'quiz', 'offline', 'eagle', 'flight', 'land', 'woods', 'fly', 'shapes', 'legal', 'intro', 'camera', 'stock', 'inside', 'what', 'sound', 'camp', 'water', 'clouds', 'aurora', 'light', 'ground', 'lens', 'stones', 'flag', 'fire', 'homes', 'beasts', 'pelt', 'birds', 'fauna'].forEach(function (m) { im.imports['nl/' + m] = './js/' + m + '.js?v=' + v; });
+      ['strings', 'core', 'icons', 'art', 'scene', 'ink', 'compass', 'base', 'map', 'panel', 'views', 'names', 'journal', 'sheet', 'trip', 'time', 'story', 'quiz', 'offline', 'eagle', 'flight', 'land', 'woods', 'village', 'fly', 'shapes', 'legal', 'intro', 'camera', 'stock', 'inside', 'what', 'sound', 'camp', 'water', 'clouds', 'aurora', 'light', 'ground', 'lens', 'stones', 'flag', 'fire', 'homes', 'beasts', 'pelt', 'birds', 'fauna'].forEach(function (m) { im.imports['nl/' + m] = './js/' + m + '.js?v=' + v; });
       document.write(['vendor/fonts/fonts.css', 'vendor/maplibre/maplibre-gl.css', 'css/style.css'].map(function (h) { return '<link rel="stylesheet" href="' + h + '?v=' + v + '">'; }).join('') +
         '<script type="importmap">' + JSON.stringify(im) + '<\/script><script type="module" src="js/main.js?v=' + v + '"><\/script>');
     })(window.APP_V);

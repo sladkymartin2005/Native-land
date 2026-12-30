@@ -1,5 +1,5 @@
 /* Start aplikace, ovládací prvky nad mapou a automatická aktualizace. */
-import { gone, S, D, L, $, t, esc, calm, on, emit, store, loadData, loadExtra, loadProfiles, nation, nName, toggleFav, favs, seen, isPhone, anyFilter, V, search, jot, distTo, inside } from 'nl/core';
+import { gone, S, D, L, $, t, esc, calm, on, emit, store, loadData, loadExtra, loadProfiles, nation, nName, toggleFav, favs, seen, isPhone, anyFilter, V, search, jot, dist, distTo, inside } from 'nl/core';
 import { nationPic, early } from 'nl/scene';
 import { icon, eagleMark, PIGMENT } from 'nl/art';
 import { ECO, ECOLOR } from 'nl/strings';
@@ -290,15 +290,25 @@ async function visitCamp(id, previous, indoors) {
     prior?.focus({preventScroll:true});
   }
 }
-/* let orla: začíná nad středem mapy nebo nad vybraným národem (#fly/navajo, #fly/-112.1,36.1) a po něm zůstane mapa tam, kde orel skončil */
+/* let orla: začíná u nejbližší osady nebo nad vybraným národem (#fly/navajo, #fly/-112.1,36.1) a po něm zůstane mapa tam, kde orel skončil */
 const flyTo = (h) => (/^#fly(?:\/([a-z]+|-?[\d.]+,-?[\d.]+))?$/.exec(h) || [])[1] ?? (h === '#fly' ? '' : null);
 let extra = null; S.noFly = !fine || typeof WebGL2RenderingContext !== 'function';
-const START = [-111.05, 43.42, .32];                                       // u západního úpatí Tetonů, čelem k nim
-function above() { const c = window.nlMap?.getCenter(), p = c && [c.lng, c.lat]; return p && window.nlMap.getZoom() > 4.2 && D.terr.some((T) => T.n.main.includes(T.i) && inside(p, T)) ? p : START; }
+function departure() {
+  if (D.camps[S.sel]) return S.sel;
+  const c = window.nlMap?.getCenter();
+  if (!c || window.nlMap.getZoom() <= 4.2) return 'cheyenne';
+  let best = Infinity, id = 'cheyenne';
+  for (const [k, camp] of Object.entries(D.camps)) {
+    const d = dist([c.lng, c.lat], camp.p);
+    if (d < best) { id = k; best = d; }
+  }
+  return id;
+}
 async function takeOff(where, previous) {
   if (visiting) return; if (S.noFly) return toast(t('flyNo'), 6000); visiting = true; await extra; const atlas = $('atlas'), prior = document.activeElement; atlas.inert = true; let r = null;
-  const at = nation(where) ? D.camps[where]?.p : where?.includes(',') ? where.split(',').map(Number) : null;
-  try { const { soar } = await import('./fly.js?v=' + V); r = await soar(at || above()); } catch (e) { console.warn(e); toast(t(navigator.onLine ? 'loadFail' : 'flyNet'), 5000); }
+  const coords = where?.includes(','), id = coords ? null : D.camps[where] ? where : departure();
+  const at = coords ? where.split(',').map(Number) : D.camps[id].p;
+  try { const { soar } = await import('./fly.js?v=' + V); r = await soar(at, id); } catch (e) { console.warn(e); toast(t(navigator.onLine ? 'loadFail' : 'flyNet'), 5000); }
   atlas.inert = false; visiting = false; if (r) window.nlMap?.jumpTo({ center: r.at, zoom: Math.max(5.6, Math.min(8, window.nlMap.getZoom())) });
   if (r?.camp) { history.replaceState(null, '', previous); location.hash = '#camera/' + r.camp; } else if (location.hash.startsWith('#fly')) history.replaceState(null, '', previous); else if (location.hash && location.hash !== own) fromHash();
   prior?.focus({ preventScroll: true });
