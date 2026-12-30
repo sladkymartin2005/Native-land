@@ -11,9 +11,10 @@ export const getJson = async (url) => { const r = await fetch(url + '?v=' + V); 
 
 /* ---------- ukládání v zařízení (v soukromém režimu nemusí jít) ---------- */
 const mem = {};   // úložiště je plné nebo zakázané: zápis platí aspoň do zavření aplikace
+let tongue = null;          // jazyk se uloží spolu s prvním zápisem, aby se aplikace příště neotevřela v jiném
 export const store = {
   get(k, d = null) { if (k in mem) return mem[k]; try { const v = localStorage.getItem('nl2:' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem('nl2:' + k, JSON.stringify(v)); delete mem[k]; } catch (e) { mem[k] = v; } },
+  set(k, v) { try { localStorage.setItem('nl2:' + k, JSON.stringify(v)); delete mem[k]; if (tongue && k !== 'lang' && localStorage.getItem('nl2:lang') === null) localStorage.setItem('nl2:lang', JSON.stringify(tongue())); } catch (e) { mem[k] = v; } },
 };
 // odznaky, sbírání zvířat a výpravy podle indicií v aplikaci už nejsou, jejich starý zápis se uklidí
 try { ['badges', 'fauna', 'quests'].forEach((k) => localStorage.removeItem('nl2:' + k)); } catch (e) { /* nic */ }
@@ -33,6 +34,7 @@ export const S = {
   filter: { q: '', region: null, family: null, eco: null, house: null, era: null },
   sel: null, terr: null, place: null, compare: null, overlap: null, story: null, ancient: false,
 };
+tongue = () => S.lang;
 const subs = {};
 export const on = (ev, fn) => { (subs[ev] ||= []).push(fn); };
 export const emit = (ev, ...a) => (subs[ev] || []).forEach((fn) => fn(...a));
