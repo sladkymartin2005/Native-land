@@ -30,7 +30,7 @@ def fine(x):
     """rozdělení světla uvnitř hrubého bodu; přes hrany věcí se neprůměruje"""
     z = np.linalg.norm(P - np.array(m['eye'], 'f4'), axis=2); lz = np.log(np.maximum(z, .05)); w = np.exp(-((lz - blur(lz, R)) / .05) ** 2) + 1e-3; mean = blur(x * w, R * 1.5) / blur(w, R * 1.5); q = np.clip(x / np.maximum(mean, .02), .42, 1.9); q[bare] = 1; return q
 hole = m.get('hole') or [m['eye'][0], m['eye'][1], 3]; ember = m.get('fire'); lift = [ember[0], ember[1], ember[2] + .45 * m['size']] if ember else [*m['eye'][:2], .4]
-rf, rd = fine(shade(lift, .30)), fine(shade(hole, .42)); a = np.clip(AO / np.maximum(blur(AO, 7 * s), .3), .45, 1.12) * (.72 + .28 * AO); a[bare] = 1
+rf, rd = fine(shade(lift, .30)), fine(shade(hole, .42)); a = np.clip(AO / np.maximum(blur(AO, 7 * s), .3), .45, 1.12) * (.72 + .28 * AO); a[bare] = 1; a /= np.clip(blur(a, 9 * s), .4, 1.1) ** .85                 # stíny ve srsti ji nesmějí ztmavit celou
 common = np.sqrt(rf * rd); print('kresba', *[np.percentile(x, [1, 50, 99]).round(2) for x in (rf, rd, a)])
 srgb = lambda A: np.where(A <= .0031308, A * 12.92, 1.055 * np.maximum(A, 1e-6) ** (1 / 2.4) - .055); lin = lambda c: np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)
 def save(v, f, q): Image.fromarray((np.clip(v, 0, 1) * 255 + .5).astype('u1')).save(f, quality=q, method=6); print(f.split('/')[-1], v.shape[1::-1], os.path.getsize(f) // 1000, 'kB')
