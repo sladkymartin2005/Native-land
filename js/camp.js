@@ -327,6 +327,8 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
   const thin = { value: .0006 };                                                   // polovina šířky obrazového bodu na metr vzdálenosti
   const gi = bounce({ renderer, keep, lite, rich, d, L, SKY, skyU, sun, base: height(cx, cz) });
   /* glow_ = odražené světlo z js/light.js: 'p' v každém bodě (stěny domů), 'v' ve vrcholech sítě (zem a kameny, levnější) */
+  /* FILL = jak moc ve dne prosvětluje stíny okolí, které osada sama nemá: rozpálená země a skály do daleka a prach ve vzduchu. Bez toho byly stíny pod prudkým sluncem na Jihozápadě skoro černé (sky.fill v build_scenes.py). */
+  const FILL = d.time === 'day' && d.sky.fill ? `iblIrradiance*=vec3(${d.sky.fill.map((v) => v.toFixed(2)).join()});` : '';
   function tune(m, { vertex = '', begin = '', pars = '', wind = '', color = '', through = 0, flat = false, normal = '', rough = '', uniforms = {}, end = '', shiny = false, glow_ = '', turn = '', place = '', out = '', fine = false }) {
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, { clock, thin, cover, herd: U.herd, crop: U.crop, push: U.push }, glow_ ? gi.uniforms : {}, uniforms);
@@ -346,6 +348,7 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#define NL_CLOCK\n${fine ? '#define NL_FINE\n' : ''}#include <common>\nuniform float clock;uniform sampler2D herd;uniform vec4 crop;varying vec3 vW;\n${CLOUD}\n${ODD}\n${glow_ === 'p' ? gi.READ : glow_ ? 'centroid varying vec4 vGi;' : ''}\n${pars}`)
         .replace('#include <color_fragment>', `#include <color_fragment>\n${color}`);
       if (glow_) s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>\n{vec4 g=${glow_ === 'v' ? 'vGi' : 'giAt(vW,inverseTransformDirection(geometryNormal,viewMatrix))'};const vec3 Y=vec3(.3,.6,.1);float a=dot(g.rgb,Y),b=dot(iblIrradiance,Y);vec3 k=mix(vec3(a),g.rgb,.72)*max(a,b*.80)/max(a,1e-5);iblIrradiance=mix(iblIrradiance,k,g.a);}`);
+      if (FILL) s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', `${FILL}\n#include <lights_fragment_end>`);
       if (flat) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;');
       if (normal) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', normal);
       if (rough) s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', `float roughnessFactor=roughness;${rough}`);

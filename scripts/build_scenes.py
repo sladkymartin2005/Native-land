@@ -28,14 +28,15 @@ def ring(k, n, cx, cz, R, s, seed, gapdir=None, turn=.15, face=None, **o):
     return out
 
 # ---------- krajiny ----------
-def sky(k, turn=.225, height=None, exposure=1.35, gain=1.0, light=None, air=None):
-    b = SK[k]; return {**({'air': air} if air else {}), 'k': k, 'turn': turn, 'sun': b['sun'], 'height': height or b['height'], 'light': [round(v * gain, 2) for v in (light or b['light'])], 'amb': b['amb'], 'exposure': exposure}
+# fill = o kolik víc světla přijde do stínů ve dne (rozpálená země a skály do daleka, prach ve vzduchu); bez něj byly stíny pod prudkým sluncem skoro černé. air = modř vzduchu.
+def sky(k, turn=.225, height=None, exposure=1.35, gain=1.0, light=None, air=None, fill=None):
+    b = SK[k]; return {**({'air': air} if air else {}), **({'fill': fill} if fill else {}), 'k': k, 'turn': turn, 'sun': b['sun'], 'height': height or b['height'], 'light': [round(v * gain, 2) for v in (light or b['light'])], 'amb': b['amb'], 'exposure': exposure}
 def gr(a, b, c, g1, g2, f1, f2, **o): return {'a': a, 'b': b, 'c': c, 'g1': g1, 'g2': g2, 'f1': f1, 'f2': f2, **o}
 SAGE = [1.95, 2.45, 3.5]
 LANDS = {
  'plains': dict(sky=sky('plains', height=14, air=[.02, .025, .03]), ground=gr('turf', 'soil', 'pebbles', [.72, .74, .6], [1, .93, .72], [.225, .185, .095], [.36, .285, .155]),
    plants=[P('cotton', 9, (24, 66), (1.5, 14), (.7, 1.05), gap=7, open=.42), P('willow', 8, (17, 62), (1.4, 9), (.6, 1), gap=5, open=.42), P('cotton', 56, (85, 210), (2, 26), (.6, .95)), P('lucida_a', 20, (13, 70), (1.4, 8), (.6, 1.1)), P('rooi_a', 60, (7, 65), (4, 99), (.9, 1.9), tint=SAGE), P('rooi_b', 60, (7, 65), (4, 99), (.9, 1.8), tint=SAGE)]),
- 'steppe': dict(sky=sky('mount', height=16, exposure=.66, gain=.62, air=[.14, .21, .29]), ground=gr('turf', 'soil', 'pebbles', [.75, .74, .66], [1, .93, .76], [.20, .17, .10], [.33, .27, .16]),
+ 'steppe': dict(sky=sky('mount', height=16, exposure=.66, gain=.62, air=[.15, .24, .34], fill=[1.9, 1.65, 1.4]), ground=gr('turf', 'soil', 'pebbles', [.75, .74, .66], [1, .93, .76], [.20, .17, .10], [.33, .27, .16]),
    plants=[P('cotton', 7, (26, 66), (1.5, 14), (.6, .95), gap=7, open=.42), P('willow', 8, (18, 62), (1.4, 9), (.5, .9), gap=4, open=.42), P('rooi_a', 90, (6, 65), (3, 99), (1, 2.2), tint=SAGE), P('rooi_b', 90, (6, 65), (3, 99), (1, 2.1), tint=SAGE), P('pine_b', 40, (85, 200), (3, 99), (.5, .8))]),
  'woods': dict(sky=sky('forest', gain=4.6, height=26, exposure=1.75, air=[.035, .045, .045]), ground=gr('litter', 'soil', 'pebbles', [.8, .82, .7], [1.05, 1, .86], [.08, .09, .035], [.12, .13, .05]), rise=9,
    grass=dict(n=.95, h=.86, even=.30, dry=[1.0, 1.05, .55], lush=[.80, 1.12, .42], green=.5, blade=[[.20, .30, .08], [.26, .32, .10], [.17, .26, .07]]),
@@ -46,19 +47,19 @@ LANDS = {
  'south': dict(sky=sky('hills', height=34, exposure=1.2, air=[.115, .115, .155]), ground=gr('green', 'reddirt', 'pebbles', [.9, .92, .7], [1.05, 1, .75], [.10, .13, .035], [.17, .19, .06]), rise=6,
    grass=dict(n=1, h=.85, dry=[1.05, 1.1, .6], lush=[.82, 1.14, .42], green=.45, blade=[[.24, .34, .09], [.32, .37, .12], [.2, .3, .08]]),
    plants=[P('oak', 13, (22, 60), (3, 99), (.8, 1.2), gap=7, open=.55), P('pine_a', 12, (24, 62), (3, 99), (.8, 1.15), gap=6, open=.55), P('maple', 10, (22, 60), (3, 99), (.8, 1.1), gap=6, open=.55), P('oak', 120, (62, 160), (4, 99), (.8, 1.3), open=0), P('pine_a', 80, (62, 170), (4, 99), (.9, 1.25), open=0), P('maple', 80, (62, 160), (4, 99), (.8, 1.2), open=0), P('lucida_c', 26, (12, 58), (3, 99), (.6, 1.2)), P('fern_b', 50, (9, 45), (3, 99), (.8, 1.5))]),
- 'swamp': dict(sky=sky('tropic', height=33, exposure=.95, air=[.06, .075, .07]), ground=gr('green', 'soil', 'soil', [.8, .85, .6], [1, 1, .72], [.10, .13, .04], [.17, .20, .07]),
+ 'swamp': dict(sky=sky('tropic', height=33, exposure=1.18, air=[.06, .12, .17], fill=[1.5, 1.35, 1.2]), ground=gr('green', 'soil', 'soil', [.8, .85, .6], [1, 1, .72], [.10, .13, .04], [.17, .20, .07]),
    grass=dict(n=1, h=.95, dry=[1.15, 1.12, .7], lush=[.62, 1.05, .42], green=.35, **{'from': .4}, blade=[[.28, .36, .10], [.4, .4, .16], [.2, .3, .08]]),
    plants=[P('sabal_a', 26, (15, 60), (1.5, 99), (.6, 1.1), gap=4, open=.5), P('isl1_a', 10, (20, 60), (2, 99), (1.2, 2), gap=6, open=.55), P('reeds_a', 90, (5, 60), (-1.1, .9), (.8, 1.3)), P('sabal_a', 110, (60, 170), (2, 99), (.7, 1.2), open=0), P('isl1_a', 120, (62, 170), (2, 99), (1.6, 2.6), open=0), P('fern_b', 60, (5, 45), (1.5, 99), (1, 2))], rocks=dict(water=0, edge=0)),
- 'desert': dict(sky=sky('desert', height=36, exposure=.68, gain=.8, air=[.13, .21, .31]), ground=gr('desert', 'desert', 'desert', [.95, .92, .85], [1.08, 1, .9], [.30, .23, .15], [.40, .31, .20]),
+ 'desert': dict(sky=sky('desert', height=36, exposure=.68, gain=.8, air=[.16, .31, .47], fill=[2.6, 2.15, 1.7]), ground=gr('desert', 'desert', 'desert', [.95, .92, .85], [1.08, 1, .9], [.30, .23, .15], [.40, .31, .20]),
    grass=dict(n=.16, h=.5, dry=[1.4, 1.25, .95], lush=[1.1, 1.15, .7], camp=2), rocks=dict(land=130, tint=[1.25, 1.08, .9]),
    plants=[P('saguaro_a', 26, (13, 90), s=(.75, 1.15), gap=6, open=.3), P('saguaro_b', 22, (12, 90), s=(.7, 1.1), gap=6, open=.3), P('ocotillo_a', 26, (9, 70), s=(.8, 1.15), gap=5), P('opuntia_a', 40, (10, 60), s=(.6, 1.1), gap=3, open=.3), P('burch_b', 26, (16, 80), s=(.7, 1.1), gap=5), P('rooi_a', 110, (5, 70), s=(.8, 1.8), tint=[1.55, 1.85, 1.9]), P('rooi_b', 90, (5, 70), s=(.8, 1.7), tint=[1.6, 1.8, 2]), P('saguaro_a', 60, (90, 200), s=(.8, 1.2), open=0)]),
- 'canyon': dict(sky=sky('desert', .245, height=33, exposure=.72, gain=.8, air=[.12, .20, .31]), ground=gr('reddirt', 'reddirt', 'desert', [1.3, 1.02, .82], [1.4, 1.08, .86], [.44, .23, .125], [.52, .30, .17]),
+ 'canyon': dict(sky=sky('desert', .245, height=33, exposure=.72, gain=.8, air=[.16, .31, .47], fill=[2.6, 2.15, 1.7]), ground=gr('reddirt', 'reddirt', 'desert', [1.3, 1.02, .82], [1.4, 1.08, .86], [.44, .23, .125], [.52, .30, .17]),
    grass=dict(n=.2, h=.5, dry=[1.4, 1.22, .9], lush=[1, 1.1, .7], camp=2), rocks=dict(land=150, tint=[1.35, .98, .74]),
    plants=[P('burch_a', 18, (18, 80), s=(.6, 1), gap=6, open=.4, tint=[.8, .95, .8]), P('burch_b', 24, (14, 80), s=(.6, 1), gap=5, open=.4, tint=[.8, .95, .8]), P('yucca_a', 34, (6, 55), s=(.4, .75), gap=3), P('rooi_a', 120, (5, 70), s=(.8, 1.9), tint=SAGE), P('rooi_b', 120, (5, 70), s=(.8, 1.8), tint=SAGE), P('burch_b', 90, (80, 200), s=(.7, 1.1), open=0, tint=[.8, .95, .8])]),
- 'basin': dict(sky=sky('mount', .21, height=16, exposure=.66, gain=.62, air=[.14, .21, .29]), ground=gr('tundra', 'soil', 'pebbles', [1, .95, .85], [1.15, 1.05, .92], [.24, .20, .13], [.34, .28, .19]),
+ 'basin': dict(sky=sky('mount', .21, height=16, exposure=.66, gain=.62, air=[.15, .24, .34], fill=[1.9, 1.65, 1.4]), ground=gr('tundra', 'soil', 'pebbles', [1, .95, .85], [1.15, 1.05, .92], [.24, .20, .13], [.34, .28, .19]),
    grass=dict(n=.65, h=.68, dry=[1.4, 1.28, 1], lush=[1, 1.1, .75]), rocks=dict(land=90),
    plants=[P('rooi_a', 210, (4, 75), (2, 99), (1.1, 2.4), tint=SAGE), P('rooi_b', 210, (4, 75), (2, 99), (1.1, 2.3), tint=SAGE), P('lucida_a', 20, (14, 70), (2, 99), (.6, 1.1)), P('pine_b', 6, (28, 62), (4, 99), (.4, .6), gap=8, open=.5), P('pine_b', 46, (85, 200), (4, 99), (.45, .75), open=0)]),
- 'pines': dict(sky=sky('mount', .23, height=17, exposure=.7, gain=.62, air=[.14, .21, .29]), ground=gr('litter', 'soil', 'pebbles', [.85, .82, .68], [1.1, 1, .8], [.13, .12, .055], [.21, .18, .09]), rise=9,
+ 'pines': dict(sky=sky('mount', .23, height=17, exposure=.7, gain=.62, air=[.15, .24, .34], fill=[1.9, 1.65, 1.4]), ground=gr('litter', 'soil', 'pebbles', [.85, .82, .68], [1.1, 1, .8], [.13, .12, .055], [.21, .18, .09]), rise=9,
    grass=dict(n=.9, h=.82, dry=[1.3, 1.18, .8], lush=[.88, 1.1, .55], green=.15),
    plants=[P('pine_a', 16, (20, 62), (3, 99), (.7, 1.1), gap=5, open=.5), P('pine_b', 18, (18, 62), (3, 99), (.7, 1.1), gap=5, open=.5), P('fir_c', 12, (22, 62), (3, 99), (.6, 1), gap=5, open=.5), P('pine_a', 130, (60, 170), (3, 99), (.8, 1.1), open=0), P('pine_b', 130, (60, 170), (3, 99), (.8, 1.2), open=0), P('aspen', 10, (24, 60), (3, 99), (.6, .9), gap=5, open=.5), P('lucida_c', 30, (8, 55), (2, 99), (.5, 1)), P('rooi_b', 60, (6, 55), (3, 99), (.8, 1.6), tint=[1.2, 1.25, 1.2])]),
  'oaks': dict(sky=sky('hills', height=31, exposure=1.15, air=[.07, .085, .075]), ground=gr('turf', 'soil', 'sand', [.9, .85, .6], [1.1, .98, .7], [.30, .24, .11], [.42, .33, .16]), rise=5,
@@ -71,10 +72,10 @@ LANDS = {
    grass=dict(n=1, h=.55, dry=[1.34, 1.06, .60], lush=[1.05, 1, .5], green=.2, blade=[[.4, .33, .12], [.3, .32, .11], [.45, .3, .12]]), rocks=dict(land=110, tint=[.95, .97, .95]),
    plants=[P('sh2_a', 70, (6, 70), (1.5, 99), (.35, .8)), P('sh2_c', 70, (6, 70), (1.5, 99), (.35, .7)), P('rooi_b', 60, (6, 60), (2, 99), (.5, 1))]),
  'ice': dict(sky=sky('north', height=13, light=[10.5, 8.2, 5.2], exposure=.62), ground=gr('snow', 'snow', 'snow', [2.85, 2.80, 2.78], [3.05, 3.00, 2.98], [1.24, 1.20, 1.18], [1.30, 1.26, 1.24], worn=.12, tb=[2.75, 2.70, 2.68], tc=[2.75, 2.70, 2.68]), hill=1.6, grass=dict(n=0), plants=[], rocks=dict(land=40, big=1.9, tint=[.8, .84, .9], snow=.35)),
- 'maize': dict(sky=sky('tropic', height=38, exposure=1.04, air=[.06, .075, .07]), ground=gr('green', 'reddirt', 'soil', [.85, .85, .62], [1.05, 1, .74], [.10, .13, .04], [.18, .20, .07]), rise=16,
+ 'maize': dict(sky=sky('tropic', height=38, exposure=1.14, air=[.06, .12, .17], fill=[1.5, 1.35, 1.2]), ground=gr('green', 'reddirt', 'soil', [.85, .85, .62], [1.05, 1, .74], [.10, .13, .04], [.18, .20, .07]), rise=16,
    grass=dict(n=.95, h=.78, dry=[1.1, 1.1, .65], lush=[.8, 1.12, .42], green=.35, camp=1.6, blade=[[.26, .36, .1], [.36, .38, .14], [.2, .3, .08]]),
    plants=[P('palm_a', 12, (18, 62), (3, 99), (.8, 1.2), gap=6, open=.4), P('isl1_a', 16, (20, 62), (3, 99), (1.4, 2.4), gap=6, open=.5), P('isl1_a', 190, (60, 170), (3, 99), (1.8, 3), open=0), P('palm_a', 60, (60, 160), (3, 99), (.9, 1.3), open=0), P('fern_b', 80, (6, 48), (3, 99), (1, 2.4)), P('lucida_c', 40, (10, 58), (3, 99), (.8, 1.5), tint=[.8, 1, .75])]),
- 'agaves': dict(sky=sky('tropic', .24, height=36, exposure=1.03, air=[.06, .075, .07]), ground=gr('turf', 'reddirt', 'desert', [.95, .86, .66], [1.1, 1, .78], [.28, .21, .11], [.38, .29, .16]), rise=12,
+ 'agaves': dict(sky=sky('tropic', .24, height=36, exposure=1.14, air=[.06, .12, .17], fill=[1.5, 1.35, 1.2]), ground=gr('turf', 'reddirt', 'desert', [.95, .86, .66], [1.1, 1, .78], [.28, .21, .11], [.38, .29, .16]), rise=12,
    grass=dict(n=.8, h=.68, dry=[1.35, 1.2, .8], lush=[.9, 1.1, .6], camp=1.6), rocks=dict(land=100, tint=[1.2, 1.05, .9]),
    plants=[P('agave_a', 44, (6, 60), s=(.8, 1.5), gap=2.5), P('opuntia_a', 34, (8, 62), s=(.8, 1.5), gap=4), P('isl3_a', 10, (20, 62), s=(1.5, 2.4), gap=8, open=.5), P('burch_a', 16, (18, 66), s=(.7, 1.1), gap=6, open=.4), P('isl3_a', 70, (66, 180), s=(1.8, 3), open=0), P('burch_a', 70, (66, 180), s=(.9, 1.3), open=0), P('yucca_a', 16, (12, 60), s=(.7, 1.3), gap=4)]),
 }
