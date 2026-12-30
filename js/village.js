@@ -102,7 +102,11 @@ void main(){
   vec4 a=texture(herbs,uv,-.55);
   float alpha=smoothstep(.22,.62,a.a);
   if(alpha<.08)discard;
-  vec3 c=a.rgb*a.rgb*tint*(AMB+SUN*(.12+.40*light))*mix(.43,1.,light);
+  // Mip úrovně se počítají s přednásobeným krytím. Bez dělení by tenké
+  // větve na dálku zčernaly kvůli průhledným sousedním bodům.
+  vec3 leaf=min(vec3(1.),a.rgb/max(.23,a.a));
+  vec3 c=leaf*leaf*tint*(AMB+SUN*(.14+.39*light))*mix(.55,1.,light);
+  c+=vec3(.024,.024,.009)*(.55+.45*light);
   o=vec4(film(mix(c,haze(normalize(p)),air(length(p),p.z))),alpha);
 }`;
 
@@ -127,10 +131,10 @@ const trees={fir_a:0,fir_b:1,fir_c:1,firs_a:0,firs_c:1,pine_a:2,pine_b:2,aspen:3
 const heights=[18.874,13.991,20.317,14.067,15.462,13.954];
 // Počet stromů, skupin podrostu a skupin bylin na viditelném okraji osady.
 const cover={
-  woods:[58,66,56], boreal:[66,70,46], rain:[73,84,45], pines:[51,66,54],
+  woods:[58,100,56], boreal:[66,70,46], rain:[73,118,45], pines:[51,90,54],
   south:[56,76,61], swamp:[41,78,43], oaks:[34,65,57], maize:[43,72,48],
-  plains:[23,59,68], steppe:[19,54,59], basin:[10,75,29], agaves:[13,58,27],
-  desert:[0,59,12], canyon:[4,57,14], tundra:[12,61,24], ice:[13,10,0]
+  plains:[27,94,68], steppe:[22,79,59], basin:[10,75,29], agaves:[13,58,27],
+  desert:[0,82,9], canyon:[4,77,12], tundra:[12,61,24], ice:[13,10,0]
 };
 function vegetation(scene, rules, radius, sun, ctx, flora, lots) {
   let seed=scene.seed|0;
@@ -144,18 +148,39 @@ function vegetation(scene, rules, radius, sun, ctx, flora, lots) {
     const h=top*scale, w=(right-left)*scale;
     if(tree && p in trees) grove.push(x,y,h/heights[trees[p]],trees[p]);
     else {
-      const t=(.42+rand()*.21)*(arid?.88:1);
-      herbs.push(x,y,w*(rand()<.5?1:-1),h,t*(arid?1.19:1),t,t*(arid?.77:.87),i);
+      const t=(.49+rand()*.23)*(arid ? .91 : 1);
+      herbs.push(x,y,w*(rand()<.5?1:-1),h,t*(arid ? 1.19 : 1),t,t*(arid ? .77 : .87),i);
     }
     // Skutečný obrys v úhlu slunce a měkký kontaktní stín u kořenů.
     ctx.save();ctx.translate(x,y);ctx.rotate(angle+PI/2);
-    ctx.globalAlpha=tree?.67:.57;
+    ctx.globalAlpha=tree ? .67 : .57;
     const reach=h*hypot(sx,sy);
     ctx.drawImage(shade,i%8*144+8,(i>>3)*144+8,128,128,-w/2,-reach,w,reach);
-    ctx.fillStyle='#00ffb0';ctx.globalAlpha=tree?.20:.37;
+    ctx.fillStyle='#00ffb0';ctx.globalAlpha=tree ? .20 : .31;
     ctx.beginPath();ctx.ellipse(.09*h,0,w*.45,w*.35,0,0,2*PI);ctx.fill();
     ctx.restore();
+    // Širší, měkká stopa trsu v modrém kanálu sjednotí barvu podrostu a půdy.
+    ctx.save();ctx.globalCompositeOperation='lighter';
+    const size=tree ? w*.65 : Math.min(3,w*1.1);
+    ctx.drawImage(flora.under,x-size,y-size,size*2,size*2);
+    ctx.restore();
   }
+  // Kukuřice a agáve mají v datech osady přesnou polohu i natočení záhonů.
+  // Ponecháme kolem nich místo, aby je nepřerostly koruny stromů.
+  const beds=[];
+  for(const s of rules){
+    if(!s.field)continue;
+    const [x,z,width,depth,turn=0,gap=1.1]=s.field, c=cos(turn), t=sin(turn);
+    for(let i=-width/2;i<=width/2;i+=gap)for(let j=-depth/2;j<=depth/2;j+=gap){
+      const a=i+(rand()-.5)*.36, b=j+(rand()-.5)*.36;
+      const u=x-cx+a*c+b*t, v=cz-z+a*t-b*c;
+      if(hypot(u,v)>extent || margin(scene,cx+u,cz-v)<.5)continue;
+      if(lots.some(([l,m,r])=>hypot(u-l,v-m)<r*.82))continue;
+      put(s.p,u,v,.82+rand()*.30,false);
+    }
+    beds.push([x-cx,cz-z,hypot(width,depth)*.5]);
+  }
+  lots.push(...beds);
   const groups=[[],[],[]];
   for(const s of rules){
     if(!s.n || !s.r || !book[s.p] || s.p==='dead')continue;
@@ -163,7 +188,7 @@ function vegetation(scene, rules, radius, sun, ctx, flora, lots) {
     // Hustotu bereme z plochy výseče u kamery, ne z počtu v celém vzdáleném lese.
     const [lo,hi]=s.r;
     if(lo>extent+hypot(cx,cz)+16 || hi<12)continue;
-    const weight=s.n/Math.max(950,hi*hi-lo*lo);
+    const weight=s.n/Math.max(950,hi*hi-lo*lo)*(layer===1 && book[s.p][3]>1.2 ? 2.3 : 1);
     groups[layer].push({s,weight});
   }
   for(const [layer,group] of groups.entries()){
@@ -180,26 +205,30 @@ function vegetation(scene, rules, radius, sun, ctx, flora, lots) {
       const bank=margin(scene,cx+x,cz-y);
       if(bank<near || bank>far)continue;
       if(tree){
-        if(r<Math.max(radius-2,scene.radius+4) || lots.some(([u,v,w])=>hypot(u-x,v-y)<w+2) || stems.some(([u,v])=>hypot(u-x,v-y)<4.1))continue;
-        if(scene.water && ['plains','steppe'].includes(scene.land) && bank>17 && rand()<.85)continue;
-        const scale=Math.min(lo+(hi-lo)*rand(),(r-scene.radius)*.72/book[s.p][3],s.p in trees?.91:hi);
+        if(r<Math.max(radius-2,scene.radius+5) || lots.some(([u,v,w])=>hypot(u-x,v-y)<w+2) || stems.some(([u,v])=>hypot(u-x,v-y)<4.1))continue;
+        if(scene.water && ['plains','steppe'].includes(scene.land) && bank>17 && rand()<.70)continue;
+        const scale=Math.min(lo+(hi-lo)*rand(),(r-scene.radius)*.72/book[s.p][3],s.p in trees ? .91 : hi);
         put(s.p,x,y,scale,true);
         stems.push([x,y]);made++;
         continue;
       }
-      const count=flowers?6+Math.floor(rand()*7):3+Math.floor(rand()*6);
+      const tall=book[s.p][3]>2.5;
+      const count=tall ? 1 : flowers ? 6+Math.floor(rand()*7) : 3+Math.floor(rand()*6);
+      if(tall && (r<scene.radius+3 || stems.some(([u,v])=>hypot(u-x,v-y)<4)))continue;
       let used=false;
       for(let j=0;j<count;j++){
         const d=j?(flowers?4:3)*Math.sqrt(rand()):0, b=rand()*2*PI;
-        const u=x+cos(b)*d,v=y+sin(b)*d*(flowers?.44:1);
+        const u=x+cos(b)*d,v=y+sin(b)*d*(flowers ? .44 : 1);
         const dist=hypot(u,v), h=book[s.p][3];
-        if(dist>extent || dist<scene.radius*(h>2?.96:.61) || (dist<radius && rand()<.48))continue;
+        if(dist>extent || dist<scene.radius*(h>2 ? .96 : .55) || (dist<radius && rand()<.25))continue;
         const m=margin(scene,cx+u,cz-v);
         if(m<near || m>far)continue;
-        const scale=(lo+(hi-lo)*rand())*(j?.63+.4*rand():1.08);
+        const scale=(lo+(hi-lo)*rand())*(j ? .63+.4*rand() : 1.08);
         if(lots.some(([a,b,r])=>hypot(u-a,v-b)<r+.4+h*scale*.38))continue;
         if(stems.some(([a,b])=>hypot(u-a,v-b)<.46))continue;
-        put(s.p,u,v,scale,false);used=true;
+        put(s.p,u,v,scale,false);
+        if(tall)stems.push([u,v]);
+        used=true;
       }
       if(used)made++;
     }
@@ -324,13 +353,18 @@ export async function village(gl, signal, air, sun, fill) {
   const [{camps,lands},book,atlas]=await Promise.all([
     get('data/scenes.json').then(r=>r.json()),
     get('media/camera/plants.json').then(r=>r.json()),
-    get('media/fly/flora.webp').then(r=>r.blob()).then(b=>createImageBitmap(b,{premultiplyAlpha:'none',colorSpaceConversion:'none'}))
+    get('media/fly/flora.webp').then(r=>r.blob()).then(b=>createImageBitmap(b,{premultiplyAlpha:'premultiply',colorSpaceConversion:'none'}))
   ]);
   const shade=document.createElement('canvas'), ink=shade.getContext('2d');
   shade.width=shade.height=atlas.width;
   ink.drawImage(atlas,0,0); ink.globalCompositeOperation='source-in';
   ink.fillStyle='#00ff00'; ink.fillRect(0,0,shade.width,shade.height);
-  const flora={book,names:Object.keys(book).sort(),shade};
+  const under=document.createElement('canvas'), grass=under.getContext('2d');
+  under.width=under.height=32;
+  const gradient=grass.createRadialGradient(16,16,0,16,16,16);
+  gradient.addColorStop(0,'#0000ff9a');gradient.addColorStop(1,'#0000ff00');
+  grass.fillStyle=gradient;grass.fillRect(0,0,32,32);
+  const flora={book,names:Object.keys(book).sort(),shade,under};
   const herb=program(gl,herbV,fill(herbF(air))), hv=gl.createVertexArray(), hb=gl.createBuffer(), ht=gl.createTexture();
   gl.bindVertexArray(hv);gl.bindBuffer(gl.ARRAY_BUFFER,hb);
   for(let i=0;i<2;i++){

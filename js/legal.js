@@ -283,6 +283,10 @@ const CREDITS = [
     [['Popisky v osadách: yihakan', 'Labels in settlements: yihakan'], 'Encyclopedia Virginia', ['podklad', 'reference'], 'https://encyclopediavirginia.org/entries/houses-in-early-virginia-indian-society/'],
     [['Popisky v osadách: ptáci', 'Labels in settlements: birds'], 'Cornell Lab of Ornithology, All About Birds', ['podklad', 'reference'], 'https://www.allaboutbirds.org'],
     [['Polární záře v noci', 'Northern lights at night'], 'The Canadian Encyclopedia', ['podklad', 'reference'], 'https://www.thecanadianencyclopedia.ca/en/article/northern-lights'],
+    [['Keře Sonorské pouště', 'Sonoran Desert shrubs'], 'National Park Service, Organ Pipe Cactus National Monument', ['podklad', 'reference'], 'https://www.nps.gov/orpi/learn/nature/treesandshrubs.htm', ['Rozmístění porostu při letu je odhad podle prostředí osady. Tvary rostlin vycházejí ze skenů v osadách.', 'Plant locations in flight are estimates based on the settlement environment. Plant shapes use the scans from settlement views.']],
+    [['Vývoj vegetace v jihozápadní Arizoně', 'Vegetation history of southwestern Arizona'], 'University of Arizona Herbarium', ['podklad', 'reference'], 'https://herbarium.arizona.edu/sites/default/files/2024-08/Part%201.%20Introduction.pdf'],
+    [['Porost v Mesa Verde', 'Plant communities at Mesa Verde'], 'National Park Service', ['podklad', 'reference'], 'https://www.nps.gov/meve/learn/nature/natural-communities.htm'],
+    [['Keře Velké pánve', 'Great Basin shrubs'], 'National Park Service', ['podklad', 'reference'], 'https://www.nps.gov/grba/learn/nature/treesandshrubs.htm'],
     [['Porost v údolí Little Bighornu', 'Vegetation of the Little Bighorn Valley'], 'National Park Service', ['podklad', 'reference'], 'https://irma.nps.gov/DataStore/FileSource/Get/2190511?filename=1+libirpt.pdf'],
   ]],
   [['Mapa', 'Map'], [

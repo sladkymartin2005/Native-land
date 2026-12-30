@@ -131,7 +131,8 @@ void main(){vec4 t=texture(A,uv),k=texture(MA,uv);if(m<1.){t=mix(texture(B,up.xy
    float grazed=smoothstep(.22,.74,coverValue+.13*(turf.g-1.)-.18*yard);
    vec3 field=mix(vec3(.133,.088,.045)*soil,vec3(.078,.087,.032)*turf,grazed);
    vec3 scrub=mix(vec3(.200,.137,.077)*soil,vec3(.118,.107,.049)*turf,grazed*.38);
-   field=mix(field,scrub,arid)*(1.-.33*track.b);
+   vec3 under=mix(vec3(.045,.065,.019)*turf,scrub*.65,arid);
+   field=mix(mix(field,scrub,arid),under,min(1.,track.b*1.2));
    c=mix(c,field,fringe*.78*(1.-k.a)*(1.-w));
    c=mix(c,vec3(.166,.102,.056)*soil,track.r*.89);
    lit=mix(lit,.48,yard)*(1.-track.g*.94);
