@@ -8,14 +8,14 @@ const cz = 'Poznej původní národy Severní Ameriky.';
 async function flyTest(browser) {
  const id=process.argv[3]||'cheyenne';
  const mobile=process.argv[4]==='touch';
- const p=await browser.newPage({viewport:mobile?{width:375,height:667}:{width:520,height:340},hasTouch:mobile,isMobile:mobile,locale:'cs'});
+ const p=await browser.newPage({viewport:mobile?{width:375,height:667}:{width:520,height:340},screen:{width:1440,height:900},hasTouch:mobile,isMobile:mobile,locale:'cs'});
  const errors=[];p.on('pageerror',e=>{errors.push(e.message);console.log('FAIL',e.stack.slice(0,600))});
  p.on('console',m=>{if(m.type()==='warning'||m.type()==='error')console.log(m.text().slice(0,240));if(/Error:|WebGL: INVALID|GL_INVALID|ERROR:/.test(m.text())){console.log('FAIL',m.text().slice(0,580));errors.push(m.text().slice(0,110))}});
  await p.addInitScript(()=>{globalThis.nlCheck=true});
  await p.goto(url+'#fly/'+id);
  await p.waitForFunction(()=>window.nlFly?.land,null,{timeout:45000});
  console.log('Loading',await p.evaluate(async()=>{
-    const F=nlFly;F.stop();
+    const F=nlFly;F.stop();console.log(screen.width,screen.height);if(Math.min(screen.width,screen.height)<700||matchMedia('(pointer:coarse)').matches)throw Error('Desktop missing');
     const start=performance.now();
     while(performance.now()-start<55000&&!document.querySelector('.soar.ready')){
        F.step(.09,1);await new Promise(r=>setTimeout(r,25));
@@ -24,7 +24,7 @@ async function flyTest(browser) {
     for(let i=0;i<32;i++)F.step(.1,1);
     F.step(.05);return [F.land.stats,F.P,F.tour];
  }));
- for(const [width,height] of mobile?[[375,667],[667,375]]:id==='cheyenne'?[[1440,900],[375,667],[667,375]]:[[960,600]]){
+ for(const [width,height] of mobile?[[375,667],[667,375]]:id==='cheyenne'?[[1440,900]]:[[960,600]]){
    await p.setViewportSize({width,height});
    const r=await p.evaluate(()=>{
      const F=nlFly; for(let i=0;i<38;i++) F.step(.1,1); F.step(.02);
