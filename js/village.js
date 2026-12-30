@@ -72,6 +72,7 @@ layout(location=1) in vec4 dye;
 uniform vec4 site;
 uniform mat4 VP;
 uniform float time;
+uniform highp sampler2D tracks;
 out vec2 uv;
 out vec3 p,tint;
 out float light;
@@ -83,11 +84,18 @@ void main(){
   vec3 up=cross(r,v);
   float thick=min(1.,w/h);
   float extent=length(vec2(h*length(v.xy),min(w,1.3*h)*v.z));
-  float sway=.013*thick*sin(time*1.7+bed.x*.63+bed.y*.4);
-  p=root+vec3(0.,0.,.46*h)+r*((k.x-.5)*bed.z+sway*h*k.y)+up*(k.y-.5)*extent;
   int i=int(dye.w);
+  bool tuft=i>=48;
+  // Poryv postupuje celým porostem ve světových souřadnicích,
+  // základy zůstávají pevné i při kroužení kamery.
+  float gust=sin(time*1.48-bed.x*.36-bed.y*.11)+.54*sin(time*2.7-bed.y*.6+bed.x*.14);
+  float sway=thick*(tuft?.115:.016)*h*k.y*k.y*(.72+gust);
+  float fade=1.-smoothstep(tuft?100.:340.,tuft?175.:620.,length(root));
+  p=root+vec3(sway,.31*sway,.46*h)*fade+(r*(k.x-.5)*bed.z+up*(k.y-.5)*extent)*fade;
   uv=(vec2(i%8,i/8)+(vec2(k.x,1.-k.y)*128.+8.)/144.)/8.;
-  tint=dye.rgb;light=k.y;
+  // Využij už spočítané stíny střech a korun, včetně stínu uvnitř trsu.
+  float shade=textureLod(tracks,bed.xy/192.+.5,1.5).g;
+  tint=dye.rgb*(1.-.55*shade);light=k.y;
   gl_Position=VP*vec4(p,1.);
 }`;
 const herbF = air => `#version 300 es
@@ -136,7 +144,49 @@ const cover={
   plains:[27,94,68], steppe:[22,79,59], basin:[10,75,29], agaves:[13,58,27],
   desert:[0,82,9], canyon:[4,77,12], tundra:[12,61,24], ice:[13,10,0]
 };
-function vegetation(scene, rules, radius, sun, ctx, flora, lots) {
+// Trsy seskupené do ostrůvků. Výška, barva a hustota přímo z d.grass
+// z osady. Na cestách zůstane holá zem, na vlhkém břehu delší zelená stébla.
+function meadow(scene, grass, extent, lots, rand, ctx, flora, herbs) {
+  const {n=1,h=1,from=1.5,wet=.6,green=0,dry=[1.34,1.24,1],lush=[.70,1.09,.66]}=grass;
+  if(!n)return;
+  const [cx,cz]=scene.camp;
+  const clamp=x=>Math.max(0,Math.min(x,1));
+  // Vyšlapané přístupy od dveří k ohništi a středu osady.
+  const paths=scene.homes.map(([,x,z])=>{
+    const a=x-cx,b=cz-z,l=max(.01,hypot(a,b));
+    return [a/l,b/l,l];
+  });
+  const sparse=n<.3, amount=Math.min(620,Math.round(n*extent*12));
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  for(let i=0;i<amount;i++){
+    const a=rand()*2*PI,r=extent*Math.sqrt(rand()),x=r*cos(a),y=r*sin(a);
+    const bank=margin(scene,cx+x,cz-y);
+    if(bank<from || r<scene.radius*.35)continue;
+    const humid=clamp(1-bank/13);
+    const vigour=clamp(rand()*.7+humid*wet+green);
+    const dir=rand()*PI, count=4+Math.floor(rand()*10+humid*7);
+    for(let j=0;j<count;j++){
+      const along=(rand()-.5)*6,side=(rand()-.5)*2.8;
+      const u=x+cos(dir)*along-sin(dir)*side,v=y+sin(dir)*along+cos(dir)*side;
+      const d=hypot(u,v), room=clamp((d-scene.radius*.40)/(scene.radius*.82));
+      const edge=clamp((extent-d)/6);
+      if(!edge || rand()>room*room+.05 || margin(scene,cx+u,cz-v)<from)continue;
+      if(lots.some(([l,m,w])=>(l-u)**2+(m-v)**2<(w+.25)**2))continue;
+      if(d<scene.radius+6 && paths.some(([l,m,w])=>u*l+v*m>0 && d<w && Math.abs(u*m-v*l)<1.07))continue;
+      const s=(.63+.49*rand())*(.62+.38*edge)*(.63+.37*room);
+      const H=h*(.34+rand()*.45)*s*(1+.19*humid), W=(1.03+.93*rand())*s;
+      const f=clamp(vigour+rand()*.28-.22), k=(.54+rand()*.36)*(.83+.17*edge);
+      const channel=i=>k*(dry[i]*(1-f)+lush[i]*f);
+      herbs.push(u,v,W*(rand()<.5?1:-1),H,channel(0),channel(1),channel(2),48+Math.floor(rand()*6));
+      const span=W*(sparse ? .50 : .71);
+      ctx.globalAlpha=.22+.35*f;
+      ctx.drawImage(flora.under,u-span,v-span,span*2,span*2);
+    }
+  }
+  ctx.restore();
+}
+
+function vegetation(scene, rules, radius, sun, ctx, flora, lots, grass) {
   let seed=scene.seed|0;
   const rand=()=>{seed=Math.imul(seed,1664525)+1013904223|0;return (seed>>>0)/4294967296;};
   const {book,names,shade}=flora;
@@ -233,10 +283,11 @@ function vegetation(scene, rules, radius, sun, ctx, flora, lots) {
       if(used)made++;
     }
   }
+  meadow(scene,grass,extent,lots,rand,ctx,flora,herbs);
   return {grove:new Float32Array(grove),herbs:new Float32Array(herbs)};
 }
 
-function build(scene, sun, canvas, rules, flora) {
+function build(scene, sun, canvas, rules, flora, grass) {
   const [cx, cz] = scene.camp, data = [], lots = [], ctx = canvas.getContext('2d');
   // Červená je ušlapaná hlína, zelená stín promítnutý pod úhlem slunce.
   ctx.setTransform(1,0,0,1,0,0); ctx.fillStyle = '#000'; ctx.fillRect(0,0,768,768);
@@ -341,7 +392,7 @@ function build(scene, sun, canvas, rules, flora) {
       tri(rim(i),rim(i+1),[a,b,.29],i%2?dark:[.51,.092,.012]);
     }
   }
-  return { vertices:new Float32Array(data), radius, ...vegetation(scene,rules,radius,sun,ctx,flora,lots) };
+  return { vertices:new Float32Array(data), radius, ...vegetation(scene,rules,radius,sun,ctx,flora,lots,grass) };
 }
 
 export async function village(gl, signal, air, sun, fill) {
@@ -389,9 +440,12 @@ export async function village(gl, signal, air, sun, fill) {
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  // Hustota lesa, keře, podíl listnáčů a svěžest trávy při přechodu k družicovým datům.
+  // Záporná hustota znamená místní bezlesí.
+  const rim=new Float32Array(4);
   let current=null,plants=0,count=0,radius=0,fires=[],grove;
   return {
-    site,map,
+    site,map,rim,
     get dry(){return ['desert','canyon','basin','agaves'].includes(camps[current?.id]?.land)?1:0;},
     get grove(){return site[3]?grove:null;},
     update(v,land){
@@ -403,7 +457,14 @@ export async function village(gl, signal, air, sun, fill) {
       if(!next){site[3]=0;return;}
       if(current!==next){
         const scene=camps[next.id], rules=[...(scene.plants??lands[scene.land].plants),...(scene.more??[])];
-        const mesh=build(scene,sun,canvas,rules,flora);
+        const grass={...lands[scene.land].grass,...scene.grass};
+        const forest={woods:[.56,.36,.78],rain:[.60,.37,.04],boreal:[.52,.38,.16],
+          pines:[.38,.33,.13],south:[.50,.36,.79],oaks:[.19,.33,.96],swamp:[.28,.34,1],
+          maize:[.24,.34,1],plains:[0,.13,.98],steppe:[0,.15,.45],agaves:[0,.18,.81],
+          desert:[-1,.12,0],canyon:[-1,.12,0],basin:[0,.23,.26],
+          tundra:[next.id==='dene' ? .06:-1,.09,.04],ice:[next.id==='gwichin' ? .05:-1,0,0]};
+        rim.set([...forest[scene.land],grass.n===0 ? -1 : grass.green??.08]);
+        const mesh=build(scene,sun,canvas,rules,flora,grass);
         plants=mesh.herbs.length/8;
         gl.bindBuffer(gl.ARRAY_BUFFER,hb); gl.bufferData(gl.ARRAY_BUFFER,mesh.herbs,gl.STATIC_DRAW);
         fires=(scene.fires||[]).slice(0,2).flatMap(([x,z])=>[x-scene.camp[0],scene.camp[1]-z]);
@@ -423,7 +484,7 @@ export async function village(gl, signal, air, sun, fill) {
       gl.bindVertexArray(vao); gl.drawArrays(gl.TRIANGLES,0,count);
       if(!plants || hypot(site[0],site[1],site[2])>650)return;
       gl.useProgram(herb.p);day(herb.u);gl.bindVertexArray(hv);
-      gl.activeTexture(gl.TEXTURE12);gl.bindTexture(gl.TEXTURE_2D,ht);gl.uniform1i(herb.u.herbs,12);
+      gl.activeTexture(gl.TEXTURE12);gl.bindTexture(gl.TEXTURE_2D,ht);gl.uniform1i(herb.u.herbs,12);gl.uniform1i(herb.u.tracks,11);
       gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,plants);
       gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);

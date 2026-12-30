@@ -88,7 +88,7 @@ void main(){float e=max(max(side.x*hem(g.x),side.y*hem(1.-g.x)),max(side.z*hem(g
 }
 p.z-=dot(p.xy,p.xy)/12742000.;uv=g.xy;ivec2 i=ivec2(g.xy*255.);n=vec3(vec2(at_(i-ivec2(2,0))-at_(i+ivec2(2,0)),at_(i+ivec2(0,2))-at_(i-ivec2(0,2)))*64./size,h);gl_Position=VP*vec4(p,1.);}`;
 const GROUND_F = (a) => `#version 300 es
-precision highp float;precision highp sampler2D;precision mediump sampler2DArray;in vec3 p;in vec2 uv;in vec3 n;out vec4 o;uniform sampler2D A,B,MA,MB,waves,tracks;uniform vec4 site;uniform sampler2DArray S;uniform vec3 up,cl;uniform vec2 cs;uniform float m,leaf,arid;${a}
+precision highp float;precision highp sampler2D;precision mediump sampler2DArray;in vec3 p;in vec2 uv;in vec3 n;out vec4 o;uniform sampler2D A,B,MA,MB,waves,tracks;uniform vec4 site;uniform sampler2DArray S;uniform vec3 up,cl;uniform vec2 cs;uniform float m,leaf,arid,green;${a}
 vec2 Q,DX,DY;float SHIFT,FOOT;
 vec3 one(float l,vec2 q,vec2 a,vec2 b){vec3 v=textureGrad(S,vec3(q,l),a,b).rgb;return v*v*4.;}
 /* sken se nikde viditelně neopakuje: každé místo si podle pomalé nepravidelnosti vybere jiný jeho výřez */
@@ -128,11 +128,12 @@ void main(){vec4 t=texture(A,uv),k=texture(MA,uv);if(m<1.){t=mix(texture(B,up.xy
    SHIFT=coverValue;
    vec3 turf=scan(2.,175.)*mix(vec3(1.),scan(2.,54.),.53);
    vec3 soil=scan(6.,220.);
-   float grazed=smoothstep(.22,.74,coverValue+.13*(turf.g-1.)-.18*yard);
+   float grazed=smoothstep(.22,.74,coverValue+.13*(turf.g-1.)-.18*yard+.42*max(0.,green));
    vec3 field=mix(vec3(.133,.088,.045)*soil,vec3(.078,.087,.032)*turf,grazed);
    vec3 scrub=mix(vec3(.200,.137,.077)*soil,vec3(.118,.107,.049)*turf,grazed*.38);
-   vec3 under=mix(vec3(.045,.065,.019)*turf,scrub*.65,arid);
+   vec3 under=mix(vec3(.048,.068,.018)*turf,scrub*.65,arid);
    field=mix(mix(field,scrub,arid),under,min(1.,track.b*1.2));
+   if(green<0.)field=c;
    c=mix(c,field,fringe*.78*(1.-k.a)*(1.-w));
    c=mix(c,vec3(.166,.102,.056)*soil,track.r*.89);
    lit=mix(lit,.48,yard)*(1.-track.g*.94);
@@ -280,14 +281,14 @@ export async function createLand(gl, { small, lean, signal, sun, look, dome, tur
     draw(VP, look3, fov, time, mist = 0) {
       const day = (u) => { if (u.site) gl.uniform4fv(u.site, camp.site); gl.uniform1i(u.dome, 2); gl.uniform1i(u.grain, 3); gl.uniform3fv(u.sunD, sun); gl.uniform1f(u.turnS, turn); gl.uniform1f(u.time, time); gl.uniform1f(u.eye, cam.z); gl.uniform1f(u.mist, mist); gl.uniformMatrix4fv(u.VP, false, VP); };
       gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, dome); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, dots); gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, sea); gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D_ARRAY, skin);
-      gl.bindVertexArray(blank); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.useProgram(G.p); const u = G.u; day(u); gl.activeTexture(gl.TEXTURE11); gl.bindTexture(gl.TEXTURE_2D, camp.map); gl.uniform1i(u.tracks, 11); gl.uniform1f(u.arid,camp.dry); gl.uniform1i(u.A, 0); gl.uniform1i(u.B, 1); gl.uniform1i(u.MA, 4); gl.uniform1i(u.MB, 5); gl.uniform1i(u.S, 6); gl.uniform1i(u.waves, 7); gl.uniform1i(u.HX, 8);
+      gl.bindVertexArray(blank); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.useProgram(G.p); const u = G.u; day(u); gl.activeTexture(gl.TEXTURE11); gl.bindTexture(gl.TEXTURE_2D, camp.map); gl.uniform1i(u.tracks, 11); gl.uniform1f(u.arid,camp.dry); gl.uniform1f(u.green,camp.rim[3]); gl.uniform1i(u.A, 0); gl.uniform1i(u.B, 1); gl.uniform1i(u.MA, 4); gl.uniform1i(u.MB, 5); gl.uniform1i(u.S, 6); gl.uniform1i(u.waves, 7); gl.uniform1i(u.HX, 8);
       plan.sort((a, b) => a[0].far - b[0].far); const put = (i, t) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); };
       for (const [t, q, x, y, size] of plan) {
         const m = t.mum ? min(1, (clock - t.born) / .7) : 1, s = m * m * (3 - 2 * m); gl.uniform3f(u.org, x, y, -cam.z); gl.uniform1f(u.size, size); gl.uniform4fv(u.side, t.side); gl.uniform1f(u.m, s); gl.uniform1f(u.skirt, size * .02 + 30); const c = cell(t); gl.uniform3fv(u.cl, c); gl.uniform2f(u.cs, 220, 220 * c[2] / size); gl.uniform1f(u.leaf, leafy(t)); put(0, t.tx); put(4, t.mx); put(8, t.hx); if (s < 1) { put(1, t.mum.tx); put(5, t.mum.mx); gl.uniform3f(u.up, (t.x & 1) / 2, (t.y & 1) / 2, .5); }
         const quarter = t.quarter; gl.bindVertexArray(t.vao); if (q === 15) gl.drawElements(gl.TRIANGLES, quarter * 4, gl.UNSIGNED_SHORT, 0); else for (let i = 0; i < 4; i++) if (q >> i & 1) gl.drawElements(gl.TRIANGLES, quarter, gl.UNSIGNED_SHORT, i * quarter * 2);
       }
       camp.draw(day);
-      if (!globalThis.nlNoTrees) woods?.draw({ plan, cam, day, put, cell, TOP, broad: leafy, pines, grove: camp.grove });
+      if (!globalThis.nlNoTrees) woods?.draw({ plan, cam, day, put, cell, TOP, broad: leafy, pines, grove: camp.grove, rim: camp.rim, site: camp.site });
       camp.smoke(day);
       gl.bindVertexArray(blank); gl.useProgram(SK.p); gl.depthFunc(gl.LEQUAL); gl.uniform1i(SK.u.dome, 2); gl.uniform3fv(SK.u.sunD, sun); gl.uniform1f(SK.u.turnS, turn); gl.uniform1f(SK.u.eye, max(1, cam.z)); gl.uniform1f(SK.u.mist, mist); gl.uniformMatrix3fv(SK.u.look, false, look3); gl.uniform2fv(SK.u.fov, fov); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.depthFunc(gl.LESS);
     },

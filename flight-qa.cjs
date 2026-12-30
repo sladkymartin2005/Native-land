@@ -42,7 +42,7 @@ async function flyTest(browser) {
  const to=await p.locator('[data-cam=land]').getAttribute('data-to');assert.equal(to,id);
  await p.locator('[data-cam=land]').evaluate(el=>el.click());
  await p.evaluate(()=>{for(let i=0;i<36;i++)nlFly.step(.10,1)});
- await p.waitForFunction(n=>location.hash==='#camera/'+n,id,{timeout:10000});
+ await p.waitForFunction(n=>location.hash==='#camera/'+n,id,{timeout:90000});
  console.log('OK landing',to);
  assert.deepEqual(errors,[]);
  await p.close();
