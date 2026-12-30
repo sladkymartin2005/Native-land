@@ -302,7 +302,7 @@ h4, h3.sm { font-size: 21px; margin: 18px 0 8px; }
 .qtop { display: flex; align-items: center; gap: 14px; height: 30px; margin-right: 52px; font-size: 14px; color: var(--ink2); }
 .qd { display: flex; gap: 5px; } .qd i { width: 8px; height: 8px; border-radius: 50%; background: var(--fog3); } .qd .was { background: var(--s600); } .qd .on { background: var(--maize2); }
 .qz h2 { font-size: 27px; margin: 6px 0 12px; }
-.qland { margin-top: 16px; overflow: hidden; border-radius: 12px; animation: qland .5s var(--ease); } .qland .scene { height: auto; aspect-ratio: 16 / 10; } @keyframes qland { from { opacity: 0; } } @media (max-height: 500px) { .qland { display: none; } }
+.qland { margin-top: 16px; overflow: hidden; border-radius: 12px; animation: qland .5s var(--ease); } .qland .scene { height: auto; aspect-ratio: 16 / 10; } @keyframes qland { from { opacity: 0; } }
 .qpic { height: 170px; border-radius: 12px; margin: 8px 0 12px; padding: 20px; background: var(--fog2); } .qpic svg { display: block; width: 100%; height: 100%; }
 .qo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .qo button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 52px; padding: 6px 10px; border-radius: 12px; background: var(--fog2); font-weight: 700; text-align: center; line-height: 1.2; }
 .qo .ok { background: var(--ok); color: #fff; } .qo .no { background: var(--red); color: #fff; } .qo .dim { opacity: .5; } .qo .i { width: 20px; height: 20px; }
