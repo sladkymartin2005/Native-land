@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Malované obrázky národů, oblastí a příběhů → media/art/<jméno>.webp (1000×625) a media/art/s/<jméno>.webp (560×350)
+"""Malované obrázky příběhů (národy mají od 30. 12. 2026 přímo záběry svých osad, viz build_thumbs.py) → media/art/<jméno>.webp (1000×625) a media/art/s/<jméno>.webp (560×350)
 
 Předlohou jsou záběry našich vlastních osad (scripts/art/shot.cjs podle scripts/art/jobs.json), takže stavby, proporce, světlo i krajina odpovídají
-osadě daného národa. Skript je překreslí jako kvaš: anizotropní Kuwaharův filtr skládá tahy štětce ve směru tvarů, tenký štětec vrátí kmeny, tyče a došky, světlost se srovná do několika vrstev,
+osadám národů, o kterých příběh je. Skript je překreslí jako kvaš: anizotropní Kuwaharův filtr skládá tahy štětce ve směru tvarů, tenký štětec vrátí kmeny, tyče a došky, světlost se srovná do několika vrstev,
 barvy se ztlumí a hrany dostanou tenkou tmavou linku. Nejsou to fotografie a nic z nich nepochází.
 
     python3 -m http.server 8765 &                                             # z kořene repozitáře

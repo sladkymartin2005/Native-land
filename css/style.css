@@ -488,7 +488,7 @@ body[data-mode="time"] #attr, body[data-mode="time"] .maplibregl-ctrl-bottom-rig
 
 .xask { display: flex; align-items: center; width: 100%; gap: 12px; transition: background .2s; }
 
-.xask span, .day-t > span:nth-child(2) { flex: 1; min-width: 0; }
+.xask span, .day-t > span { flex: 1; min-width: 0; }
 .xask b { display: block; font: 650 24px/1.08 var(--disp); }
 .xask small { display: block; margin-top: 3px; font-size: 13px; line-height: 1.35; }
 

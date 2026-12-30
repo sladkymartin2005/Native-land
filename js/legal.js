@@ -7,7 +7,7 @@ import { kept } from 'nl/offline';
 
 /* Kontakt na provozovatele. Dokud je prázdný, stránky říkají, že se doplní. Vyplnit jen se souhlasem majitele. */
 const CONTACT = { name: '', email: '' };
-const VALID = ['Platné od 29. prosince 2026', 'Effective December 29, 2026'];
+const VALID = ['Platné od 30. prosince 2026', 'Effective December 30, 2026'];
 
 /* všechno, co aplikace ukládá v prohlížeči: klíč, [co], [k čemu] */
 const KEYS = [
@@ -118,9 +118,9 @@ const DOC = {
     <h3>Aplikace nemluví za žádný národ</h3>
     <p>Není spojená s žádným z uvedených národů, muzeí ani úřadů a nikdo z nich ji neschvaloval. Nesouvisí ani s organizací Native Land Digital (native-land.ca). Co říká národ sám o sobě, najdeš na jeho vlastních stránkách. U většiny národů na ně vede odkaz z profilu.</p>
     <h3>Osady jsou pravděpodobná podoba</h3>
-    <p>Osady a pohledy dovnitř obydlí jsou počítačové obrazy. Vycházejí z uvedených pramenů, ale rozmístění domů, rostlin, zvířat a věcí je odhad. Nejsou to fotografie skutečných míst, i když jsou v nich použité skutečné povrchy, obloha a tvary hor. Voda a část mraků jsou vypočítané. Neukazují obřady ani posvátné předměty.</p>
+    <p>Osady, pohledy dovnitř obydlí i obrázky u národů, které jsou záběry těchto osad, jsou počítačové obrazy. Vycházejí z uvedených pramenů, ale rozmístění domů, rostlin, zvířat a věcí je odhad. Nejsou to fotografie skutečných míst, i když jsou v nich použité skutečné povrchy, obloha a tvary hor. Voda a část mraků jsou vypočítané. Neukazují obřady ani posvátné předměty.</p>
     <h3>Přesnost obsahu</h3>
-    <p>Údaje vycházejí z uvedených zdrojů a odhady jsou označené. Texty, malované obrázky i program vznikly s pomocí umělé inteligence. V obsahu proto může být chyba a údaje mohou zastarat. Když na některém údaji záleží, ověř si ho u zdroje nebo přímo u národa.</p>
+    <p>Údaje vycházejí z uvedených zdrojů a odhady jsou označené. Texty, 3D osady, malované obrázky příběhů i program vznikly s pomocí umělé inteligence. V obsahu proto může být chyba a údaje mohou zastarat. Když na některém údaji záleží, ověř si ho u zdroje nebo přímo u národa.</p>
     <h3>Místa v krajině</h3>
     <p>Mapa ani plán cesty neslouží k navigaci, trasy a vzdálenosti jsou přibližné. Některá místa jsou posvátná, na soukromé půdě nebo uzavřená. Před cestou si zjisti, jestli a za jakých pravidel se tam smí, a respektuj přání místních lidí. Počasí, stav cest a svoje bezpečí si ověř sám.</p>
     <h3>Odpovědnost</h3>
@@ -136,9 +136,9 @@ const DOC = {
     <h3>The app does not speak for any nation</h3>
     <p>It is not affiliated with any of the nations, museums or agencies it mentions, and none of them has endorsed it. Nor is it connected with Native Land Digital (native-land.ca). For a nation’s own words, visit its own website. Most profiles link to it.</p>
     <h3>Settlements show a likely appearance</h3>
-    <p>The settlements and the views inside dwellings are computer images. They follow the listed sources, but the placing of homes, plants, animals and objects is an estimate. They are not photographs of real places, although real surfaces, skies and mountain shapes were used to build them. The water and some of the clouds are computed. They show no ceremonies or sacred objects.</p>
+    <p>The settlements, the views inside dwellings and the pictures of the nations, which are shots of these settlements, are computer images. They follow the listed sources, but the placing of homes, plants, animals and objects is an estimate. They are not photographs of real places, although real surfaces, skies and mountain shapes were used to build them. The water and some of the clouds are computed. They show no ceremonies or sacred objects.</p>
     <h3>Accuracy</h3>
-    <p>The information comes from the listed sources and estimates are marked. The texts, the painted pictures and the program were made with the help of artificial intelligence. The content may therefore contain mistakes, and it can go out of date. When a fact matters, check it with the source or with the nation itself.</p>
+    <p>The information comes from the listed sources and estimates are marked. The texts, the 3D settlements, the painted story pictures and the program were made with the help of artificial intelligence. The content may therefore contain mistakes, and it can go out of date. When a fact matters, check it with the source or with the nation itself.</p>
     <h3>Places on the land</h3>
     <p>Neither the map nor the trip planner is for navigation; routes and distances are approximate. Some places are sacred, on private land or closed. Before you travel, find out whether and under what rules you may visit, and respect the wishes of the people who live there. Check the weather, road conditions and your own safety yourself.</p>
     <h3>Liability</h3>
@@ -153,13 +153,13 @@ const DOC = {
     <p class="lead">Aplikace používá jen díla, která jsou volná nebo mají licenci dovolující další použití. U každé fotografie je v aplikaci napsaný autor a licence.</p>${credits()}
     <h3>Upravená díla</h3><p>Fotografie orla a lodi i nahrávky zvuků jsou upravené. Upravené verze mají stejnou licenci jako jejich předlohy, takže je smíš dál používat za stejných podmínek.</p>
     <h3>Vlajky a pečeti národů</h3><p>V osadách Irokézů, Šajenů a Arapahů vlaje dnešní vlajka národa. Vybrané jsou jen vlajky, které jsou podle dostupných zdrojů volné dílo a nemají úřední pečeť, a ušité jsou znovu pro tuto aplikaci. V době, kterou osady ukazují, tam nevlály. Neznamená to, že národ aplikaci schválil nebo s ní je spojený. Když si národ zobrazení nepřeje, vlajka se odstraní.</p><p>Ostatní vlajky a všechny pečeti v aplikaci nejsou: patří národům a bez jejich souhlasu nebo jasné licence je nepoužíváme. V profilu je na vlajku jen odkaz.</p>
-    <h3>Co vzniklo pro tuto aplikaci</h3><p>Texty, kresby obydlí, ikony rozhraní, zjednodušené tvary území a program aplikace. Malované obrázky národů a příběhů vznikly překreslením vlastních 3D osad, ve kterých jsou díla uvedená výše. Při tvorbě textů, obrázků i programu pomáhala umělá inteligence. Licence k dalšímu použití zatím udělená není.</p>
+    <h3>Co vzniklo pro tuto aplikaci</h3><p>Texty, kresby obydlí, ikony rozhraní, zjednodušené tvary území a program aplikace. Obrázky národů jsou záběry vlastních 3D osad a malované obrázky příběhů vznikly jejich překreslením. V osadách jsou díla uvedená výše. Při tvorbě textů, obrázků i programu pomáhala umělá inteligence. Licence k dalšímu použití zatím udělená není.</p>
     <h3>Patří něco z toho tobě?</h3><p>Když najdeš dílo, které tu být nemá, nebo chybu v uvedení autora, postupuj podle stránky ${go('rights', 'Opravy, odstranění a autorská práva')}.</p>
     <p>${go('about', 'Úplný seznam zdrojů a všech fotografií')}</p>`, () => `
     <p class="lead">The app uses only works that are in the public domain or under a license that allows reuse. The author and license are shown with every photograph in the app.</p>${credits()}
     <h3>Modified works</h3><p>The photographs of the eagle and the ship and the sound recordings have been modified. The modified versions carry the same license as the originals, so you may reuse them under the same terms.</p>
     <h3>Flags and seals of the nations</h3><p>Today’s national flag flies in the Iroquois, Cheyenne and Arapaho settlements. Only flags that, according to the available sources, are in the public domain and carry no official seal were chosen, and they were sewn anew for this app. They did not fly there at the time the settlements show. Their use does not mean that the nation has endorsed the app or is connected with it. If a nation does not want its flag shown, it will be removed.</p><p>Other flags and all seals are not in the app: they belong to the nations, and we do not use them without consent or a clear license. A profile only links to the flag.</p>
-    <h3>Made for this app</h3><p>The texts, drawings of dwellings, interface icons, simplified land shapes and the program itself. The painted pictures of nations and stories were made by repainting our own 3D settlements, which contain the works listed above. Artificial intelligence helped to make the texts, the pictures and the program. No license for reusing them has been granted yet.</p>
+    <h3>Made for this app</h3><p>The texts, drawings of dwellings, interface icons, simplified land shapes and the program itself. The pictures of the nations are shots of our own 3D settlements, and the painted story pictures were made by repainting such shots. The settlements contain the works listed above. Artificial intelligence helped to make the texts, the pictures and the program. No license for reusing them has been granted yet.</p>
     <h3>Is something here yours?</h3><p>If you find a work that should not be here, or a mistake in a credit, see ${go('rights', 'Corrections, removal and copyright')}.</p>
     <p>${go('about', 'Full list of sources and all photographs')}</p>`] },
 
