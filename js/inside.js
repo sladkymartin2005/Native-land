@@ -81,17 +81,17 @@ const LIGHT = { dawn: [[.60, .47, .40], 1.05, 2.5], day: [[1, 1, 1], .9, 2.2], d
 const VS = '#version 300 es\nin vec2 p;out vec2 s;void main(){s=p;gl_Position=vec4(p,0.,1.);}';
 const FS = (b, m) => `#version 300 es
 precision highp float;precision highp sampler2D;in vec2 s;out vec4 o;
-uniform sampler2D A,D,F,M,Q,K;uniform mat3 R;uniform vec2 lens;uniform vec3 day,fire,hole;uniform vec4 front;uniform float glow,expo,clock,size,amb,wake,lit;
+uniform sampler2D A,D,F,M,Q,K;uniform mat3 R;uniform vec2 lens;uniform vec3 day,fire,hole;uniform vec4 front;uniform float glow,expo,clock,size,amb,wake,lit,lod;
 const float PI=3.14159265;
 vec3 lin(vec3 c){return mix(c/12.92,pow((c+.055)/1.055,vec3(2.4)),step(.04045,c));}
-vec3 lum(sampler2D t,vec2 u){return (exp2(texture(t,u).rgb*9.)-1.)/60.;}
+vec3 lum(sampler2D t,vec2 u){return (exp2(textureLod(t,u,max(0.,lod-1.)).rgb*9.)-1.)/60.;}
 vec2 cell(vec2 p,float i,vec2 n){p=clamp(p,vec2(.006,.004),vec2(.994,.996));return vec2((mod(i,n.x)+p.x)/n.x,(floor(i/n.x)+1.-p.y)/n.y);}
 vec2 flame(vec2 p,float t){float a=mod(floor(t),${b.n}.),k=fract(t),v=${b.rise[0].toFixed(5)}+${b.rise[1].toFixed(5)}*p.y;return mix(texture(Q,cell(p-vec2(0.,v*k),a,vec2(${b.cols}.,${b.rows}.))).rg,texture(Q,cell(p+vec2(0.,v*(1.-k)),mod(a+1.,${b.n}.),vec2(${b.cols}.,${b.rows}.))).rg,smoothstep(.15,.85,k));}
 float puff(vec2 p,float t){float a=mod(floor(t),${m.n}.),k=fract(t);vec2 n=vec2(${m.cols}.,${m.rows}.);float x=mix(texture(K,cell(p-vec2(0.,${m.rise}*k),a,n)).r,texture(K,cell(p+vec2(0.,${m.rise}*(1.-k)),mod(a+1.,${m.n}.),n)).r,smoothstep(0.,1.,k));return max(x*x-.0006,0.);}
 vec3 film(vec3 c){c=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777)*c;c=(c*(c+.0245786)-.000090537)/(c*(.983729*c+.432951)+.238081);c=clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*c,0.,1.);return mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));}
 void main(){
   vec3 d=normalize(R*vec3(s.x*lens.x,1.,s.y*lens.y));vec2 u=vec2(.5+atan(d.x,d.y)/(2.*PI),.5-asin(clamp(d.z,-1.,1.))/PI);
-  vec3 a=lin(textureLod(A,u,0.).rgb),e0=lum(D,u),c=a*(e0*mix(vec3(lit),vec3(1.),smoothstep(vec3(.3),vec3(1.3),e0))*day+lum(F,u)*glow);   // lit: oko si na šero uvnitř zvykne, průhled do nebe zůstane, jak je
+  vec3 a=lin(textureLod(A,u,lod).rgb),e0=lum(D,u),c=a*(e0*mix(vec3(lit),vec3(1.),smoothstep(vec3(.3),vec3(1.3),e0))*day+lum(F,u)*glow);   // lit: oko si na šero uvnitř zvykne, průhled do nebe zůstane, jak je
   if(size>0.){
     vec2 n=normalize(fire.xy),r=vec2(n.y,-n.x);float D0=length(fire.xy),q=dot(d.xy,n);
     if(q>.04){
@@ -121,9 +121,9 @@ export async function inside(host, kind, time, { small, progress }) {
   const b = book ?? { n: 1, cols: 1, rows: 1, rise: [0, 0], w: 1, h: 1, y0: 0, fps: 1 }, prog = gl.createProgram();
   for (const [t, src] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS(b, book?.smoke ?? { n: 1, cols: 1, rows: 1, rise: '0.0' })]]) { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s) || 'shader'); gl.attachShader(prog, s); }
   gl.linkProgram(prog); gl.useProgram(prog); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const at = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
-  const U = (n) => gl.getUniformLocation(prog, n), u = Object.fromEntries(['R', 'lens', 'day', 'fire', 'hole', 'front', 'glow', 'expo', 'clock', 'size', 'amb', 'wake', 'lit'].map((n) => [n, U(n)]));
+  const U = (n) => gl.getUniformLocation(prog, n), u = Object.fromEntries(['R', 'lens', 'day', 'fire', 'hole', 'front', 'glow', 'expo', 'clock', 'size', 'amb', 'wake', 'lit', 'lod'].map((n) => [n, U(n)]));
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-  pics.forEach((p, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB8, gl.RGB, gl.UNSIGNED_BYTE, p); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, i < 3 ? gl.REPEAT : gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); });
+  pics.forEach((p, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB8, gl.RGB, gl.UNSIGNED_BYTE, p); if (i < 3) gl.generateMipmap(gl.TEXTURE_2D); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, i < 3 ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, i < 3 ? gl.REPEAT : gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); });
   ['A', 'D', 'F', 'M', 'Q', 'K'].slice(0, pics.length).forEach((n, i) => gl.uniform1i(U(n), i)); if (gl.isContextLost()) throw Error('webglcontextlost');
   if (data.fire) { gl.uniform3fv(u.fire, data.fire); gl.uniform4fv(u.front, data.front); gl.uniform1f(u.size, data.size); } gl.uniform3fv(u.hole, data.hole ?? [0, 0, 1]); gl.uniform1f(u.lit, home.lit ?? 1);
 
@@ -136,7 +136,8 @@ export async function inside(host, kind, time, { small, progress }) {
   const near = (a, b) => b + ((a - b + PI) % (2 * PI) + 2 * PI) % (2 * PI) - PI; intro();
 
   const still = calm(), top = host.querySelector('.look-tag'); let roof = 0, side = 0, eyes = 1, yaw = 0, pitch = -.3, az = 0, el = pitch, drag, clock = 3, prev = performance.now(), wake = still ? 1 : 0, now = LIGHT[time], mix = now.flat(), W = 1, H = 1, lens = [1, 1], q = min(devicePixelRatio, 3), seen = 0, spin = [0, 0];
-  const size = () => { level(); roof = top.getBoundingClientRect().bottom + 24; side = roof + 74; wide.length = 0; W = canvas.clientWidth; H = canvas.clientHeight; canvas.width = W * q; canvas.height = H * q; gl.viewport(0, 0, canvas.width, canvas.height); const t = tan((W < H ? 80 : 62) * D / 2); lens = [t * W / H, t]; gl.uniform2fv(u.lens, lens); };
+  const size = () => { level(); roof = top.getBoundingClientRect().bottom + 24; side = roof + 74; wide.length = 0; W = canvas.clientWidth; H = canvas.clientHeight; canvas.width = W * q; canvas.height = H * q; gl.viewport(0, 0, canvas.width, canvas.height); const t = tan((W < H ? 80 : 62) * D / 2); lens = [t * W / H, t]; gl.uniform2fv(u.lens, lens);
+    gl.uniform1f(u.lod, Math.max(0, Math.log2(pics[0].width / (2 * PI) / (canvas.height / 2 / t)) - .2)); };          // na menší obrazovce se body předlohy průměrují, jinak by srst při otáčení zrnila
   const flick = (t) => .86 + .09 * sin(t * 7.3) * sin(t * 3.1 + 1) + .07 * sin(t * 13.7 + 2 * sin(t * 2.3)) + .05 * sin(t * 23.1 + 1.7);
   function draw(t) {
     if (closed || document.hidden) return; const dt = max(0, min(.1, (t - prev) / 1000)); prev = t; seen += dt;

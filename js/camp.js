@@ -58,8 +58,8 @@ vec3 hazeAt(vec3 e){return skyAt(normalize(vec3(e.x,max(e.y,0.),e.z)));}`;
 /* Povrch bez opakování: textura se po skvrnách náhodně posouvá a sousední skvrny se prolínají. */
 /* závěje: hřebínky, které na sněhu vyrývá vítr, a mělké vlny pod nimi; vrací sklon povrchu */
 const DRIFT = `
-  float sas(vec2 p){vec2 q=vec2(p.x*.94+p.y*.34,p.y*.94-p.x*.34);q.y+=.6*vnoise(q*.45);return vnoise(q*vec2(.32,1.5))*.20+vnoise(q*vec2(.9,4.2)+5.)*.05+vnoise(q*.2+9.)*.6;}
-  vec2 drift(vec2 p){const float e=.03;float h=sas(p);return vec2(h-sas(p+vec2(e,0.)),sas(p+vec2(0.,e))-h)/e;}`;
+  float sas(vec2 p,vec2 k){vec2 q=vec2(p.x*.94+p.y*.34,p.y*.94-p.x*.34);q.y+=.6*vnoise(q*.45);return vnoise(q*vec2(.32,1.5))*.20*k.x+vnoise(q*vec2(.9,4.2)+5.)*.05*k.y+vnoise(q*.2+9.)*.6;}
+  vec2 drift(vec2 p){float w=max(length(dFdx(p)),length(dFdy(p)));vec2 k=1.-smoothstep(vec2(.10,.05),vec2(.42,.16),vec2(w));const float e=.03;float h=sas(p,k);return vec2(h-sas(p+vec2(e,0.),k),sas(p+vec2(0.,e),k)-h)/e;}`;
 const MANY = `
 vec2 mA,mB;float mK;void many(vec2 p){float k=8.*vnoise(p*.31+3.)+1.6*vnoise(p*1.3),i=floor(k);mA=sin(vec2(3.1,7.3)*i*1.7)*.5;mB=sin(vec2(3.1,7.3)*(i+1.)*1.7)*.5;mK=smoothstep(.25,.75,k-i);}
 vec3 manyLod(sampler2D s,vec2 u){return mix(textureLod(s,u+mA,1.).rgb,textureLod(s,u+mB,1.).rgb,mK);}`;

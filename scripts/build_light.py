@@ -6,9 +6,9 @@ from concurrent.futures import ProcessPoolExecutor
 from PIL import Image
 Image.MAX_IMAGE_PIXELS = None
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'media', 'camera'); OUT = os.path.join(D, 'm')
-WHOLE = re.compile(r'^(far|near|pan|in|t|e)-|^(fog|leaves|grass)$')
-SCALE = lambda n: .5 if re.search(r'^sky-|^milkyway$|-n$', n) else .66 if n.startswith('p-') else .75
-QUALITY = lambda n: 92 if n.startswith('sky-') else 88 if n == 'flame' else 82 if n.startswith('p-') else 72 if n == 'grass' else 76
+WHOLE = re.compile(r'^(far|near|pan|t|e)-|^in-.*-front$|^(fog|leaves|grass)$')
+SCALE = lambda n: .625 if re.search(r'^in-[a-z]+$', n) else .5 if re.search(r'^sky-|^milkyway$|-n$', n) else .66 if n.startswith('p-') else .75
+QUALITY = lambda n: 92 if n.startswith('sky-') else 88 if n == 'flame' or re.search(r'^in-.*-', n) else 82 if n.startswith('in-') else 82 if n.startswith('p-') else 72 if n == 'grass' else 76
 def one(n):
     im = Image.open(os.path.join(D, n + '.webp')); s = (round(im.width * SCALE(n)), round(im.height * SCALE(n)))
     out = Image.merge(im.mode, [c.resize(s, Image.LANCZOS if n[:2] != 'p-' else Image.BOX if im.width / s[0] == 2 else Image.HAMMING) for c in im.split()])          # každý kanál zvlášť, aby průhlednost nezměnila barvu

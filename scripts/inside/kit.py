@@ -202,16 +202,17 @@ def door(at, turn, w, h, power=30, colour=(.86, .93, 1)):
     """otvor, kterým proudí denní světlo: pomáhá sledování paprsků najít cestu dovnitř"""
     l = bpy.data.lights.new('otvor', 'AREA'); l.shape = 'RECTANGLE'; l.size = w; l.size_y = h; l.energy = power; l.color = colour; l.cycles.is_portal = False; o = bpy.data.objects.new('otvor', l); o.location = at; o.rotation_euler = turn; o.lightgroup = 'day'; o.visible_camera = False; sc.collection.objects.link(o); return o
 def shoot(out, eye, size, samples, look=0, meta=None):
-    """rozhlížecí obraz do složky out: albedo.exr (barva povrchů v plném rozlišení), day.exr a fire.exr (světlo v polovičním); složí je pack.py.
-       Povrchy tak zůstanou ostré do posledního bodu a dlouho počítané světlo stačí hrubší."""
+    """rozhlížecí obraz do složky out: albedo.exr (barva povrchů v plném rozlišení), day.exr a fire.exr (světlo v polovičním); složí je pack.py. Vrstva detail (LAYERS=detail) k tomu dá sklon,
+       polohu a zastínění spár; sharp.py z ní dopočítá drobné stíny ve srsti, švech a dřevě, na které je hrubší světlo příliš hladké."""
     os.makedirs(out, exist_ok=True); json.dump({'eye': eye, **(meta or {})}, open(f'{out}/meta.json', 'w')); c = bpy.data.cameras.new('oko'); o = bpy.data.objects.new('oko', c); sc.collection.objects.link(o); sc.camera = o; o.location = eye; o.rotation_euler = (pi / 2, 0, look); c.clip_start = .02; c.type = 'PANO'; c.panorama_type = 'EQUIRECTANGULAR'
     r = sc.render; r.resolution_percentage = 100; q = sc.cycles; q.max_bounces = 8; q.diffuse_bounces = 5; q.transmission_bounces = 4; q.sample_clamp_indirect = 5; q.caustics_reflective = q.caustics_refractive = False; r.threads_mode = 'FIXED'; r.threads = int(os.environ.get('CPU', '4')); r.use_persistent_data = True; vl = sc.view_layers[0]
     s = r.image_settings
     if hasattr(s, 'media_type'): s.media_type = 'MULTI_LAYER_IMAGE'
     s.file_format = 'OPEN_EXR_MULTILAYER'; s.color_depth = '16'; s.exr_codec = 'ZIP'; vl.use_pass_diffuse_color = vl.use_pass_transmission_color = vl.use_pass_glossy_color = True; vl.use_pass_combined = vl.use_pass_z = True
+    if os.environ.get('VYREZ'): r.use_border = True; r.border_min_x, r.border_min_y, r.border_max_x, r.border_max_y = (float(v) for v in os.environ['VYREZ'].split())      # jen část obrazu na zkoušku
     lamps = [x for x in bpy.data.objects if x.lightgroup]; world = sc.world.node_tree.nodes['Background'].inputs[1]; full = world.default_value; hot = [m for m in bpy.data.materials if m.name.startswith('zar')]; glow = [m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value for m in hot]
     for what in os.environ.get('LAYERS', 'day fire albedo').split():
-        t = time.time(); big = what == 'albedo'; r.resolution_x, r.resolution_y = (size, size // 2) if big else (size * 5 // 12 // 4 * 4, size * 5 // 12 // 4 * 2); q.samples = 10 if big else samples; q.use_adaptive_sampling = not big; q.adaptive_threshold = float(os.environ.get('NOISE', '.012')); q.use_denoising = not big; q.max_bounces = 0 if big else 8
+        t = time.time(); big = what in ('albedo', 'detail'); fine = what == 'detail'; r.resolution_x, r.resolution_y = (size, size // 2) if big else (size * 5 // 12 // 4 * 4, size * 5 // 12 // 4 * 2); q.samples = (12 if fine else 10) if big else samples; vl.use_pass_normal = vl.use_pass_position = vl.use_pass_ambient_occlusion = fine; sc.world.light_settings.distance = .07; q.use_adaptive_sampling = not big; q.adaptive_threshold = float(os.environ.get('NOISE', '.012')); q.use_denoising = not big; q.max_bounces = 0 if big else 8
         for x in lamps:
             if x.type == 'LIGHT': x.hide_render = big or x.lightgroup != what
         world.default_value = full if what == 'day' else 0
