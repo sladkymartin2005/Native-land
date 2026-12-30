@@ -201,7 +201,7 @@ sheet(cover, 120, 12, S, { wrap: true, size: 2.4, plan: true, tone: [.62, .66, .
       const go = evenly((t) => O(t), 0, TAU, 900);
       const len = (L + w) * 1.7;
       if (!open) {
-        sheet(wall, 96, 6, (u, v) => { const [s, q] = O(go(-u), .012 * sin(u * 60 + v * 5) + .02 * sin(u * 23)); return f.at(s, v * h - .1, q); }, { size: 1.5, wrap: true, tone: (u, v) => { const b = band && v > band[0] && v < band[1] ? band[2] : tint; return b.map((c) => c * mix(.62, 1, smooth(0, .3, v))); } });
+        sheet(wall, 96, 6, (u, v) => { const [s, q] = O(go(-u), .012 * sin(u * 60 + v * 5) + .02 * sin(u * 23)), g = f.at(s, 0, q); return f.at(s, mix(min(-.1, height(g.x, g.z) - f.O.y - .12), h - .1, v), q); }, { size: 1.5, wrap: true, tone: (u, v) => { const b = band && v > band[0] && v < band[1] ? band[2] : tint; return b.map((c) => c * mix(.62, 1, smooth(0, .3, v))); } });
         if (sticks) for (let i = 0; i < len * 7; i++) { const [s, q] = O(go(i / (len * 7)), .05); if (q > 0 && abs(s) < .5) continue; pole(f.at(s, -.1, q), f.at(s + R(-.03, .03), h + .05, q + R(-.02, .02)), .03, .026, R(.65, 1.1), 5); }
         dark((u, v) => f.at((u - .5) * .92, v * min(1.75, h * .93), w / 2 + .055 + .02), warm); for (const s of [-1, 1]) pole(f.at(s * .5, -.1, w / 2 + .1), f.at(s * .5, min(1.8, h * .95), w / 2 + .1), .05, .045, .8); pole(f.at(-.62, min(1.8, h * .95), w / 2 + .1), f.at(.62, min(1.8, h * .95), w / 2 + .1), .05, .045, .8);
       } else for (let i = 0; i < 8; i++) { const s = [-1, -.34, .34, 1][i % 4] * L * .46, q = (i < 4 ? -1 : 1) * w * .45; pole(f.ground(s, q).add(V(0, -.2, 0)), f.at(s, h + .1, q), .085, .07, R(.6, .8), 9); }

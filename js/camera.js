@@ -239,7 +239,7 @@ export async function visit(id, indoors) {
   });
   async function load() {
     [all] = await Promise.all([scenes(), prints(), program(), loadProfiles()]); if (closed) return; if (!all.camps[id]) return close(); home = all.camps[id].inside;
-    scene = compose(all, id, time, period); yaw = az = scene.yaw ?? 0; if (indoors && home) return enter(); await build();
+    scene = compose(all, id, time, period); yaw = az = scene.yaw ?? 0; root.classList.toggle('snowy', all.camps[id].land === 'ice'); if (indoors && home) return enter(); await build();
   }
   function details() {
     const panel = root.querySelector('.look-info'), p = profile(id);

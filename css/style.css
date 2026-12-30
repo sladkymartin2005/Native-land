@@ -989,6 +989,8 @@ dialog.lookout { animation: arrive .75s ease-out; transition: opacity .32s ease-
 .look-name { display: flex; align-items: flex-end; gap: 12px; } .look-name b { display: block; }
 .look-more { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 22px; color: #fff; background: #ffffff1f; box-shadow: inset 0 0 0 1px #ffffff33; pointer-events: auto; } .look-more .i { width: 22px; height: 22px; transition: transform .3s var(--ease); } .look-more[aria-expanded=true] .i { transform: rotate(180deg); }
 .lookout.brief:not(.asked):not(.within) footer { background: linear-gradient(transparent, #0b201b80 60%, #081d19c4); } .brief:not(.asked):not(.within) footer > p:not(.keep) { display: none; }
+/* na jasném sněhu potřebují písmena tmavší podklad */
+.lookout.snowy.snowy:not(.within) footer { background: linear-gradient(transparent, #0b201bb8 34%, #081d19e0); text-shadow: 0 1px 3px #000c, 0 0 12px #081d19; }
 /* čistý pohled po klepnutí do prázdna */
 .lookout > :is(.look-tag, .look-controls, .look-times, .look-hint, footer) { transition: opacity .35s, visibility 0s; } .lookout.bare > :is(.look-tools, .look-times, footer) { opacity: 0; visibility: hidden; transition: opacity .35s, visibility 0s .35s; }
 .look-hint { position: absolute; z-index: 1; left: 50%; top: calc(var(--ty) + 58px); transform: translate(-50%, -8px); width: max-content; max-width: min(350px, calc(100% - 2 * (var(--rx) + 56px))); padding: 11px 16px; border-radius: 16px; background: #0d2924e6; font-size: 14px; line-height: 1.4; text-align: center; text-wrap: balance; pointer-events: none; opacity: 0; transition: opacity .5s, transform .5s var(--ease); } .look-hint.on { opacity: 1; transform: translate(-50%, 0); }
