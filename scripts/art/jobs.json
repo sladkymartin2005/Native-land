@@ -59,7 +59,7 @@
  {"o": "aleut", "id": "aleut", "time": "day", "quick": 1, "w": 1280},
  {"o": "yupik", "id": "yupik", "time": "day", "quick": 1, "w": 1280},
  {"o": "aztec", "id": "aztec", "time": "day", "quick": 1, "w": 1280},
- {"o": "maya", "id": "maya", "time": "day", "quick": 1, "w": 1280},
+ {"o": "maya", "id": "maya", "time": "day", "w": 1280},
  {"o": "purepecha", "id": "purepecha", "time": "day", "quick": 1, "w": 1280},
  {"o": "zapotec", "id": "zapotec", "time": "day", "quick": 1, "w": 1280},
  {"o": "mixtec", "id": "mixtec", "time": "day", "quick": 1, "w": 1280},
