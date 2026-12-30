@@ -5,7 +5,6 @@ import { icon, PIGMENT } from 'nl/art';
 import { addView, open, setDetent } from 'nl/panel';
 import * as map from 'nl/map';
 import { setMode } from 'nl/time';
-import { credit } from 'nl/views';
 import { guide } from 'nl/eagle';
 
 let cur = null, at = 0, path = [], raf = 0, head = null, shown = 0, bird = null, last = null;
@@ -18,8 +17,6 @@ function curve(p, n = 14) {
 }
 const idx = (i) => { const s = cur.steps[i]; return cur.route ? Math.min(path.length - 1, (s.r ?? i) * 14) : 0; };
 export function endStory() { if (!cur) return; document.body.classList.remove('telling'); cancelAnimationFrame(raf); cur = null; S.story = null; emit('changed'); if (head) { head.remove(); head = null; } bird = null; last = null; map.clearRoute(); map.pin(null); }
-/* co je na fotografii v záhlaví, kdo ji pořídil a pod jakou licencí; záběry našich osad popisek nemají */
-const shot = (id) => { const p = D.land.stories[id], c = p && credit(p); return p ? `<p class="note">${esc(t('onPhoto'))}: <a href="${esc(p.s)}" target="_blank" rel="noopener">${esc(L(p.t))}</a>. ${esc(c.who)}, ${esc(c.place)}, ${c.licA}.</p>` : ''; };
 addView('story', (id) => {
   const s = D.stories.find((x) => x.id === id); if (!s) return gone();
   if (!cur || cur.id !== id) { endStory(); cur = s; at = -1; S.story = s.nations || []; path = s.route ? curve(s.route) : []; shown = 0; if (S.mode !== 'home') setMode('home'); }
@@ -28,7 +25,7 @@ addView('story', (id) => {
     title: L(s.title), tab: 'stories', hero: true, pig,
     html: `<header class="hero" data-mini>${storyPic(s, true)}<div class="hero-t go"><div><h2>${esc(L(s.title))}</h2><p>${esc(L(s.years))}</p></div><button type="button" class="btn" data-st="0">${icon('play')}<span>${esc(t('start'))}</span></button></div></header>
       <div class="body" data-mini><p class="lead">${esc(L(s.intro))}</p></div>
-      <div class="body">${(s.nations || []).length ? `<h3 class="sm">${esc(t('who'))}</h3><div class="chips">${s.nations.map((n) => `<button type="button" class="chip" data-go="nation" data-arg="${n}">${esc(nName(nation(n)))}</button>`).join('')}</div>` : ''}<p class="note">${s.route ? esc(t('routeNote')) + ' ' : ''}${esc(t('source'))}: ${(s.src || []).map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join(', ')}</p>${shot(s.id)}</div>`,
+      <div class="body">${(s.nations || []).length ? `<h3 class="sm">${esc(t('who'))}</h3><div class="chips">${s.nations.map((n) => `<button type="button" class="chip" data-go="nation" data-arg="${n}">${esc(nName(nation(n)))}</button>`).join('')}</div>` : ''}<p class="note">${s.route ? esc(t('routeNote')) + ' ' : ''}${esc(t('source'))}: ${(s.src || []).map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join(', ')}</p></div>`,
     after: () => { if (s.route) map.setRoute(null, path, []); map.fit([box(s)], { maxZoom: 5 }); },
   };
   const st = s.steps[at], last = at === s.steps.length - 1;

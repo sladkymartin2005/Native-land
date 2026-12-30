@@ -1,6 +1,6 @@
 /* Krajiny jsou skutečné fotografie (data/land.json, náhledy a pruhy vyrábí scripts/build_lands.py).
    Obrázky národů jsou záběry jejich 3D osad: velký media/nation, malý media/thumb, obojí ze snímků media/camera (scripts/build_thumbs.py).
-   Příběhy mají skutečnou fotografii kraje nebo zvířat, o kterých vyprávějí; jen dva o městech a vesnicích záběr osady (media/story, scripts/build_stories.py, autoři v data/land.json).
+   Příběhy mají také záběry osad, jen v jiné denní době nebo z jiného místa (media/story, scripts/build_stories.py).
    Každý obrázek má dvě velikosti: 560 bodů do seznamů a 1000 bodů do záhlaví. Velký se kreslí přes malý, který už bývá v paměti, takže záhlaví neproblikne. */
 import { V, D } from 'nl/core';
 
@@ -10,7 +10,7 @@ const img = (n, wide, at) => `<img class="scene" src="${url(n, !wide)}" width="$
 /* wide = záhlaví nebo velká karta */
 export const nationPic = (n, wide) => img(n.id, wide);
 export const landPic = (r, wide) => img('r-' + r, wide);
-export const storyPic = (s, wide) => img('s-' + s.id, wide, D.land.stories[s.id]?.at);                         // at = která výška fotky zůstane vidět v nízkém záhlaví na telefonu
+export const storyPic = (s, wide) => img('s-' + s.id, wide);
 export const bandPic = (r) => `<img class="scene" src="data/land/b/${r}.webp?v=${V}" width="1000" height="170" alt="" decoding="async" loading="lazy">`;
 /* obrázek do záhlaví se začne stahovat už při dotyku, dřív než se profil otevře */
 const asked = new Set();

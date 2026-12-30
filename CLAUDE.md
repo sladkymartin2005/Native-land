@@ -30,11 +30,10 @@ Interaktivní mapa domovin původních národů USA, Kanady a Mexika: 72 národ�
 - `js/views.js` – obrazovky v panelu. Neznámou adresu zachytí obrazovka `gone` („Tady nic není“). `js/time.js` – časová osa. `js/story.js` – přehrávač příběhů. `js/quiz.js` – kvíz.
 - `js/icons.js` – **všechny ikony na jednom místě** (od 29. 12. 2026): `icon(jméno)`, vlastní kresba na síti 24, čára 1,75, třída `f` = tónovaná plocha, `s` = plná plocha. Ikonu nekreslit jinde ani neopakovat pro jiný význam (domeček není „celá mapa“).
 - `js/art.js` – barevné obrázky obydlí (od 30. 12. 2026 prokreslené: materiál, oblost a světlo zleva shora, tvary podle osad; každé je v dokumentu jednou v `<defs>`, `houseIcon` na něj jen odkazuje; **totemový sloup se nekreslí ani tady**), znak orla `eagleMark()` (SVG v kódu, barvy `--eb` a `--ew`) a barvy oblastí `PIGMENT`.
-- `js/scene.js` – obrázky národů = záběry jejich 3D osad (`nationPic`), obrázky příběhů (`storyPic`; druhý parametr `true` = velký do záhlaví) a skutečné fotky krajin (`landPic`, `bandPic` = pruh v Národech).
+- `js/scene.js` – obrázky národů = záběry jejich 3D osad (`nationPic`), záběry osad k příběhům (`storyPic`; druhý parametr `true` = velký do záhlaví) a skutečné fotky krajin (`landPic`, `bandPic` = pruh v Národech).
   Fotky: originály → `scripts/grade_lands.py` (společný výřez a barvy → `data/land/<oblast>.webp`) → `scripts/build_lands.py` (náhledy `data/land/s`, pruhy `data/land/b`), popis a autoři v `data/land.json`.
   Národy: `media/nation` (1000 bodů) a `media/thumb` (560), obojí vyrábí `scripts/build_thumbs.py` ze snímků `media/camera/<id>.webp`; spusť ho po každé výměně snímku.
-  Příběhy: `media/story` (1000 bodů) a `media/story/s` (560). Fotografie: originály → `python3 scripts/build_stories.py fotky <složka>` (výřez a společné barvy, tabulka `PHOTO`), popis a autoři v `data/land.json` pod `stories`.
-  Jen Povstání Pueblanů a Pád Tenochtitlánu mají záběr osady: `scripts/art/jobs.json` (která osada, denní doba, natočení) → `scripts/art/shot.cjs` (záběry v plné kvalitě, asi půl minuty na jeden) → `scripts/build_stories.py <složka>`. Po viditelné změně osady záběr vyrob znovu.
+  Příběhy: `media/story` (1000 bodů) a `media/story/s` (560). `scripts/art/jobs.json` (která osada, denní doba, natočení) → `scripts/art/shot.cjs` (záběry v plné kvalitě, asi půl minuty na jeden) → `scripts/build_stories.py` (jen zmenšení; u Kolumba vloží loď). Po viditelné změně osady záběr vyrob znovu.
 - `js/journal.js` – Deník: zápisky s datem (`jot(druh, id)` v `js/core.js`, uložené v `nl2:log`), vlastní poznámky (`noteBox`, `nl2:notes`) a mapa objevů. `js/sheet.js` – tisk: profil národa jako list pro výuku, jinak čistý text obrazovky.
 - `js/names.js` + `content/names.txt` – co znamenají jména na mapě (`scripts/build_names.py` → `data/placenames.json`).
 - `js/trip.js` + `content/visits.txt` – plán cesty po muzeích a místech (`scripts/build_trips.py` → `data/trips.json`: silnice Natural Earth, otevřenost a oficiální odkazy ověřené v prosinci 2026). **Místo uzavřené veřejnosti se nenabízí a otevírací doba se nepíše**, jen odkaz.
@@ -78,7 +77,7 @@ Interaktivní mapa domovin původních národů USA, Kanady a Mexika: 72 národ�
 - `data/gallery.json` + `data/gallery/*.webp` – fotografie národů: `{id: [{f soubor, t [česky, anglicky], a autor nebo [česky, anglicky],
   l licence („CC0“, „Public Domain“, „CC BY-SA 4.0“…), s adresa zdroje, w, h}]}`, nejvýš 4 na národ, delší strana 900 px.
   Místo uložení a odkaz na licenci si aplikace odvodí sama (`credit()` v `js/views.js`).
-- `data/land.json` + `data/land/*.webp` – skutečná fotka každé z 11 oblastí (na stránce oblasti, `landPhoto` v `js/core.js`) údaje o fotce v úvodu (`extra.intro`) a fotky příběhů (`stories`: popis v obou jazycích, autor, licence, odkaz).
+- `data/land.json` + `data/land/*.webp` – skutečná fotka každé z 11 oblastí (na stránce oblasti, `landPhoto` v `js/core.js`) a údaje o fotce v úvodu (`extra.intro`).
 - `data/reservations-*.geojson` – dnešní rezervace (USA a Kanada, zjednodušené tvary).
 
 ## Dohodnutá pravidla (neměnit bez výslovného přání majitele)
@@ -89,7 +88,7 @@ Interaktivní mapa domovin původních národů USA, Kanady a Mexika: 72 národ�
   **3D:** náklon 58°, převýšení podle přiblížení od 13násobku po 1,8násobek (`HIGH` v `js/map.js`), po zapnutí se hory zvednou z roviny. Města a místa přibývají při přibližování; při kvízu a časové ose se schovají.
 - **Zvířata jsou na mapě jako malé siluety** a klepnutím se otevře jejich příběh. **Nic se nesbírá:** žádné počítání nalezených zvířat, žádné odznaky, medaile ani oznámení o nich.
 - **Obrazový atlas v panelu:** Objevuj začíná horou z úvodu s nápisem za štítem (`media/smith-head*.webp`), oblasti v Národech mají pruh ze skutečné fotky krajiny, každý národ domeček a tvar domoviny,
-  příběhy jsou karty s fotografií toho, o čem vyprávějí, a skutečnou trasou, kvíz má obrázky z dat aplikace a Deník mapu objevů, která se vybarvuje, a fotky krajin.
+  příběhy jsou karty se záběrem osady a skutečnou trasou, kvíz má obrázky z dat aplikace a Deník mapu objevů, která se vybarvuje, a fotky krajin.
 - **Orel je symbol aplikace:** znak v liště, ikona, číselník kompasu, průvodce příběhy, řádek dole. **Na konci příběhu dosedne do posledního místa a zůstane sedět** (přání majitele 28. 12. 2026; `sit` v `js/eagle.js`, obrázek `media/eagle-perch.webp` ze `scripts/eagle_perch.py`). Nikdy ne orlí pera jako odměna ani ozdoba.
 - **Vzhled:** tmavý smrk s vrstevnicemi v záhlaví, šedozelená mlha, akcent kukuřičná žlutá; ohnivá barva je jen v ikoně; jinak má barvu jen národ a krajina.
   Nadpisy Grenze, text BC Sans. Žádné přechodové tapety, emoji ani cizí ikony. Žádné prostrkané nadpisky velkými písmeny ani vlajky u jazyků. Číslice jsou všude v plné výšce (`lining-nums`). **Velikosti písma jen 12, 13, 14, 15, 16, 17, 19, 21, 24, 27, 30, 34, 38 a 42 bodů** (popisky lišty na šířku 11), **zaoblení jen 4, 10, 12, 16 a 20** a kruhy.
@@ -103,13 +102,10 @@ Interaktivní mapa domovin původních národů USA, Kanady a Mexika: 72 národ�
   nebo souhlasem národa; proč nejsou jiné, je v `README.md`.
 - **Právní opatrnost:** žádné pečeti národů a žádné vlajky kromě tří výše (jinak jen odkaz), žádné fotky dnešních soukromých osob, žádná novodobá umělecká díla bez doložené licence.
 - **Barevné domečky (obydlí) u národů zůstávají**: v seznamu, v hlavičce profilu, na kartách, v porovnání i kvízu. Majitel je má rád.
-- **Obrázky národů jsou skutečné záběry našich 3D osad** (přání majitele 30. 12. 2026, ruší dřívější malované obrázky): bez vlajky a tlačítek, bez překreslení a filtrů. Malby ani ploché siluety se nevracejí, fotografiemi se nenahrazují.
-  Denní pohled bez zvířat, všude stejný obrázek (karta dne, seznam, profil, porovnání, Deník, kvíz).
-- **Příběhy mají skutečnou fotografii toho, o čem vyprávějí** (přání majitele 30. 12. 2026): divocí koně, bizoni, lední medvěd na ledu, hory a pobřeží na trase. Osada je jen tam, kde je příběh přímo o městě nebo vesnici (Povstání Pueblanů, Pád Tenochtitlánu).
-  Všech 13 fotek je CC0 z iNaturalist (veřejný archiv `inaturalist-open-data` na `s3.amazonaws.com`, tabulky fotek, pozorování a autorů s místem, datem a licencí; originály do 2048 bodů). Wikimedia automatické stahování odtud odmítá, neobcházet.
-  Jen volné dílo nebo CC0 a u snímků amerických úřadů jen práce jejich zaměstnanců (když je v popisu jméno soukromé osoby, fotku nepoužít), pokud možno přímo z místa příběhu, bez lidí, cest, plotů a staveb, bez posvátných míst, která národ nechce ukazovat.
-  Autor, místo a rok jsou na úvodní stránce příběhu i v „O datech a zdrojích“. Obrázek je nahoře, název v barevném pruhu pod ním. Nic tak tmavého, aby na malé kartě nebylo poznat, co na fotce je.
-- **Krajiny (11 oblastí) jsou skutečné fotografie** (přání majitele 28. 12. 2026): všechny jen volné dílo nebo CC0, všechny stejný druh záběru (daleký výhled, obzor ve 40 % výšky, bez lidí, cest a staveb, žádný detail stromů) a stejné barvy podle `scripts/grade_lands.py`. Texty bez reklamních frází, vykřičníků a uvítacích nadpisů.
+- **Obrázky národů i příběhů jsou skutečné záběry našich 3D osad** (přání majitele 30. 12. 2026, ruší dřívější malované obrázky): bez vlajky a tlačítek, bez překreslení a filtrů. Malby ani ploché siluety se nevracejí, fotografiemi se nenahrazují.
+  Národy: denní pohled bez zvířat, všude stejný obrázek (karta dne, seznam, profil, porovnání, Deník, kvíz). Příběhy: jiná denní doba nebo jiný úhel než u národa, ať se neopakují, a nic tak tmavého, aby na malé kartě nebylo vidět obydlí.
+  Bizony v příběhu ukazuje skutečné stádo ze scény, u Kolumba je moře a loď. Obrázek je nahoře, název v barevném pruhu pod ním, aby nezakrýval obydlí.
+  **Krajiny (11 oblastí) jsou skutečné fotografie** (přání majitele 28. 12. 2026): všechny jen volné dílo nebo CC0, všechny stejný druh záběru (daleký výhled, obzor ve 40 % výšky, bez lidí, cest a staveb, žádný detail stromů) a stejné barvy podle `scripts/grade_lands.py`. Texty bez reklamních frází, vykřičníků a uvítacích nadpisů.
 - **Obrázky, zvuky, písma:** jen volná licence, vždy autor, licence a zdroj v aplikaci i v `README.md`.
   Wikimedia omezuje stahování: používej náhledy (`iiurlwidth` → `thumburl`) a respektuj Retry-After.
 - Všechny texty v obou jazycích. Tlačítka nejméně 44 bodů.
