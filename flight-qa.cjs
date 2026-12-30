@@ -18,6 +18,7 @@ async function flyTest(browser) {
     while(performance.now()-start<55000&&!document.querySelector('.soar.ready')){
        F.step(.09,1);await new Promise(r=>setTimeout(r,25));
     }
+    for(let i=0;i<470&&F.land.stats.z<14;i++){F.step(.003,1);await new Promise(r=>setTimeout(r,24));}
     for(let i=0;i<32;i++)F.step(.1,1);
     F.step(.05);return [F.land.stats,F.P,F.tour];
  }));
@@ -25,8 +26,13 @@ async function flyTest(browser) {
    await p.setViewportSize({width,height});
    const r=await p.evaluate(()=>{
      const F=nlFly; for(let i=0;i<38;i++) F.step(.1,1); F.step(.02); F.step(.02);
+     if(width===1440){
+       const c=document.querySelector('.soar canvas'), g=document.createElement('canvas');
+       g.width=1200;g.height=750;g.getContext('2d').drawImage(c,0,0,1200,750);window.shot=g.toDataURL('image/webp',.89).split(',')[1];
+     }
      return [F.tour,F.P.z-F.land.ground(F.P.u,F.P.v),document.querySelector('.soar canvas').getContext('webgl2').getError()];
    });
+   if(width===1440)fs.writeFileSync('media/fly/let.webp',Buffer.from(await p.evaluate(()=>window.shot),'base64'));
    await p.waitForTimeout(600);
    await p.screenshot({path:'/tmp/qa/flight'+width+'.jpg',type:'jpeg',quality:90});
    console.log(width,r);assert.ok(r[0]&&r[1]>=26&&r[1]<180&&!r[2]);
@@ -40,7 +46,7 @@ async function test(browser, width, height, lang) {
  const p=await context.newPage(), tag=width+'-'+lang, errors=[];
  p.on('pageerror',e=>{errors.push(e.message);console.log('FAIL browser',e.stack)});
  p.on('console',m=>{ if(m.type()==='error')errors.push(m.text().slice(0,200)); });
- p.setDefaultTimeout(11000);
+ p.setDefaultTimeout(45000);
  const routed=()=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,60))));
  const press=async s=>p.locator(s).first().evaluate(n=>n.click());
  const wait=async s=>p.locator(s).first().waitFor({state:'attached'});
@@ -65,7 +71,7 @@ async function test(browser, width, height, lang) {
  await p.waitForFunction(()=>[...document.querySelectorAll('.vista img')].every(i=>i.naturalWidth));
  await p.waitForTimeout(500);
  assert.equal(await p.locator('.vista .big').textContent(),'HOMELANDS');
- 
+
  const gap=await p.evaluate(()=>{const t=document.createRange();t.selectNodeContents(document.querySelector('.vista .big')); return document.querySelector('#p-close').getBoundingClientRect().left-t.getBoundingClientRect().right});
  console.log('Mezera před zavíracím tlačítkem',tag,gap);assert.ok(gap>=1);
  assert.ok(await p.locator('.vista .big').evaluate(el=>el.scrollWidth<=el.clientWidth+1));

@@ -154,7 +154,7 @@ async function flight(from, lean, home) {
     // První oblouk se utahuje. Tečná rychlost a poloměr určují náklon,
     // kamera má vlastní směr pohledu, po převzetí řízení se srovná za orla.
     if (sx || sy || down || focus) tour = false;
-    if (tour && begun && time - begun > 5.5) used();
+    if (tour && begun && time - begun > 5.5 && !root.classList.contains('flown')) used();
     framing += ((tour ? 1 : 0) - framing) * soft(1.7);
     if (tour) {
       const t = begun && !still ? time - begun : 0, approach = exp(-t / 5.5);
@@ -165,8 +165,8 @@ async function flight(from, lean, home) {
       P.v = centre.v + cos(angle) * radius / centre.metre;
       P.h = wrap(atan2(tangent, inward) - angle);
       const ground = land.ground(P.u, P.v), base = land.ground(centre.u, centre.v);
-      const goal = max(base + 37 + 21 * approach, ground + 30);
-      P.z = t ? max(ground + 27, P.z + (goal - P.z) * soft(1.7)) : goal;
+      const goal = max(base + 40 + 18 * approach, ground + 32);
+      P.z = t ? max(ground + 29, base + 34, P.z + (goal - P.z) * soft(1.7)) : goal;
       P.speed = speed; agl = P.z - ground;
       currents(dt, m, 0, 0, ground);
       P.bank += (-atan(tangent * tangent / (9.81 * radius)) - P.bank) * soft(2.4);
@@ -194,7 +194,7 @@ async function flight(from, lean, home) {
     P.speed += (min(2300, 13 + max(0, agl - 50) * .30 + 107 * clamp((agl - 65) / 340, 0, 1)) * (1 + trim) - P.speed) * soft(.9); const v = P.speed * dt; P.z = max(P.z + sin(P.climb) * v * (P.climb > 0 ? .75 : .9), floor_ + 30); P.u += (sin(P.h) * cos(P.climb) + wind.east) * v / m; P.v = clamp(P.v - (cos(P.h) * cos(P.climb) + wind.north) * v / m, my(75), my(8)); P.u = clamp(P.u, mx(-171), mx(-51));
   }
   function view() {
-    const aspect = W / H, half = tan((aspect < 1 ? 66 : 54) * PI / 360), fx = half * aspect, k = clamp((agl - 300) / 5200, 0, 1), see = G.see || 0, want = (-.10 - .30 * k + P.climb * .55) * (1 - see) - see * (atan2(max(200, P.z - land.ground(P.u, P.v)), max(900, G.d)) - (aspect < 1 ? .17 : .07)), aside = aspect < 1 ? 0 : -atan(fx * .34), pace_ = focus ? 1 - sqrt(1 - view.k) : view.k; gaze += (see - gaze) * pace_; yaw += wrap(tour ? -angle - yaw : P.h + (still ? 0 : .075 * motion.look * (1 - see)) + wrap(G.b + aside - P.h) * see - yaw) * pace_; const target = tour ? -atan2(P.z - land.ground(centre.u, centre.v), hypot(P.u - centre.u, P.v - centre.v) * centre.metre) - (aspect < 1 ? .17 : .11) : want - .25 * (1 - see) * clamp((300 - agl) / 250, 0, 1); tip += (target - tip) * pace_; const [r, f, u] = axes(yaw, tip, cameraRoll), near = clamp(agl * .19, 3, 25), fa = 420000, A = (fa + near) / (near - fa), B = 2 * fa * near / (near - fa), b = f.map((v) => -v);
+    const aspect = W / H, half = tan((aspect < 1 ? 66 : 54) * PI / 360), fx = half * aspect, k = clamp((agl - 300) / 5200, 0, 1), see = G.see || 0, want = (-.10 - .30 * k + P.climb * .55) * (1 - see) - see * (atan2(max(200, P.z - land.ground(P.u, P.v)), max(900, G.d)) - (aspect < 1 ? .17 : .07)), aside = aspect < 1 ? 0 : -atan(fx * .34), pace_ = focus ? 1 - sqrt(1 - view.k) : view.k; gaze += (see - gaze) * pace_; yaw += wrap(tour ? -angle - yaw : P.h + (still ? 0 : .075 * motion.look * (1 - see)) + wrap(G.b + aside - P.h) * see - yaw) * pace_; const target = tour ? -atan2(P.z - land.ground(centre.u, centre.v), hypot(P.u - centre.u, P.v - centre.v) * centre.metre) - (aspect < 1 ? .15 : .095) : want - .25 * (1 - see) * clamp((300 - agl) / 250, 0, 1); tip += (target - tip) * pace_; const [r, f, u] = axes(yaw, tip, cameraRoll), near = clamp(agl * .14, 2, 25), fa = 420000, A = (fa + near) / (near - fa), B = 2 * fa * near / (near - fa), b = f.map((v) => -v);
     const VP = new Float32Array(16); for (let i = 0; i < 3; i++) { VP[i * 4] = r[i] / fx; VP[i * 4 + 1] = u[i] / half; VP[i * 4 + 2] = b[i] * A; VP[i * 4 + 3] = f[i]; } VP[14] = B;
     const row = (j, s) => { const p = [0, 1, 2, 3].map((i) => VP[i * 4 + 3] + s * VP[i * 4 + j]), l = hypot(p[0], p[1], p[2]); return p.map((q) => q / l); };
     return { r, f, u, VP, fx, half, planes: [row(0, 1), row(0, -1), row(1, 1), row(1, -1)] };
@@ -208,7 +208,7 @@ async function flight(from, lean, home) {
     land.update({ u: P.u, v: P.v, z: P.z, agl, metre: metre(), planes: c.planes, n }, dt, begun ? (small ? 1 : 2) : 4); if (dry) return;
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT); const mi = mist * mist * (3 - 2 * mist);
     skyMatrix.set(c.r); skyMatrix.set(c.u, 3); skyMatrix.set(c.f, 6);
-    land.draw(c.VP, skyMatrix, [c.fx, c.half], time, mi); eagle(c, mi); if (begun && n % 3 === 0) places(c); if (n % 20 === 0) where(); if (n % 2 === 0) bearing();
+    land.draw(c.VP, skyMatrix, [c.fx, c.half], time, mi); eagle(c, mi); if (begun && (!place || n % 3 === 0)) places(c); if (begun && (!place || n % 20 === 0)) where(); if (n % 2 === 0) bearing();
   }
   /* orel: mává, když stoupá nebo letí nízko, jinak plachtí a jen občas přidá pár záběrů */
   const bodyMatrix = new Float32Array(9), viewMatrix = new Float32Array(9), skyMatrix = new Float32Array(9);
@@ -222,7 +222,7 @@ async function flight(from, lean, home) {
       viewMatrix[3 * i] = c.r[i]; viewMatrix[3 * i + 1] = c.u[i]; viewMatrix[3 * i + 2] = -c.f[i];
     }
     gl.uniformMatrix3fv(q.body, false, bodyMatrix); gl.uniformMatrix3fv(q.view, false, viewMatrix);
-    gl.uniform3f(q.seat, clamp(off * .9, -.8, .8) * (1 - .85 * framing) * (1 - .4 * gaze) - .036 * motion.roll, -.54 - .34 * framing + .45 * motion.air + .025 * motion.gust - .027 * motion.effort * sin(2 * PI * motion.phase - .6) - (P.climb - tip * .4) * .25, -wide); const near = 1, fa = 30; gl.uniform4f(q.lens, 1 / c.fx, 1 / c.half, (fa + near) / (near - fa), 2 * fa * near / (near - fa));
+    gl.uniform3f(q.seat, clamp(off * .9, -.8, .8) * (1 - .85 * framing) * (1 - .4 * gaze) - .036 * motion.roll, -.54 - .25 * framing + .45 * motion.air + .025 * motion.gust - .027 * motion.effort * sin(2 * PI * motion.phase - .6) - (P.climb - tip * .4) * .25, -wide); const near = 1, fa = 30; gl.uniform4f(q.lens, 1 / c.fx, 1 / c.half, (fa + near) / (near - fa), 2 * fa * near / (near - fa));
     gl.uniform1i(q.skin, 4); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, skin); gl.uniform1i(q.dome, 2); gl.uniform3fv(q.sunD, sun); gl.uniform1f(q.turnS, turn); gl.uniform3fv(q.sunL, LOOK.sun); gl.uniform3fv(q.ambL, LOOK.amb.map((v) => v * 1.9)); gl.uniform1f(q.mist, mi); gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.bindVertexArray(null);
   }
 

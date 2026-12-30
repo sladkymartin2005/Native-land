@@ -100,7 +100,7 @@ void main(){vec4 t=texture(A,uv),k=texture(MA,uv);if(m<1.){t=mix(texture(B,up.xy
  float d=length(p),lit=mix(.42,clamp((t.a-.5)*2.,0.,1.),smoothstep(.45,.5,t.a)),w=1.-smoothstep(.18,.30,t.a);          // průhlednost: 0 = voda, 0,5 až 1 = stín až plné slunce; mezi tím je jen břeh
  vec3 v=p/d,c=t.rgb*t.rgb;Q=cl.xy+uv*cl.z;DX=dFdx(Q);DY=dFdy(Q);FOOT=sqrt(min(dot(DX,DX),dot(DY,DY)))+1e-9;vec2 ZX=vec2(dFdx(n.z),dFdy(n.z));
  vec2 rel=p.xy-site.xy;
- float yard=site.w>0.?1.-smoothstep(site.w,site.w+15.,length(rel)):0.;
+ float yard=site.w>0.?1.-smoothstep(site.w,site.w+17.,length(rel)):0.;
  w*=1.-yard;
  if(w<.99&&d<REACH){SHIFT=textureLod(grain,Q*5.,0.).b;float f=k.r,sn=k.a*(1.-f),s=length(n.xy),wall=smoothstep(.62,1.05,s)*(1.-f*.7)*(1.-sn*.6);
    vec3 r=vec3(0.);float sum=.0001;
@@ -120,12 +120,19 @@ void main(){vec4 t=texture(A,uv),k=texture(MA,uv);if(m<1.){t=mix(texture(B,up.xy
    float sideLight=dot(normalize(vec3(n.xy,1.)),sunD)-sunD.z;
    lit=clamp(lit+sideLight*.34*(1.-smoothstep(2300.,12000.,d))*(1.-yard),0.,1.);
  }
- if(yard>0.){
-   vec2 track=textureGrad(tracks,rel/128.+.5,dFdx(p.xy)/128.,dFdy(p.xy)/128.).rg;
-   vec3 field=mix(c,vec3(.126,.096,.049)*scan(2.,175.),.46*(1.-k.a));
-   field=mix(field,vec3(.195,.126,.069)*scan(6.,220.),track.r*.83);
-   c=mix(c,field,yard);
-   lit=mix(lit,.53*(1.-track.g*.96),yard);
+ if(site.w>0.&&length(rel)<112.){
+   vec2 track=textureLod(tracks,rel/128.+.5,max(0.,log2(d*.005))).rg;
+   if(max(abs(rel.x),abs(rel.y))>63.)track=vec2(0.);
+   float patch=textureLod(grain,rel*.029,0.).r;
+   float fringe=1.-smoothstep(site.w+16.,site.w+58.,length(rel)+(patch-.5)*36.);
+   SHIFT=patch;
+   vec3 turf=scan(2.,175.)*mix(vec3(1.),scan(2.,54.),.53);
+   vec3 soil=scan(6.,220.);
+   float grazed=smoothstep(.22,.74,patch+.13*(turf.g-1.)-.18*yard);
+   vec3 field=mix(vec3(.133,.088,.045)*soil,vec3(.078,.087,.032)*turf,grazed);
+   c=mix(c,field,fringe*.78*(1.-k.a)*(1.-w));
+   c=mix(c,vec3(.166,.102,.056)*soil,track.r*.89);
+   lit=mix(lit,.48,yard)*(1.-track.g*.94);
  }
  float shade_=cloud(cl.xy*.5+uv*cl.z*.5);
  vec3 col=c*(SUN*lit*shade_+AMB);
@@ -260,7 +267,8 @@ export async function createLand(gl, { small, lean, signal, sun, look, dome, tur
         gl.bindVertexArray(t.vao); if (q === 15) gl.drawElements(gl.TRIANGLES, list.length, gl.UNSIGNED_SHORT, 0); else for (let i = 0; i < 4; i++) if (q >> i & 1) gl.drawElements(gl.TRIANGLES, quarter, gl.UNSIGNED_SHORT, i * quarter * 2);
       }
       camp.draw(day);
-      if (!globalThis.nlNoTrees) woods?.draw({ plan, cam, day, put, cell, TOP, broad: leafy, pines });
+      if (!globalThis.nlNoTrees) woods?.draw({ plan, cam, day, put, cell, TOP, broad: leafy, pines, grove: camp.grove });
+      camp.smoke(day);
       gl.bindVertexArray(blank); gl.useProgram(SK.p); gl.depthFunc(gl.LEQUAL); gl.uniform1i(SK.u.dome, 2); gl.uniform3fv(SK.u.sunD, sun); gl.uniform1f(SK.u.turnS, turn); gl.uniform1f(SK.u.eye, max(1, cam.z)); gl.uniform1f(SK.u.mist, mist); gl.uniformMatrix3fv(SK.u.look, false, look3); gl.uniform2fv(SK.u.fov, fov); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.depthFunc(gl.LESS);
     },
     /* výška země v daném místě podle nejpodrobnější dlaždice, která už je */

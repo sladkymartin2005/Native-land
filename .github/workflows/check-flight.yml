@@ -46,7 +46,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import base64,hashlib
-          for p in [Path('data/offline.json'),Path('index.html'),Path('version.json'),*sorted(Path('/tmp/qa').glob('*.jpg'))]:
+          for p in [Path('media/fly/let.webp'),Path('data/offline.json'),Path('index.html'),Path('version.json'),*sorted(Path('/tmp/qa').glob('*.jpg'))]:
               d=p.read_bytes()
               print('BLOB',str(p) if p.suffix=='.webp' else p.name,len(d),hashlib.sha1(b'blob '+str(len(d)).encode()+b'\0'+d).hexdigest())
               s=base64.b64encode(d).decode()

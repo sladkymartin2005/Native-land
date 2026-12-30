@@ -27,6 +27,39 @@ void main(){
   o=vec4(film(mix(col,haze(normalize(p)),air(length(p),p.z))),1.);
 }`;
 
+// Jemný kouř od ohnišť, v pohledu shora ukazuje směr proudění.
+// Jediná dávka průhledných částic, bez zápisu do hloubkové mapy.
+const plumeV = `#version 300 es
+uniform vec4 site;
+uniform mat4 VP;
+uniform vec2 fires[2];
+uniform float time;
+out vec2 uv;
+out float opacity;
+void main(){
+  int i=gl_InstanceID/24;
+  float t=fract(float(gl_InstanceID%24)/24.+time*.13+.37*float(i));
+  float a=time-7.69*t+float(i)*3.;
+  float size=.24+t*(1.63+.35*sin(a*2.7));
+  uv=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;
+  vec3 right=normalize(vec3(VP[0].x,VP[1].x,VP[2].x));
+  vec3 up=normalize(vec3(VP[0].y,VP[1].y,VP[2].y));
+  vec3 p=site.xyz+vec3(fires[i],.45);
+  p+=vec3(t*(5.6*t+.65*sin(1.7*a)),t*(1.5+sin(a*1.3)),8.*t);
+  opacity=.123*smoothstep(0.,.09,t)*pow(1.-t,1.35);
+  gl_Position=VP*vec4(p+(uv.x*right+uv.y*up)*size,1.);
+}`;
+const plumeF = `#version 300 es
+precision highp float;
+in vec2 uv;
+in float opacity;
+uniform float mist;
+out vec4 o;
+void main(){
+  float a=max(0.,1.-dot(uv,uv));
+  o=vec4(.91,.859,.76,opacity*a*a*(1.-mist));
+}`;
+
 const { cos, sin, hypot, max, PI } = Math;
 const earth = [.19,.105,.052], wood = [.11,.057,.027], dark = [.016,.009,.006];
 const tone = (c, a) => c.map(v => v * a);
@@ -90,24 +123,33 @@ function build(scene, sun, canvas) {
       door(L/2+.025);
     } else {
       const tent=kind==='tipi'||kind==='cone', mound=kind==='mound';
-      const H=o.H||w*(tent?1.64:kind==='earth'?.56:.91);
+      const H=o.H||w*(tent?1.69+.09*sin(i*31):kind==='earth'?.56:.91);
       const r=mound?w/2:w, length=mound?(o.L||w)/2:w;
       const skin=colour(kind==='tipi'?[.54,.397,.24]:kind==='snow'?[.82,.88,.94]:mound?[.109,.12,.049]:earth);
-      const rings=tent?[[1,0],[.55,.47],[.085,.98]]:[[1,0],[.96,.32],[.78,.7],[.49,.91],[.065,1]];
-      const N=kind==='hogan'?8:20;
-      const point=(j,[s,h])=>at(r*s*sin(j*2*PI/N),length*s*cos(j*2*PI/N),H*h);
+      const rings=tent?[[1,0],[.93,.06],[.55,.45],[.105,.98]]:[[1,0],[.96,.32],[.78,.7],[.49,.91],[.065,1]];
+      const N=kind==='hogan'?8:tent?36:20;
+      const point=(j,[s,h])=>{
+        const a=j*2*PI/N, fold=tent?1+.018*cos(12*a)+.016*sin(7*a+i):1;
+        return at(r*s*sin(a)*fold,length*s*cos(a)*fold-(tent?h*.33:0),H*h);
+      };
       for(let j=0;j<N;j++) {
         for(let k=1;k<rings.length;k++) {
           const a=rings[k-1], b=rings[k];
-          quad(point(j,a),point(j+1,a),point(j+1,b),point(j,b),tone(skin,j%2?.94:1));
+          quad(point(j,a),point(j+1,a),point(j+1,b),point(j,b),tone(skin,(j%3===0?.89:1)*(tent&&k===1?.43:1)));
         }
         tri(point(j,rings.at(-1)),point(j+1,rings.at(-1)),at(0,0,H),tent?dark:skin);
       }
       if (tent) {
-        quad(at(-.42,r+.05,0),at(.42,r+.05,0),at(.23,r*.68,H*.35),at(-.23,r*.68,H*.35),dark);
+        // Oválný vstup, překrytí kůží a dvě chlopně u kouřového otvoru.
+        const doorPoint=a=>{ const h=.73+.78*cos(a); return at(.44*sin(a),r+.07-h*(r+.33)/H,h); };
+        for(let j=0;j<14;j++) tri(doorPoint(j*PI/7),doorPoint((j+1)*PI/7),at(0,r+.12-.73*(r+.33)/H,.73),dark);
+        for(const side of [-1,1]){
+          tri(at(.05*side,r*.33,H*.56),at(.86*side,-.13,H+.36),at(.23*side,-.39,H),tone(skin,.77));
+          tri(at(.03*side,r*.67,H*.28),at(.43*side,r*.40,H*.52),at(.08*side,r*.26,H*.64),tone(skin,.69));
+        }
         for(let j=0;j<7;j++) {
           const a=j*2*PI/7, u=sin(a)*.5, v=cos(a)*.5, h=H+1+.21*sin(j*2);
-          quad(at(-u*.47,-v*.47,H*.88),at(-u*.47+.062,-v*.47,H*.88),at(u+.044,v,h),at(u,v,h),wood);
+          quad(at(-u*.47,-v*.47-.32,H*.88),at(-u*.47+.062,-v*.47-.32,H*.88),at(u+.044,v-.4,h),at(u,v-.4,h),wood);
         }
       } else if (!mound) { block(0,r*.91,1.25,1.4,0,1.29,skin); door(r*.91+.72,0,1.08); }
     }
@@ -119,12 +161,34 @@ function build(scene, sun, canvas) {
       tri(rim(i),rim(i+1),[a,b,.29],i%2?dark:[.51,.092,.012]);
     }
   }
-  return { vertices:new Float32Array(data), radius };
+  // Skupiny keřů a stromů na okraji modelu. Používají stejné skeny jako okolní les.
+  const grove=[];
+  let seed=scene.seed|0;
+  const rand=()=>{seed=Math.imul(seed,1664525)+1013904223|0;return (seed>>>0)/4294967296;};
+  const dry=['steppe','plains','canyon','desert','basin','agaves'].includes(scene.land);
+  const conifers=['pines','boreal','rain'].includes(scene.land);
+  const barren=['tundra','ice'].includes(scene.land);
+  for(let i=0;i<(barren?0:12);i++){
+    const angle=(i+rand())*PI/6, distance=radius+6+rand()*12;
+    const trees=!dry||scene.land==='plains'&&i%4===0;
+    for(let j=0;j<8;j++){
+      const a=angle+(rand()-.5)*.49, r=distance+rand()*6;
+      const x=cos(a)*r, y=sin(a)*r, tree=trees&&j<(dry?2:4);
+      const kind=tree?(conifers?Math.floor(rand()*3):3+Math.floor(rand()*3)):6;
+      const size=tree?.34+.36*rand():.22+.66*rand();
+      grove.push(x,y,size,kind);
+      const h=size*(tree?12:1.55), dx=-sun[0]*h/sun[2], dy=-sun[1]*h/sun[2];
+      ctx.fillStyle='rgba(0,255,0,.51)';
+      ctx.beginPath(); ctx.ellipse(x+dx*.63,y+dy*.63,h*1.03,h*(tree?.29:.62),Math.atan2(dy,dx),0,2*PI);ctx.fill();
+    }
+  }
+  return { vertices:new Float32Array(data), radius, grove:new Float32Array(grove) };
 }
 
 export async function village(gl, signal, air, sun, fill) {
   const { camps } = await fetch('data/scenes.json?v='+V,{signal}).then(r=>r.json());
   const sites = Object.entries(D.camps).filter(([id])=>camps[id]).map(([id,c])=>({id,u:mx(c.p[0]),v:my(c.p[1])}));
+  const smoke=program(gl,plumeV,plumeF);
   const shader=program(gl,vertex,fill(fragment(air))), vao=gl.createVertexArray(), vb=gl.createBuffer();
   const map=gl.createTexture(), canvas=document.createElement('canvas'), site=new Float32Array(4);
   canvas.width=canvas.height=512;
@@ -134,9 +198,10 @@ export async function village(gl, signal, air, sun, fill) {
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-  let current=null,count=0,radius=0;
+  let current=null,count=0,radius=0,fires=[],grove;
   return {
     site,map,
+    get grove(){return site[3]?grove:null;},
     update(v,land){
       let best=1650, next=null;
       for(const s of sites){
@@ -145,8 +210,9 @@ export async function village(gl, signal, air, sun, fill) {
       }
       if(!next){site[3]=0;return;}
       if(current!==next){
-        const mesh=build(camps[next.id],sun,canvas);
-        radius=mesh.radius; count=mesh.vertices.length/6;
+        const scene=camps[next.id], mesh=build(scene,sun,canvas);
+        fires=(scene.fires||[]).slice(0,2).flatMap(([x,z])=>[x-scene.camp[0],scene.camp[1]-z]);
+        grove=mesh.grove; radius=mesh.radius; count=mesh.vertices.length/6;
         gl.bindBuffer(gl.ARRAY_BUFFER,vb); gl.bufferData(gl.ARRAY_BUFFER,mesh.vertices,gl.STATIC_DRAW);
         gl.activeTexture(gl.TEXTURE11); gl.bindTexture(gl.TEXTURE_2D,map);
         gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
@@ -161,6 +227,13 @@ export async function village(gl, signal, air, sun, fill) {
       gl.disable(gl.CULL_FACE); gl.useProgram(shader.p); day(shader.u);
       gl.bindVertexArray(vao); gl.drawArrays(gl.TRIANGLES,0,count);
     },
-    dispose(){ gl.deleteTexture(map); gl.deleteBuffer(vb); gl.deleteVertexArray(vao); gl.deleteProgram(shader.p); canvas.width=0; }
+    smoke(day){
+      if(!site[3]||!fires.length||hypot(site[0],site[1],site[2])>580)return;
+      gl.useProgram(smoke.p); day(smoke.u); gl.uniform2fv(smoke.u['fires[0]'],fires);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,fires.length*12);
+      gl.depthMask(true); gl.disable(gl.BLEND);
+    },
+    dispose(){ gl.deleteProgram(smoke.p); gl.deleteTexture(map); gl.deleteBuffer(vb); gl.deleteVertexArray(vao); gl.deleteProgram(shader.p); canvas.width=0; }
   };
 }

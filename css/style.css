@@ -1225,3 +1225,20 @@ img.scene { display: block; width: 100%; object-fit: cover; }
 .look-info a { display: block; padding: 10px 0; color: #fff; text-decoration: underline; }
 .look-info .period-switch { margin-top: 10px; padding: 10px 12px; min-height: 44px; border-radius: 20px; background: #ffffff19; color: #fff; font-size: 14px; }
 .within .period-switch { display: none; }
+
+/* Výhled na osadu ponechat volný i při nízkém průletu. */
+.soar.ready footer { padding-top: 40px; }
+.soar.ready footer h2 { font-size: 30px; }
+.soar.ready footer p { margin-top: 0; font-variant-numeric: tabular-nums; }
+.soar.ready .soar-hint { top: var(--ty); bottom: auto; max-width: min(460px, calc(100% - 240px)); }
+@media (max-width: 550px) and (min-height: 501px) {
+  .soar.ready .soar-hint { top: calc(var(--ty) + 77px); max-width: calc(100% - 36px); font-size: 13px; padding: 8px 12px; }
+  .soar.ready footer h2 { font-size: 24px; }
+  .soar.ready footer { padding-top: 32px; }
+}
+@media (max-height: 500px) {
+  .soar.ready footer { padding-top: 18px; }
+  .soar.ready footer h2 { font-size: 21px; }
+  .soar.ready footer .in-door { position: absolute; right: var(--rx); bottom: max(10px,env(safe-area-inset-bottom)); max-width: 42%; font-size: 13px; }
+  .soar.ready .soar-hint { font-size: 13px; padding: 8px 12px; }
+}
