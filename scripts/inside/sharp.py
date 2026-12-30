@@ -7,14 +7,15 @@ from PIL import Image
 Image.MAX_IMAGE_PIXELS = None
 src, name = sys.argv[1:3]; ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'); OUT = sys.argv[3] if len(sys.argv) > 3 else ROOT + '/media/camera'; BASE = os.environ.get('BASE', '3a99837')      # poslední nahrání před doostřením
 LIT = int(os.environ.get('LIT', '4096')); K, TOP = 60., 9.                                                                # stejný zápis světla jako v pack.py
-ch = OpenEXR.File(f'{src}/detail.exr', separate_channels=True).parts; g = {}
-for q in ch:
-    for k, c in q.channels.items(): p = k.split('.'); g.setdefault(p[-2].replace(' ', '') if len(p) > 1 else '', {})[p[-1]] = c.pixels
-print({k: ''.join(v) for k, v in g.items()})
-def pick(names, axes='RGB'):
+def pick(g, names, axes='RGB'):
     v = next(v for k, v in g.items() if any(n in k for n in names)); ax = axes if all(a in v for a in axes) else 'XYZ'; return np.nan_to_num(np.dstack([v[a] for a in ax])).astype('f4')
-A = pick(('DiffCol', 'DiffuseColor')) + pick(('TransCol', 'TransmissionColor')) + .35 * pick(('GlossCol', 'GlossyColor')); H, W = A.shape[:2]; bare = A.max(2) < 1e-4
-Nn, P, AO = pick(('Normal',), 'XYZ'), pick(('Position',), 'XYZ'), pick(('AO', 'AmbientOcclusion'))[..., 0]; g = ch = None
+def load(f):
+    g = {}
+    for q in OpenEXR.File(f, separate_channels=True).parts:
+        for k, c in q.channels.items(): p = k.split('.'); g.setdefault(p[-2].replace(' ', '') if len(p) > 1 else '', {})[p[-1]] = c.pixels
+    return pick(g, ('DiffCol', 'DiffuseColor')) + pick(g, ('TransCol', 'TransmissionColor')) + .35 * pick(g, ('GlossCol', 'GlossyColor')), pick(g, ('Normal',), 'XYZ'), pick(g, ('Position',), 'XYZ'), pick(g, ('AO', 'AmbientOcclusion'))[..., 0]
+strips = [load(f'{src}/detail{i}.exr') for i in range(4)] if os.path.exists(f'{src}/detail3.exr') else [load(f'{src}/detail.exr')]          # počítá se po svislých pruzích
+A, Nn, P, AO = (np.concatenate([s[k] for s in strips], 1) for k in range(4)); strips = None; H, W = A.shape[:2]; bare = A.max(2) < 1e-4
 m = json.load(open(src + '/meta.json')); s = W / 6144
 def old(k):
     b = subprocess.run(['git', '-C', ROOT, 'show', f'{BASE}:media/camera/in-{name}{k}.webp'], capture_output=True).stdout; return np.asarray(Image.open(io.BytesIO(b)).convert('RGB')).astype('f4') / 255

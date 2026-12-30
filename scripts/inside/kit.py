@@ -217,7 +217,11 @@ def shoot(out, eye, size, samples, look=0, meta=None):
             if x.type == 'LIGHT': x.hide_render = big or x.lightgroup != what
         world.default_value = full if what == 'day' else 0
         for m, g in zip(hot, glow): m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = g if what == 'fire' else 0
-        r.filepath = f'{out}/{what}.exr'; bpy.ops.render.render(write_still=True); print(out, what, round(time.time() - t), 's', flush=True)
+        parts = 4 if fine and not os.environ.get('VYREZ') else 1          # nejpodrobnější vrstva má tolik údajů, že by se celá nevešla do paměti: počítá se po svislých pruzích
+        for i in range(parts):
+            if parts > 1: r.use_border = r.use_crop_to_border = True; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = i / parts, (i + 1) / parts, 0, 1
+            r.filepath = f'{out}/{what}{i if parts > 1 else ""}.exr'; bpy.ops.render.render(write_still=True); print(out, what, i, round(time.time() - t), 's', flush=True)
+        r.use_border = r.use_crop_to_border = False
 def preview(out, eye, target, size=(1100, 800), samples=48, fov=75):
     """rychlý náhled běžnou kamerou s obojím světlem"""
     c = bpy.data.cameras.new('nahled'); o = bpy.data.objects.new('nahled', c); sc.collection.objects.link(o); sc.camera = o; o.location = eye; o.rotation_euler = (V(target) - V(eye)).to_track_quat('-Z', 'Y').to_euler(); c.angle = math.radians(fov); c.clip_start = .02; r = sc.render; r.resolution_x, r.resolution_y = size; q = sc.cycles; q.samples = samples; q.use_denoising = True; q.max_bounces = 7; q.sample_clamp_indirect = 6; q.caustics_reflective = q.caustics_refractive = False
