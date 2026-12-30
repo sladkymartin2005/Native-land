@@ -1214,7 +1214,7 @@ dialog.soar { background: linear-gradient(#7f9db4, #c3cdd0 62%, #b9c3c2); }
 @media (min-width: 836px) and (min-height: 501px) { .soar-rose { width: 92px; height: 92px; } .soar-card { left: calc(var(--lx) + 108px); top: var(--ty); width: 400px; } }
 img.scene { display: block; width: 100%; object-fit: cover; }
 .flyc { position: relative; display: block; width: 100%; margin-top: 12px; overflow: hidden; border-radius: 16px; background: var(--s800); color: #fff; text-align: left; transition: transform .16s var(--ease); } .flyc:active { transform: scale(.985); }
-.flyc .scene { height: auto; aspect-ratio: 16 / 9; } .flyt { display: block; padding: 13px 16px 15px; } .flyt small { display: block; margin-top: 4px; font-size: 15px; line-height: 1.34; color: #e6ece2; } .flyo { display: flex; align-items: center; gap: 10px; font: 650 24px/1.1 var(--disp); } .flyo .eagle-mark { width: 40px; height: auto; }
+.flyc .scene { height: auto; aspect-ratio: 16 / 10; } .flyt { display: block; padding: 13px 16px 15px; } .flyt small { display: block; margin-top: 4px; font-size: 15px; line-height: 1.34; color: #e6ece2; } .flyo { display: flex; align-items: center; gap: 10px; font: 650 24px/1.1 var(--disp); } .flyo .eagle-mark { width: 40px; height: auto; }
 #tools .eagle-mark { --eb: #f3f6f1; --ew: var(--maize); }
 
 .look-info { overscroll-behavior: contain; touch-action: pan-y; }
@@ -1225,3 +1225,28 @@ img.scene { display: block; width: 100%; object-fit: cover; }
 .look-info a { display: block; padding: 10px 0; color: #fff; text-decoration: underline; }
 .look-info .period-switch { margin-top: 10px; padding: 10px 12px; min-height: 44px; border-radius: 20px; background: #ffffff19; color: #fff; font-size: 14px; }
 .within .period-switch { display: none; }
+
+/* Výhled na osadu ponechat volný i při nízkém průletu. */
+.soar.ready footer { padding-top: 40px; }
+.soar.ready footer h2 { font-size: 30px; }
+.soar.ready footer p { margin-top: 0; font-variant-numeric: tabular-nums; }
+.soar.ready .soar-hint { top: var(--ty); bottom: auto; max-width: min(460px, calc(100% - 240px)); }
+@media (max-width: 550px) and (min-height: 501px) {
+  .soar.ready .soar-hint { top: calc(var(--ty) + 77px); max-width: calc(100% - 36px); font-size: 13px; padding: 8px 12px; }
+  .soar.ready footer h2 { font-size: 24px; }
+  .soar.ready footer { padding-top: 32px; }
+}
+@media (max-height: 500px) {
+  .soar.ready footer { padding-top: 18px; }
+  .soar.ready footer h2 { font-size: 21px; }
+  .soar.ready footer .in-door { position: absolute; right: var(--rx); bottom: max(10px,env(safe-area-inset-bottom)); max-width: 42%; font-size: 13px; }
+  .soar.ready .soar-hint { font-size: 13px; padding: 8px 12px; }
+}
+/* Obrazové karty atlasu. Pohyb pouze při ovládání myší. */
+.flyc, .day-main, .ncard .scene, .cside .scene { box-shadow: 0 1px 3px #102a241c, 0 5px 15px #102a240d; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ncard .scene, .cside .scene, .flyc .scene { transition: transform .42s var(--ease), box-shadow .3s; }
+  .ncard:hover .scene, .cside:hover .scene { transform: translateY(-2px); box-shadow: 0 6px 16px #102a2426; }
+  .flyc .scene { transform-origin: center bottom; }
+  .flyc:hover .scene { transform: scale(1.035); }
+}
