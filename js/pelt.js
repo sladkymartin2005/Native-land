@@ -28,6 +28,7 @@ export function coatShape(g, name) {
   const { hair, position, normal, coat, skinWeight, skinIndex } = g.attributes;
   const bison = name === 'bison', bear = name.endsWith('bear');
   const ruff = bison ? .062 : bear ? .032 : name === 'wolf' ? .038 : name === 'elk' ? .029 : .016;
+  const at = Array.from({ length: position.count }, (_, i) => [position.getX(i), position.getY(i), position.getZ(i)]);
   for (let i = 0; i < position.count; i++) {
     const length = hair.getW(i);
     if (length <= 0 || coat.getW(i) > .08) continue;
@@ -39,9 +40,12 @@ export function coatShape(g, name) {
     }
     const collar = neck + shoulder * (bison ? 1 : bear ? .85 : .45);
     const bulge = collar * ruff * length * .35 / g.userData.s;
-    position.setXYZ(i, position.getX(i) + bulge * normal.getX(i), position.getY(i) + bulge * normal.getY(i), position.getZ(i) + bulge * normal.getZ(i));
+    at[i][0] += bulge * normal.getX(i); at[i][1] += bulge * normal.getY(i); at[i][2] += bulge * normal.getZ(i);
     hair.setW(i, min(1, length * (1 + .26 * collar)));
   }
+  // Poloha je uložená v rozsahu -1 až 1. Co by po přidání srsti přesáhlo (hrb bizona), by přeteklo na opačnou stranu těla, proto se měřítko zvětší.
+  let far = 1; for (const p of at) far = max(far, abs(p[0]), abs(p[1]), abs(p[2])); g.userData = { ...g.userData, s: g.userData.s * far };
+  at.forEach((p, i) => position.setXYZ(i, p[0] / far, p[1] / far, p[2] / far));
 }
 
 export function refine(g, size, name) {
