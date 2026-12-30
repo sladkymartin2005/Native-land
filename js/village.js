@@ -169,7 +169,7 @@ function build(scene, sun, canvas) {
   const conifers=['pines','boreal','rain'].includes(scene.land);
   const barren=['tundra','ice'].includes(scene.land);
   for(let i=0;i<(barren?0:12);i++){
-    const angle=rand()*2*PI, distance=radius+1+rand()*16;
+    const angle=(i*.382+rand()*.16)*2*PI, distance=radius+1+rand()*16;
     const trees=!dry||scene.land==='plains'&&i%4===0;
     for(let j=0;j<8;j++){
       const a=angle+(rand()-.5)*.44, r=distance+rand()*7;
@@ -182,25 +182,7 @@ function build(scene, sun, canvas) {
       ctx.beginPath(); ctx.ellipse(x+dx*.63,y+dy*.63,h*1.03,h*(tree?.29:.62),Math.atan2(dy,dx),0,2*PI);ctx.fill();
     }
   }
-  // Na okraji vyšlapané plochy jsou ostrůvky trav a kameny.
-  // Nemění rozsah mýtiny ani rozmístění staveb.
-  const clearing=radius;
-  if(!barren) for(let i=0;i<118;i++){
-    const a=rand()*PI*2, r=clearing-1+rand()*18;
-    const dx=r*cos(a), dy=r*sin(a), stones=rand()<(dry?.24:.12);
-    ctx.fillStyle='#007500';
-    for(let j=0;j<10;j++){
-      const x=dx+(rand()-.5)*4, y=dy+(rand()-.5)*3;
-      const h=.12+.48*rand(), b=h*(stones?1.12:.52);
-      const colour=stones?[.125,.107,.079]:dry?[.159,.132,.045]:[.052,.08,.024];
-      const top=[x+.21*h,y+.11*h,h];
-      for(let k=0;k<5;k++){
-        const point=l=>[x+b*cos(l*PI*.4),y+b*.7*sin(l*PI*.4),-.045];
-        tri(point(k),point(k+1),stones?top:[top[0]+b*(rand()-.5),top[1]+b*(rand()-.5),h*(.8+.4*rand())],tone(colour,.72+rand()*.63));
-      }
-    }
-  }
-  return { vertices:new Float32Array(data), radius:clearing, grove:new Float32Array(grove) };
+  return { vertices:new Float32Array(data), radius, grove:new Float32Array(grove) };
 }
 
 export async function village(gl, signal, air, sun, fill) {
