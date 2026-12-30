@@ -75,7 +75,11 @@ const HERD = (samples) => `    if(crop.z==0.)return 1.;vec2 q=(c.xy-crop.xy)*cro
     if(n<.5)return 1.;
     float r=clamp((c.z-z/n)*${(DEEP / SPAN * .011).toFixed(5)},.00012,.0045);
     for(int i=0;i<${samples - 2};i++)s+=step(c.z-own-r*.04,unpackRGBAToDepth(texture2D(herd,q+disk(i,${samples - 2}.,a)*r*crop.zw)));
-    return s/${samples - 2}.;`;
+    #ifdef NL_SELF
+    return mix(1.,s/${samples - 2}.,smoothstep(own,own*2.6,c.z-z/n));          // stín z vlastního těla nabíhá postupně, jinak vypadá jako díra v srsti
+    #else
+    return s/${samples - 2}.;
+    #endif`;
 function softShadows(samples, quick) {
   const c = T.ShaderChunk; if (c.nlSoft) return; c.nlSoft = '1';
   c.lights_fragment_begin = c.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );', `$&
