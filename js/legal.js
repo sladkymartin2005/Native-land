@@ -222,13 +222,13 @@ const DOC = {
     <h3>Národy žijí dnes</h3><p>Nejsou jen kapitolou v dějepisu. Mají své vlády, školy, jazyky a umělce. Proto má každý profil část o dnešku a u většiny národů i odkaz na jejich vlastní stránky nebo kulturní centrum.</p>
     <h3>Křivdy mají jméno</h3><p>Vysídlení, násilí a porušené smlouvy tu nepopisujeme zjemněle. Stejný prostor mají i odpor, návraty a to, co národy dokázaly.</p>
     <h3>Jména</h3><p>Česká jména národů jsou zavedená, ale některá vznikla jako cizí přezdívky. U každého národa je proto i jeho vlastní jméno a v nastavení mapy jde zapnout pro celou mapu.</p>
-    <h3>Co záměrně neukazujeme</h3><p>Obřadní předměty, masky, kačiny, pískové malby a lidské ostatky. Také pečeti a vlajky, ke kterým nemáme jasné právo, protože patří národům. Posvátná místa na mapě jsou jen ta, která jsou veřejně známá.</p>
+    <h3>Co záměrně neukazujeme</h3><p>Obřadní předměty, masky, kačiny, pískové malby a lidské ostatky. Také pečeti a vlajky národů, protože patří jim; v profilu je na vlajku jen odkaz. Posvátná místa na mapě jsou jen ta, která jsou veřejně známá.</p>
     <h3>Chyba nebo nevhodný obsah</h3><p>Nejvíc platí slovo lidí, kterých se obsah týká. Jak požádat o opravu nebo odstranění, je na stránce ${go('rights', 'Opravy, odstranění a autorská práva')}.</p>`, () => `
     <p class="lead">This app was made out of respect for the Indigenous nations of North America, their history, languages and land.</p>
     <h3>The nations are here today</h3><p>They are not just a chapter in a history book. They have governments, schools, languages and artists. That is why every profile has a section on the present and, for most nations, a link to their own website or cultural center.</p>
     <h3>Injustice has a name</h3><p>Removal, violence and broken treaties are not softened here. Resistance, returns and what the nations achieved have the same space.</p>
     <h3>Names</h3><p>The common names of nations are established, but some began as nicknames given by outsiders. Every nation’s own name is shown too, and you can turn own names on for the whole map in the map settings.</p>
-    <h3>What we choose not to show</h3><p>Ceremonial objects, masks, katsina figures, sand paintings and human remains. Seals, and flags we have no clear right to use, are left out as well, because they belong to the nations. The sacred places on the map are only those that are publicly known.</p>
+    <h3>What we choose not to show</h3><p>Ceremonial objects, masks, katsina figures, sand paintings and human remains. The nations’ seals and flags are left out as well, because they belong to them; a profile only links to the flag. The sacred places on the map are only those that are publicly known.</p>
     <h3>A mistake or unsuitable content</h3><p>The word of the people the content is about counts most. How to ask for a correction or removal is on the page ${go('rights', 'Corrections, removal and copyright')}.</p>`] },
 };
 export const DOCS = Object.keys(DOC);

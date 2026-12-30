@@ -78,7 +78,7 @@ Interaktivní mapa domovin původních národů USA, Kanady a Mexika: 72 národ�
 - `data/gallery.json` + `data/gallery/*.webp` – fotografie národů: `{id: [{f soubor, t [česky, anglicky], a autor nebo [česky, anglicky],
   l licence („CC0“, „Public Domain“, „CC BY-SA 4.0“…), s adresa zdroje, w, h}]}`, nejvýš 4 na národ, delší strana 900 px.
   Místo uložení a odkaz na licenci si aplikace odvodí sama (`credit()` v `js/views.js`).
-- `data/land.json` + `data/land/*.webp` – skutečná fotka každé z 11 oblastí (na stránce oblasti, `landPhoto` v `js/core.js`) údaje o fotce v úvodu (`extra.intro`) a fotky příběhů (`stories`: popis v obou jazycích, autor, licence, odkaz).
+- `data/land.json` + `data/land/*.webp` – skutečná fotka každé z 11 oblastí (na stránce oblasti, `landPhoto` v `js/core.js`), údaje o fotce v úvodu (`extra.intro`) a fotky příběhů (`stories`: popis v obou jazycích, autor, licence, odkaz).
 - `data/reservations-*.geojson` – dnešní rezervace (USA a Kanada, zjednodušené tvary).
 
 ## Dohodnutá pravidla (neměnit bez výslovného přání majitele)
@@ -98,12 +98,10 @@ Interaktivní mapa domovin původních národů USA, Kanady a Mexika: 72 národ�
 - **Hudba:** žádná. Zvuk má jen hlas dravce v úvodu a příroda v osadách, obojí se dá vypnout. Žádná hudba chráněná autorským právem ani s licencí „jen nekomerčně“.
 - **Věcná správnost:** jen ověřené údaje a přesné názvy míst; odhady označit; zdroje v „O datech a zdrojích“.
 - **Úcta:** nekreslit ani nezveřejňovat obřadní předměty, masky, kačiny, pískové malby a lidské ostatky. Totéž předměty nejistého účelu (možné amulety) a klanové znaky včetně modelů totemových sloupů.
-- **V osadách nejsou vlajky USA ani Británie** (přání majitele 27. 12. 2026), ani když je tam doložil dobový pramen. Vlají tam jen **dnešní vlajky národů, které jsou prokazatelně volné dílo a nemají úřední pečeť**
-  (Irokézové, Šajeni, Arapahové; `FLAGS` v `scripts/build_scenes.py`, vzory a vlání v `js/flag.js`). Popisek vždy řekne, že jde o dnešní vlajku, která tam tehdy nevlála. Další vlajku přidat jen s doloženou licencí
-  nebo souhlasem národa; proč nejsou jiné, je v `README.md`.
-- **Právní opatrnost:** žádné pečeti národů a žádné vlajky kromě tří výše (jinak jen odkaz), žádné fotky dnešních soukromých osob, žádná novodobá umělecká díla bez doložené licence.
+- **V osadách nejsou žádné vlajky** (rozhodnutí majitele 30. 12. 2026, ruší dřívější vlajky Irokézů, Šajenů a Arapahů) a nevracejí se: ani dnešní vlajky národů, ani USA nebo Británie, ani když je tam doložil dobový pramen. V profilu národa zůstává jen odkaz na jeho vlajku.
+- **Právní opatrnost:** žádné pečeti ani vlajky národů (jen odkaz v profilu), žádné fotky dnešních soukromých osob, žádná novodobá umělecká díla bez doložené licence.
 - **Barevné domečky (obydlí) u národů zůstávají**: v seznamu, v hlavičce profilu, na kartách, v porovnání i kvízu. Majitel je má rád.
-- **Obrázky národů jsou skutečné záběry našich 3D osad** (přání majitele 30. 12. 2026, ruší dřívější malované obrázky): bez vlajky a tlačítek, bez překreslení a filtrů. Malby ani ploché siluety se nevracejí, fotografiemi se nenahrazují.
+- **Obrázky národů jsou skutečné záběry našich 3D osad** (přání majitele 30. 12. 2026, ruší dřívější malované obrázky): bez tlačítek, bez překreslení a filtrů. Malby ani ploché siluety se nevracejí, fotografiemi se nenahrazují.
   Denní pohled bez zvířat, všude stejný obrázek (karta dne, seznam, profil, porovnání, Deník, kvíz).
 - **Příběhy mají skutečnou fotografii toho, o čem vyprávějí** (přání majitele 30. 12. 2026): divocí koně, bizoni, lední medvěd na ledu, hory a pobřeží na trase. Osada je jen tam, kde je příběh přímo o městě nebo vesnici (Povstání Pueblanů, Pád Tenochtitlánu).
   Všech 13 fotek je CC0 z iNaturalist (veřejný archiv `inaturalist-open-data` na `s3.amazonaws.com`, tabulky fotek, pozorování a autorů s místem, datem a licencí; originály do 2048 bodů). Wikimedia automatické stahování odtud odmítá, neobcházet.
@@ -190,10 +188,10 @@ Po každé změně výpočtů pro grafickou kartu (`js/camp.js`, `water.js`, `gr
   (skutečné HDR fotografie s červánky, 8k), nasvícené hory `scripts/horizon/bake.py --time dawn|dusk` (světlo v `scripts/horizon/times.py`). Noc: skutečné hvězdy z katalogu (`scripts/build_stars.py`), Mléčná dráha z družice Gaia
   (`scripts/build_milkyway.py`), Měsíc ze skutečných map NASA (`scripts/build_moon.py`, krátery u rozhraní světla a stínu), padající hvězda jen výjimečně: tenká, s krátkou slábnoucí stopou (`meteors` v `js/camp.js`). Hvězdy jsou malé ostré body, u obzoru se jen lehce chvějí a ve vodě se neodrážejí. **Žádné čáry ani názvy souhvězdí; Mléčná dráha má být nenápadná a plná jemných detailů, ne jeden světlý flek.**
 - **Roční období v osadách nejsou** (majitel je nechal smazat 29. 12. 2026) a nevracejí se. Osada má vždy podobu své krajiny, mění se jen denní doba.
-  Pod tlačítkem „i“ jsou dějiny národa, obživa, kultura, současnost a odkazy z profilu (`details` v `js/camera.js`) a u osad s vlajkou tlačítko, které dnešní vlajku skryje.
+  Pod tlačítkem „i“ jsou dějiny národa, obživa, kultura, současnost a odkazy z profilu (`details` v `js/camera.js`).
 - **Polární záře** (`js/aurora.js`, 29. 12. 2026): jen v noci a jen u osad v `OVAL`, kde je opravdu běžná (inuit, dorset, gwichin, dene, yupik, cree, innu). Závoje se počítají ve skutečných výškách do oblohy dokola po dílcích jako mraky (nová za 3 s, plynulé prolnutí), proto nic nebliká. Kamera se tam v noci dívá k severu.
   Barvy tlumené: zelená, nahoře jen náznak červené. Co je jemnější než krok paprsku, se zprůměruje, jinak vzniknou vodorovné pruhy.
-- **„Co to je“** (`js/what.js`, 29. 12. 2026): klepnutí na dům, věc, oheň, vodu, vlajku, zvíře nebo záři ukáže jméno na místě a krátký text dole; klepnutí do prázdna, na jméno nebo změna denní doby vrátí popis osady (`ask`, `forget`, `pin` v `js/camera.js`, na klávesnici Enter = střed obrazu).
+- **„Co to je“** (`js/what.js`, 29. 12. 2026): klepnutí na dům, věc, oheň, vodu, zvíře nebo záři ukáže jméno na místě a krátký text dole; klepnutí do prázdna, na jméno nebo změna denní doby vrátí popis osady (`ask`, `forget`, `pin` v `js/camera.js`, na klávesnici Enter = střed obrazu).
   `census` při stavbě změří každou věc po vrstvách, nic se nestaví navíc. Každý nový dům, věc nebo druh zvířete musí mít text v obou jazycích, nejvýš dvě tři věty a jen z profilu národa nebo ze zdroje uvedeného v `CREDITS`. Nic se nepočítá ani neukládá. Při načítání a uvnitř obydlí jména nejsou vidět.
 - **Všude nejvyšší rozlišení** (přání majitele 27. 12. 2026): kreslí se v plném rozlišení displeje, povrchy 2048, oblohy 8192, hory 12288 a 16000, rostliny 1400 bodů na výšku, stíny až 8192. Telefon si obrázky při načítání zmenší (`fit` v `js/camp.js`),
   a když mu dojde grafická paměť, osada se sama načte znovu úsporněji (`lean` v `js/camera.js`). Nic neposílat rozmazané, nezmenšovat bez důvodu.

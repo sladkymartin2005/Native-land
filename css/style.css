@@ -1223,8 +1223,6 @@ img.scene { display: block; width: 100%; object-fit: cover; }
 .look-info summary { padding: 12px 0; font-weight: 600; cursor: pointer; color: var(--maize); }
 .look-info details p { margin-bottom: 12px; }
 .look-info a { display: block; padding: 10px 0; color: #fff; text-decoration: underline; }
-.look-info .period-switch { margin-top: 10px; padding: 10px 12px; min-height: 44px; border-radius: 20px; background: #ffffff19; color: #fff; font-size: 14px; }
-.within .period-switch { display: none; }
 
 /* Výhled na osadu ponechat volný i při nízkém průletu. */
 .soar.ready footer { padding-top: 40px; }

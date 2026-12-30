@@ -318,12 +318,6 @@ sheet(cover, 120, 12, S, { wrap: true, size: 2.4, plan: true, tone: [.62, .66, .
   };
   /* ---------- věci kolem domů ---------- */
   const props = {
-    /* oloupaná žerď na vlajku: mírně křivá, dole obložená kameny, nahoře se třemi řemínky */
-    mast(x, z, h, r = .055) {
-      const f = frame(x, z, 0), a = R(0, TAU), at = (y) => f.at(cos(a) * .012 * h * sin(y / h * 2.6), y, sin(a) * .012 * h * sin(y / h * 2.6));
-      rod('bark', step(18).map((v) => at(mix(-.25, h, v))), r, r * .5, [1.05, .92, .74], 12, 1.2); rod('bark', [at(h - .01), at(h + .03)], r * .52, r * .2, [.9, .78, .6], 10); mark.push([x, z, .35, .35, 0]);
-      return { at, r: r * .55, tie: (y) => { const p = at(y); for (let i = 0; i < 4; i++) rod('bark', step(12).map((v) => V(p.x + cos(v * TAU) * r * .68, p.y + (i - 1.5) * .014 + .006 * sin(v * TAU), p.z + sin(v * TAU) * r * .68)), .0075, .0075, [.72, .56, .36], 5); rod('bark', [V(p.x + r * .5, p.y, p.z + r * .2), V(p.x + .94 * (r * .55 + .06), p.y - .006, p.z + .34 * (r * .55 + .06))], .006, .006, [.72, .56, .36], 5); } };
-    },
     /* ohniště: vypálený kruh s popelem, žhavé uhlíky, ohořelá polena opřená o sebe. Barva vrcholu = [zuhelnatění, žár, popel], kreslí ji js/fire.js */
     fire(x, z, side = 1) {
       for (let i = 0; i < 21; i++) rand();                                  // ostatní náhodná rozmístění v osadě zůstávají, jak byla

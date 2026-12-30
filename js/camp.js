@@ -122,7 +122,7 @@ export const TIMES = ['dawn', 'day', 'dusk', 'night'];
 export function compose(data, id, time = 'day') {
   const c = data.camps[id], l = data.lands[c.land], both = (k) => ({ ...l[k], ...c[k] }), day = both('sky');
   const alt = time === 'day' ? {} : time === 'night' ? { sky: { ...day, ...data.night, day, height: max(26, day.height) } } : l.times?.[time] ? { ...l.times[time], ...c.times?.[time] } : {};
-  return { ...l, ...c, id, time, sky: day, ground: both('ground'), grass: both('grass'), rocks: both('rocks'), plants: [...(c.plants ?? l.plants), ...(c.more ?? [])], ...alt, flag: null };
+  return { ...l, ...c, id, time, sky: day, ground: both('ground'), grass: both('grass'), rocks: both('rocks'), plants: [...(c.plants ?? l.plants), ...(c.more ?? [])], ...alt };
 }
 
 export async function createCamp({ canvas, gl, scene: d, load, small, lean, still }) {
@@ -172,7 +172,6 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
   }
   d.fires = lit;
   for (const [x, z] of d.fires) known.add('fire', 0, () => kit.props.fire(x, z, open(x + 2.4, z, .5) ? 1 : -1));
-  // vlajka jen tam, kde ji v té době a na tom místě doložil pramen
   const shades = (x, z, r, h) => d.fires.some(([a, b]) => { const l = Math.hypot(a, b), n = (x * a + z * b) / l; return n > 1 && n < l && h > 1.55 * (1 - n / l) && abs(x * b - z * a) / l < .5 + h * .35; });     // rostlina by zakryla oheň
   const smokeFrom = kit.smoke, clear = (x, z, m = 0) => {
     for (const [a, b] of d.fires) { const j = .45 * sin(x * 2.3 + z * 1.7) * sin(z * 2.9 - x * 1.1) + .2 * sin(x * 7.1 - z * 5.3); if (Math.hypot(x - a, z - b) < 1.6 + m + j) return false; }      // kolem ohně je ušlapáno a kytky ho nezakrývají
