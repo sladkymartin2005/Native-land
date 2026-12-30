@@ -158,7 +158,7 @@ export const STRAND = (n) => ({
   end: `{
     #if NUM_DIR_LIGHTS>0
     vec3 t_=normalize(vT),v_=normalize(vViewPosition),l_=directionalLights[0].direction,h_=normalize(l_+v_);float a=dot(t_,h_),b=dot(normalize(t_+normal*.12),h_),lit_=smoothstep(-.15,.5,dot(normal,l_));
-    outgoingLight+=lit_*directLight.color*diffuseColor.rgb*(pow(max(1.-a*a,0.),34.)*.16+pow(max(1.-b*b,0.),7.)*.05)*(.5+vS.y);          // dva odlesky vlasu: povrch a vnitřek
+    outgoingLight+=lit_*directLight.color*(diffuseColor.rgb*(pow(max(1.-a*a,0.),34.)*.16+pow(max(1.-b*b,0.),7.)*.05)+NL_SHEEN*(pow(max(1.-a*a,0.),30.)*1.25+pow(max(1.-b*b,0.),7.)*.30))*(.5+vS.y);          // dva odlesky vlasu: povrch a vnitřek
     #endif
     float nv=clamp(dot(normal,normalize(vViewPosition)),0.,1.);outgoingLight*=1.+.42*pow(1.-nv,3.)-.08;}`,
 });

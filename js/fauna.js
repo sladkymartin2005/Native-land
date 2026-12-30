@@ -1,7 +1,7 @@
 /* Divoká zvířata v osadě: kdo se tu dnes objeví, kde se drží a co dělá. Tělo a chůzi počítá js/beasts.js, ptáky js/birds.js.
    Výběr je pokaždé jiný a řídí se krajinou (seznam `wild` v data/scenes.json), světlem a oblačností; nic se nepočítá ani neukládá. */
 import * as T from '../vendor/three/three.js';
-import { Beast, FUR, KIND, NAMES, parse, shelled, clamp, mix, smooth, wrap, V, any, pick } from 'nl/beasts';
+import { Beast, FUR, SHEEN, KIND, NAMES, parse, shelled, clamp, mix, smooth, wrap, V, any, pick } from 'nl/beasts';
 import { Flock, BIRDS, hatch } from 'nl/birds';
 import { STRAND, anatomy, coatShape, flesh, refine, strands } from 'nl/pelt';
 
@@ -53,7 +53,7 @@ export async function fauna(w, { picks, book, files }) {
   const small = (x, z, m, wet, off) => free(x, z, m, wet, off, 20), world = { scene, height, bank, free: small, camera: w.camera, deep: null };
 
   const material = tune(std({ side: T.FrontSide, envMapIntensity: 1.1 }), { shiny: true, ...FUR(undefined, true), pars: SELF + FUR().pars + w.sky, uniforms: w.skyU, through: .34, end: FUR().rim + '{float dh=length(vW-cameraPosition);if(dh>50.){vec3 e=normalize(vW-cameraPosition);e.y=max(e.y,.015);outgoingLight=mix(outgoingLight,hazeAt(e),smoothstep(60.,420.,dh)*.42);}}' }); material.alphaToCoverage = true;
-  const haze = '{float dh=length(vW-cameraPosition);if(dh>50.){vec3 e=normalize(vW-cameraPosition);e.y=max(e.y,.015);outgoingLight=mix(outgoingLight,hazeAt(e),smoothstep(60.,420.,dh)*.42);}}', hair_ = STRAND(NAMES.length); hair_.pars = SELF + hair_.pars;
+  const haze = '{float dh=length(vW-cameraPosition);if(dh>50.){vec3 e=normalize(vW-cameraPosition);e.y=max(e.y,.015);outgoingLight=mix(outgoingLight,hazeAt(e),smoothstep(60.,420.,dh)*.42);}}', hair_ = STRAND(NAMES.length); hair_.pars = SELF + SHEEN + hair_.pars;
   const lock = tune(std({ side: T.DoubleSide, roughness: .8, envMapIntensity: 1.1 }), { ...hair_, flat: true, pars: hair_.pars + w.sky, uniforms: w.skyU, through: .4, end: hair_.end + haze }); lock.alphaToCoverage = true;
   let shells = lite ? 14 : 22;
   for (const [n] of picks) {

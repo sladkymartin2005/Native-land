@@ -78,6 +78,8 @@ const shelled = (g, n) => { const h = new T.InstancedBufferGeometry(); for (cons
 /* Srst: povrch těla se vykreslí v mnoha vrstvách nad sebou a z každé zbudou jen konečky chlupů, takže obrys zvířete není hladký.
    Prameny běží podél směru růstu (šum se rozmaže po srsti) a jejich tloušťka se řídí tím, jak velký je obrazový bod, proto jsou vidět zblízka i z dálky.
    Kořínky jsou tmavé, konečky světlejší a lesk se láme napříč chlupy. Oči a kopyta jsou lesklé, víčko se při mrknutí zavře přes oko. */
+/* tmavá srst se neleskne svou barvou, ale barvou slunce: bez toho je černý medvěd jen černá skvrna */
+export const SHEEN = '#define NL_SHEEN (vec3(.0058,.0060,.0068)*(1.-smoothstep(.006,.026,dot(diffuseColor.rgb,vec3(.3,.6,.1)))))\n';
 export const FUR = (n = DATA, flex_ = false) => ({
   turn: flex_ ? SWELL(DATA + 1).turn : '',
   vertex: `${flex_ ? SWELL(DATA + 1).pars : ''}attribute float shell;attribute vec4 hair,coat,shade;varying vec3 vR,vH,vM,vT;varying vec4 vC,vP;varying vec3 vF;varying float vLid;varying vec3 vTint;`,
@@ -90,7 +92,7 @@ export const FUR = (n = DATA, flex_ = false) => ({
     #endif
 
     transformed+=(normal*sh*(1.-.25*sh)+hair.xyz*sh*sh*.62)*fl*nlD[1].z;${flex_ ? SWELL(DATA + 1).move : ''}`,
-  pars: `float fSt=.5,fLen=0.;varying vec3 vR,vH,vM,vT;varying vec4 vC,vP;varying vec3 vF;varying float vLid;varying vec3 vTint;
+  pars: SHEEN + `float fSt=.5,fLen=0.;varying vec3 vR,vH,vM,vT;varying vec4 vC,vP;varying vec3 vF;varying float vLid;varying vec3 vTint;
     float fh(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
     float fn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(fh(i),fh(i+vec3(1,0,0)),f.x),mix(fh(i+vec3(0,1,0)),fh(i+vec3(1,1,0)),f.x),f.y),mix(mix(fh(i+vec3(0,0,1)),fh(i+vec3(1,0,1)),f.x),mix(fh(i+vec3(0,1,1)),fh(i+1.),f.x),f.y),f.z);}`,
   color: `float hs=vF.x,wet_=0.,eye_=0.;if(hs>0.&&vF.y<.03)discard;float ds=length(vW-cameraPosition),fine=smoothstep(.022,.0055,length(fwidth(vR)));
@@ -136,7 +138,7 @@ export const FUR = (n = DATA, flex_ = false) => ({
   rim: `{
     #if NUM_DIR_LIGHTS>0
     vec3 t_=normalize(vT+normal*(fSt-.5)*.8+vec3(1e-5)),v_=normalize(vViewPosition),l_=directionalLights[0].direction,h_=normalize(l_+v_);float th=dot(t_,h_),sp=sqrt(max(1.-th*th,0.)),lit_=smoothstep(-.15,.5,dot(normal,l_));
-    outgoingLight+=(1.-wet_)*fLen*lit_*directLight.color*(pow(sp,60.)*.10*mix(.2,1.8,fSt)+pow(sp,10.)*.030*mix(.4,1.5,fSt))*diffuseColor.rgb;
+    outgoingLight+=(1.-wet_)*fLen*lit_*directLight.color*((pow(sp,60.)*.10*mix(.2,1.8,fSt)+pow(sp,10.)*.030*mix(.4,1.5,fSt))*diffuseColor.rgb+NL_SHEEN*(pow(sp,40.)*1.25*mix(.1,1.9,fSt)+pow(sp,8.)*.30));
     #endif
     }{float nv=clamp(dot(normal,normalize(vViewPosition)),0.,1.);outgoingLight*=1.+(1.-wet_)*(.42*pow(1.-nv,3.)-.08);
     if(vC.a>.6&&eye_>.02){vec3 q_=reflect(-normalize(vViewPosition),normal),u_=inverseTransformDirection(q_,viewMatrix);vec3 sk_=skyAt(normalize(vec3(u_.x,abs(u_.y)+.02,u_.z)));sk_=mix(vec3(dot(sk_,vec3(.3,.6,.1))),sk_,.45);outgoingLight+=eye_*sk_*(smoothstep(.30,.42,u_.y)*(1.-smoothstep(.62,.80,u_.y))*smoothstep(.95,.55,abs(vH.x-.25)*2.4)*.30+.012);
