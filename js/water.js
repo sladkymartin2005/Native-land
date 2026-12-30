@@ -196,7 +196,8 @@ export function surface({ renderer, scene, keep, lite, rich, W, sea, river, mid,
         #ifdef GRAB
         /* lom: paprsek se na hladině zalomí podle Snellova zákona a dopadne na dno; tam se podíváme, co na tom místě opravdu leží, a kolik vody je cestou */
         const vec3 SIG=${f3(body.map((c, i) => (river ? .78 : .62) * ((river ? [1.22, .86, 1.04] : [1.32, .80, .82])[i] + .55 * (1 - c / tone))))};
-        vec3 rd=refract(e,n,.7502);rd.y=min(rd.y,-.12);vec2 uv0=gl_FragCoord.xy/size;float reach_=clamp(dep,.0,3.2)/-rd.y;vec2 uv1=onto(p+rd*reach_,projectionMatrix_);{vec2 b=smoothstep(0.,.10,min(uv0,1.-uv0));uv1=clamp(uv0+(uv1-uv0)*b.x*b.y,.001,.999);}float z1=texture2D(deep_,uv1).r;
+        vec3 rd=refract(e,n,.7502);rd.y=min(rd.y,-.12);vec2 uv0=gl_FragCoord.xy/size;float reach_=clamp(dep,.0,3.2)/-rd.y;vec2 uv1=onto(p+rd*reach_,projectionMatrix_);{vec2 d=uv1-uv0,o=abs(d)+1e-5,c=.68*mix(1.-uv0,uv0,step(d,vec2(0.)))+1e-5,k=c/sqrt(sqrt(o*o*o*o+c*c*c*c));uv1=clamp(uv0+d*k,.001,.999);}          // u okraje obrazu se posun plynule zmenší, jinak by se dno natáhlo do čar
+        float z1=texture2D(deep_,uv1).r;
         vec4 q=unproj*vec4(vec3(uv1,z1)*2.-1.,1.);vec3 w1=(world*vec4(q.xyz/q.w,1.)).xyz;if(w1.y>p.y+.03||z1<gl_FragCoord.z){uv1=uv0;z1=texture2D(deep_,uv0).r;q=unproj*vec4(vec3(uv1,z1)*2.-1.,1.);w1=(world*vec4(q.xyz/q.w,1.)).xyz;}          // před hladinou něco stojí: neposouvat
         float down_=max(p.y-w1.y,0.),way=min(down_/max(-rd.y,.2),14.);vec3 through=exp(-SIG*(way+down_*.75)),bed=min(texture2D(image,uv1).rgb,vec3(8.));bed=mix(bed,vec3(dot(bed,vec3(.3,.6,.1))),.30)*through;
         float thick=down_;
