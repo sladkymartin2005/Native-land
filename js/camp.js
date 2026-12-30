@@ -370,7 +370,7 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
 
   await step(0.78);
   let land_ = null;
-  const sea_ = W ? waves({ renderer, keep, lite, rich, full, seed: d.seed, sun: true, rough: W.rough ?? (sea ? 1 : river ? .22 : .35) }) : null;
+  const sea_ = W ? waves({ renderer, keep, lite, rich, full, river, seed: d.seed, sun: true, rough: W.rough ?? (sea ? 1 : river ? .22 : .35) }) : null;
   /* ---------- terén: kruhová síť, hustá u kamery, s výškovým mapováním (displacement) ---------- */
   {
     const A = lite ? 400 : 512, N = lite ? 230 : 290, q = (RIM / .45) ** (1 / N), P = [], Nn = [], K = [], I = [];
@@ -751,7 +751,8 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
   { const done = new Set(); scene.traverse(({ material: m }) => { if (!m?.isShaderMaterial || done.has(m)) return; done.add(m); m.fragmentShader = m.fragmentShader.replace(/void\s+main\s*\(\s*\)/, ODD + 'void main_()') + '\nvoid main(){main_();vec4 c=gl_FragColor;gl_FragColor=odd_(c.rgb)||odd_(c.aaa)?vec4(0.):min(c,vec4(64.));}'; m.needsUpdate = true; }); }
   /* co je pod hladinou: dno, kameny a ptáci na vodě (vrstva 6, js/water.js) */
   if (lake?.under) scene.traverse((o) => { if (o.isMesh && (o.geometry.attributes.kind || o.material === stone_ || o.userData.wet)) o.layers.enable(6); });
-  const under = new T.PerspectiveCamera(), ahead = new T.PerspectiveCamera(), glass = { yaw: 9, pitch: 0, fov: 0, aspect: 0 }, MARGIN = 1.12; let tick = 0, thrift = 0, late_ = 0, pose = [0, 0, 60, 1];
+  const under = new T.PerspectiveCamera(), ahead = new T.PerspectiveCamera(), glass = { fov: 0, aspect: 0, age: 0 }, MARGIN = 1.12;
+  let thrift = 0, pose = [0, 0, 60, 1];
   /* úspornější stupeň: řidčeji překreslený odraz a méně vrstev srsti; nic z toho nemění ostrost. false = už není z čeho ubrat */
   function lighten() { if (thrift > 1) return false; thrift++; life?.lighten(); return true; }
   /* kolik milisekund trvá jeden snímek (naposledy vykreslený pohled) */
@@ -767,7 +768,7 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
   function size(w, h, ratio) {
     const as = [w, h, ratio].join(); if (as === sized) return; sized = as;
     renderer.setPixelRatio(ratio); renderer.setSize(w, h, false); const W = canvas.width, H = canvas.height, a = max(2, W >> 1), b = max(2, H >> 1);
-    mirror.setSize(max(2, floor(W * (lite ? .5 : .75) * MARGIN)), max(2, floor(H * (lite ? .5 : .75) * MARGIN))); waterU.size.value.set(W, H); glass.yaw = 9; if (stars) stars.material.uniforms.pix.value = clamp(H / 900, .8, 2.2);
+    mirror.setSize(max(2, floor(W * (lite ? .5 : .75) * MARGIN)), max(2, floor(H * (lite ? .5 : .75) * MARGIN))); waterU.size.value.set(W, H); glass.fov = 0; if (stars) stars.material.uniforms.pix.value = clamp(H / 900, .8, 2.2);
     if (!rich) return;
     for (const t of [main, soft, even, ...chain]) if (t) { trash.delete(t); t.depthTexture?.dispose(); t.dispose(); }
     main = target(W, H, { depthBuffer: true, samples: lean ? 2 : 4, depthTexture: new T.DepthTexture(W, H, T.UnsignedIntType) }); soft = target(a, b); if (lite) even = target(a, b); chain = []; zoomed.size(W, H);
@@ -784,24 +785,56 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
   function subject(yaw, pitch, tan_, aspect) {
     let best = 0, near = .5; const v = V(); for (const g of life?.herds ?? []) for (const m of g.list) { v.copy(m.p[2]).project(camera); if (v.z > 1) continue; const e = Math.hypot(v.x * aspect, v.y); if (e < near) { near = e; best = Math.hypot(m.p[2].x, m.p[2].y - eye, m.p[2].z); } } return best;
   }
+  // Musí se vejít všechny rohy. Stejná změna azimutu na výšku vyčerpá
+  // okraj odrazu mnohem dřív než na šířku, zvlášť u nakloněné kamery.
+  const relative = new T.Matrix4();
+  function covered(tx, ty) {
+    const m = relative.multiplyMatrices(ahead.matrixWorldInverse, camera.matrixWorld).elements;
+    for (let x = -tx; x <= tx; x += 2 * tx) for (let y = -ty; y <= ty; y += 2 * ty) {
+      const z = (m[10] - x * m[2] - y * m[6]) * (MARGIN - .02);
+      if (abs(x * m[0] + y * m[4] - m[8]) > tx * z || abs(x * m[1] + y * m[5] - m[9]) > ty * z) return false;
+    }
+    return true;
+  }
   let exposure = null;
   function render(dt, yaw, pitch, fov, aspect) {
-    pose = [yaw, pitch, fov, aspect];
+    const dy = yaw - pose[0], dp = pitch - pose[1];
+    pose[0] = yaw; pose[1] = pitch; pose[2] = fov; pose[3] = aspect;
     clock.value += max(0, dt) * (still ? .06 : 1); camera.fov = fov; thin.value = Math.tan(fov * PI / 360) / canvas.height * 1.1; camera.aspect = aspect; camera.updateProjectionMatrix(); camera.rotation.set(pitch, -yaw, 0, 'YXZ'); camera.updateMatrixWorld(); inv.copy(camera.matrixWorld);
     renderer.toneMapping = T.NoToneMapping; renderer.info.reset();
     const tan_ = Math.tan(fov * PI / 360), zoom = Math.tan((aspect < 1 ? 62 : 46) * PI / 360) / tan_; rocks?.select(yaw, Math.atan(tan_ * aspect / max(.25, cos(abs(pitch) + fov * PI / 360))), canvas.height / (2 * tan_));
-    /* Vlny, proud a odraz se na telefonu nepočítají všechny v jednom snímku, jinak by každý čtvrtý trval déle a obraz by cukal. Při 60 snímcích za sekundu se střídají ve čtyřech, při 30 ve dvou. */
-    const n = tick++, all = !lite || dt <= 0, quick = dt < .024, wet = !!lake?.seen(camera); if (water) { water.visible = false; late_ += dt * (still ? .06 : 1); if (wet) { if (all || !quick || n % 2 === 0) sea_.step(clock.value); if (run_ && (all || (quick ? n % 4 === 3 : n % 2 === 1))) { run_.step(late_); late_ = 0; } } }
+    // Voda se posouvá podle času, ne podle čísla snímku. Mimo výhled
+    // se proud zastaví, při návratu nemá žádný nahromaděný krok.
+    const wet = !!lake?.seen(camera);
+    let sampled = false;
+    if (water) water.visible = false;
+    if (wet) {
+      sampled = sea_.step(clock.value);
+      run_?.step(max(0, dt) * (still ? .06 : 1));
+    }
     life?.update(dt, camera); meteors(dt); vault.step(dt * (still ? .06 : 1)); veil?.step(dt * (still ? .06 : 1)); gi.step();
     fire?.haze(camera);
     if (land_ && land_.on !== zoom > 1.15) land_.exact(land_.on = zoom > 1.15);          // dalekohled: země se počítá v každém bodě přesně, protože obrázek by byl po zvětšení měkký
     if (lamps.length) { const t = clock.value; lamps.forEach((l, i) => { const q = fire.flicker(i); l.intensity = ember * q; l.position.set(d.fires[i][0] + .10 * sin(t * 7.1 + i), blaze.at.value[i].y + .22 * (q - 1), d.fires[i][1] + .10 * sin(t * 5.7 + i * 2)); }); land_?.flicker(fire.flicker(0)); blaze.warm.value.set(1, .40, .11).multiplyScalar(lamps[0].intensity / PI); }
     /* Odraz se kreslí o kousek širší než záběr a hladina si pamatuje, odkud byl vyfocený: při otáčení proto nemusí vznikat znovu v každém snímku. */
-    { const g = glass, off = max(abs(((yaw - g.yaw + 3 * PI) % TAU + TAU) % TAU - PI) / max(.2, min(1, aspect)), abs(pitch - g.pitch)), turn = dt <= 0 ? off > 0 || n % 4 === 0 : lite && !quick ? n % (thrift ? 4 : 2) === 0 : n % (thrift ? 8 : 4) === 1;
-      if (!sun.shadow.map || wet && (g.fov !== fov || g.aspect !== aspect || off > (MARGIN - 1) * 1.3 || turn)) {
-        Object.assign(g, { yaw, pitch, fov, aspect }); ahead.fov = 2 * Math.atan(tan_ * MARGIN) * 180 / PI; ahead.aspect = aspect; ahead.near = camera.near; ahead.far = camera.far; ahead.updateProjectionMatrix(); if (lake) lake.mirror.multiplyMatrices(ahead.projectionMatrix, camera.matrixWorldInverse);
-        under.copy(ahead, false); under.layers.set(0); under.position.set(0, -eye, 0); under.rotation.set(-pitch, -yaw, 0, 'YXZ'); above(under); renderer.setRenderTarget(mirror); renderer.render(scene, under);
-      } }
+    const g = glass, interval = (thrift ? 2 : 1) / 15;
+    g.age += max(0, dt);
+    const tx = tan_ * aspect;
+    // Při klidném pohledu naplánuj odraz mezi dvěma výpočty vln.
+    const refresh = g.age >= interval - .001 && (!sampled || dt >= .03 || g.age >= interval + .016);
+    if (!sun.shadow.map || wet && (g.fov !== fov || g.aspect !== aspect || refresh || !covered(tx, tan_))) {
+      // Při plynulém tahu nech malou část rezervy před kamerou.
+      const moving = dt > 0 && g.fov === fov && g.aspect === aspect && abs(dy) + abs(dp) < .15;
+      const lead = moving ? min(1, .035 / (abs(dy) * (tx + 1 / tx) + abs(dp) * (tan_ + 1 / tan_) + .001)) : 0;
+      const azimuth = yaw + lead * dy, tilt = pitch + lead * dp;
+      g.fov = fov; g.aspect = aspect; g.age = 0;
+      ahead.fov = 2 * Math.atan(tan_ * MARGIN) * 180 / PI;
+      ahead.aspect = aspect; ahead.near = camera.near; ahead.far = camera.far; ahead.updateProjectionMatrix();
+      ahead.position.copy(camera.position); ahead.rotation.set(tilt, -azimuth, 0, 'YXZ'); ahead.updateMatrixWorld();
+      if (lake) lake.mirror.multiplyMatrices(ahead.projectionMatrix, ahead.matrixWorldInverse);
+      under.copy(ahead, false); under.layers.set(0); under.position.set(0, -eye, 0); under.rotation.set(-tilt, -azimuth, 0, 'YXZ');
+      above(under); renderer.setRenderTarget(mirror); renderer.render(scene, under);
+    }
     if (water) water.visible = wet; waterU.shade.value = sun.shadow.map.texture;
     if (!rich) { renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = d.sky.exposure; renderer.setRenderTarget(null); renderer.render(scene, camera); return; }
     if (wet) lake.under?.(camera, main.width, main.height);
@@ -822,7 +855,7 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
     scene.traverse((o) => { o.geometry?.dispose(); if (o.isInstancedMesh) o.dispose(); }); skyMat.dispose(); sheet.geometry.dispose(); main?.depthTexture?.dispose(); sun.shadow.map?.dispose();
     plantGeos.forEach((g) => g.dispose()); trash.forEach((t) => t.dispose()); renderer.dispose(); renderer.forceContextLoss();
   }
-  if (run_) for (let i = 0; i < 60; i++) { run_.step(1 / 24); if (i % 20 === 19) await step(.93); }          // řeka se rozteče ještě pod mlhou, aby víry za kameny byly od začátku
+  if (run_?.prime) for (let i = 0; i < 60; i++) { run_.prime(); if (i % 20 === 19) await step(.93); }          // řeka se rozteče ještě pod mlhou, aby víry za kameny byly od začátku
   /* programy pro grafiku se připraví najednou a na pozadí (prohlížeč je umí skládat souběžně), mezitím doletí zbylé povrchy; první snímek už pak na nic nečeká */
   await step(.94);
   renderer.toneMapping = T.NoToneMapping; renderer.setRenderTarget(rich ? mirror : null); const made = [renderer.compileAsync(scene, camera), ...(land_ ? [renderer.compileAsync(land_.spare(), camera, scene)] : [])];
