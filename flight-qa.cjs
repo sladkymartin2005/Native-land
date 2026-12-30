@@ -26,7 +26,7 @@ async function flyTest(browser) {
    await p.setViewportSize({width,height});
    const r=await p.evaluate(()=>{
      const F=nlFly; for(let i=0;i<38;i++) F.step(.1,1); F.step(.02); F.step(.02);
-     if(width===1440){
+     if(innerWidth===1440){
        const c=document.querySelector('.soar canvas'), g=document.createElement('canvas');
        g.width=1200;g.height=750;g.getContext('2d').drawImage(c,0,0,1200,750);window.shot=g.toDataURL('image/webp',.89).split(',')[1];
      }
@@ -38,6 +38,11 @@ async function flyTest(browser) {
    console.log(width,r);assert.ok(r[0]&&r[1]>=26&&r[1]<180&&!r[2]);
  }
  assert.ok(await p.evaluate(()=>{let f=nlFly;f.held.add('l');f.step(.04);return !f.tour&&Number.isFinite(f.P.z)}));
+ const to=await p.locator('[data-cam=land]').getAttribute('data-to');assert.equal(to,'cheyenne');
+ await p.locator('[data-cam=land]').evaluate(el=>el.click());
+ await p.evaluate(()=>{for(let i=0;i<36;i++)nlFly.step(.10,1)});
+ await p.waitForFunction(()=>location.hash==='#camera/cheyenne',null,{timeout:10000});
+ console.log('OK landing',to);
  assert.deepEqual(errors,[]);
  await p.close();
 }

@@ -202,13 +202,13 @@ async function flight(from, lean, home) {
   function draw(dt, dry) {
     fit(); time += dt; n++; view.k = 1 - exp(-dt * 2.8); step(dt); if (closed) return; trimFlight(dt); const c = view();
     if (!begun) { /* mlha se rozestoupí, až když je krajina ostrá; na pomalém připojení nejpozději po devíti sekundách od prvních kusů */
-      if (time > 26 && land.failed) { close(); return; }
+      if (time > 26 && land.failed) { wait.firstElementChild.textContent = t('flyNet'); return; }
       const left = land.waiting, now = performance.now(); if (land.made >= fullTiles) first ||= now; calmed = land.made >= fullTiles && !left ? calmed + 1 : 0;
       seen = max(seen, min(.99, max(land.made / (small ? 170 : 260), first && (now - first) / 9000))); const p = calmed > 3 || first && now - first > 9000 ? 1 : seen, s = Math.round(p * 100); wait.firstElementChild.textContent = s + ' %'; wait.setAttribute('aria-valuenow', s); if (p >= 1) { clearTimeout(late); begun = time; if (!tour) P.z = max(P.z, land.ground(P.u, P.v) + 1500); root.classList.remove('late'); root.classList.add('ready'); } else if (!tour) P.z = land.ground(P.u, P.v) + 1700; } else if (!down) mist = still ? 0 : max(0, 1 - (time - begun) / 2.6);
     land.update({ u: P.u, v: P.v, z: P.z, agl, metre: metre(), planes: c.planes, n }, dt, begun ? (small ? 1 : 2) : 4); if (dry) return;
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT); const mi = mist * mist * (3 - 2 * mist);
     skyMatrix.set(c.r); skyMatrix.set(c.u, 3); skyMatrix.set(c.f, 6);
-    land.draw(c.VP, skyMatrix, [c.fx, c.half], time, mi); eagle(c, mi); if (begun && (!place || n % 3 === 0)) places(c); if (begun && (!place || n % 20 === 0)) where(); if (n % 2 === 0) bearing();
+    land.draw(c.VP, skyMatrix, [c.fx, c.half], still ? 0 : time, mi); eagle(c, mi); if (begun && (!place || n % 3 === 0)) places(c); if (begun && (!place || n % 20 === 0)) where(); if (n % 2 === 0) bearing();
   }
   /* orel: mává, když stoupá nebo letí nízko, jinak plachtí a jen občas přidá pár záběrů */
   const bodyMatrix = new Float32Array(9), viewMatrix = new Float32Array(9), skyMatrix = new Float32Array(9);

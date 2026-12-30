@@ -180,16 +180,23 @@ const pine = (lo, la) => min(.85, .12 + ramp(37, 33, la) * .7 + ramp(-104, -109,
 /* sun = směr ke slunci [východ, sever, vzhůru] */
 export async function createLand(gl, { small, lean, signal, sun, look, dome, turn }) {
   const [idx, cells] = await Promise.all([fetch('data/fly/index.json?v=' + V, { signal }).then((r) => r.json()), fetch('data/water/names.json?v=' + V, { signal }).then((r) => r.json()).then((d) => new Set(d.c)).catch(() => new Set())]);
-  const N = small ? 96 : 128, TOP = 14, REACH = (small ? 1.45 : 2.1) * (lean ? .75 : 1), KEEP = (small ? 100 : 210) * (lean ? .5 : 1), RES = 512, KR = small ? 256 : 512, el = Math.asin(sun[2]);
+  const TOP = 14, REACH = (small ? 1.45 : 2.1) * (lean ? .75 : 1), KEEP = (small ? 100 : 210) * (lean ? .5 : 1), RES = 512, KR = small ? 256 : 512, el = Math.asin(sun[2]);
   const vec = (a) => `vec3(${a.map((v) => v.toFixed(4)).join(',')})`, air = AIR.replace(/HIGH/g, look.lift.toFixed(3)).replace(/SUNEL/g, el.toFixed(4)).replace('EXPO', look.expo.toFixed(3));
   const fill = (t) => t.replace(/SUN\*/g, vec(look.sun) + '*').replace(/AMB/g, vec(look.amb)).replace('FOG', look.fog.toFixed(1)).replace(/CLOUD/g, look.cloud.toFixed(3)).replace('REACH', small ? '34000.' : '60000.').replace('WAVE', '1.0').replace(/WALL/g, small ? 'one' : 'cut'), aniso = gl.getExtension('EXT_texture_filter_anisotropic');
   const [camp, skin, woods] = await Promise.all([village(gl, signal, air + DAY, sun, fill), scans(gl, small, aniso, signal), createWoods(gl, { small, signal, air: air + DAY, fill, sun, turn }).catch((e) => { if (signal.aborted) throw e; console.warn(e); return null; })]);
   const G = program(gl, GROUND_V, fill(GROUND_F(air + DAY))), SK = program(gl, FULL, SKY_F(air)), B = program(gl, FULL, BAKE.replace(/CRISP/g, look.crisp.toFixed(2))), fbo = gl.createFramebuffer(), dots = grain(gl), sea = waves(gl), blank = gl.createVertexArray();
   const plain = (d) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(d)); return t; }, empty = plain([90, 95, 70, 0]), none = plain([0, 0, 0, 0]);
   /* společná síť: čtyři čtvrtiny (rodič se kreslí jen tam, kde děti ještě nejsou) a svislý okraj, který zakryje spáry */
-  const W = N + 3, grid = new Float32Array(W * W * 3), at = new Uint16Array(W * W * 2); for (let j = 0, i = 0; j < W; j++) for (let k = 0; k < W; k++, i++) { const x = min(N, max(0, k - 1)), y = min(N, max(0, j - 1)); grid.set([x / N, y / N, +(k === 0 || j === 0 || k === W - 1 || j === W - 1)], i * 3); at[i * 2] = x; at[i * 2 + 1] = y; }
-  const list = []; for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const h = N / 2 + 1; for (let j = b * h; j < (b + 1) * h + 0; j++) for (let k = a * h; k < (a + 1) * h; k++) { const i = j * W + k; list.push(i, i + W, i + 1, i + 1, i + W, i + W + 1); } }
-  const gb = gl.createBuffer(), ib = gl.createBuffer(), quarter = list.length / 4; gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, gb); gl.bufferData(gl.ARRAY_BUFFER, grid, gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(list), gl.STATIC_DRAW);
+  function terrainGrid(N) {
+    const W = N + 3, grid = new Float32Array(W * W * 3), at = new Uint16Array(W * W * 2); for (let j = 0, i = 0; j < W; j++) for (let k = 0; k < W; k++, i++) { const x = min(N, max(0, k - 1)), y = min(N, max(0, j - 1)); grid.set([x / N, y / N, +(k === 0 || j === 0 || k === W - 1 || j === W - 1)], i * 3); at[i * 2] = x; at[i * 2 + 1] = y; }
+    const list = []; for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const h = N / 2 + 1; for (let j = b * h; j < (b + 1) * h + 0; j++) for (let k = a * h; k < (a + 1) * h; k++) { const i = j * W + k; list.push(i, i + W, i + 1, i + 1, i + W, i + W + 1); } }
+    const gb = gl.createBuffer(), ib = gl.createBuffer(), quarter = list.length / 4; gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, gb); gl.bufferData(gl.ARRAY_BUFFER, grid, gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(list), gl.STATIC_DRAW);
+    return { N, W, at, gb, ib, quarter };
+  }
+  // Hustší síť jen pro nejbližší výškové dlaždice. V úsporném režimu
+  // zůstává jediná mřížka. Výšky řek i hřebenů vycházejí ze stejných dat.
+  const distant = terrainGrid(small ? 96 : 128);
+  const close = lean ? distant : terrainGrid(small ? 128 : 192);
   const all = new Map(), busy = new Set(), want = [], ripe = []; let made = 0, clock = 0, rest = 0;
   const has = (z, x, y) => (z < 5 ? false : inRow(idx[z]?.[y], x));
   /* barvy z družice: jeden obrázek slouží mnoha dlaždicím, proto zůstává v grafické paměti */
@@ -219,6 +226,8 @@ export async function createLand(gl, { small, lean, signal, sun, look, dome, tur
   const cell = (t) => { const k = 2 ** (t.z - 11), n = max(1, k); return [(t.x % n) / k, (t.y % n) / k, 1 / k]; };          // kde dlaždice leží ve čtverci úrovně 11, podle něj na sebe skeny navazují
   const fbo2 = gl.createFramebuffer(), spare = KR < RES ? tex(null, 0, gl.LINEAR) : null; if (spare) gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, RES, RES);
   function bake(t) {
+    const { N, W, at, gb, ib, quarter } = t.z === TOP ? close : distant;
+    t.quarter = quarter;
     const e = 1 / 2 ** t.z, m = t.mum, H = new Float32Array(W * W * 2); t.hx = tex(null, 0, gl.NEAREST); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, 256, 256, 0, gl.RED, gl.FLOAT, t.h);
     let lo = 1e9, hi = 0; for (let i = 0; i < W * W; i++) { const u = at[i * 2] / N, v = at[i * 2 + 1] / N, a = sample(t.h, u, v); H[i * 2] = a; H[i * 2 + 1] = m?.h ? sample(m.h, (t.x & 1) / 2 + u / 2, (t.y & 1) / 2 + v / 2) : a; if (a < lo) lo = a; if (a > hi) hi = a; } t.lo = lo; t.hi = hi;
     t.vao = gl.createVertexArray(); t.vb = gl.createBuffer(); gl.bindVertexArray(t.vao); gl.bindBuffer(gl.ARRAY_BUFFER, gb); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, t.vb); gl.bufferData(gl.ARRAY_BUFFER, H, gl.STATIC_DRAW); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bindVertexArray(blank);
@@ -264,7 +273,7 @@ export async function createLand(gl, { small, lean, signal, sun, look, dome, tur
       plan.sort((a, b) => a[0].far - b[0].far); const put = (i, t) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); };
       for (const [t, q, x, y, size] of plan) {
         const m = t.mum ? min(1, (clock - t.born) / .7) : 1, s = m * m * (3 - 2 * m); gl.uniform3f(u.org, x, y, -cam.z); gl.uniform1f(u.size, size); gl.uniform4fv(u.side, t.side); gl.uniform1f(u.m, s); gl.uniform1f(u.skirt, size * .02 + 30); const c = cell(t); gl.uniform3fv(u.cl, c); gl.uniform2f(u.cs, 220, 220 * c[2] / size); gl.uniform1f(u.leaf, leafy(t)); put(0, t.tx); put(4, t.mx); put(8, t.hx); if (s < 1) { put(1, t.mum.tx); put(5, t.mum.mx); gl.uniform3f(u.up, (t.x & 1) / 2, (t.y & 1) / 2, .5); }
-        gl.bindVertexArray(t.vao); if (q === 15) gl.drawElements(gl.TRIANGLES, list.length, gl.UNSIGNED_SHORT, 0); else for (let i = 0; i < 4; i++) if (q >> i & 1) gl.drawElements(gl.TRIANGLES, quarter, gl.UNSIGNED_SHORT, i * quarter * 2);
+        const quarter = t.quarter; gl.bindVertexArray(t.vao); if (q === 15) gl.drawElements(gl.TRIANGLES, quarter * 4, gl.UNSIGNED_SHORT, 0); else for (let i = 0; i < 4; i++) if (q >> i & 1) gl.drawElements(gl.TRIANGLES, quarter, gl.UNSIGNED_SHORT, i * quarter * 2);
       }
       camp.draw(day);
       if (!globalThis.nlNoTrees) woods?.draw({ plan, cam, day, put, cell, TOP, broad: leafy, pines, grove: camp.grove });
@@ -276,7 +285,8 @@ export async function createLand(gl, { small, lean, signal, sun, look, dome, tur
     /* prostorové stromy jen blíž */
     ease() { woods?.ease(); },
     get stats() { return { all: all.size, live: [...all.values()].filter((t) => t.used >= cam.n - 2).length, plan: plan.length, busy: busy.size, ripe: ripe.length, want: want.length, made, trees: woods?.count, z: Math.max(0, ...plan.map((p) => p[0].z)) }; },
-    dispose() { for (const t of [...all.values()]) drop(t); camp.dispose(); woods?.dispose(); }
+    dispose() { for (const t of [...all.values()]) drop(t); camp.dispose(); woods?.dispose();
+      for (const g of new Set([distant, close])) { gl.deleteBuffer(g.gb); gl.deleteBuffer(g.ib); } }
   };
   function kidsOf(t) { for (let i = 0; i < 4; i++) if (all.has((t.z + 1) + '/' + (t.x * 2 + (i & 1)) + '/' + (t.y * 2 + (i >> 1)))) return true; return false; }
 }
