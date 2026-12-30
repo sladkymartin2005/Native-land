@@ -61,7 +61,7 @@ export async function fauna(w, { picks, book, files }) {
       const B = Object.fromEntries(NAMES.map((e, i) => [e, i])), body = parse(files[n].bin, book[n], n), M = anatomy(book[n], B), P = body[0].index.array, at = body[0].attributes.position, len = []; for (let i = 0; i < body[0].userData.body; i += 9) len.push(hypot(at.getX(P[i]) - at.getX(P[i + 1]), at.getY(P[i]) - at.getY(P[i + 1]), at.getZ(P[i]) - at.getZ(P[i + 1]))); len.sort((a, b) => a - b);
       for (const g of body) coatShape(g, n);
       const all = [refine(body[0], len[floor(len.length * (lite ? .72 : .5))] * 1.15, n), ...body]; for (const g of all) flesh(g, M);
-      pack[n] = all.map((g) => { const full = shelled(g, shells), bare = shelled(g, shells); bare.setDrawRange(0, g.userData.body); trash.push(full, bare); return [bare, full]; }); pack[n].locks = strands(body[0], lite ? 5000 : 16000, book[n]); if (pack[n].locks) trash.push(pack[n].locks);
+      pack[n] = all.map((g) => { const full = shelled(g, shells), bare = shelled(g, shells); bare.setDrawRange(0, g.userData.body); trash.push(full, bare); return [bare, full]; }); pack[n].locks = strands(all[0], lite ? 5000 : 16000, book[n]); if (pack[n].locks) trash.push(pack[n].locks);
     }
     else pack[n] = hatch(n, book[n], files[n], { ...w, trash });
   }
