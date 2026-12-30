@@ -165,8 +165,8 @@ export function surface({ renderer, scene, keep, lite, rich, W, sea, river, mid,
       /* krajka pěny; w = velikost jednoho bodu obrazovky. Co je jemnější než bod, se zprůměruje, jinak by v dálce tečkovalo. */
       float fade(float v,float w){return mix(v,.6,smoothstep(.22,.75,w));}
       float lace(vec2 q,float w){float a=1.-abs(2.*vnoise(q*1.9+1.3*vnoise(q*.8))-1.),b=1.-abs(2.*vnoise(q*4.7+3.)-1.),c=vnoise(q*13.);return .52*fade(a,w*1.9)+.33*fade(b,w*4.7)+.15*fade(c,w*13.);}
-      /* stín s plynulým přechodem mezi body mapy, aby na bílé pěně nezrnil */
-      float even(vec2 u,float z){vec2 s=vec2(textureSize(shade,0)),f=u*s-.5,i=floor(f);f-=i;vec4 h=vec4(unpackRGBAToDepth(texelFetch(shade,ivec2(i),0)),unpackRGBAToDepth(texelFetch(shade,ivec2(i)+ivec2(1,0),0)),unpackRGBAToDepth(texelFetch(shade,ivec2(i)+ivec2(0,1),0)),unpackRGBAToDepth(texelFetch(shade,ivec2(i)+ivec2(1,1),0)));h=step(vec4(z),h);return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);}
+      /* stín s plynulým přechodem mezi body mapy, aby na bílé pěně nezrnil; za jejím okrajem svítí slunce */
+      float even(vec2 u,float z){if(any(greaterThan(abs(u-.5),vec2(.499))))return 1.;vec2 s=vec2(textureSize(shade,0)),f=u*s-.5,i=floor(f);f-=i;vec4 h=vec4(unpackRGBAToDepth(texelFetch(shade,ivec2(i),0)),unpackRGBAToDepth(texelFetch(shade,ivec2(i)+ivec2(1,0),0)),unpackRGBAToDepth(texelFetch(shade,ivec2(i)+ivec2(0,1),0)),unpackRGBAToDepth(texelFetch(shade,ivec2(i)+ivec2(1,1),0)));h=step(vec4(z),h);return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);}
       void main(){
         vec3 e=p-cameraPosition;float dist=length(e);e/=dist;float jit=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));vec2 sl=vec2(0.);float var=0.,fo=0.,lift=0.,dep=p.y-k.x;
         #ifdef OPEN
