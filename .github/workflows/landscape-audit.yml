@@ -1,0 +1,21 @@
+name: Landscape shader check
+on:
+  push:
+    branches: ['codex/landscape-audit-20261230']
+permissions:
+  contents: read
+jobs:
+  shader:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node --check js/land.js
+          test -f scripts/check_shaders.cjs
+          npm install --prefix "$RUNNER_TEMP/qa" --ignore-scripts --no-save playwright@1.63.0
+          "$RUNNER_TEMP/qa/node_modules/.bin/playwright" install chromium --only-shell
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/web.log 2>&1 &
+          sleep 1
+          node scripts/check_shaders.cjs cheyenne 375 667 1
+          node scripts/check_shaders.cjs cheyenne 1440 900 0
