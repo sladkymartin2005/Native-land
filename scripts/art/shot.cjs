@@ -1,4 +1,4 @@
-// Záběry osad jako předloha pro malované obrázky (scripts/build_art.py).
+// Záběry osad pro obrázky příběhů (scripts/build_stories.py) a večerní náhledy (scripts/build_thumbs.py --eve).
 // node scripts/art/shot.cjs <port serveru> <složka> scripts/art/jobs.json [jméno,jméno…] → PNG 1600×1000 bez vlajky a zvířat
 // Úkol: { o: jméno, id: osada, time: denní doba, wild: která zvířata mají být vidět, yaw: natočení proti hlavnímu pohledu v radiánech, pitch, fov, bare: 1 = bez staveb, flora: rostliny z jiné krajiny, aim: 1 = zamířit na stádo, open: 1 = bez hor na obzoru }
 const { chromium } = require('playwright'), ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'], fs = require('fs'); const [port, out, file, only] = process.argv.slice(2), jobs = JSON.parse(fs.readFileSync(file)).filter((j) => !only || only.split(',').includes(j.o));

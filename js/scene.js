@@ -1,10 +1,10 @@
 /* Krajiny jsou skutečné fotografie (data/land.json, náhledy a pruhy vyrábí scripts/build_lands.py).
    Obrázky národů jsou záběry jejich 3D osad: velký media/nation, malý media/thumb, obojí ze snímků media/camera (scripts/build_thumbs.py).
-   Příběhy mají malované obrázky (media/art), předlohou jsou také osady; vyrábí je scripts/build_art.py.
+   Příběhy mají také záběry osad, jen v jiné denní době nebo z jiného místa (media/story, scripts/build_stories.py).
    Každý obrázek má dvě velikosti: 560 bodů do seznamů a 1000 bodů do záhlaví. Velký se kreslí přes malý, který už bývá v paměti, takže záhlaví neproblikne. */
 import { V, D } from 'nl/core';
 
-const url = (n, small) => (n.startsWith('r-') ? small ? `data/land/s/${n.slice(2)}.webp` : 'data/' + D.land.regions[n.slice(2)].f : n.startsWith('s-') ? `media/art/${small ? 's/' : ''}${n}.webp` : `media/${small ? 'thumb' : 'nation'}/${n}.webp`) + '?v=' + V;
+const url = (n, small) => (n.startsWith('r-') ? small ? `data/land/s/${n.slice(2)}.webp` : 'data/' + D.land.regions[n.slice(2)].f : n.startsWith('s-') ? `media/story/${small ? 's/' : ''}${n.slice(2)}.webp` : `media/${small ? 'thumb' : 'nation'}/${n}.webp`) + '?v=' + V;
 const img = (n, wide, at) => `<img class="scene" src="${url(n, !wide)}" width="${wide ? 1000 : 560}" height="${wide ? 625 : 350}" alt="" decoding="async"${wide ? ` fetchpriority="high" style="background-image:url(${url(n, true)})${at ? ';--at:' + at : ''}"` : ` loading="lazy"${at ? ` style="--at:${at}"` : ''}`}>`;
 
 /* wide = záhlaví nebo velká karta */
