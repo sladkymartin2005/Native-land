@@ -34,7 +34,7 @@ async function flight(from, lean, home) {
   root.setAttribute('aria-label', L(['Let orla', 'Eagle flight']));
   root.innerHTML = `<canvas></canvas><div class="soar-tags"></div><div class="soar-rose" aria-hidden="true"><img src="media/compass-dial-${S.lang}.webp?v=${V}" alt=""><img src="media/compass-needle.webp?v=${V}" alt=""><img src="media/compass-case.webp?v=${V}" alt=""></div><section class="soar-card" hidden></section><div class="soar-wait" role="progressbar" aria-valuemin="0" aria-valuemax="100"><p></p></div>
   <div class="look-controls">${button('sound', '', '')}${button('exit', label('Ukončit let', 'End flight'), icon('close'))}</div>
-  <p class="soar-hint" aria-live="polite">${label(matchMedia('(hover:none)').matches ? 'Táhni prstem: do stran zatáčíš, nahoru stoupáš, dolů klesáš.' : 'Leť šipkami nebo tažením myši: do stran zatáčíš, nahoru stoupáš, dolů klesáš.', matchMedia('(hover:none)').matches ? 'Drag to fly: sideways to turn, up to climb, down to descend.' : 'Fly with the arrow keys or drag the mouse: sideways to turn, up to climb, down to descend.')}</p>
+  <p class="soar-hint" aria-live="polite">${label(matchMedia('(hover:none)').matches ? 'Tažením prstu převezmeš řízení.' : 'Šipkami nebo tažením myši převezmeš řízení.', matchMedia('(hover:none)').matches ? 'Drag to take control.' : 'Use the arrow keys or drag to take control.')}</p>
   <footer><small></small><h2></h2><p></p><button type="button" class="in-door" data-cam="land" hidden></button></footer>`;
   document.body.append(root); root.showModal(); root.tabIndex = -1; root.focus();
   const canvas = root.querySelector('canvas'), tags = root.querySelector('.soar-tags'), wait = root.querySelector('.soar-wait'), [over, title, note] = ['footer small', 'footer h2', 'footer p'].map((q) => root.querySelector(q)), go = root.querySelector('[data-cam=land]'), rose = root.querySelector('.soar-rose'), card = root.querySelector('.soar-card'), [dial, needle] = rose.children;
@@ -45,7 +45,7 @@ async function flight(from, lean, home) {
   const sound = nature(); for (const g of ['pointerup', 'touchend', 'click', 'keydown']) listen(root, g, () => sound?.wake(), { capture: true }); sound?.wake();
   const ears = () => { const b = root.querySelector('[data-cam=sound]'), o = sound ? sound.on : false; b.hidden = !sound; b.innerHTML = icon(o ? 'sound' : 'muted'); b.setAttribute('aria-pressed', o); b.title = L(o ? ['Vypnout zvuk', 'Turn sound off'] : ['Zapnout zvuk', 'Turn sound on']); b.setAttribute('aria-label', b.title); }; ears();
   function close(to) { if (closed) return; closed = true; next = to ?? null; sound?.close(); control.abort(); cancelAnimationFrame(frame); root.classList.add('leave'); setTimeout(() => { land?.dispose(); gl?.getExtension('WEBGL_lose_context')?.loseContext(); root.close(); root.remove(); finish({ at: [lon(P.u), lat(P.v)], camp: next, again }); }, still ? 0 : 340); }
-  const late = setTimeout(() => root.classList.add('late'), 8000); signal.addEventListener('abort', () => clearTimeout(late));
+  const late = setTimeout(() => { if (!begun) root.classList.add('late'); }, 8000); signal.addEventListener('abort', () => clearTimeout(late));
   listen(root, 'cancel', (e) => { e.preventDefault(); close(); }); listen(window, 'hashchange', () => close());
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' }); if (!gl) { close(); throw Error('WebGL'); }
   listen(canvas, 'webglcontextlost', (e) => { e.preventDefault(); if (!closed) { root.classList.add('lost'); if (!lean) again = [lon(P.u), lat(P.v), P.h]; close(); } });
@@ -126,7 +126,7 @@ async function flight(from, lean, home) {
     const climb = clamp(P.climb / .44, -1, 1);
     const flare = down ? clamp((down.t - .38) / .34, 0, 1) : 0;
     const dive = clamp((-climb - .09) * 1.2, 0, 1) * (1 - flare);
-    const lift = max(0, climb - motion.thermal * .29, flare, clamp((440 - agl) / 280, 0, 1) * (1 - dive));
+    const lift = max(0, climb - motion.thermal * .29, flare, clamp((36 - agl) / 12, 0, 1) * (1 - dive));
     const turn = abs(P.bank);
     motion.dive += (dive - motion.dive) * ease(5);
     motion.lift += (lift - motion.lift) * ease(5);
@@ -154,6 +154,7 @@ async function flight(from, lean, home) {
     // První oblouk se utahuje. Tečná rychlost a poloměr určují náklon,
     // kamera má vlastní směr pohledu, po převzetí řízení se srovná za orla.
     if (sx || sy || down || focus) tour = false;
+    if (tour && begun && time - begun > 5.5) used();
     framing += ((tour ? 1 : 0) - framing) * soft(1.7);
     if (tour) {
       const t = begun && !still ? time - begun : 0, approach = exp(-t / 5.5);
@@ -201,8 +202,9 @@ async function flight(from, lean, home) {
   function draw(dt, dry) {
     fit(); time += dt; n++; view.k = 1 - exp(-dt * 2.8); step(dt); if (closed) return; trimFlight(dt); const c = view();
     if (!begun) { /* mlha se rozestoupí, až když je krajina ostrá; na pomalém připojení nejpozději po devíti sekundách od prvních kusů */
+      if (time > 26 && land.failed) { close(); return; }
       const left = land.waiting, now = performance.now(); if (land.made >= fullTiles) first ||= now; calmed = land.made >= fullTiles && !left ? calmed + 1 : 0;
-      seen = max(seen, min(.99, max(land.made / (small ? 170 : 260), first && (now - first) / 9000))); const p = calmed > 3 || first && now - first > 9000 ? 1 : seen, s = Math.round(p * 100); wait.firstElementChild.textContent = s + ' %'; wait.setAttribute('aria-valuenow', s); if (p >= 1) { begun = time; if (!tour) P.z = max(P.z, land.ground(P.u, P.v) + 1500); root.classList.remove('late'); root.classList.add('ready'); } else if (!tour) P.z = land.ground(P.u, P.v) + 1700; } else if (!down) mist = still ? 0 : max(0, 1 - (time - begun) / 2.6);
+      seen = max(seen, min(.99, max(land.made / (small ? 170 : 260), first && (now - first) / 9000))); const p = calmed > 3 || first && now - first > 9000 ? 1 : seen, s = Math.round(p * 100); wait.firstElementChild.textContent = s + ' %'; wait.setAttribute('aria-valuenow', s); if (p >= 1) { clearTimeout(late); begun = time; if (!tour) P.z = max(P.z, land.ground(P.u, P.v) + 1500); root.classList.remove('late'); root.classList.add('ready'); } else if (!tour) P.z = land.ground(P.u, P.v) + 1700; } else if (!down) mist = still ? 0 : max(0, 1 - (time - begun) / 2.6);
     land.update({ u: P.u, v: P.v, z: P.z, agl, metre: metre(), planes: c.planes, n }, dt, begun ? (small ? 1 : 2) : 4); if (dry) return;
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT); const mi = mist * mist * (3 - 2 * mist);
     skyMatrix.set(c.r); skyMatrix.set(c.u, 3); skyMatrix.set(c.f, 6);

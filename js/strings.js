@@ -9,7 +9,7 @@ export const STR = {
   timesState: [(x, s) => `${x}× větší než stát ${s}`, (x, s) => `${x} times the size of ${s}`], partState: [(x, s) => `${x} % rozlohy státu ${s}`, (x, s) => `${x}% of the area of ${s}`], dmapP: ['Domoviny národů, které už máš v deníku, svítí barvou své krajiny. Klepnutím otevřeš profil.', 'Homelands of the nations in your journal glow in the color of their landscape. Tap one to open its profile.'],
   focusMap: ['Skrýt ovládání mapy', 'Hide map controls'], leaveFocus: ['Zobrazit ovládání mapy', 'Show map controls'],
   retry: ['Zkusit znovu', 'Try again'],
-  flyH: ['Let orla', 'Eagle flight'], flyGo: ['Vzlétnout', 'Take off'], flyP: ['Leť jako orel nad skutečnou krajinou. V kterékoli osadě můžeš přistát.', 'Fly like an eagle over the real landscape and land at any settlement.'], flyOver: ['Letět nad domovinou', 'Fly over the homeland'], flyMap: ['Let orla odtud', 'Eagle flight from here'], flyOn: ['Letět dál', 'Keep flying'],
+  flyH: ['Let orla', 'Eagle flight'], flyGo: ['Vzlétnout', 'Take off'], flyP: ['Zakruž nad modelem osady. Pak převezmi řízení a vydej se nad skutečnou krajinou.', 'Circle a reconstructed settlement, then take control and explore the landscape.'], flyOver: ['Letět nad domovinou', 'Fly over the homeland'], flyMap: ['Let orla odtud', 'Eagle flight from here'], flyOn: ['Letět dál', 'Keep flying'],
   flyNo: ['Tento prohlížeč let orla neumí. Pomůže novější verze prohlížeče nebo systému.', 'This browser cannot run the eagle flight. A newer version of the browser or system will help.'],
   flyNet: ['K letu je potřeba internet. Zkus to znovu, až bude signál.', 'The flight needs an internet connection. Try again when you are online.'],
   loadFail: ['Mapu se nepodařilo načíst. Zkontroluj připojení k internetu.', 'The map could not be loaded. Check your internet connection.'],
@@ -155,7 +155,6 @@ export const STR = {
 <p><strong>Jména.</strong> Používáme zavedené české názvy. Některé vznikly jako cizí přezdívky a národy samy dávají přednost vlastnímu jménu. V nastavení mapy si můžeš zapnout vlastní jména.</p>
 <p><strong>Obrázky obydlí</strong> jsou zjednodušené kresby vytvořené pro tuto aplikaci. Ukazují typický dům, ne konkrétní stavbu. Většina národů měla obydlí víc, podle ročního období.</p>
 <p><strong>Fotografie krajin</strong> v hlavičkách ukazují krajinu celé oblasti, ne vždy domovinu daného národa. Obřadní předměty, masky ani lidské ostatky záměrně nezveřejňujeme.</p>
-<p><strong>Vlajky.</strong> Ve třech osadách (irokézské, šajenské a arapažské) vlaje dnešní vlajka národa, i když tam tehdy nevlála. U ostatních není jasné, kdo má k vlajce práva, proto je v profilu jen odkaz.</p>
 <p><strong>Trasy v příbězích</strong> jsou zjednodušené, místa a data odpovídají uvedeným zdrojům.</p>
 <p><strong>Nezávislost.</strong> Aplikace není spojená s organizací Native Land Digital (native-land.ca) ani s národy, muzei a úřady, které uvádí. Nikdo z nich ji neschvaloval.</p>
 <p><strong>Soukromí.</strong> Aplikace nemá reklamy ani sledování. Co ukládá a které servery se při používání kontaktují, je na stránce <button type="button" class="inl" data-go="legal" data-arg="privacy">Ochrana osobních údajů</button>.</p>`,
@@ -165,7 +164,6 @@ export const STR = {
 <p><strong>Names.</strong> We use established English names. Some began as outsiders’ nicknames, and the nations themselves prefer their own. You can switch the map to nations’ own names in the map settings.</p>
 <p><strong>The dwelling pictures</strong> are simplified drawings made for this app. They show a typical house, not a particular building. Most nations had several kinds, depending on the season.</p>
 <p><strong>Landscape photographs</strong> in the headers show the wider region, not always the homeland of that nation. We deliberately do not publish ceremonial objects, masks or human remains.</p>
-<p><strong>Flags.</strong> Three settlements (Iroquois, Cheyenne and Arapaho) fly the nation’s present-day flag, although it did not fly there at the time. For the others it is unclear who holds the rights, so the profile only links to the flag.</p>
 <p><strong>Story routes</strong> are simplified; places and dates follow the listed sources.</p>
 <p><strong>Independence.</strong> This app is not affiliated with Native Land Digital (native-land.ca), nor with the nations, museums and agencies it names. None of them has endorsed it.</p>
 <p><strong>Privacy.</strong> The app has no ads and no tracking. What it stores and which servers it contacts is described in the <button type="button" class="inl" data-go="legal" data-arg="privacy">Privacy policy</button>.</p>`],

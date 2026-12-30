@@ -3,7 +3,6 @@
    stromy a keře jsou předem vykreslené skeny skutečných rostlin (scripts/build_plants.py), domy skládá js/homes.js. */
 import * as T from '../vendor/three/three.js';
 import { homes } from 'nl/homes';
-import { flag } from 'nl/flag';
 import { hearth, smoke, SHIMMER } from 'nl/fire';
 import { choose, fauna, herdU, PUSH, FEET } from 'nl/fauna';
 import { waves, stream, surface } from 'nl/water';
@@ -120,10 +119,10 @@ ${HERD(samples)}
 
 /* scéna = krajina (společná) + to, co je u národa jiné */
 export const TIMES = ['dawn', 'day', 'dusk', 'night'];
-export function compose(data, id, time = 'day', period = false) {
+export function compose(data, id, time = 'day') {
   const c = data.camps[id], l = data.lands[c.land], both = (k) => ({ ...l[k], ...c[k] }), day = both('sky');
   const alt = time === 'day' ? {} : time === 'night' ? { sky: { ...day, ...data.night, day, height: max(26, day.height) } } : l.times?.[time] ? { ...l.times[time], ...c.times?.[time] } : {};
-  return { ...l, ...c, id, time, sky: day, ground: both('ground'), grass: both('grass'), rocks: both('rocks'), plants: [...(c.plants ?? l.plants), ...(c.more ?? [])], ...alt, ...(period && { flag: null }) };
+  return { ...l, ...c, id, time, sky: day, ground: both('ground'), grass: both('grass'), rocks: both('rocks'), plants: [...(c.plants ?? l.plants), ...(c.more ?? [])], ...alt, flag: null };
 }
 
 export async function createCamp({ canvas, gl, scene: d, load, small, lean, still }) {
@@ -161,9 +160,9 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
     else { kit.props[k](x, z, ...a); x.slice(1).forEach((q, i) => { const p = x[i]; known.line(k, p, q, height((p[0] + q[0]) / 2, (p[1] + q[1]) / 2), .7, z ?? (k === 'palisade' ? 3.6 : .7), { what }); }); } }
   /* oheň hoří na volném místě: dost daleko od stěn, na suchu a tak, aby na něj bylo od kamery vidět */
   const open = (x, z, m) => { for (const [a, b, w, l, t] of kit.mark) { const dx = x - a, dz = z - b, c = cos(t), s = sin(t); if (abs(dx * c - dz * s) < w + m && abs(dx * s + dz * c) < l + m) return false; } return true; };
-  const near = (names, m) => (d.props ?? []).filter(([k, x]) => names.includes(k) && typeof x === 'number').map(([, x, z]) => [...dry(x, z, 2.8), m]), things = [...near(['rack', 'shade'], 3.2), ...near(['crib'], 4.2), ...near(['pot', 'basket', 'wood'], 1.5), ...(d.flag ? [[...dry(d.flag.x, d.flag.z, 2.2), 3.6]] : []), ...d.homes.map(([, x, z, r, f]) => [x + sin(f) * (r + 1.6), z + cos(f) * (r + 1.6), 2.9])];   // poslední = volno před vchody
-  const pole_ = d.flag && dry(d.flag.x, d.flag.z, 2.2), lit = [], plain = (x, z, [wide, wall, m, k0, shore = 2.4]) => {                  // šířka záběru, metry od stěn, odstup od věcí, volný výhled
-    const r = Math.hypot(x, z); if (r < 9.5 || r > 31 || abs(((atan2(x, -z) - (d.yaw ?? 0) + 3 * PI) % TAU) - PI) > wide || W && bank(x, z) < shore || !open(x, z, wall) || things.some(([a, b, q]) => Math.hypot(a - x, b - z) < q * m) || lit.some(([a, b]) => Math.hypot(a - x, b - z) < 7) || pole_ && abs(atan2(x, -z) - atan2(pole_[0], -pole_[1])) < .11 * m) return false;      // ani v zákrytu se stožárem
+  const near = (names, m) => (d.props ?? []).filter(([k, x]) => names.includes(k) && typeof x === 'number').map(([, x, z]) => [...dry(x, z, 2.8), m]), things = [...near(['rack', 'shade'], 3.2), ...near(['crib'], 4.2), ...near(['pot', 'basket', 'wood'], 1.5), ...d.homes.map(([, x, z, r, f]) => [x + sin(f) * (r + 1.6), z + cos(f) * (r + 1.6), 2.9])];   // poslední = volno před vchody
+  const lit = [], plain = (x, z, [wide, wall, m, k0, shore = 2.4]) => {                  // šířka záběru, metry od stěn, odstup od věcí, volný výhled
+    const r = Math.hypot(x, z); if (r < 9.5 || r > 31 || abs(((atan2(x, -z) - (d.yaw ?? 0) + 3 * PI) % TAU) - PI) > wide || W && bank(x, z) < shore || !open(x, z, wall) || things.some(([a, b, q]) => Math.hypot(a - x, b - z) < q * m) || lit.some(([a, b]) => Math.hypot(a - x, b - z) < 7)) return false;
     for (let k = .15; k < .97; k += .03) if (!open(x * k, z * k, k0)) return false; return true;
   };
   for (const f of d.fires ?? []) {
@@ -174,7 +173,6 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
   d.fires = lit;
   for (const [x, z] of d.fires) known.add('fire', 0, () => kit.props.fire(x, z, open(x + 2.4, z, .5) ? 1 : -1));
   // vlajka jen tam, kde ji v té době a na tom místě doložil pramen
-  const mast = d.flag && kit.props.mast(...dry(d.flag.x, d.flag.z, 2.2), d.flag.h); if (mast) for (const k of [.03, .5, .97]) mast.tie(d.flag.h - .12 - k * d.flag.w / d.flag.ratio); if (mast) { const q = mast.at(0); known.list.push({ k: 'flag', x: q.x, z: q.z, c: 1, s: 0, y0: q.y, y1: q.y + d.flag.h, h: d.flag.h, r: d.flag.w, L: Array.from({ length: 10 }, (_, i) => (i > 6 ? [-d.flag.w * .8, d.flag.w * .8, -d.flag.w * .8, d.flag.w * .8] : [-.1, .1, -.1, .1])) }); }
   const shades = (x, z, r, h) => d.fires.some(([a, b]) => { const l = Math.hypot(a, b), n = (x * a + z * b) / l; return n > 1 && n < l && h > 1.55 * (1 - n / l) && abs(x * b - z * a) / l < .5 + h * .35; });     // rostlina by zakryla oheň
   const smokeFrom = kit.smoke, clear = (x, z, m = 0) => {
     for (const [a, b] of d.fires) { const j = .45 * sin(x * 2.3 + z * 1.7) * sin(z * 2.9 - x * 1.1) + .2 * sin(x * 7.1 - z * 5.3); if (Math.hypot(x - a, z - b) < 1.6 + m + j) return false; }      // kolem ohně je ušlapáno a kytky ho nezakrývají
@@ -749,7 +747,6 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
   /* ---------- divoká zvířata ---------- */
   const life = await fauna({ thin, tall: () => canvas.height, scene, camera, d, lite, still, height, bank, clear, blocks, leafy, stones, U, renderer, sun, span: { w: SPAN, h: 68, deep: DEEP }, tune, std, sky: SKY, skyU, view: { yaw: d.yaw ?? 0, aspect: canvas.clientWidth / max(1, canvas.clientHeight) } }, await herd).catch((e) => { console.warn(e); return null; });
 
-  const banner = mast && flag(T, { spec: d.flag, mast, add, std, tune, keep, rand: random(d.seed + 5), lite, lean, still, aniso: renderer.capabilities.getMaxAnisotropy() });
 
   /* voda, obloha, hory, oheň, kouř i rostliny: vadný bod se vůbec nevykreslí */
   { const done = new Set(); scene.traverse(({ material: m }) => { if (!m?.isShaderMaterial || done.has(m)) return; done.add(m); m.fragmentShader = m.fragmentShader.replace(/void\s+main\s*\(\s*\)/, ODD + 'void main_()') + '\nvoid main(){main_();vec4 c=gl_FragColor;gl_FragColor=odd_(c.rgb)||odd_(c.aaa)?vec4(0.):min(c,vec4(64.));}'; m.needsUpdate = true; }); }
@@ -796,7 +793,7 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
     const tan_ = Math.tan(fov * PI / 360), zoom = Math.tan((aspect < 1 ? 62 : 46) * PI / 360) / tan_; rocks?.select(yaw, Math.atan(tan_ * aspect / max(.25, cos(abs(pitch) + fov * PI / 360))), canvas.height / (2 * tan_));
     /* Vlny, proud a odraz se na telefonu nepočítají všechny v jednom snímku, jinak by každý čtvrtý trval déle a obraz by cukal. Při 60 snímcích za sekundu se střídají ve čtyřech, při 30 ve dvou. */
     const n = tick++, all = !lite || dt <= 0, quick = dt < .024, wet = !!lake?.seen(camera); if (water) { water.visible = false; late_ += dt * (still ? .06 : 1); if (wet) { if (all || !quick || n % 2 === 0) sea_.step(clock.value); if (run_ && (all || (quick ? n % 4 === 3 : n % 2 === 1))) { run_.step(late_); late_ = 0; } } }
-    life?.update(dt, camera); banner?.update(dt); meteors(dt); vault.step(dt * (still ? .06 : 1)); veil?.step(dt * (still ? .06 : 1)); gi.step();
+    life?.update(dt, camera); meteors(dt); vault.step(dt * (still ? .06 : 1)); veil?.step(dt * (still ? .06 : 1)); gi.step();
     fire?.haze(camera);
     if (land_ && land_.on !== zoom > 1.15) land_.exact(land_.on = zoom > 1.15);          // dalekohled: země se počítá v každém bodě přesně, protože obrázek by byl po zvětšení měkký
     if (lamps.length) { const t = clock.value; lamps.forEach((l, i) => { const q = fire.flicker(i); l.intensity = ember * q; l.position.set(d.fires[i][0] + .10 * sin(t * 7.1 + i), blaze.at.value[i].y + .22 * (q - 1), d.fires[i][1] + .10 * sin(t * 5.7 + i * 2)); }); land_?.flicker(fire.flicker(0)); blaze.warm.value.set(1, .40, .11).multiplyScalar(lamps[0].intensity / PI); }
@@ -836,5 +833,5 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
   await Promise.race([Promise.all(made), new Promise((r) => setTimeout(r, 6000))]); await vault.fill(() => step(.95));
   if (rich) { for (const l of [sun, ...lamps]) l.layers.enable(3); if (water) water.visible = false; renderer.setRenderTarget(mirror); renderer.render(scene, camera); renderer.setRenderTarget(null); gi.shoot({ scene, lamps, spots: hearths, ember }); } await step(.95);
   if (land_) { while (gi.step(6)) await step(.96); await land_.fill(() => step(.97)); }          // napřed stíny, potom odražené světlo
-  return { get windTime() { return clock.value; }, size, render, warm, cost, dispose, lighten, life, banner, fire, eye, lights: !!veil?.on, info: renderer.info, pick: (dir, tol) => pick({ list: known.list, height, bank: W && bank, life, kind: W?.k }, V(0, eye, 0), dir, tol) ?? (veil?.on && dir.y > .14 ? { k: 'aurora', at: [dir.x * 500, eye + dir.y * 500, dir.z * 500] } : null) };
+  return { get windTime() { return clock.value; }, size, render, warm, cost, dispose, lighten, life, fire, eye, lights: !!veil?.on, info: renderer.info, pick: (dir, tol) => pick({ list: known.list, height, bank: W && bank, life, kind: W?.k }, V(0, eye, 0), dir, tol) ?? (veil?.on && dir.y > .14 ? { k: 'aurora', at: [dir.x * 500, eye + dir.y * 500, dir.z * 500] } : null) };
 }
