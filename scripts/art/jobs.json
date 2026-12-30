@@ -1,17 +1,4 @@
 [
- {"o": "slzy", "id": "cherokee", "time": "dawn", "bare": 1, "yaw": 0},
- {"o": "dlouhypochod", "id": "navajo", "time": "day", "yaw": -0.6},
- {"o": "nezperce", "id": "nezperce", "time": "dawn"},
- {"o": "sajeni", "id": "cheyenne", "time": "dusk"},
- {"o": "stezkasmrti", "id": "potawatomi", "time": "dawn"},
- {"o": "thule", "id": "inuit", "time": "dusk"},
- {"o": "kun", "id": "crow", "time": "dawn"},
- {"o": "lenape", "id": "lenape", "time": "day", "yaw": -0.38},
  {"o": "povstani", "id": "pueblo", "time": "day", "yaw": -0.36},
- {"o": "tenochtitlan", "id": "aztec", "time": "dusk"},
- {"o": "kolumbus", "id": "seri", "time": "dawn", "bare": 1, "yaw": 1.047, "flora": "swamp", "open": 1, "ship": 1},
- {"o": "navraty", "id": "haida", "time": "day", "yaw": 0.4},
- {"o": "sacagawea", "id": "mandan", "time": "dawn"},
- {"o": "cernehory", "id": "sioux", "time": "dusk", "yaw": 0.436},
- {"o": "bizoni", "id": "blackfoot", "time": "day", "bare": 1, "wild": [["bison", [8, 9], 9]], "aim": 1, "fov": 15, "pitch": 0.012}
+ {"o": "tenochtitlan", "id": "aztec", "time": "dusk"}
 ]

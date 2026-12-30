@@ -1,31 +1,55 @@
 #!/usr/bin/env python3
 """Obrázky příběhů → media/story/<id>.webp (1000×625) a media/story/s/<id>.webp (560×350)
 
-Jsou to záběry našich vlastních 3D osad bez překreslení a filtrů: která osada, denní doba a natočení k příběhu patří, říká scripts/art/jobs.json.
-Jediná výjimka je Kolumbus: do záběru moře a pobřeží je vložená loď z fotografie repliky (Xrzt, CC BY-SA 4.0), proto má obrázek stejnou licenci.
+Příběh, který není přímo o osadě, má skutečnou fotografii kraje nebo zvířat, o kterých vypráví (přání majitele 30. 12. 2026).
+Jen volná díla (public domain a CC0), bez lidí, cest a staveb; autor, místo a odkaz jsou v data/land.json pod "stories".
+Fotky mají jméno příběhu (kun.jpg …), PHOTO říká výřez a barvy; barvy sjednocuje stejně jako u krajin scripts/grade_lands.py.
+
+    python3 scripts/build_stories.py fotky SLOZKA [id …]                      # potřebuje numpy, Pillow a opencv-python-headless
+
+Příběhy o městě nebo vesnici (Povstání Pueblanů, Pád Tenochtitlánu) mají záběr naší 3D osady bez překreslení a filtrů: která osada,
+denní doba a natočení k příběhu patří, říká scripts/art/jobs.json.
 
     python3 -m http.server 8765 &                                             # z kořene repozitáře
     node scripts/art/shot.cjs 8765 ZABERY scripts/art/jobs.json               # asi půl minuty na záběr
-    python3 scripts/build_stories.py ZABERY [id …]                            # potřebuje numpy a Pillow
+    python3 scripts/build_stories.py ZABERY [id …]                            # potřebuje Pillow
 """
-import json, os, sys
-import numpy as np
+import glob, json, os, sys
 from PIL import Image, ImageFilter
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-def ship(im):
-    """replika Santa Marie v protisvětle a s odrazem na hladině"""
-    W, H = im.size; img = np.asarray(im, np.float32) / 255; s = np.asarray(Image.open(R + '/media/ship-santamaria.webp').convert('RGBA')).copy(); s[:40, 285:, 3] = 0          # utržený kus lana vedle stěžně
-    w = int(W * .15); h = round(w * s.shape[0] / s.shape[1]); s = np.asarray(Image.fromarray(s).resize((w, h), Image.LANCZOS), np.float32) / 255
-    a = s[..., 3:]; c = s[..., :3] * [.80, .62, .62] + [.10, .07, .09]; x, y = int(W * .30), int(H * .545); out = img.copy(); m = out[y:y + h // 2, x:x + w]
-    f = np.concatenate([c, a], 2)[::-1]; f = np.asarray(Image.fromarray((np.clip(f, 0, 1) * 255).astype(np.uint8), 'RGBA').resize((w, h // 2)).filter(ImageFilter.GaussianBlur(2.2)), np.float32) / 255
-    k = f[..., 3:] * np.linspace(.5, 0, h // 2)[:, None, None]; out[y:y + h // 2, x:x + w] = m * (1 - k) + f[..., :3] * .8 * k
-    t = out[y - h + 3:y + 3, x:x + w]; out[y - h + 3:y + 3, x:x + w] = t * (1 - a) + c * a; return Image.fromarray((np.clip(out, 0, 1) * 255 + .5).astype(np.uint8))
+# fotografie: střed výřezu vodorovně a svisle (0–1), šířka výřezu (0–1), odchylky barev pro grade() z grade_lands.py; turn = srovnání obzoru ve stupních
+PHOTO = {
+    'kun': (.49, .56, .84), 'bizoni': (.5, .5, .9), 'slzy': (.5, .5, 1), 'sacagawea': (.5, .44, 1), 'nezperce': (.5, .5, 1), 'dlouhypochod': (.5, .40, 1),
+    'thule': (.5, 0, 1), 'stezkasmrti': (.31, .47, .62), 'kolumbus': (.5, .36, .84, dict(turn=1.1)),
+    'sajeni': (.5, .40, 1), 'lenape': (.5, .46, 1), 'cernehory': (.45, .42, .95), 'navraty': (.5, .45, 1),
+}
+SIZES = ('', (1000, 625), 86), ('s/', (560, 350), 84)
+
+def photo(im, x, y, w, ex):
+    from grade_lands import grade
+    ex = dict(ex); r = ex.pop('turn', 0)
+    if r: m = round(im.width * abs(r) * .0146) + 2; im = im.rotate(r, Image.BICUBIC); im = im.crop((m, m * 2, im.width - m, im.height - m * 2))
+    cw = im.width * w; ch = cw / 1.6
+    if ch > im.height: ch = im.height; cw = ch * 1.6
+    a, b = min(max(x * im.width - cw / 2, 0), im.width - cw), min(max(y * im.height - ch / 2, 0), im.height - ch)
+    im = im.crop((round(a), round(b), round(a + cw), round(b + ch))); im.thumbnail((2000, 1250), Image.LANCZOS); return grade(im, **ex)
+
+def save(im, o):
+    kb = []
+    for d, size, q in SIZES:
+        p = f"{R}/media/story/{d}{o}.webp"; im.resize(size, Image.LANCZOS).filter(ImageFilter.UnsharpMask(.7, 45, 2)).save(p, quality=q, method=6); kb.append(os.path.getsize(p) // 1024)
+    print(o, kb, 'kB')
 
 if __name__ == '__main__':
-    src, only = sys.argv[1], sys.argv[2:]; os.makedirs(R + '/media/story/s', exist_ok=True)
-    for j in json.load(open(R + '/scripts/art/jobs.json')):
-        if only and j['o'] not in only: continue
-        im = Image.open(f"{src}/{j['o']}.png").convert('RGB'); im = ship(im) if j.get('ship') else im; kb = []
-        for d, size, q in (('', (1000, 625), 86), ('s/', (560, 350), 84)): p = f"{R}/media/story/{d}{j['o']}.webp"; im.resize(size, Image.LANCZOS).save(p, quality=q, method=6); kb.append(os.path.getsize(p) // 1024)
-        print(j['o'], kb, 'kB')
+    os.makedirs(R + '/media/story/s', exist_ok=True); a = sys.argv[1:]
+    if a[0] == 'fotky':
+        for o, (x, y, w, *ex) in PHOTO.items():
+            if a[2:] and o not in a[2:]: continue
+            f = glob.glob(f'{a[1]}/{o}.*')
+            if f: save(photo(Image.open(f[0]).convert('RGB'), x, y, w, ex[0] if ex else {}), o)
+            else: print('chybí', o)
+    else:
+        for j in json.load(open(R + '/scripts/art/jobs.json')):
+            if a[1:] and j['o'] not in a[1:]: continue
+            im = Image.open(f"{a[0]}/{j['o']}.png").convert('RGB'); save(im, j['o'])

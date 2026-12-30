@@ -122,5 +122,135 @@
    "l": "CC0",
    "s": "https://commons.wikimedia.org/wiki/File:Smith_Rock_State_Park_view.jpg"
   }
+ },
+ "stories": {
+  "kun": {
+   "at": "92%",
+   "t": [
+    "Divocí koně večer v národním parku Theodora Roosevelta, Severní Dakota, červenec 2026",
+    "Wild horses in the evening, Theodore Roosevelt National Park, North Dakota, July 2026"
+   ],
+   "a": "jennyjenwren",
+   "l": "CC0",
+   "s": "https://www.inaturalist.org/photos/691739219"
+  },
+  "bizoni": {
+   "at": "72%",
+   "t": [
+    "Bizoni v údolí řeky Lamar, Yellowstonský národní park, září 2017",
+    "Bison in the Lamar Valley, Yellowstone National Park, September 2017"
+   ],
+   "a": "paulgraham",
+   "l": "CC0",
+   "s": "https://www.inaturalist.org/photos/653329853"
+  },
+  "slzy": {
+   "at": "14%",
+   "t": [
+    "Konec podzimu u Chattanoogy v Tennessee, v kraji, odkud byli Čerokíové v roce 1838 vyhnáni, listopad 2026",
+    "Late fall near Chattanooga, Tennessee, in the country the Cherokee were driven from in 1838, November 2026"
+   ],
+   "a": "jmarlin",
+   "l": "CC0",
+   "s": "https://www.inaturalist.org/photos/767283666"
+  },
+  "dlouhypochod": {
+   "at": "2%",
+   "t": [
+    "Stolová hora v Údolí monumentů, země Navahů, Arizona, červen 2023",
+    "A mesa in Monument Valley, Navajo Nation, Arizona, June 2023"
+   ],
+   "a": "Daryl Nolan",
+   "l": "CC0",
+   "s": "https://www.inaturalist.org/photos/329581037"
+  },
+  "nezperce": {
+   "at": "26%",
+   "t": [
+    "Svahy nad kaňonem v západním Idahu, vlast Nez Perce, květen 2019",
+    "Slopes above a canyon in western Idaho, Nez Perce homeland, May 2019"
+   ],
+   "a": "Lauren Pfund",
+   "l": "CC0",
+   "s": "https://www.inaturalist.org/photos/41231347"
+  },
+  "sajeni": {
+   "t": [
+    "Suché kopce v severozápadní Nebrasce, asi 40 km od Fort Robinson, srpen 2026",
+    "Dry hills in northwestern Nebraska, about 26 miles from Fort Robinson, August 2026"
+   ],
+   "a": "zx3lvta7us",
+   "l": "CC0",
+   "s": "https://www.inaturalist.org/photos/712286769"
+  },
+  "stezkasmrti": {
+   "at": "46%",
+   "t": [
+    "Šalvěj v prérii Flint Hills, Kansas, srpen 2022. Pochod Potavatomiů skončil v Kansasu, asi 140 km východně odtud",
+    "Blue sage on the Flint Hills prairie, Kansas, August 2022. The Potawatomi march ended in Kansas, about 90 miles east of here"
+   ],
+   "a": "Jacob Friend",
+   "l": "CC0",
+   "s": "https://www.inaturalist.org/photos/224253387"
+  },
+  "thule": {
+   "at": "0%",
+   "t": [
+    "Lední medvěd na okraji ledu mezi Ellesmerovým ostrovem a Grónskem, srpen 2023",
+    "Polar bear at the edge of the ice between Ellesmere Island and Greenland, August 2023"
+   ],
+   "a": "stevestevens",
+   "l": "CC0",
+   "s": "https://www.inaturalist.org/photos/312611649"
+  },
+  "lenape": {
+   "at": "20%",
+   "t": [
+    "Borovice v pohoří Pocono, Pensylvánie, stará vlast Lenapů, listopad 2020",
+    "Pines in the Pocono Mountains, Pennsylvania, old homeland of the Lenape, November 2020"
+   ],
+   "a": "Henggang Cui",
+   "l": "CC0",
+   "s": "https://www.inaturalist.org/photos/105429909"
+  },
+  "kolumbus": {
+   "at": "30%",
+   "t": [
+    "Západ slunce na ostrovech Bimini, Bahamy, leden 2023",
+    "Sunset on the islands of Bimini, the Bahamas, January 2023"
+   ],
+   "a": "Kathy Daniel",
+   "l": "CC0",
+   "s": "https://www.inaturalist.org/photos/252950575"
+  },
+  "navraty": {
+   "at": "50%",
+   "t": [
+    "Racci na pláži souostroví Haida Gwaii, Britská Kolumbie, listopad 2026",
+    "Gulls on a beach in Haida Gwaii, British Columbia, November 2026"
+   ],
+   "a": "Spencer Quayle",
+   "l": "CC0",
+   "s": "https://www.inaturalist.org/photos/767536478"
+  },
+  "sacagawea": {
+   "t": [
+    "Pláž u Manzanity na pobřeží Oregonu, říjen 2026. Kousek severněji viděla Sacagawea oceán a velrybu",
+    "Beach near Manzanita on the Oregon coast, October 2026. A little farther north Sacagawea saw the ocean and a whale"
+   ],
+   "a": "moater",
+   "l": "CC0",
+   "s": "https://www.inaturalist.org/photos/755655383"
+  },
+  "cernehory": {
+   "at": "20%",
+   "t": [
+    "Žulové skály a borovice v Černých horách, Jižní Dakota, září 2020",
+    "Granite rocks and pines in the Black Hills, South Dakota, September 2020"
+   ],
+   "a": "Brian Dickerson",
+   "l": "CC0",
+   "s": "https://www.inaturalist.org/photos/97821917"
+  }
  }
 }
