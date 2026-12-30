@@ -63,6 +63,11 @@ export function homes({ V, R, rand, height, tipi, lite }) {
     sheet('cliff', lite ? 8 : 12, 5, (u, v) => { const t = -u * TAU, [r, y] = K[Math.round(v * 5)], b = r * (1 + .07 * sin(t * 2 + p1) + .06 * sin(t * 3 + p2) + .035 * sin(t * 5 + p3 + y * 3)); return c.clone().addScaledVector(X, pow(cos(t), e) * b * a / 2).addScaledVector(Z, pow(sin(t), e) * b * d / 2).addScaledVector(Y, h * (y + (.07 * sin(t + p2) + .06 * sin(t * 2 + p3)) * r)); },
       { wrap: true, tone, uv: (u, v) => { const t = -u * TAU, [r, y] = K[Math.round(v * 5)], z = pow(sin(t), e) * r * d / 2, x = pow(cos(t), e) * r * a / 2; return [O[0] + (x + z * .7) / 1.5, O[1] + (y * h + z * .7) / 1.5]; } });
   }
+  /* sníh, mech nebo hlína nahrnuté ke stěně: nerovný val, který u dveří končí; at(h) = poloměr stěny ve výšce h */
+  function bank(k, f, r, at, dw, ph, tall = 1) {
+    sheet(k, lite ? 110 : 190, 12, (u, v) => { const t = u * TAU, d = abs((u + .5) % 1 - .5) * TAU * r, g = smooth(dw * .5 + .02, dw * .5 + .75, d), q = min(u, 1 - u) * 16, h = g * tall * (.40 + .52 * grain2(q + ph, 3 + (u > .5 ? 9 : 0))), w = .12 + g * (.62 + .55 * grain2(q * .8 + ph + 7, 5)), a = mix(r + w, at(h) - .10, v ** .9), p = f.at(sin(t) * a, 0, cos(t) * a);
+      p.y = height(p.x, p.z) - .05 - .12 * (1 - g) + (h + .05) * smooth(0, 1, v) ** .8 + .05 * g * (grain2(p.x * 3.1, p.z * 3.1) - .5) * sin(v * PI); return p; }, { wrap: true, size: 2, plan: true });
+  }
   /* sloupek z kamenů naskládaných na sebe: podstavec domu nebo sýpky */
   function pier(f, x, z, h, T = [1.05, 1.05, 1.0]) {
     let y = -.18; while (y < h - .03) { const t = min(R(.11, .19), h - y + .02), two = rand() < .45, c = f.at(x, 0, z), g = height(c.x, c.z) - f.O.y;
@@ -160,7 +165,7 @@ export function homes({ V, R, rand, height, tipi, lite }) {
       if (!logs) for (let j = 0; j < rows; j++) { const v0 = j / rows * .96, n = max(3, Math.round(r * (1 - v0) * TAU / (skin === 'slab' ? .42 : 1.15))); clad(skin, (u, v) => S(u, v0 + v * 1.12 / rows), n, 1, { lap: 1.16, lift: .05, hue, tones: [.72, 1.12], size: 1.3, turn: true, shift: j * .37, seg: 4, skip: j ? null : (u) => hole(u, .05) }); }
       if (!logs) for (let i = 0; i < 15; i++) { const a = (i + .5) / 15 * TAU, b = f.at(sin(a) * .14, H * .96, cos(a) * .14), g = f.at(sin(a) * r * .97, -.1, cos(a) * r * .97), d = b.clone().sub(g).normalize(); pole(b.clone().addScaledVector(d, -.3), b.clone().addScaledVector(d, tops * R(.5, 1.3)), .035, .02, R(.7, 1)); }
       for (let i = 0; i < outer; i++) { const u = (i + .5) / outer; pole(S(u, 0).add(f.at(sin(u * TAU) * .12, 0, cos(u * TAU) * .12).sub(f.O)), S(u, .93).add(f.at(sin(u * TAU) * .1, .3, cos(u * TAU) * .1).sub(f.O)), .03, .018, R(.6, .9)); }
-      if (banks) sheet(banks, 40, 5, (u, v) => { const t = u * TAU, g = abs(((u + .5) % 1) - .5) * TAU * r < dw * .8 ? .25 : 1; return f.at(sin(t) * mix(r + .7 * g, r * .82, v), sin(v * PI / 2) * .75 * g - .05, cos(t) * mix(r + .7 * g, r * .82, v)); }, { wrap: true, size: 2 });
+      if (banks) bank(banks, f, r, (h) => mix(r, .16, h / H), dw, ph, 1.05);
       const k = (h) => mix(r, .16, h / H) + .09; dark((u, v) => f.at((u - .5) * dw, v * dh, k(v * dh)), warm); for (const s of [-1, 1]) pole(f.at(s * dw * .54, -.1, k(0) + .03), f.at(s * dw * .5, dh, k(dh) + .04), .035, .03, .8); drape('skin', (x, y, o) => f.at(x, y, k(y) + .02 + o), dw * 1.02, dh, dw * R(.3, .6));
       if (warm > .3) smoke.push([f.at(0, H, 0), .6]); mark.push([x, z, r * 1.04, r * 1.04, 0]);
     },
@@ -173,7 +178,7 @@ sheet(cover, 120, 12, S, { wrap: true, size: 2.4, plan: true, tone: [.62, .66, .
       mark.push([x, z, L / 2 + H * 1.2, w / 2 + H * 1.2, face]);
     },
     /* dům z došků kupovitého tvaru; prof: 'bee' vysoký úl, 'half' polokoule, 'low' nízký */
-    dome(x, z, r, face, warm, { prof = 'half', H = null, rows = null, len = .75, tone = [.95, .85, .66], sticks = 0, bands = 0, skin = 'thatch', top = 0, earth = 0, bald = false, cover = 'soil' } = {}) {
+    dome(x, z, r, face, warm, { prof = 'half', H = null, rows = null, len = .75, tone = [.95, .85, .66], sticks = 0, bands = 0, skin = 'thatch', top = 0, earth = 0, bald = false, banks = 0, cover = 'soil' } = {}) {
       const f = frame(x, z, face); H ??= r * (prof === 'bee' ? 1.75 : prof === 'low' ? .8 : 1.02);
       const P = (v) => prof === 'bee' ? [r * (1 - v ** 1.9) ** .82 * (1 - .1 * v) + .05, H * v ** .93] : [r * cos(v * PI / 2) ** .82 + .02, H * sin(v * PI / 2) ** (prof === 'low' ? .9 : 1)], ph = rand() * 9;
       const S = (u, v) => { const [a, h] = P(clamp(v, 0, 1)), t = u * TAU, k = 1 + .025 * sin(t * 3 + ph) + .015 * sin(t * 7 + v * 9); return f.at(sin(t) * a * k, h - .05 - .3 * (1 - smooth(0, .03, v)), cos(t) * a * k); }, dw = min(.9, r * .34), dh = min(1.5, H * .5), gap = (u, v, side, over) => P(v)[1] < dh + over && min(u, 1 - u) * TAU * r < dw * .5 + side, hole = (u, v) => gap(u, v, .05, .05);
@@ -182,6 +187,7 @@ sheet(cover, 120, 12, S, { wrap: true, size: 2.4, plan: true, tone: [.62, .66, .
       if (!bald) shag(S, rows ?? ceil(H * 4), ceil(r * TAU * 4.6), len, { tone, skip: (u, v) => gap(u, v, len * .62, len * .9) });
       if (!bald) shag(S, (rows ?? ceil(H * 4)) * 2, ceil(r * TAU * 9), .36, { tone, wide: .8, skip: (u, v) => gap(u, v, .15, .36) || !gap(u, v, len * .8, len * 1.1) });          // kolem dveří krátké došky, aby nevisely do otvoru
       if (earth) sheet(cover, 48, 6, (u, v) => { const p = S(u, v * earth), q = f.at(0, 0, 0); return p.add(p.clone().sub(q).setY(0).normalize().multiplyScalar(.12 + .05 * sin(u * 40))); }, { wrap: true, size: 2, plan: true });
+      if (banks) bank(banks, f, r, (h) => { let v = 0; while (P(v)[1] < h && v < 1) v += .02; return P(v)[0]; }, dw, ph);
       for (let i = 0; i < bands; i++) { const v = (i + .8) / (bands + .4), cut = P(v)[1] < dh + .06 ? dw * .56 / (TAU * r) : 0; rod('bark', step(40).map((t) => { const p = S(mix(cut, 1 - cut, t), v), q = f.at(0, 0, 0); q.y = p.y; return p.add(p.clone().sub(q).normalize().multiplyScalar(.13)); }), .018, .018, .8, 5); }
       for (let i = 0; i < sticks; i++) { const u = (i + R(-.3, .3)) / sticks; if (hole(u, .1)) continue; const pts = step(10).map((v) => S(u, v * .97)); rod('bark', pts.map((p, j) => { const q = f.at(0, 0, 0); q.y = p.y; return p.add(p.clone().sub(q).normalize().multiplyScalar(.12 + R(0, .02))); }), .022, .014, R(.6, .95), 5); if (rand() < .8) { const a = S(u, .92), b = S(u + .5, .93); pole(a.clone().lerp(b, .3).add(V(0, .05, 0)), b.clone().lerp(a, .45).add(V(R(-.2, .2), R(.25, .6), R(-.2, .2))), .02, .01, .8, 5); } }
       if (top) for (let i = 0; i < 5; i++) pole(f.at(R(-.08, .08), H - .2, R(-.08, .08)), f.at(R(-.3, .3), H + top * R(.6, 1.1), R(-.3, .3)), .03, .015, .9);
@@ -217,7 +223,7 @@ sheet(cover, 120, 12, S, { wrap: true, size: 2.4, plan: true, tone: [.62, .66, .
       mark.push([x, z, r * 1.1, r * 1.1, 0]);
     },
     /* dům s vlastními stěnami a střechou nad půdorysem (n = 2 ovál, 8 obdélník) */
-    hall(x, z, w, face, warm, { L = w * 1.4, h = 1.9, H = h + w * .62, n = 8, wall = 'clay', tint = [1, 1, 1], roof = 'thatch', ridge = .55, over = .45, bulge = 0, rtone = [.95, .85, .66], open = false, floor = 0, sticks = false, side = true, rows = null, band = null, base = 0, lime = 0, cover: o_cover = 'soil' } = {}) {
+    hall(x, z, w, face, warm, { L = w * 1.4, h = 1.9, H = h + w * .62, n = 8, wall = 'clay', tint = [1, 1, 1], roof = 'thatch', ridge = .55, over = .45, bulge = 0, rtone = [.95, .85, .66], open = false, floor = 0, sticks = false, side = true, rows = null, band = null, base = 0, lime = 0, mud = 0, cover: o_cover = 'soil' } = {}) {
       const f = frame(x, z, face); if (base) f.O.y += base; const O = (t, k = 0) => { const c = cos(t), s = sin(t), e = 2 / n; return [pow(c, e) * (L / 2 + k), pow(s, e) * (w / 2 + k)]; };       // s = podél hřebene, f = ke vchodu
       const go = evenly((t) => O(t), 0, TAU, 900);
       const len = (L + w) * 1.7;
@@ -225,6 +231,8 @@ sheet(cover, 120, 12, S, { wrap: true, size: 2.4, plan: true, tone: [.62, .66, .
         const ph = lime ? R(0, 40) : 0;
         sheet(wall, lime ? (lite ? 220 : 380) : 96, lime ? (lite ? 26 : 44) : 6, (u, v) => { const [s, q] = O(go(-u), .012 * sin(u * 60 + v * 5) + .02 * sin(u * 23)), g = f.at(s, 0, q); return f.at(s, mix(min(-.1, height(g.x, g.z) - f.O.y - .12), h - .1, v), q); }, { size: wall === 'stones' ? 2.3 : 1.5, wrap: true, tone: (u, v) => { if (lime) { const q = u * len, y = v * h, low = smooth(.55, 0, v + .30 * (grain2(q * .9 + ph, y * .5) - .5)), rub = smooth(.70, .77, .72 * grain2(q * 1.9 + ph, y * 2.3 + ph) + .28 * grain2(q * 6.1, y * 6.7 + ph) - .16 + .34 * low), m = (.90 + .14 * grain2(q * .6, y * .5 + ph)) * mix(1, .80, low) * (1 - .10 * smooth(.6, .9, grain2(q * 4, y * .4 + ph))), W = [lime * m, lime * m * mix(.985, .93, low), lime * m * mix(.93, .80, low)]; return W.map((c, i) => mix(c * WHITE[i], tint[i] * .8, rub)); }          // vápenný nátěr: bílý, dole od deště zašlý, místy odřený na hlínu
           const b = band && v > band[0] && v < band[1] ? band[2] : tint; return b.map((c) => c * mix(.62, 1, smooth(0, .3, v))); } });
+        /* rákos omazaný hlínou: tam, kde hlína odpadla, je vidět rákosová stěna */
+        if (mud) { const ph2 = R(0, 40); sheet('clay', lite ? 260 : 420, lite ? 26 : 40, (u, v) => { const [a, b] = O(go(-u)), q = a - b, y = v * h, n = .62 * grain2(q * .8 + ph2, y * .9 + ph2) + .38 * grain2(q * 3.3, y * 3.7 + ph2) + .10 * grain2(q * 11, y * 11), door = b > 0 && abs(a) < .60 && y < min(1.84, h * .97), [s1, q1] = O(go(-u), door ? -.04 : .055 + clamp((n - 1 + mud) * .5, -.085, .02)), g = f.at(s1, 0, q1); return f.at(s1, mix(min(-.1, height(g.x, g.z) - f.O.y - .12), h - .06, v), q1); }, { size: 1.6, wrap: true, tone: (u, v) => { const [a, b] = O(go(-u)), m = (.86 + .24 * grain2((a - b) * .7 + ph2, v * h)) * mix(.80, 1, smooth(0, .3, v)); return [1.02 * m, .84 * m, .66 * m]; } }); }
         if (sticks) for (let i = 0; i < len * 7; i++) { const [s, q] = O(go(i / (len * 7)), .05); if (q > 0 && abs(s) < .5) continue; pole(f.at(s, -.1, q), f.at(s + R(-.03, .03), h + .05, q + R(-.02, .02)), .03, .026, R(.65, 1.1), 5); }
         dark((u, v) => f.at((u - .5) * .92, v * min(1.75, h * .93), w / 2 + .055 + .02), warm); for (const s of [-1, 1]) pole(f.at(s * .5, -.1, w / 2 + .1), f.at(s * .5, min(1.8, h * .95), w / 2 + .1), .05, .045, .8); pole(f.at(-.62, min(1.8, h * .95), w / 2 + .1), f.at(.62, min(1.8, h * .95), w / 2 + .1), .05, .045, .8);
       } else for (let i = 0; i < 8; i++) { const s = [-1, -.34, .34, 1][i % 4] * L * .46, q = (i < 4 ? -1 : 1) * w * .45; pole(f.ground(s, q).add(V(0, -.2, 0)), f.at(s, h + .1, q), .085, .07, R(.6, .8), 9); }
