@@ -88,7 +88,7 @@ def paint_deer(kind):
             c=mx(c,P['belly'],sm(.31,.28,z-.42*(y-.62))*0+sm(.30,.37,z)*sm(.715,.695,y)*.95);c=mx(c,C(.40,.29,.195),tl*1.);c=mx(c,C(.95,.93,.89),tl*sm(-.1,.45,N[:,2]));L=np.where(tl,.035,L)
             c=mx(c,C(.30,.225,.165),head*sm(.755,.80,y)*.8);c=mx(c,C(.88,.84,.77),head*sm(.487,.478,z)*sm(.462,.472,z));c=mx(c,C(.82,.78,.70),head*np.exp(-(((z-.408)/.022)**2+((y-.772)/.022)**2)*.9)*.75)
         if kind=='mule':
-            r=sm(-.395,-.44,z)*sm(.33,.40,y);c=mx(c,C(.88,.85,.78),r);c=mx(c,C(.90,.87,.81),tl*1.);c=mx(c,C(.07,.06,.055),tl*sm(.375,.36,y));L=np.where(tl,.012,L);c=mx(c,C(.84,.81,.75),head*sm(.41,.45,z)*.85);c=mx(c,C(.20,.165,.14),head*sm(.785,.805,y)*.85);c=mx(c,C(.84,.80,.73),sm(.28,.36,z)*sm(.71,.69,y)*.8)
+            r=sm(-.395,-.44,z)*sm(.33,.40,y);c=mx(c,C(.88,.85,.78),r);c=mx(c,C(.90,.87,.81),tl*1.);c=mx(c,C(.07,.06,.055),tl*sm(.445,.425,y));L=np.where(tl,.012,L);c=mx(c,C(.84,.81,.75),head*sm(.41,.45,z)*.85);c=mx(c,C(.20,.165,.14),head*sm(.785,.805,y)*.85);c=mx(c,C(.84,.80,.73),sm(.28,.36,z)*sm(.71,.69,y)*.8)
         if kind=='elk':
             r=sm(-.35,-.41,z+.10*(y-.5))*sm(.36,.42,y);c=mx(c,C(.80,.68,.50),r);L=L+.055*neck*sm(.02,-.4,N[:,1]-.4*N[:,2]-.25)*(1-head);c=mx(c,C(.30,.21,.145),head*.75);L=np.where(tl,.018,L);c=mx(c,C(.78,.66,.48),tl*1.);c=mx(c,C(.42,.31,.215),neck*sm(.2,.8,N[:,1])*.7)
         if kind=='prong':
@@ -189,7 +189,7 @@ def make(name):
             for vv,ff,w in((ears,)and[(ears[0],ears[1],'ear'),(hoof[0],hoof[1],'hoof')]):
                 vv,ff,_=decimate(vv,ff,None,(420 if w=='ear' else 260)//(1 if nf>3000 else 2),0);vv,ff=weld(vv,ff);NN=normals(vv,ff)
                 if w=='ear':
-                    k2=1.32 if name=='muledeer' else 1.
+                    k2=dict(muledeer=1.795,whitetail=1.3,pronghorn=1.22).get(name,1.)
                     ce=np.array([[np.sign(q[0])*j['ear'][2],j['ear'][1],j['ear'][0]] for q in vv]);vv=ce+(vv-ce)*k2;c0=paint(np.tile([[.03,.79,.36]],(len(vv),1)),NN)[0];c,L,g=paint_ear(name)(vv,NN,c0);Wp=np.where(vv[:,:1]>0,rig(len(vv),'earL'),rig(len(vv),'earR'));part(vv,ff,c,L,g,Wp,NN)
                 else: vv[:,1]=np.maximum(vv[:,1],0);part(vv,ff,np.tile(C(.085,.075,.07),(len(vv),1)),np.zeros(len(vv)),np.ones(len(vv)),np.where(vv[:,:1]>-.012,rig(len(vv),'htoL'),rig(len(vv),'htoR')),NN)
         if src=='bison':
