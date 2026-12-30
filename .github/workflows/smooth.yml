@@ -1,0 +1,48 @@
+name: Plynulost vody a otáčení
+on:
+  push:
+    branches: ['codex/smooth-water-view-20261230']
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [bench-arapaho-phone, bench-ojibwe-mac, bench-haida-phone]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 28
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/qa" --ignore-scripts --no-save playwright@1.63.0
+          "$RUNNER_TEMP/qa/node_modules/.bin/playwright" install chromium --only-shell
+          echo "NODE_PATH=$RUNNER_TEMP/qa/node_modules" >> "$GITHUB_ENV"
+      - name: Zkouška zobrazení
+        run: |
+          for f in js/{land,fly,camp,water,camera,inside}.js; do node --input-type=module --check < "$f"; done
+          mkdir -p /tmp/qa
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/web.log 2>&1 &
+          trap 'kill "$!" || true' EXIT
+          sleep 1
+          case "${{ matrix.test }}" in
+            controls) node flight-qa.cjs ;;
+            phone) node scripts/check_shaders.cjs arapaho 375 667 1 ;;
+            desktop) node scripts/check_shaders.cjs haida 1440 900 0 ;;
+            flight) node flight-qa.cjs fly cheyenne touch ;;
+            *) node water-test.cjs "${{ matrix.test }}" ;;
+          esac
+      - name: Snímky pro porovnání
+        if: always()
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import base64,hashlib
+          for p in sorted(Path('/tmp/qa').glob('*.jpg')):
+              d=p.read_bytes()
+              print('BLOB',p.name,len(d),hashlib.sha1(b'blob '+str(len(d)).encode()+b'\0'+d).hexdigest())
+              s=base64.b64encode(d).decode()
+              for i in range(0,len(s),8000): print('PREVIEW',p.name,i,s[i:i+8000])
+          PY
