@@ -67,11 +67,14 @@ vec3 manyLod(sampler2D s,vec2 u){return mix(textureLod(s,u+mA,1.).rgb,textureLod
 /* Měkké stíny PCSS: polostín se rozšiřuje se vzdáleností od toho, co stíní. */
 const SPAN = 116, DEEP = 230, RIM = 215;
 const HERD = (samples) => `    if(crop.z==0.)return 1.;vec2 q=(c.xy-crop.xy)*crop.zw;if(min(q.x,q.y)<0.||max(q.x,q.y)>1.)return 1.;
-    float a=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2831853,z=0.,n=0.,s=0.;
-    for(int i=0;i<${samples - 4};i++){float d=unpackRGBAToDepth(texture2D(herd,q+disk(i,${samples - 4}.,a)*.0036*crop.zw));if(d<c.z-.0003){z+=d;n+=1.;}}
+    float a=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2831853,z=0.,n=0.,s=0.,own=.0003;
+    #ifdef NL_SELF
+    own=NL_SELF;
+    #endif
+    for(int i=0;i<${samples - 4};i++){float d=unpackRGBAToDepth(texture2D(herd,q+disk(i,${samples - 4}.,a)*.0036*crop.zw));if(d<c.z-own){z+=d;n+=1.;}}
     if(n<.5)return 1.;
     float r=clamp((c.z-z/n)*${(DEEP / SPAN * .011).toFixed(5)},.00012,.0045);
-    for(int i=0;i<${samples - 2};i++)s+=step(c.z-.0003-r*.04,unpackRGBAToDepth(texture2D(herd,q+disk(i,${samples - 2}.,a)*r*crop.zw)));
+    for(int i=0;i<${samples - 2};i++)s+=step(c.z-own-r*.04,unpackRGBAToDepth(texture2D(herd,q+disk(i,${samples - 2}.,a)*r*crop.zw)));
     return s/${samples - 2}.;`;
 function softShadows(samples, quick) {
   const c = T.ShaderChunk; if (c.nlSoft) return; c.nlSoft = '1';

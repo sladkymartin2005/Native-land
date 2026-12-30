@@ -7,6 +7,7 @@ import { STRAND, anatomy, coatShape, flesh, refine, strands } from 'nl/pelt';
 
 const { sin, cos, hypot, PI, max, min, abs, exp, sqrt, atan2, floor } = Math, TAU = 2 * PI;
 export const PUSH = 8, FEET = 16;
+const SELF = '#define NL_SELF .0011\n';          // stín savce se počítá bez pohybu svalů a srsti; bez 25 cm vůle by si sval vrhal černé skvrny sám na sebe
 
 export const NAME = {
   whitetail: ['jelenec běloocasý', 'white-tailed deer'], muledeer: ['jelenec ušatý', 'mule deer'], elk: ['jelen wapiti', 'elk'], caribou: ['sob karibu', 'caribou'], pronghorn: ['vidloroh', 'pronghorn'], bison: ['bizon', 'bison'],
@@ -51,8 +52,8 @@ export async function fauna(w, { picks, book, files }) {
   };
   const small = (x, z, m, wet, off) => free(x, z, m, wet, off, 20), world = { scene, height, bank, free: small, camera: w.camera, deep: null };
 
-  const material = tune(std({ side: T.FrontSide, envMapIntensity: 1.1 }), { shiny: true, ...FUR(undefined, true), pars: FUR().pars + w.sky, uniforms: w.skyU, through: .34, end: FUR().rim + '{float dh=length(vW-cameraPosition);if(dh>50.){vec3 e=normalize(vW-cameraPosition);e.y=max(e.y,.015);outgoingLight=mix(outgoingLight,hazeAt(e),smoothstep(60.,420.,dh)*.42);}}' }); material.alphaToCoverage = true;
-  const haze = '{float dh=length(vW-cameraPosition);if(dh>50.){vec3 e=normalize(vW-cameraPosition);e.y=max(e.y,.015);outgoingLight=mix(outgoingLight,hazeAt(e),smoothstep(60.,420.,dh)*.42);}}', hair_ = STRAND(NAMES.length);
+  const material = tune(std({ side: T.FrontSide, envMapIntensity: 1.1 }), { shiny: true, ...FUR(undefined, true), pars: SELF + FUR().pars + w.sky, uniforms: w.skyU, through: .34, end: FUR().rim + '{float dh=length(vW-cameraPosition);if(dh>50.){vec3 e=normalize(vW-cameraPosition);e.y=max(e.y,.015);outgoingLight=mix(outgoingLight,hazeAt(e),smoothstep(60.,420.,dh)*.42);}}' }); material.alphaToCoverage = true;
+  const haze = '{float dh=length(vW-cameraPosition);if(dh>50.){vec3 e=normalize(vW-cameraPosition);e.y=max(e.y,.015);outgoingLight=mix(outgoingLight,hazeAt(e),smoothstep(60.,420.,dh)*.42);}}', hair_ = STRAND(NAMES.length); hair_.pars = SELF + hair_.pars;
   const lock = tune(std({ side: T.DoubleSide, roughness: .8, envMapIntensity: 1.1 }), { ...hair_, flat: true, pars: hair_.pars + w.sky, uniforms: w.skyU, through: .4, end: hair_.end + haze }); lock.alphaToCoverage = true;
   let shells = lite ? 14 : 22;
   for (const [n] of picks) {
