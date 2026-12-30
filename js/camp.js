@@ -79,7 +79,8 @@ const HERD = (samples) => `    if(crop.z==0.)return 1.;vec2 q=(c.xy-crop.xy)*cro
     return mix(1.,s/${samples - 2}.,smoothstep(own,own*2.6,c.z-z/n));          // stín z vlastního těla nabíhá postupně, jinak vypadá jako díra v srsti
     #else
     return s/${samples - 2}.;
-    #endif`;
+    #endif
+`;          // konec řádku tu musí zůstat: js/ground.js hned za to píše závorku
 function softShadows(samples, quick) {
   const c = T.ShaderChunk; if (c.nlSoft) return; c.nlSoft = '1';
   c.lights_fragment_begin = c.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );', `$&
