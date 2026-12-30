@@ -4,6 +4,7 @@ const { sin, cos, PI, max, min, abs, sqrt, floor, ceil, sign, exp } = Math, TAU 
 const clamp = (v, a, b) => max(a, min(b, v)), mix = (a, b, t) => a + (b - a) * t, smooth = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
 const pow = (v, e) => sign(v) * abs(v) ** e;
 /* plynulý šum 0–1 */
+const WHITE = [1.86, 2.72, 3.75];          // čím vynásobit barvu hlíny, aby z ní byl vápenný nátěr
 const dice = (x, y) => { const v = sin(x * 127.1 + y * 311.7) * 43758.5453; return v - floor(v); }, grain2 = (x, y) => { const i = floor(x), j = floor(y), a = smooth(0, 1, x - i), b = smooth(0, 1, y - j); return mix(mix(dice(i, j), dice(i + 1, j), a), mix(dice(i, j + 1), dice(i + 1, j + 1), a), b); };
 
 /* převod 0–1 na parametr křivky tak, aby díly byly stejně dlouhé */
@@ -210,12 +211,14 @@ sheet(cover, 120, 12, S, { wrap: true, size: 2.4, plan: true, tone: [.62, .66, .
       mark.push([x, z, r * 1.1, r * 1.1, 0]);
     },
     /* dům s vlastními stěnami a střechou nad půdorysem (n = 2 ovál, 8 obdélník) */
-    hall(x, z, w, face, warm, { L = w * 1.4, h = 1.9, H = h + w * .62, n = 8, wall = 'clay', tint = [1, 1, 1], roof = 'thatch', ridge = .55, over = .45, bulge = 0, rtone = [.95, .85, .66], open = false, floor = 0, sticks = false, side = true, rows = null, band = null, base = 0, cover: o_cover = 'soil' } = {}) {
+    hall(x, z, w, face, warm, { L = w * 1.4, h = 1.9, H = h + w * .62, n = 8, wall = 'clay', tint = [1, 1, 1], roof = 'thatch', ridge = .55, over = .45, bulge = 0, rtone = [.95, .85, .66], open = false, floor = 0, sticks = false, side = true, rows = null, band = null, base = 0, lime = 0, cover: o_cover = 'soil' } = {}) {
       const f = frame(x, z, face); if (base) f.O.y += base; const O = (t, k = 0) => { const c = cos(t), s = sin(t), e = 2 / n; return [pow(c, e) * (L / 2 + k), pow(s, e) * (w / 2 + k)]; };       // s = podél hřebene, f = ke vchodu
       const go = evenly((t) => O(t), 0, TAU, 900);
       const len = (L + w) * 1.7;
       if (!open) {
-        sheet(wall, 96, 6, (u, v) => { const [s, q] = O(go(-u), .012 * sin(u * 60 + v * 5) + .02 * sin(u * 23)), g = f.at(s, 0, q); return f.at(s, mix(min(-.1, height(g.x, g.z) - f.O.y - .12), h - .1, v), q); }, { size: wall === 'stones' ? 2.3 : 1.5, wrap: true, tone: (u, v) => { const b = band && v > band[0] && v < band[1] ? band[2] : tint; return b.map((c) => c * mix(.62, 1, smooth(0, .3, v))); } });
+        const ph = lime ? R(0, 40) : 0;
+        sheet(wall, lime ? (lite ? 220 : 380) : 96, lime ? (lite ? 26 : 44) : 6, (u, v) => { const [s, q] = O(go(-u), .012 * sin(u * 60 + v * 5) + .02 * sin(u * 23)), g = f.at(s, 0, q); return f.at(s, mix(min(-.1, height(g.x, g.z) - f.O.y - .12), h - .1, v), q); }, { size: wall === 'stones' ? 2.3 : 1.5, wrap: true, tone: (u, v) => { if (lime) { const q = u * len, y = v * h, low = smooth(.55, 0, v + .30 * (grain2(q * .9 + ph, y * .5) - .5)), rub = smooth(.70, .77, .72 * grain2(q * 1.9 + ph, y * 2.3 + ph) + .28 * grain2(q * 6.1, y * 6.7 + ph) - .16 + .34 * low), m = (.90 + .14 * grain2(q * .6, y * .5 + ph)) * mix(1, .80, low) * (1 - .10 * smooth(.6, .9, grain2(q * 4, y * .4 + ph))), W = [lime * m, lime * m * mix(.985, .93, low), lime * m * mix(.93, .80, low)]; return W.map((c, i) => mix(c * WHITE[i], tint[i] * .8, rub)); }          // vápenný nátěr: bílý, dole od deště zašlý, místy odřený na hlínu
+          const b = band && v > band[0] && v < band[1] ? band[2] : tint; return b.map((c) => c * mix(.62, 1, smooth(0, .3, v))); } });
         if (sticks) for (let i = 0; i < len * 7; i++) { const [s, q] = O(go(i / (len * 7)), .05); if (q > 0 && abs(s) < .5) continue; pole(f.at(s, -.1, q), f.at(s + R(-.03, .03), h + .05, q + R(-.02, .02)), .03, .026, R(.65, 1.1), 5); }
         dark((u, v) => f.at((u - .5) * .92, v * min(1.75, h * .93), w / 2 + .055 + .02), warm); for (const s of [-1, 1]) pole(f.at(s * .5, -.1, w / 2 + .1), f.at(s * .5, min(1.8, h * .95), w / 2 + .1), .05, .045, .8); pole(f.at(-.62, min(1.8, h * .95), w / 2 + .1), f.at(.62, min(1.8, h * .95), w / 2 + .1), .05, .045, .8);
       } else for (let i = 0; i < 8; i++) { const s = [-1, -.34, .34, 1][i % 4] * L * .46, q = (i < 4 ? -1 : 1) * w * .45; pole(f.ground(s, q).add(V(0, -.2, 0)), f.at(s, h + .1, q), .085, .07, R(.6, .8), 9); }
