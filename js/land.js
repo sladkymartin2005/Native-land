@@ -123,12 +123,12 @@ void main(){vec4 t=texture(A,uv),k=texture(MA,uv);if(m<1.){t=mix(texture(B,up.xy
  if(site.w>0.&&length(rel)<112.){
    vec2 track=textureLod(tracks,rel/128.+.5,max(0.,log2(d*.005))).rg;
    if(max(abs(rel.x),abs(rel.y))>63.)track=vec2(0.);
-   float patch=textureLod(grain,rel*.029,0.).r;
-   float fringe=1.-smoothstep(site.w+16.,site.w+58.,length(rel)+(patch-.5)*36.);
-   SHIFT=patch;
+   float coverValue=textureLod(grain,rel*.029,0.).r;
+   float fringe=1.-smoothstep(site.w+16.,site.w+58.,length(rel)+(coverValue-.5)*36.);
+   SHIFT=coverValue;
    vec3 turf=scan(2.,175.)*mix(vec3(1.),scan(2.,54.),.53);
    vec3 soil=scan(6.,220.);
-   float grazed=smoothstep(.22,.74,patch+.13*(turf.g-1.)-.18*yard);
+   float grazed=smoothstep(.22,.74,coverValue+.13*(turf.g-1.)-.18*yard);
    vec3 field=mix(vec3(.133,.088,.045)*soil,vec3(.078,.087,.032)*turf,grazed);
    c=mix(c,field,fringe*.78*(1.-k.a)*(1.-w));
    c=mix(c,vec3(.166,.102,.056)*soil,track.r*.89);
