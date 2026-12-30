@@ -2,7 +2,7 @@
    Potřebuje spuštěný server (python3 -m http.server 8765) a Playwright. Spuštění: node scripts/fly_shots.cjs */
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), OUT = path.join(__dirname, '..', 'media', 'fly');
 /* délka, šířka, výška nad zemí v metrech, směr ve stupních, orel */
-const VIEW = { let: [-110.735, 43.735, 760, 305, true] };
+const VIEW = { let: [-121.87, 46.74, 1100, 38, true] };
 const ids = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(VIEW);
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
