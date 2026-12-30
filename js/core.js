@@ -6,6 +6,19 @@ export const YEAR_MIN = 1000, YEAR_MAX = 2025;
 export const $ = (id) => document.getElementById(id);
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const isPhone = () => matchMedia('(max-width: 820px) and (orientation: portrait)').matches;
+// Společné časování kamery a letu. Na 90/120/144Hz displeji nesmí
+// zaokrouhlení na nejbližší obnovení pokaždé posouvat další termín.
+export function frameClock() {
+  let due = 0;
+  return (now, prev, pace) => {
+    if (now <= prev) return false;
+    if (!pace) { due = 0; return true; }
+    if (due <= prev) due = prev + pace;
+    if (now < due - 1) return false;
+    due = (now - due > pace * .4 ? now : due) + pace;
+    return true;
+  };
+}
 export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const getJson = async (url) => { const r = await fetch(url + '?v=' + V); if (!r.ok) throw new Error(url + ' ' + r.status); return r.json(); };
 
