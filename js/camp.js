@@ -127,7 +127,7 @@ export function compose(data, id, time = 'day', period = false) {
 }
 
 export async function createCamp({ canvas, gl, scene: d, load, small, lean, still }) {
-  const rand = random(d.seed), R = (a, b) => a + rand() * (b - a), trash = new Set(), keep = (o) => (trash.add(o), o);
+  let dice = random(d.seed); const rand = () => dice(), aside = (seed, make) => { const was = dice; dice = random(seed); make(); dice = was; }, R = (a, b) => a + rand() * (b - a), trash = new Set(), keep = (o) => (trash.add(o), o);
   const clock = { value: 0 }, lite = small, U = herdU(), blocks = [], stones = [], leafy = [];                    // leafy = keře a koruny, přes které není vidět
   const night = d.time === 'night', SKY = night ? SKY_NIGHT : SKY_PHOTO;
   softShadows(lite ? 12 : 18, lite);
@@ -614,10 +614,16 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
       patch(lite ? 120 : 180, 30, (s, t) => { const a = (s - .5) * TAU, k = t * .985; return [at(a, k), [s + off, k], [cos(a) > 0 ? sin(a) * mix(r, .15, k) : 9, k * H, warm, tone]]; });
       // kouřové klapky, otevřené po větru
       if (flaps) for (const s of [-1, 1]) patch(7, 9, (u, v) => { const k = mix(.70, .985, v), p = at(s * .05, k, .02); const w = u * mix(.25, .95, v) * r * .34; return [p.addScaledVector(S, s * w).addScaledVector(F, .07 + w * .35 + .08 * sin(v * 4 + u * 3)).add(V(0, u * v * .42, 0)), [off + .5 + s * u * .12, k * .62], [9, 9, 0, tone * .95]]; });
-      // závěs vchodu: kůže visí nad otvorem, je odhrnutá ke straně a dolů se skládá do záhybů
-      const slide = [.46, .30, .10][q % 3] * (rand() < .5 ? -1 : 1), a0 = rand() * 6;
-      patch(20, 14, (u, v) => { const h = mix(.10, 1.60, v), d = 1 - v, g = 1 - .34 * smooth(0, .5, d) + .10 * smooth(.5, 1, d), k = h / H, x = (u - .5) * .98 * g + Math.sign(slide) * .49 * (1 - g) + slide, fold = (.5 + .5 * sin(u * 15 + a0 + 1.3 * d)) ** 1.6 * .6 + (.5 + .5 * sin(u * 31 + a0 * 2 + 2 * d)) ** 2 * .3;
-        return [at(x / mix(r, .15, k), k + .012 * sin(u * 6 + a0) * d, .03 + .10 * smooth(0, .7, d) * fold + .05 * d * d), [(off + .2) / hides + u * .13 / hides, .1 + v * .3], [9, h, warm * .8, tone * (.70 + .22 * fold) * (.9 + .1 * v)]]; });
+      // závěs vchodu: jedna celá kůže přivázaná k hůlce, která visí na řemíncích ze spínacího kolíku; je odhrnutá ke straně a dolů se skládá do záhybů
+      const slide = [.46, .30, .10][q % 3] * (rand() < .5 ? -1 : 1), a0 = rand() * 6, one = [[.512, .612, .195, .352], [.634, .748, .205, .368], [.383, .490, .195, .345], [.637, .785, .410, .590]][floor(a0 * 7) % 4];          // výřez mezi švy
+      const side = (x, h, out) => at(x / mix(r, .15, h / H), h / H, out);
+      patch(26, 18, (u, v) => { const d = 1 - v, g = 1 - .34 * smooth(0, .5, d) + .10 * smooth(.5, 1, d), rim = (2 * u - 1) ** 6 * Math.sign(u - .5), x = (u - .5) * .98 * g + Math.sign(slide) * .49 * (1 - g) + slide + rim * (.030 * sin(v * 9 + a0) + .014 * sin(v * 23 + a0 * 3)), fold = (.5 + .5 * sin(u * 15 + a0 + 1.3 * d)) ** 1.6 * .6 + (.5 + .5 * sin(u * 31 + a0 * 2 + 2 * d)) ** 2 * .3, tie = .5 + .5 * cos(u * TAU * 6), h = mix(.10, 1.585, v) + d * d * H * .012 * sin(u * 6 + a0) + d * d * .035 * sin(u * 17 + a0 * 2) - .030 * (1 - tie) * smooth(.90, 1, v), edge = 1 - .30 * smooth(.88, 1, abs(2 * u - 1)) - .22 * smooth(.12, 0, v);
+        return [side(x, h, .045 + .10 * smooth(0, .7, d) * fold + .05 * d * d), [mix(one[0], one[1], u) / hides, mix(one[2], one[3], v)], [9, h, warm * .8, tone * (.72 + .24 * fold) * (.9 + .1 * v) * edge]]; });
+      aside(floor(a0 * 1e4), () => {
+        const top = (x, h = 1.60, out = .058) => side(slide + x, h, out); for (const e of [-1, 0]) pole(top(e * .56), top((e + 1) * .56), e ? .013 : .016, e ? .016 : .012, .95, 6);          // hůlka
+        for (let i = 0; i < 7; i++) { const x = (i / 6 - .5) * .95; pole(top(x, 1.565, .066), top(x + .012, 1.622, .066), .007, .007, 1.25, 4); }          // uzlíky, kterými k ní kůže drží
+        for (const e of [-1, 1]) { const P = [0, 1, 2, 3].map((i) => side(mix(slide + e * .30, 0, i / 3), mix(1.615, 1.66 + .2, i / 3), .050)); for (let i = 0; i < 3; i++) pole(P[i], P[i + 1], .006, .006, 1.2, 4); }          // řemínky ke kolíku
+      });
       for (let i = 0; i < n; i++) { const a = (i + .5) / n * TAU, b = at(a, 0, -.07), t = at(a, 1, 0), dir = t.clone().sub(b); b.y = y - .1; const hub = O.clone().addScaledVector(F, -tilt).add(V(0, H * .985, 0)); pole(b, hub.clone().add(V(R(-.05, .05), 0, R(-.05, .05))).addScaledVector(hub.clone().add(V(cos(i * 2.4) * .06, 0, sin(i * 2.4) * .06)).sub(b).normalize(), r * R(.34, .62) * tops), .055, .024, R(.75, 1.1)); }
       if (flaps) for (const s of [-1, 1]) { const tip = at(s * .05, .985, .02).addScaledVector(S, s * r * .32).addScaledVector(F, .25).add(V(0, .4, 0)), ft = O.clone().addScaledVector(F, -r * 1.05).addScaledVector(S, s * r * .75); ft.y = height(ft.x, ft.z) - .05; pole(ft, tip, .035, .02, .9); }
       for (let i = 0, k0 = 1.66 / H, k1 = flaps ? .69 : .90, m = round((k1 - k0) * H / .2); i <= m; i++) { const p = at(0, mix(k0, k1, i / m), .035); pole(p.clone().addScaledVector(S, -.13), p.clone().addScaledVector(S, .13), .011, .008, 1.1, 5); }
