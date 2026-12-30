@@ -90,9 +90,16 @@ export function homes({ V, R, rand, height, tipi, lite }) {
     const b = bag('straw'); if (lite) per = ceil(per * .72);
     for (let j = 0; j <= rows; j++) for (let i = 0; i < per; i++) {
       const v = mix(from, to, clamp((j + R(-.3, .3)) / max(1, rows), 0, 1)), u = (i + R(0, 1)) / per; if (skip?.(u, v)) continue;
-      const e = .004, m = min(v, .95), p = S(u, v), X = S(u + e, m).sub(S(u - e, m)), Y = S(u, min(1, v + e)).sub(S(u, max(0, v - e))), span = X.length() / (2 * e); let room = 9; if (v > .4) { const c = S(u, m), g = .0065 / max(1e-4, S(u + .005, .05).distanceTo(S(u - .005, .05))); room = .07 + 1.75 * min(S(u + g, m).distanceTo(c), S(u - g, m).distanceTo(c)); } if (span < 1e-4) X.set(1, 0, 0); X.normalize(); Y.normalize(); const N = X.clone().cross(Y).normalize(), D = Y.clone().multiplyScalar(-lie).addScaledVector(N, out * R(.4, 1.5)).addScaledVector(X, R(-.16, .16)).normalize();
-      const l = len * R(.8, 1.25), w = min(l * wide * R(.8, 1.2), room), q = floor(rand() * 2), o = b.p.length / 3, k = R(1 - vary, 1 + vary), o0 = p.clone().addScaledVector(N, .02).addScaledVector(D, -l * .12);
-      for (let a = 0; a <= 1; a++) for (let s = 0; s <= 1; s++) { const z = o0.clone().addScaledVector(X, (s - .5) * w).addScaledVector(D, a * l); b.p.push(z.x, z.y, z.z); b.n.push(N.x, N.y, N.z); b.u.push(mix(.05, .95, s), mix(1 - (q * 560 + 478) / 2048, 1 - (q * 560 + 60) / 2048, a)); const g = k * mix(.97, 1.04, a); b.c.push(tone[0] * g, tone[1] * g, tone[2] * g); }
+      const e = .004, m = min(v, .95), p = S(u, v), X = S(u + e, m).sub(S(u - e, m)), Y = S(u, min(1, v + e)).sub(S(u, max(0, v - e))), span = X.length() / (2 * e); let room = 9; if (v > .4) { const c = S(u, m), g = .0065 / max(1e-4, S(u + .005, .05).distanceTo(S(u - .005, .05))); room = .07 + 1.75 * min(S(u + g, m).distanceTo(c), S(u - g, m).distanceTo(c)); } if (span < 1e-4) X.set(1, 0, 0); X.normalize(); Y.normalize(); const N = X.clone().cross(Y).normalize(), up = out * R(.4, 1.5), lean = R(-.16, .16);
+      const l = len * R(.8, 1.25), w = min(l * wide * R(.8, 1.2), room), q = floor(rand() * 2), o = b.p.length / 3, k = R(1 - vary, 1 + vary), edge = [];
+      // každý okraj snopku leží na střeše zvlášť, takže se snopek ohne podle ní; rovný by na bocích trčel jako taška
+      const half = min(.12, w * .5 / max(span, .05)), deep = p.distanceTo(S(u - half, v).add(S(u + half, v)).multiplyScalar(.5)), slim = min(1, sqrt(.03 / max(.03, deep))), rise = .02 + min(.03, deep) * .85;          // na rohu střechy je snopek užší a leží výš, aby jeho střed nezapadl pod ni
+      for (let s = 0; s <= 1; s++) {
+        const us = u + (s * 2 - 1) * half * slim, Xs = S(us + e, m).sub(S(us - e, m)), Ys = S(us, min(1, v + e)).sub(S(us, max(0, v - e))), bent = Xs.length() / (2 * e) > max(.05, span * .3) && Ys.lengthSq() > 1e-12;
+        if (bent) { Xs.normalize(); Ys.normalize(); } else { Xs.copy(X); Ys.copy(Y); } const Ns = Xs.clone().cross(Ys).normalize(), D = Ys.clone().multiplyScalar(-lie).addScaledVector(Ns, up).addScaledVector(Xs, lean).normalize();
+        edge.push([(bent ? S(us, v) : p.clone().addScaledVector(X, (s - .5) * w)).addScaledVector(Ns, bent ? rise : .02).addScaledVector(D, -l * .12), D, Ns]);
+      }
+      for (let a = 0; a <= 1; a++) for (let s = 0; s <= 1; s++) { const [r0, D, n] = edge[s], z = r0.clone().addScaledVector(D, a * l); b.p.push(z.x, z.y, z.z); b.n.push(n.x, n.y, n.z); b.u.push(mix(.05, .95, s), mix(1 - (q * 560 + 478) / 2048, 1 - (q * 560 + 60) / 2048, a)); const g = k * mix(.97, 1.04, a); b.c.push(tone[0] * g, tone[1] * g, tone[2] * g); }
       b.i.push(o, o + 1, o + 2, o + 1, o + 3, o + 2);
     }
   }
