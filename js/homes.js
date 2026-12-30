@@ -75,6 +75,23 @@ export function homes({ V, R, rand, height, tipi, lite }) {
       b.i.push(o, o + 1, o + 2, o + 1, o + 3, o + 2);
     }
   }
+  /* kajak: kůže napnutá na podélných prutech (proto hranatý trup), špičatá příď a záď, kulatý otvor s dřevěnou obroučkou, řemínky na palubě a dvoulisté pádlo. Leží na podstavcích: v zimě na sněhových kvádrech, jinak na kmíncích. */
+  function kayak(x, z, t, k = 1) {
+    const f0 = frame(x, z, t), L = 5.6 * k, W = .31 * k, snow = !!bags.snow, S = [-.46, .44].map((q) => f0.ground(0, q * L / 2)), up = snow ? .27 : .20, y = (q) => mix(S[0].y, S[1].y, (q + .46) / .90) + up - f0.O.y, f = { at: (a, h, q) => f0.at(a, h * k + y(q), q * L / 2) };
+    for (const p of S) if (snow) brick('snow', p.clone().add(V(0, up / 2 - .05, 0)), f0.S, f0.U, f0.F, .80, up + .10, .38, [.97, .98, 1], 2.4); else rod('bark', step(6).map((q) => p.clone().addScaledVector(f0.S, (q - .5) * .9).add(V(0, up / 2, 0))), up * .52, up * .46, [.85, .76, .66], 10, 1.2);
+    const wide = (q) => W * max(.02, 1 - abs(q) ** 2.1), deck = (q) => .245 + .17 * max(0, q) ** 2.6 + .11 * max(0, -q) ** 3, keel = (q) => (deck(q) - .02) * smooth(.52, 1.04, abs(q)) ** 1.25 / smooth(.52, 1.04, 1) ** 1.25, tone = [1.0, .80, .60], C = [[-1, 1], [-.80, .26], [-.34, .03], [0, 0], [.34, .03], [.80, .26], [1, 1]];
+    const hull = (u, q) => { const e = u * 6, i = min(5, floor(e)), r = e - i, w = wide(q), a = keel(q), b = deck(q); return f.at(mix(C[i][0], C[i + 1][0], r) * w, mix(a, b, mix(C[i][1], C[i + 1][1], r)) - .012 * sin(r * PI) * w / W, q); }, ridge = (q) => .035 + .03 * smooth(-.1, .35, q) * (1 - max(0, q) ** 3);
+    const top = (u, q) => f.at(u * wide(q), deck(q) + ridge(q) * (1 - abs(u)) - .008 * sin(abs(u) * PI), q), dye = (u, v) => { const g = .80 + .22 * sin(v * 23 + 1.4 * sin(u * 5)) ** 2 - .34 * exp(-((((v * 5) % 1 - .5) / .035) ** 2)); return tone.map((c) => c * g); };          // švy mezi kůžemi
+    for (let i = 0; i < 6; i++) sheet('skin', 3, 44, (u, v) => hull((i + u) / 6, v * 2 - 1), { tone: dye, size: 1.4, flip: true });
+    for (const s of [-1, 1]) sheet('skin', 5, 44, (u, v) => top(s > 0 ? 1 - u : -u, v * 2 - 1), { tone: (u, v) => dye(u, v).map((c) => c * 1.08), size: 1.4, flip: true });
+    for (const s of [-1, 1]) rod('bark', step(26).map((v) => top(s, v * 2 - 1).add(V(0, .004, 0))), .012 * k, .012 * k, .7, 6);
+    const qc = -.07, ring = (h, g) => step(22).map((v) => { const a = v * TAU, q = qc + sin(a) * .30 * g * 2 / L; return f.at(cos(a) * .235 * g, deck(q) + ridge(q) * (1 - abs(cos(a) * .235 * g) / wide(q)) + h, q); });
+    sheet('dark', 10, 6, (u, v) => { const a = (v - .5) * PI, q = qc + sin(a) * .29 * 2 / L; return f.at((.5 - u) * 2 * cos(a) * .225, deck(q) + .052, q); }, { tone: [.03, .02, .012], flip: true }); for (const h of [.012, .035, .058]) rod('bark', ring(h, 1 + h * .5), .017 * k, .017 * k, [1.0, .80, .58], 6);
+    for (const q of [.16, .30, .46, .62, -.34, -.52]) rod('bark', step(8).map((v) => top(v * 2 - 1, q).add(V(0, .006, 0))), .006, .006, .45, 4);
+    const P = (b) => f.at(mix(-.13, .11, b / 2.2 + .5), .335, .22 + b * 2 / L), A = P(-1.05), B = P(1.05), D = B.clone().sub(A).normalize(), N = V(0, 1, 0).addScaledVector(D, -D.y).normalize(), X = D.clone().cross(N); rod('bark', step(6).map((v) => A.clone().lerp(B, v)), .015, .015, [1.1, .9, .66], 7);
+    for (const p of [A, B]) brick('planks', p, X, N, D, .085, .016, .56, [1.0, .80, .58], .8, true);
+    mark.push([x, z, W * 1.5, L * .5, t]);
+  }
   const dark = (fn, warm = 0) => sheet('dark', 4, 4, fn, { tone: (u, v) => { const g = warm * .42 * (1 - v) ** 2.2 * (1 - 1.5 * abs(u - .5)); return [.014 + .55 * g, .011 + .19 * g, .009 + .045 * g]; } });
   /* místní osy domu: s = do strany, y = nahoru, f = směrem ke vchodu */
   function frame(x, z, face, y = null) {
@@ -302,14 +319,15 @@ sheet(cover, 120, 12, S, { wrap: true, size: 2.4, plan: true, tone: [.62, .66, .
             for (let q = 0; q <= NI; q++) { const v = q / NI - .5, e = 1 + .10 * sin(t * 31 + a1 + (v > 0 ? 3 : 0)), x = 2 * v * w * wide * e, bow = (.020 * cos(v * PI) + .008 * sin(v * 9 + t * 8 + a2)) * (.4 + body), p = c0.clone().addScaledVector(X, x * cos(tw)).addScaledVector(Z, .030 * sin(wrap) + bow * z0 + x * sin(tw) + .02 * sin(t * 4 + a1) * body).add(V(0, h + .024 * cos(wrap) + y - (q === 0 || q === NI ? 0 : .004), 0)), g = .82 + .25 * sin(v * 7 + a1 + t * 3); b.p.push(p.x, p.y, p.z); const nx = 2.2 * v * z0 + tw * .8; b.n.push(Z.x * z0 + X.x * nx, .15, Z.z * z0 + X.z * nx); b.u.push(i * 3 + v + .5, h * 7 + t * (l + .13) * 6 + i); b.c.push(C[0] * k * g, C[1] * k * g, C[2] * k * g); if (j < NJ && q < NI) { const r = o + j * (NI + 1) + q; b.i.push(r, r + 1, r + NI + 1, r + 1, r + NI + 2, r + NI + 1); } } } } }
       mark.push([x, z, 1.9, .9, t]);
     },
-    /* loď: 'bark' březová kánoe, 'dugout' dlabaná, 'sea' velká mořská s vysokou přídí, 'skin' kožený kajak, 'plank' prkenná */
+    /* loď: 'bark' březová kánoe, 'dugout' dlabaná, 'sea' velká mořská s vysokou přídí, 'plank' prkenná; 'skin' = kajak (vlastní tvar) */
     boat(x, z, t, kind = 'bark', k = 1) {
-      const fr = frame(x, z, t), [L, w, h, rise, m, tone] = { bark: [5, .95, .42, .32, 'birch', [1, .86, .68]], dugout: [6, .8, .46, .1, 'planks', [.8, .68, .55]], sea: [10, 1.5, .85, .95, 'planks', [.62, .52, .44]], skin: [5.2, .62, .3, .14, 'skin', [.75, .66, .52]], plank: [6.5, 1.1, .6, .5, 'planks', [.95, .72, .52]] }[kind], tilt = R(-.1, .1);
+      if (kind === 'skin') return kayak(x, z, t, k);
+      const fr = frame(x, z, t), [L, w, h, rise, m, tone] = { bark: [5, .95, .42, .32, 'birch', [1, .86, .68]], dugout: [6, .8, .46, .1, 'planks', [.8, .68, .55]], sea: [10, 1.5, .85, .95, 'planks', [.62, .52, .44]], plank: [6.5, 1.1, .6, .5, 'planks', [.95, .72, .52]] }[kind], tilt = R(-.1, .1);
       // trup kopíruje sklon břehu a mírně se do něj zaboří
       const e = L * .36 * k, g0 = height(x, z), [gp, gm, gr, gl] = [[0, e], [0, -e], [w * .4 * k, 0], [-w * .4 * k, 0]].map(([a, b]) => { const q = fr.at(a, 0, b); return height(q.x, q.z); }), lift = ((gp + gm) / 2 - g0) * .5 - .07 * k;
       const f = { at: (a, y, b) => fr.at(a, y + lift + (gp - gm) / 2 * b / e + (gr - gl) / (w * .8 * k) * a, b) };
       const S = (o) => (u, v) => { const q = v * 2 - 1, g = max(0, 1 - abs(q) ** 2.4) ** .7, a = (u - .5) * PI, up = rise * abs(q) ** 3.2, ww = (w / 2 + o) * g * k; return f.at(sin(a) * ww + tilt * .1, up * k + h * k * (1 - cos(a) ** 1.4) - (o < 0 ? o : 0) + .04, q * L / 2 * k); };
-      sheet(m, 14, 34, S(0), { tone, size: 1.3, flip: true }); sheet(m, 14, 34, S(-.035), { tone: tone.map((v) => v * .62), size: 1.3 }); for (const s of [0, 1]) rod('bark', step(24).map((v) => S(.01)(s, v)), .022 * k, .022 * k, .9, 6); if (kind === 'skin') sheet(m, 10, 30, (u, v) => { const q = v * 2 - 1, g = max(0, 1 - abs(q) ** 2.4) ** .7; return f.at((.5 - u) * w * g, h + rise * abs(q) ** 3.2 + .05 * g * (1 - (2 * u - 1) ** 2), q * L / 2); }, { tone, size: 1.3, flip: true }); else for (const q of [-.5, 0, .5]) pole(S(0)(.03, .5 + q * .5), S(0)(.97, .5 + q * .5), .025, .025, .9);
+      sheet(m, 14, 34, S(0), { tone, size: 1.3, flip: true }); sheet(m, 14, 34, S(-.035), { tone: tone.map((v) => v * .62), size: 1.3 }); for (const s of [0, 1]) rod('bark', step(24).map((v) => S(.01)(s, v)), .022 * k, .022 * k, .9, 6); for (const q of [-.5, 0, .5]) pole(S(0)(.03, .5 + q * .5), S(0)(.97, .5 + q * .5), .025, .025, .9);
       mark.push([x, z, w * k, L * .52 * k, t]);
     },
     /* hliněná nádoba stavěná z válečků: oblé dno, břicho, zúžené hrdlo a vyhnutý okraj; dole začazená od ohně */

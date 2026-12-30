@@ -162,18 +162,23 @@ export function surface({ renderer, scene, keep, lite, rich, W, sea, river, mid,
       #endif
       uniform mat4 viewM,mirM;${SPIN}${NOISE}${SKY}${CLOUD}
       vec2 onto(vec3 w,mat4 P){vec4 c=P*viewM*vec4(w,1.);return c.xy/max(c.w,.001)*.5+.5;}
-      float lace(vec2 q){float a=1.-abs(2.*vnoise(q*1.9+1.3*vnoise(q*.8))-1.),b=1.-abs(2.*vnoise(q*4.7+3.)-1.),c=vnoise(q*13.);return .52*a+.33*b+.15*c;}
+      /* krajka pěny; w = velikost jednoho bodu obrazovky. Co je jemnější než bod, se zprůměruje, jinak by v dálce tečkovalo. */
+      float fade(float v,float w){return mix(v,.6,smoothstep(.22,.75,w));}
+      float lace(vec2 q,float w){float a=1.-abs(2.*vnoise(q*1.9+1.3*vnoise(q*.8))-1.),b=1.-abs(2.*vnoise(q*4.7+3.)-1.),c=vnoise(q*13.);return .52*fade(a,w*1.9)+.33*fade(b,w*4.7)+.15*fade(c,w*13.);}
+      /* stín s plynulým přechodem mezi body mapy, aby na bílé pěně nezrnil */
+      float even(vec2 u,float z){vec2 s=vec2(textureSize(shade,0)),f=u*s-.5,i=floor(f);f-=i;vec4 h=vec4(unpackRGBAToDepth(texelFetch(shade,ivec2(i),0)),unpackRGBAToDepth(texelFetch(shade,ivec2(i)+ivec2(1,0),0)),unpackRGBAToDepth(texelFetch(shade,ivec2(i)+ivec2(0,1),0)),unpackRGBAToDepth(texelFetch(shade,ivec2(i)+ivec2(1,1),0)));h=step(vec4(z),h);return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);}
       void main(){
         vec3 e=p-cameraPosition;float dist=length(e);e/=dist;float jit=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));vec2 sl=vec2(0.);float var=0.,fo=0.,lift=0.,dep=p.y-k.x;
         #ifdef OPEN
-        float along=dot(q0,LONG),off=k.y,near_=smoothstep(-.5,9.,off),gusty=.55+.75*smoothstep(.32,.72,vnoise(q0*vec2(.021,.034)-vec2(clock*.16,clock*.05))+.25*vnoise(q0*.11-clock*.12));          // poryvy větru čeří hladinu po skvrnách
+        float pix=max(length(dFdx(q0)),length(dFdy(q0))),along=dot(q0,LONG),off=k.y,near_=smoothstep(-.5,9.,off),gusty=.55+.75*smoothstep(.32,.72,vnoise(q0*vec2(.021,.034)-vec2(clock*.16,clock*.05))+.25*vnoise(q0*.11-clock*.12));          // poryvy větru čeří hladinu po skvrnách
         vec4 a=texture2D(s0,q0/${TILE[0].toFixed(1)}),b=texture2D(s1,R1*q0/${TILE[1].toFixed(1)}),c_=texture2D(s2,R2*q0/${TILE[2].toFixed(1)});float g1=mix(.35,1.,near_),g2=gusty*mix(.6,1.15,rough)*(.84+.19*sin(clock*.69)+.12*sin(clock*1.17+.8));
         sl=a.xy*mix(.16,1.,smoothstep(.5,16.,off))+(b.xy*R1)*g1+(c_.xy*R2)*g2*1.7;var=max(a.w-dot(a.xy,a.xy),0.)+max(b.w-dot(b.xy,b.xy),0.)*g1*g1+max(c_.w-dot(c_.xy,c_.xy),0.)*g2*g2*2.9;
         float cap=smoothstep(.62,.22,a.z*.5+b.z*.5)*rough*near_,churn=0.;
-        for(int i=0;i<3;i++){vec4 w=train(i,k.z,off,along,clock);sl+=IN*(-w.y*sin(w.x)*w.z);float t=fract(-w.x/6.2831853+.06);churn=max(churn,w.w*(exp(-t*6.5)+.17*exp(-t*1.5))*(i==0?1.:.72));}
+        vec2 rag=q0+IN*clock*.10;float torn=.62*(vnoise(rag*.9)-.5)+.36*(vnoise(rag*2.7+5.)-.5)+.20*(fade(vnoise(rag*8.),pix*8.)-.5);          // čelo pěny je roztrhané, ne rovné
+        for(int i=0;i<3;i++){vec4 w=train(i,k.z,off,along,clock);sl+=IN*(-w.y*sin(w.x)*w.z);float t=fract(-w.x/6.2831853+.06+torn*.26+float(i)*.13*torn);churn=max(churn,w.w*smoothstep(0.,.05,t)*(exp(-t*6.5)+.17*exp(-t*1.5))*(i==0?1.:.72));}
         float low=smoothstep(5.5,.6,off),rush=runup(along,clock);
         #else
-        vec2 u=vec2(p.x/(2.*range.x)+.5,(p.z-k.y)/(2.*range.y)+.5);float in_=smoothstep(1.,.90,abs(p.x)/range.x);vec4 f=mix(vec4(1.,0.,0.,0.),texture2D(flow,u),in_);vec2 v=vec2(f.x,f.y+k.z*f.x);float sp=length(v);
+        vec2 u=vec2(p.x/(2.*range.x)+.5,(p.z-k.y)/(2.*range.y)+.5);float pix=max(length(dFdx(p.xz)),length(dFdy(p.xz))),in_=smoothstep(1.,.90,abs(p.x)/range.x);vec4 f=mix(vec4(1.,0.,0.,0.),texture2D(flow,u),in_);vec2 v=vec2(f.x,f.y+k.z*f.x);float sp=length(v);
         vec2 dx=vec2(range.z,0.),dy=vec2(0.,range.w);vec4 fr=texture2D(flow,u+dx),fl=texture2D(flow,u-dx),fu=texture2D(flow,u+dy),fd=texture2D(flow,u-dy);vec2 ge=vec2((fr.a-fl.a)/(4.*range.x*range.z),(fu.a-fd.a)/(4.*range.y*range.w));ge.x-=k.z*ge.y;sl+=ge*1.35*in_;
         float curl=((fr.y-fl.y)/(4.*range.x*range.z)-(fu.x-fd.x)/(4.*range.y*range.w))*in_;
         /* vlnky unáší proud: dvě kopie se střídají, takže se obrázek nikdy neroztáhne */
@@ -185,7 +190,8 @@ export function surface({ renderer, scene, keep, lite, rich, W, sea, river, mid,
         /* zdálky splynou jednotlivé vlnky v lesk: jejich rozptyl nahradí drsnost, proto se hladina netřpytí v bodech */
         float grz=1.-abs(e.y),sg=sqrt(var*.5+.00002);vec2 tilt_=normalize(e.xz+1e-5)*sg*.85*grz*grz;vec3 n=normalize(vec3(-sl.x-tilt_.x,1.,-sl.y-tilt_.y));if(dot(n,-e)<.02)n=normalize(n-e*(.02-dot(n,-e)));
         float cosv=clamp(dot(-e,n),0.,1.),F=.02+.98*pow(1.-cosv,5.*exp(-2.69*sg))/(1.+22.7*pow(sg,1.5));F=min(F,1.);
-        vec4 sc=shadeM*vec4(p,1.);float lit=0.;for(int i=0;i<9;i++){${lite ? 'if(i==3&&(lit==0.||lit==3.)){lit*=3.;break;}' : ''}float j_=${lite ? 'mod(float(i)*3.+floor(float(i)/3.),9.)' : 'float(i)'},q=sqrt((j_+.5)/9.),v_=j_*2.3999632+jit*6.2831853;lit+=step(sc.z-.002,unpackRGBAToDepth(texture2D(shade,sc.xy+n.xz*.012+q*vec2(cos(v_),sin(v_))*WIDE)));}lit*=cloudLit(p.xz)/9.;
+        vec4 sc=shadeM*vec4(p,1.);float lit=0.;{vec2 o_=sc.xy+n.xz*.012;float z_=sc.z-.002;${lite ? `float a_=0.;for(int i=0;i<3;i++){float q=sqrt((float(i)*2.+1.)/7.),v_=float(i)*2.0944+.6;a_+=step(z_,unpackRGBAToDepth(texture2D(shade,o_+q*vec2(cos(v_),sin(v_))*WIDE)));}
+            if(a_<.5||a_>2.5)lit=a_/3.;else{` : ''}for(int i=0;i<${lite ? 8 : 13};i++){float q=sqrt((float(i)+.5)/${lite ? '8.' : '13.'}),v_=float(i)*2.3999632;lit+=even(o_+q*vec2(cos(v_),sin(v_))*WIDE,z_);}lit/=${lite ? '8.' : '13.'};${lite ? '}' : ''}}lit*=cloudLit(p.xz);
         /* odraz: kam odražený paprsek opravdu míří, několik plošek podle drsnosti */
         vec3 re=vec3(0.);{const int K=${lite ? 5 : 7};vec2 at[K],ax=normalize(e.xz+1e-5);float far_=${river ? '16.' : '60.'};
           for(int i=0;i<K;i++){vec3 nn=normalize(n+vec3(ax.x,0.,ax.y)*(float(i)/float(K-1)*2.-1.)*sg*1.5),r=reflect(e,nn);r.y=max(abs(r.y),.004);vec4 q=mirM*vec4(p+vec3(r.x,-r.y,r.z)*far_,1.);q.xy=q.xy/max(q.w,.001)*.5+.5;at[i]=clamp(vec2(q.x,1.-q.y),.002,.998);}
@@ -208,11 +214,11 @@ export function surface({ renderer, scene, keep, lite, rich, W, sea, river, mid,
         #ifdef OPEN
         float back=pow(max(dot(e.xz,L.xz),0.),2.);sc_*=1.+${night ? '0.' : '1.'}*clamp(p.y*2.2+.2,0.,1.4)*(.6+2.2*back)*lit;          // hřebenem vlny prosvítá slunce
         /* pěna: hustota rozhoduje, jak velká oka má krajka; plná bílá je jen na samém hřebeni, který se právě láme */
-        float foam=0.;{vec2 q=q0+IN*clock*.10;float l1=lace(q*1.15+sl*.25),l2=lace(q*.62+4.),fine=vnoise(q*23.),d=clamp(churn,0.,1.)*low*.86+.13*low*smoothstep(7.,1.,off)*rough;
+        float foam=0.;{vec2 q=q0+IN*clock*.10;float l1=lace(q*1.15+sl*.25,pix*1.15),l2=lace(q*.62+4.,pix*.62),fine=fade(vnoise(q*23.),pix*23.),d=clamp(churn,0.,1.)*low*.78+.13*low*smoothstep(7.,1.,off)*rough;
           foam=smoothstep(1.-d,1.22-d*.8,l1*.86+.14*fine)*mix(.55,1.,d)+cap*smoothstep(.45,.75,l2);
           float rim=smoothstep(.075,.0,thick)*smoothstep(.0,.010,thick);foam+=rim*smoothstep(.40,.72,l1*.8+.2*fine)*${W.k === 'lake' ? '.30' : '.85'}*smoothstep(3.5,.3,off);}
         #else
-        float foam=0.;{float l1=mix(lace(qa*vec2(1.25,2.1)),lace(qb*vec2(1.25,2.1)),w),l2=mix(lace(qa*3.1),lace(qb*3.1),w),fine=mix(vnoise(qa*19.),vnoise(qb*19.),w),d=min(f.z*(.55+.16*smoothstep(.25,1.4,sp)+.08*smoothstep(.5,2.,abs(curl))),.73);foam=smoothstep(1.-d,1.24-d*.8,.52*l1+.33*l2+.15*fine)*mix(.5,1.,d)+smoothstep(.07,.0,thick)*.18*l2*smoothstep(.2,.7,sp);}
+        float foam=0.;{float l1=mix(lace(qa*vec2(1.25,2.1),pix*2.1),lace(qb*vec2(1.25,2.1),pix*2.1),w),l2=mix(lace(qa*3.1,pix*3.1),lace(qb*3.1,pix*3.1),w),fine=fade(mix(vnoise(qa*19.),vnoise(qb*19.),w),pix*19.),d=min(f.z*(.55+.16*smoothstep(.25,1.4,sp)+.08*smoothstep(.5,2.,abs(curl))),.73);foam=smoothstep(1.-d,1.24-d*.8,.52*l1+.33*l2+.15*fine)*mix(.5,1.,d)+smoothstep(.07,.0,thick)*.18*l2*smoothstep(.2,.7,sp);}
         #endif
         foam=clamp(foam,0.,1.)*smoothstep(.0,.02,thick);
         vec3 col=re*F+(bed+sc_)*(1.-F)+glint*(1.-foam);vec3 white=vec3(.80)*(${night ? 'vec3(.045,.060,.090)' : 'vec3(.46)'}+light*.14*lit*(.75+.5*n.x*L.x+.5*n.z*L.z));

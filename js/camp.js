@@ -56,6 +56,10 @@ vec3 skyAt(vec3 r){float h=max(r.y,0.),m=max(dot(r,moon),0.);vec3 a=mix(vec3(.02
 vec3 hazeAt(vec3 e){return skyAt(normalize(vec3(e.x,max(e.y,0.),e.z)));}`;
 
 /* Povrch bez opakování: textura se po skvrnách náhodně posouvá a sousední skvrny se prolínají. */
+/* závěje: hřebínky, které na sněhu vyrývá vítr, a mělké vlny pod nimi; vrací sklon povrchu */
+const DRIFT = `
+  float sas(vec2 p){vec2 q=vec2(p.x*.94+p.y*.34,p.y*.94-p.x*.34);q.y+=.6*vnoise(q*.45);return vnoise(q*vec2(.32,1.5))*.20+vnoise(q*vec2(.9,4.2)+5.)*.05+vnoise(q*.2+9.)*.6;}
+  vec2 drift(vec2 p){const float e=.03;float h=sas(p);return vec2(h-sas(p+vec2(e,0.)),sas(p+vec2(0.,e))-h)/e;}`;
 const MANY = `
 vec2 mA,mB;float mK;void many(vec2 p){float k=8.*vnoise(p*.31+3.)+1.6*vnoise(p*1.3),i=floor(k);mA=sin(vec2(3.1,7.3)*i*1.7)*.5;mB=sin(vec2(3.1,7.3)*(i+1.)*1.7)*.5;mK=smoothstep(.25,.75,k-i);}
 vec3 manyLod(sampler2D s,vec2 u){return mix(textureLod(s,u+mA,1.).rgb,textureLod(s,u+mB,1.).rgb,mK);}`;
@@ -378,7 +382,7 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
     };
     const spots = { fA: field('fbm(p*.11),fbm(p*.021+7.),fbm(p*.052+1.),vnoise(p*.36+3.)'), fB: field('vnoise(p*vec2(.9,1.6)),smoothstep(.36,.50,fbm(p*.045+11.)+.16*(vnoise(p*.55)-.5)),smoothstep(.50,.66,fbm(p*.07+31.)+.2*(vnoise(p*.7+4.)-.5)),vnoise(p*.35)') };
     const mead = d.grass?.n ?? 1, pack = `
-    uniform sampler2D tA,tB,tC,nA,nB,nC,fA,fB;uniform vec3 ga,gb,gc,g1,g2,f1,f2;varying vec3 vK;${NOISE}${MANY}
+    uniform sampler2D tA,tB,tC,nA,nB,nC,fA,fB;uniform vec3 ga,gb,gc,g1,g2,f1,f2;varying vec3 vK;${NOISE}${MANY}${G.a === 'snow' ? DRIFT : ''}
     vec3 many2(sampler2D s,vec2 u,vec2 x,vec2 y){if(mK<=0.)return textureGrad(s,u+mA,x,y).rgb;if(mK>=1.)return textureGrad(s,u+mB,x,y).rgb;return mix(textureGrad(s,u+mA,x,y).rgb,textureGrad(s,u+mB,x,y).rgb,mK);}`;
     /* síť světla na dně: skutečně zlomené paprsky z tvaru vlnek */
     const net = W ? `if(dw>0.){vec2 q=p-vec2(${(L.x / max(.25, L.y)).toFixed(3)},${(L.z / max(.25, L.y)).toFixed(3)})*dw*.7-vec2(${river ? 'clock*.42,0.' : '0.'});net_=(min(texture2D(net,mat2(.905,.426,-.426,.905)*q/3.).r,texture2D(net,mat2(.54,-.84,.84,.54)*q/2.37+.31).r)-.62)*smoothstep(0.,.12,dw)*exp(-dw*.75);}` : '', shine = `max(1.+${night ? '.35' : '1.15'}*net_,.45)`;
@@ -404,8 +408,8 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
         float top=max(wA.x,max(wA.y,wA.z));wA=max(wA-top+.36,0.);wA/=wA.x+wA.y+wA.z;
         vec3 a=vec3(0.),b=a,c=a;vec2 pf=FAR*p,xf=FAR*px_,yf=FAR*py_;
         if(wA.y>0.)b=mix(many2(tB,p/2.6,px_/2.6,py_/2.6),textureGrad(tB,pf,xf,yf).rgb,.35)*gb;if(wA.z>0.)c=mix(textureGrad(tC,p/1.7,px_/1.7,py_/1.7).rgb,textureGrad(tC,pf,xf,yf).rgb,.25)*gc;
-        if(wA.x>0.){a=mix(many2(tA,p/2.3,px_/2.3,py_/2.3),textureGrad(tA,pf,xf,yf).rgb,.45)*ga*mix(g1,g2,low)*(.72+.56*big);
-        {float t1=sB.x,t2=sA.w,t3=sA.z;a=mix(a,mix(f1,f2,clamp(big*.5+t3*.6,0.,1.))*(.40+.40*t1+.36*t2)*(.72+.42*t3),smoothstep(22.,75.,dist));}
+        if(wA.x>0.){a=mix(many2(tA,p/2.3,px_/2.3,py_/2.3),textureGrad(tA,pf,xf,yf).rgb,.45)*ga*mix(g1,g2,low)*${G.a === 'snow' ? '(.90+.20*big)' : '(.72+.56*big)'};
+        {float t1=sB.x,t2=sA.w,t3=sA.z;a=mix(a,mix(f1,f2,clamp(big*.5+t3*.6,0.,1.))*${G.a === 'snow' ? '(.70+.20*t1+.18*t2)*(.88+.18*t3)' : '(.40+.40*t1+.36*t2)*(.72+.42*t3)'},smoothstep(22.,75.,dist));}
         ${mead > .3 ? `{float on=smoothstep(9.,26.,dist);
           if(on>.01){vec3 e=normalize(vW-cameraPosition);float px=length(dFdx(e)),az=atan(e.x,-e.z),s=(vW.y+cameraPosition.y*log(dist))/${(.52 * (d.grass?.h ?? 1)).toFixed(3)};
             float s0=s;s+=2.6*vnoise(vec2(az*83.,s0*.11+3.))+1.7*vnoise(vec2(az*260.,s0*.17));if(px<.0024)s+=1.5*vnoise(vec2(az*760.+7.,s0*.21))*(1.-smoothstep(.0011,.0024,px));if(px<.0008)s+=.8*vnoise(vec2(az*2100.,s0*.3))*(1.-smoothstep(.0004,.0008,px));
@@ -415,11 +419,12 @@ export async function createCamp({ canvas, gl, scene: d, load, small, lean, stil
         vec3 col=a*wA.x+b*wA.y+c*wA.z;
         float wet=1.-smoothstep(.02,.3,vW.y+(big-.5)*.2);col*=mix(1.,.42,wet);
         for(int i=0;i<${FEET};i++)if(feet[i].z!=0.||feet[i].w!=0.){vec2 e=p-feet[i].xy,f=feet[i].zw;float a=dot(e,f),b=dot(e,vec2(-f.y,f.x));col*=1.-.5*exp(-(a*a*2.2+b*b*9.));}col*=vK.z*${shine};
-        col*=mix(1.,.62+.38*(hA.b*wA.x+hB.b*wA.y+hC.b*wA.z)*1.6,.7);
+        col*=mix(1.,.62+.38*(hA.b*wA.x+hB.b*wA.y+hC.b*wA.z)*1.6,${G.a === 'snow' ? '.25' : '.7'});
         ${night ? 'col=mix(col,vec3(dot(col,vec3(.32,.55,.13)))*vec3(.90,.98,1.06),.5);' : ''}diffuseColor.rgb=col;`,
       rough: `roughnessFactor=mix(mix(.96,.52,1.-smoothstep(.0,.22,vW.y)),.96,smoothstep(12.,45.,dist));`,
       normal: `
-        vec2 nn=(hA.xy*wA.x+hB.xy*wA.y+hC.xy*wA.z)*2.-1.;nn*=1.25*(1.-smoothstep(18.,60.,dist));
+        vec2 nn=(hA.xy*wA.x+hB.xy*wA.y+hC.xy*wA.z)*2.-1.;nn*=${G.a === 'snow' ? '.8' : '1.25'}*(1.-smoothstep(18.,60.,dist));
+        ${G.a === 'snow' ? 'nn+=drift(vW.xz)*(1.-smoothstep(30.,110.,dist));' : ''}
         vec3 wn=inverseTransformDirection(normal,viewMatrix);normal=normalize((viewMatrix*vec4(normalize(wn+vec3(nn.x,0.,-nn.y)),0.)).xyz);`,
       end: `if(dist>110.){vec3 e=normalize(vW-cameraPosition);e.y=.012+.02*vnoise(vec2(atan(e.x,e.z)*40.,1.));outgoingLight=mix(outgoingLight,hazeAt(e),smoothstep(90.,420.,dist)*.4);}`,
     }, exact = () => tune(std({ roughness: .95 }), soil);
