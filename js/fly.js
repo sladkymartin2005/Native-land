@@ -158,7 +158,8 @@ async function flight(from, lean, home) {
     framing += ((tour ? 1 : 0) - framing) * soft(1.7);
     if (tour) {
       const t = begun && !still ? time - begun : 0, approach = exp(-t / 5.5);
-      const radius = 44 + 50 * approach, inward = 50 / 5.5 * approach;
+      const orbitRadius = 48;
+      const radius = orbitRadius + (94 - orbitRadius) * approach, inward = (94 - orbitRadius) / 5.5 * approach;
       const speed = 11.6 + .6 * sin(t * .49), tangent = sqrt(speed * speed - inward * inward);
       if (t) angle = wrap(angle + dt * tangent / radius);
       P.u = centre.u + sin(angle) * radius / centre.metre;
@@ -194,7 +195,7 @@ async function flight(from, lean, home) {
     P.speed += (min(2300, 13 + max(0, agl - 50) * .30 + 107 * clamp((agl - 65) / 340, 0, 1)) * (1 + trim) - P.speed) * soft(.9); const v = P.speed * dt; P.z = max(P.z + sin(P.climb) * v * (P.climb > 0 ? .75 : .9), floor_ + 30); P.u += (sin(P.h) * cos(P.climb) + wind.east) * v / m; P.v = clamp(P.v - (cos(P.h) * cos(P.climb) + wind.north) * v / m, my(75), my(8)); P.u = clamp(P.u, mx(-171), mx(-51));
   }
   function view() {
-    const aspect = W / H, half = tan((aspect < 1 ? 66 : 54) * PI / 360), fx = half * aspect, k = clamp((agl - 300) / 5200, 0, 1), see = G.see || 0, want = (-.10 - .30 * k + P.climb * .55) * (1 - see) - see * (atan2(max(200, P.z - land.ground(P.u, P.v)), max(900, G.d)) - (aspect < 1 ? .17 : .07)), aside = aspect < 1 ? 0 : -atan(fx * .34), pace_ = focus ? 1 - sqrt(1 - view.k) : view.k; gaze += (see - gaze) * pace_; yaw += wrap(tour ? -angle - yaw : P.h + (still ? 0 : .075 * motion.look * (1 - see)) + wrap(G.b + aside - P.h) * see - yaw) * pace_; const target = tour ? -atan2(P.z - land.ground(centre.u, centre.v), hypot(P.u - centre.u, P.v - centre.v) * centre.metre) - (aspect < 1 ? .15 : .095) : want - .25 * (1 - see) * clamp((300 - agl) / 250, 0, 1); tip += (target - tip) * pace_; const [r, f, u] = axes(yaw, tip, cameraRoll), near = clamp(agl * .14, 2, 25), fa = 420000, A = (fa + near) / (near - fa), B = 2 * fa * near / (near - fa), b = f.map((v) => -v);
+    const aspect = W / H, half = tan((aspect < 1 ? 66 : 54) * PI / 360), fx = half * aspect, k = clamp((agl - 300) / 5200, 0, 1), see = G.see || 0, want = (-.10 - .30 * k + P.climb * .55) * (1 - see) - see * (atan2(max(200, P.z - land.ground(P.u, P.v)), max(900, G.d)) - (aspect < 1 ? .17 : .07)), aside = aspect < 1 ? 0 : -atan(fx * .34), pace_ = focus ? 1 - sqrt(1 - view.k) : view.k; gaze += (see - gaze) * pace_; yaw = tour ? -angle : yaw + wrap(P.h + (still ? 0 : .075 * motion.look * (1 - see)) + wrap(G.b + aside - P.h) * see - yaw) * pace_; const target = tour ? -atan2(P.z - land.ground(centre.u, centre.v), hypot(P.u - centre.u, P.v - centre.v) * centre.metre) - (aspect < 1 ? .17 : .11) : want - .25 * (1 - see) * clamp((300 - agl) / 250, 0, 1); tip += (target - tip) * pace_; const [r, f, u] = axes(yaw, tip, cameraRoll), near = clamp(agl * .14, 2, 25), fa = 420000, A = (fa + near) / (near - fa), B = 2 * fa * near / (near - fa), b = f.map((v) => -v);
     const VP = new Float32Array(16); for (let i = 0; i < 3; i++) { VP[i * 4] = r[i] / fx; VP[i * 4 + 1] = u[i] / half; VP[i * 4 + 2] = b[i] * A; VP[i * 4 + 3] = f[i]; } VP[14] = B;
     const row = (j, s) => { const p = [0, 1, 2, 3].map((i) => VP[i * 4 + 3] + s * VP[i * 4 + j]), l = hypot(p[0], p[1], p[2]); return p.map((q) => q / l); };
     return { r, f, u, VP, fx, half, planes: [row(0, 1), row(0, -1), row(1, 1), row(1, -1)] };
@@ -202,9 +203,8 @@ async function flight(from, lean, home) {
   function draw(dt, dry) {
     fit(); time += dt; n++; view.k = 1 - exp(-dt * 2.8); step(dt); if (closed) return; trimFlight(dt); const c = view();
     if (!begun) { /* mlha se rozestoupí, až když je krajina ostrá; na pomalém připojení nejpozději po devíti sekundách od prvních kusů */
-      if (time > 26 && land.failed) { wait.firstElementChild.textContent = t('flyNet'); return; }
       const left = land.waiting, now = performance.now(); if (land.made >= fullTiles) first ||= now; calmed = land.made >= fullTiles && !left ? calmed + 1 : 0;
-      seen = max(seen, min(.99, max(land.made / (small ? 170 : 260), first && (now - first) / 9000))); const p = calmed > 3 || first && now - first > 9000 ? 1 : seen, s = Math.round(p * 100); wait.firstElementChild.textContent = s + ' %'; wait.setAttribute('aria-valuenow', s); if (p >= 1) { clearTimeout(late); begun = time; if (!tour) P.z = max(P.z, land.ground(P.u, P.v) + 1500); root.classList.remove('late'); root.classList.add('ready'); } else if (!tour) P.z = land.ground(P.u, P.v) + 1700; } else if (!down) mist = still ? 0 : max(0, 1 - (time - begun) / 2.6);
+      seen = max(seen, min(.99, max(land.made / (small ? 170 : 260), first && (now - first) / 9000))); const p = calmed > 3 || first && now - first > 9000 ? 1 : seen, s = Math.round(p * 100); wait.firstElementChild.textContent = time > 26 && land.failed ? t('flyNet') : s + ' %'; wait.setAttribute('aria-valuenow', s); if (p >= 1) { clearTimeout(late); begun = time; if (!tour) P.z = max(P.z, land.ground(P.u, P.v) + 1500); root.classList.remove('late'); root.classList.add('ready'); } else if (!tour) P.z = land.ground(P.u, P.v) + 1700; } else if (!down) mist = still ? 0 : max(0, 1 - (time - begun) / 2.6);
     land.update({ u: P.u, v: P.v, z: P.z, agl, metre: metre(), planes: c.planes, n }, dt, begun ? (small ? 1 : 2) : 4); if (dry) return;
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT); const mi = mist * mist * (3 - 2 * mist);
     skyMatrix.set(c.r); skyMatrix.set(c.u, 3); skyMatrix.set(c.f, 6);

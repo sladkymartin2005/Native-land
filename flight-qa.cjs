@@ -6,11 +6,12 @@ const url = 'http://localhost:8765/?norelief';
 const en = 'Explore Indigenous North America.';
 const cz = 'Poznej původní národy Severní Ameriky.';
 async function flyTest(browser) {
+ const id=process.argv[3]||'cheyenne';
  const p=await browser.newPage({viewport:{width:520,height:340},locale:'cs'});
  const errors=[];p.on('pageerror',e=>{errors.push(e.message);console.log('FAIL',e.stack.slice(0,600))});
  p.on('console',m=>{if(m.type()==='warning'||m.type()==='error')console.log(m.text().slice(0,240));if(/Error:|WebGL: INVALID|GL_INVALID|ERROR:/.test(m.text())){console.log('FAIL',m.text().slice(0,580));errors.push(m.text().slice(0,110))}});
  await p.addInitScript(()=>{globalThis.nlCheck=true});
- await p.goto(url+'#fly/cheyenne');
+ await p.goto(url+'#fly/'+id);
  await p.waitForFunction(()=>window.nlFly?.land,null,{timeout:45000});
  console.log('Loading',await p.evaluate(async()=>{
     const F=nlFly;F.stop();
@@ -18,14 +19,14 @@ async function flyTest(browser) {
     while(performance.now()-start<55000&&!document.querySelector('.soar.ready')){
        F.step(.09,1);await new Promise(r=>setTimeout(r,25));
     }
-    for(let i=0;i<470&&F.land.stats.z<14;i++){F.step(.003,1);await new Promise(r=>setTimeout(r,24));}
+    for(let i=0;i<420&&F.land.stats.z<14;i++){F.step(.003,1);await new Promise(r=>setTimeout(r,24));}
     for(let i=0;i<32;i++)F.step(.1,1);
     F.step(.05);return [F.land.stats,F.P,F.tour];
  }));
- for(const [width,height] of [[1440,900],[375,667],[667,375]]){
+ for(const [width,height] of id==='cheyenne'?[[1440,900],[375,667],[667,375]]:[[960,600]]){
    await p.setViewportSize({width,height});
    const r=await p.evaluate(()=>{
-     const F=nlFly; for(let i=0;i<38;i++) F.step(.1,1); F.step(.02); F.step(.02);
+     const F=nlFly; for(let i=0;i<38;i++) F.step(.1,1); F.step(.02);
      if(innerWidth===1440){
        const c=document.querySelector('.soar canvas'), g=document.createElement('canvas');
        g.width=1200;g.height=750;g.getContext('2d').drawImage(c,0,0,1200,750);window.shot=g.toDataURL('image/webp',.89).split(',')[1];
@@ -38,10 +39,10 @@ async function flyTest(browser) {
    console.log(width,r);assert.ok(r[0]&&r[1]>=26&&r[1]<180&&!r[2]);
  }
  assert.ok(await p.evaluate(()=>{let f=nlFly;f.held.add('l');f.step(.04);return !f.tour&&Number.isFinite(f.P.z)}));
- const to=await p.locator('[data-cam=land]').getAttribute('data-to');assert.equal(to,'cheyenne');
+ const to=await p.locator('[data-cam=land]').getAttribute('data-to');assert.equal(to,id);
  await p.locator('[data-cam=land]').evaluate(el=>el.click());
  await p.evaluate(()=>{for(let i=0;i<36;i++)nlFly.step(.10,1)});
- await p.waitForFunction(()=>location.hash==='#camera/cheyenne',null,{timeout:10000});
+ await p.waitForFunction(n=>location.hash==='#camera/'+n,id,{timeout:10000});
  console.log('OK landing',to);
  assert.deepEqual(errors,[]);
  await p.close();

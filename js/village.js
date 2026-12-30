@@ -46,7 +46,7 @@ void main(){
   vec3 up=normalize(vec3(VP[0].y,VP[1].y,VP[2].y));
   vec3 p=site.xyz+vec3(fires[i],.45);
   p+=vec3(t*(5.6*t+.65*sin(1.7*a)),t*(1.5+sin(a*1.3)),8.*t);
-  opacity=.123*smoothstep(0.,.09,t)*pow(1.-t,1.35);
+  opacity=.23*smoothstep(0.,.09,t)*pow(1.-t,1.35);
   gl_Position=VP*vec4(p+(uv.x*right+uv.y*up)*size,1.);
 }`;
 const plumeF = `#version 300 es
@@ -141,8 +141,8 @@ function build(scene, sun, canvas) {
       }
       if (tent) {
         // Oválný vstup, překrytí kůží a dvě chlopně u kouřového otvoru.
-        const doorPoint=a=>{ const h=.73+.78*cos(a); return at(.44*sin(a),r+.07-h*(r+.33)/H,h); };
-        for(let j=0;j<14;j++) tri(doorPoint(j*PI/7),doorPoint((j+1)*PI/7),at(0,r+.12-.73*(r+.33)/H,.73),dark);
+        const doorPoint=a=>{ const h=.68+.69*cos(a); return at(.38*sin(a)+.045*sin(i)*h,r+.04-h*(r+.33)/H,h); };
+        for(let j=0;j<14;j++) tri(doorPoint(j*PI/7),doorPoint((j+1)*PI/7),at(0,r+.08-.70*(r+.33)/H,.70),i%4===0?wood:tone(dark,2.1));
         for(const side of [-1,1]){
           tri(at(.05*side,r*.33,H*.56),at(.86*side,-.13,H+.36),at(.23*side,-.39,H),tone(skin,.77));
           tri(at(.03*side,r*.67,H*.28),at(.43*side,r*.40,H*.52),at(.08*side,r*.26,H*.64),tone(skin,.69));
@@ -169,20 +169,38 @@ function build(scene, sun, canvas) {
   const conifers=['pines','boreal','rain'].includes(scene.land);
   const barren=['tundra','ice'].includes(scene.land);
   for(let i=0;i<(barren?0:12);i++){
-    const angle=(i+rand())*PI/6, distance=radius+6+rand()*12;
+    const angle=rand()*2*PI, distance=radius+1+rand()*16;
     const trees=!dry||scene.land==='plains'&&i%4===0;
     for(let j=0;j<8;j++){
-      const a=angle+(rand()-.5)*.49, r=distance+rand()*6;
+      const a=angle+(rand()-.5)*.44, r=distance+rand()*7;
       const x=cos(a)*r, y=sin(a)*r, tree=trees&&j<(dry?2:4);
       const kind=tree?(conifers?Math.floor(rand()*3):3+Math.floor(rand()*3)):6;
-      const size=tree?.34+.36*rand():.22+.66*rand();
+      const size=tree ? .33+.38*rand() : .21+.61*rand();
       grove.push(x,y,size,kind);
       const h=size*(tree?12:1.55), dx=-sun[0]*h/sun[2], dy=-sun[1]*h/sun[2];
-      ctx.fillStyle='rgba(0,255,0,.51)';
+      ctx.fillStyle='rgba(0,255,0,.50)';
       ctx.beginPath(); ctx.ellipse(x+dx*.63,y+dy*.63,h*1.03,h*(tree?.29:.62),Math.atan2(dy,dx),0,2*PI);ctx.fill();
     }
   }
-  return { vertices:new Float32Array(data), radius, grove:new Float32Array(grove) };
+  // Na okraji vyšlapané plochy jsou ostrůvky trav a kameny.
+  // Nemění rozsah mýtiny ani rozmístění staveb.
+  const clearing=radius;
+  if(!barren) for(let i=0;i<118;i++){
+    const a=rand()*PI*2, r=clearing-1+rand()*18;
+    const dx=r*cos(a), dy=r*sin(a), stones=rand()<(dry?.24:.12);
+    ctx.fillStyle='#007500';
+    for(let j=0;j<10;j++){
+      const x=dx+(rand()-.5)*4, y=dy+(rand()-.5)*3;
+      const h=.12+.48*rand(), b=h*(stones?1.12:.52);
+      const colour=stones?[.125,.107,.079]:dry?[.159,.132,.045]:[.052,.08,.024];
+      const top=[x+.21*h,y+.11*h,h];
+      for(let k=0;k<5;k++){
+        const point=l=>[x+b*cos(l*PI*.4),y+b*.7*sin(l*PI*.4),-.045];
+        tri(point(k),point(k+1),stones?top:[top[0]+b*(rand()-.5),top[1]+b*(rand()-.5),h*(.8+.4*rand())],tone(colour,.72+rand()*.63));
+      }
+    }
+  }
+  return { vertices:new Float32Array(data), radius:clearing, grove:new Float32Array(grove) };
 }
 
 export async function village(gl, signal, air, sun, fill) {
