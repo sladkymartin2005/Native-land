@@ -123,13 +123,13 @@ async function stage({ z, x, y, dem: url, pic, water }, signal) {
     const line = (a, q, from) => { let u = 0, v = 0; for (let i = from; i < a.length; i += 2) { u += a[i]; v += a[i + 1]; g[i === from ? 'moveTo' : 'lineTo'](X(u / q), Y(v / q)); } };
     g.fillStyle = g.strokeStyle = '#fff'; g.lineCap = g.lineJoin = 'round';
     for (const d of wet) if (d) { for (const rings of d.w) { g.beginPath(); for (const r of rings) { line(r, d.q, 0); g.closePath(); } g.fill('evenodd'); } for (const r of d.r) { g.lineWidth = max(.9, 7.5 * sqrt(4 * 2 ** r[0]) / m); g.globalAlpha = min(1, 7.5 * sqrt(4 * 2 ** r[0]) / m + .15); g.beginPath(); line(r, d.q, 1); g.stroke(); } g.globalAlpha = 1; }
-    /* moře je všude v nule; ve výškách z různých zdrojů v něm jinak zůstávají schody. Břeh stoupá od vody pozvolna, protože čára břehu a výšky se často o pár metrů rozcházejí */
+    /* moře je všude v nule; ve výškách z různých zdrojů v něm jinak zůstávají schody. Břeh stoupá od vody pozvolna, protože čára břehu a výšky se často o pár metrů rozcházejí; první dílek sítě u vody je rovný, jinak by voda ležela na svahu */
     if (H && wet.some((d) => d?.sea.includes(1))) {
       const P = 28, N = 256 + 2 * P, e = board(N), k = e.getContext('2d', { willReadFrequently: true }), D = new Float32Array(N * N), px = 2 * m; k.translate(P, P); k.scale(.5, .5); k.fillStyle = '#fff'; for (const d of wet) if (d) d.w.forEach((rings, i) => { if (!d.sea[i]) return; k.beginPath(); for (const r of rings) { let u = 0, v = 0; for (let j = 0; j < r.length; j += 2) { u += r[j]; v += r[j + 1]; k[j ? 'lineTo' : 'moveTo'](X(u / d.q), Y(v / d.q)); } k.closePath(); } k.fill('evenodd'); });
       const p = read(e, N).data, q = 1.414 * px; for (let i = 0; i < D.length; i++) D[i] = p[i * 4 + 3] > 40 ? 0 : 1e9;
       for (let y = 1; y < N; y++) for (let x = 1, i = y * N + 1; x < N - 1; x++, i++) if (D[i]) D[i] = min(D[i], D[i - 1] + px, D[i - N] + px, D[i - N - 1] + q, D[i - N + 1] + q);
       for (let y = N - 2; y >= 0; y--) for (let x = N - 2, i = y * N + x; x > 0; x--, i--) if (D[i]) D[i] = min(D[i], D[i + 1] + px, D[i + N] + px, D[i + N + 1] + q, D[i + N - 1] + q);
-      for (let y = 0, i = 0; y < 256; y++) for (let x = 0; x < 256; x++, i++) { const j = (y + P) * N + x + P, a = p[j * 4 + 3], b = D[j] - px / 2; if (a > 40) H[i] *= max(0, 1 - a / 150); else if (b < 160) H[i] = min(H[i], .4 + b * .6 + max(0, b - 70) * 4); }
+      for (let y = 0, i = 0; y < 256; y++) for (let x = 0; x < 256; x++, i++) { const j = (y + P) * N + x + P, a = p[j * 4 + 3], b = D[j] - px / 2; if (a > 40) H[i] = min(H[i], .1) * max(0, 1 - a / 150); else if (b < 160) H[i] = min(H[i], .1 + max(0, b - 1.8 * px) * .6 + max(0, b - 70) * 4); }
     }
     mask = c.transferToImageBitmap();
   }

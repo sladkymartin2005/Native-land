@@ -3,7 +3,7 @@
    Slunce stojí, proto se stíny spočítají jednou při příletu a za letu se jen čtou. Povrchy jsou letecké skeny (media/fly/glade.webp), nic není malované. */
 import { V } from 'nl/core';
 import { FAR, shade } from 'nl/base';
-import { mx, my, program } from 'nl/land';
+import { mx, my, program, FIRN } from 'nl/land';
 import { compose } from 'nl/layout';
 import { garden, photos } from 'nl/sprout';
 import { createGrove, WOODED } from 'nl/grove';
@@ -36,21 +36,23 @@ float sat(float v){return clamp(v,0.,1.);}
 /* dvě různě velké a pootočené nepravidelnosti přes sebe: samotná by se po pár desítkách metrů viditelně opakovala */
 float ns2(vec2 q,float a,float b){return ns(q/a,0.)*.5+ns(vec2(.8*q.x+.6*q.y,.8*q.y-.6*q.x)/b+.37,0.)*.5;}
 vec2 sward(vec2 X,float b){float pat=sat((ns2(X,61.,457.)-.38)*3.6);return vec2(smoothstep(gQ.x,gQ.x+1.4,b)*min(1.,.30+.6*gQ.y+pat)*min(1.,1.15*gQ.z),sat(gQ.w+.55*(1.-smoothstep(6.,70.,b))*step(b,130.)+.85*smoothstep(.46,.62,ns2(X+90.,140.,1130.))));}
-vec3 mead(vec2 X,float gr){return mix(gD,gL,gr)*(.62+.76*mix(ns2(X,83.,611.),ns(X/19.+.11,0.),.45));}
+/* zelené pruhy z plánu osady jsou při pohledu shora moc pravidelné, roztrhá je nepravidelnost ze skenu */
+float fresh(vec2 X,float a){return mix(a*min(1.,1.7*smoothstep(.40,.60,ns2(X+37.,53.,389.))),sat(gQ.w+.85*smoothstep(.46,.62,ns2(X+90.,140.,1130.))),.42);}
+vec3 mead(vec2 X,float gr){return mix(gD,gL,gr)*(.62+.76*mix(ns2(X,83.,611.),ns2(X+7.,19.,143.),.45));}
 `;
 /* ---------- povrch: hlína, louka, štěrk, vyšlapaná zem; barvy jsou z webkamery, kresba z leteckých skenů ---------- */
 /* předpis pro předem namalovanou zem. A = louka a kolik jí roste, B = ostatní zem, C = kolik z ní je štěrk, skála a vyšlapaná hlína a který výřez skenu se použije.
    g = metry od osady (východ, sever), X = totéž v osách scény, b = metry od vody, mk = vyšlapáno, šero, porost, zelenost, sl = sklon, wood = koruny nad zemí */
 const PLAN = SWARD + `uniform vec3 sA,sB,sW,sC,sF;uniform vec4 gP,gR;
 void plot(vec2 X,float r,float b,vec4 mk,float sl,float wood,out vec4 A,out vec4 B,out vec4 C){
-  float big=ns2(X,83.,611.),low=ns(X/310.+.37,0.),mid=ns(X/19.+.11,0.);vec3 soil=mix(sA,sB,smoothstep(.36,.64,low*.6+big*.4))*(.66+.68*big);
-  vec2 sw=sward(X,b);float k=smoothstep(104.,124.,r),cv=mix(mk.b,sw.x,k),gr=mix(mk.a,sw.y,k),wo=wood*.72,c=cv*(1.-wo);
+  float big=ns2(X,83.,611.),low=ns(X/310.+.37,0.),mid=ns2(X+7.,19.,143.);vec3 soil=mix(sA,sB,smoothstep(.36,.64,low*.6+big*.4))*(.66+.68*big);
+  vec2 sw=sward(X,b);float k=smoothstep(104.,124.,r),cv=mix(mk.b,sw.x,k),gr=mix(fresh(X,mk.a),sw.y,k),wo=wood*.72,c=cv*(1.-wo);
   vec3 lawn=mix(gD,gL,gr)*(.62+.76*mix(big,mid,.45)),base=(soil*(1.-cv)*(1.-wo)+sF*(.7+.6*mid)*wo)/max(1.-c,.001);          // pod stromy leží jehličí a listí
   C=vec4(0.,0.,0.,ns(X/47.+.6,0.));if(c>.999)base=soil;
   float t=sat(mk.r*1.15)*.86;c*=1.-t;t=t/max(1.-c,.001);base=mix(base,sW*(.8+.4*mid),t);C.b=t;
   t=smoothstep(.62,1.05,sl+(mid-.5)*.2);c*=1.-t;t=t/max(1.-c,.001);base=mix(base,mix(soil*.8,vec3(dot(soil,vec3(.33))),.45),t);C.g=t;C.b*=1.-t;
   t=1.-smoothstep(gP.x,gP.y,b+(mid-.5)*2.4);c*=1.-t;t=t/max(1.-c,.001);base=mix(base,sC*(.78+.44*mid),t);C.r=t;C.gb*=1.-t;
-  if(gR.z>.5){c=0.;base=soil*(.9+.2*mid);C.rgb=vec3(0.);}
+  if(gR.z>.5){c=0.;base=mix(sA,sB,.5)*(.88+.24*big);C.rgb=vec3(0.);}
   float dark=mix(1.,.44,1.-smoothstep(.05,.9,b+(mid-.5)*.8))*mix(.30,1.,mk.g);A=vec4(sqrt(lawn*dark),c);B=vec4(sqrt(base*dark),1.);}
 `;
 /* namalovaná zem se za letu jen přečte a přidá se kresba ze skenů, čím blíž, tím drobnější */
@@ -58,7 +60,7 @@ export const GROUND = `uniform mediump sampler2DArray G,S;uniform vec4 gR;
 float sat(float v){return clamp(v,0.,1.);}
 float ns(vec2 q,float l){return textureLod(grain,q,l).r;}
 /* sken dává kresbu, barvu určuje krajina: jeho vlastní odstín se tlumí */
-vec3 gone(float l,vec2 q,vec2 a,vec2 b){vec3 v=textureGrad(G,vec3(q,l),a,b).rgb;v*=v*4.;return min(mix(vec3(dot(v,vec3(.3,.6,.1))),v,.45),vec3(1.9));}
+vec3 gone(float l,vec2 q,vec2 a,vec2 b){vec3 v=textureGrad(G,vec3(q,l),a,b).rgb;v*=v*4.;v=mix(vec3(dot(v,vec3(.3,.6,.1))),v,l>5.5&&l<6.5?.10:.45);return v/(1.+.42*max(0.,v.g-1.));}
 /* sken se nikde viditelně neopakuje: každé místo si vybere jiný jeho výřez */
 vec3 gcut(float l,vec2 q,vec2 a,vec2 b,float s){float v=s*13.+l*.7,i=floor(v),f=v-i;if(f<.36)return gone(l,q+sin(vec2(3.,7.)*i),a,b);if(f>.64)return gone(l,q+sin(vec2(3.,7.)*(i+1.)),a,b);vec3 x=gone(l,q+sin(vec2(3.,7.)*i),a,b),y=gone(l,q+sin(vec2(3.,7.)*(i+1.)),a,b);return mix(x,y,smoothstep(.38,.62,f-.10*(x.g-y.g)));}
 vec3 plain_(vec4 a,vec4 b,vec4 w,vec2 X,float F,vec2 ax,vec2 ay){
@@ -67,7 +69,7 @@ vec3 plain_(vec4 a,vec4 b,vec4 w,vec2 X,float F,vec2 ax,vec2 ay){
   if(px>.55){float k=smoothstep(.55,1.4,px),n=smoothstep(11.,24.,px)*.62;
     if(a.a>.10){dM=mix(dM,gcut(gR.x,X/15.,ax/15.,ay/15.,w.a),k);if(n>0.)dM*=mix(vec3(1.),gone(gR.x,Y/3.9,bx/3.9,by/3.9),n);}
     if(a.a<.90){if(w.x+w.y+w.z<.95)dS=gcut(gR.y,Y/21.,bx/21.,by/21.,w.a);
-      if(w.b>.03)dS=mix(dS,gone(4.,X/19.,ax/19.,ay/19.),w.b);if(w.g>.03)dS=mix(dS,gone(6.,X/42.,ax/42.,ay/42.),w.g);if(w.r>.03)dS=mix(dS,gone(5.,X/13.,ax/13.,ay/13.),w.r);
+      if(w.b>.03)dS=mix(dS,gone(4.,X/19.,ax/19.,ay/19.),w.b);if(w.g>.03)dS=mix(dS,gcut(6.,X/42.,ax/42.,ay/42.,w.a),w.g*(1.-.75*smoothstep(500.,1150.,length(X))));if(w.r>.03)dS=mix(dS,gone(5.,X/13.,ax/13.,ay/13.),w.r);
       dS=mix(vec3(1.),dS,k);if(n>0.)dS*=mix(vec3(1.),gone(w.r>.5?5.:gR.y,X/4.7,ax/4.7,ay/4.7),n);}}
   else{if(a.a>.12)dM=mix(dM,gone(gR.x,X/96.,ax/96.,ay/96.),.6);if(a.a<.88)dS=mix(dS,gone(gR.y,Y/110.,bx/110.,by/110.),.6);}
   return mix(b.rgb*dS,a.rgb*dM,sat((a.a-.5)*1.7+.5+(dM.g-1.)*.55-(dS.g-1.)*.25));}
@@ -114,11 +116,11 @@ export const PAINT = `uniform sampler2D wA,wB,wC;
 vec2 wide_(vec2 g){return vec2(g.x,-g.y)/${WIDELY.toFixed(1)}+.5;}
 `;
 const LAND_F = (air, small) => `#version 300 es
-precision highp float;precision highp sampler2D;precision highp sampler2DShadow;precision mediump sampler2DArray;in vec3 p,N;in vec2 g,X;in vec4 w,far_;in float cl;out vec4 o;uniform sampler2D waves,pA,pB,pC;${air}${PLACE}${SHADE}${SOFT(4)}${GROUND}${RIVER}${PAINT}
+precision highp float;precision highp sampler2D;precision highp sampler2DShadow;precision mediump sampler2DArray;in vec3 p,N;in vec2 g,X;in vec4 w,far_;in float cl;out vec4 o;uniform sampler2D waves,pA,pB,pC;${air}${PLACE}${SHADE}${SOFT(4)}${GROUND}${RIVER}${PAINT}${FIRN}
 void main(){vec3 n=normalize(N);vec2 ax=dFdx(X),ay=dFdy(X),bx=vec2(dFdx(g.x),-dFdx(g.y))/${WIDELY.toFixed(1)},by=vec2(dFdy(g.x),-dFdy(g.y))/${WIDELY.toFixed(1)};float F=sqrt(max(1e-8,min(dot(ax,ax),dot(ay,ay)))),k=smoothstep(117.,130.,max(abs(X.x),abs(X.y)));
   vec4 a=vec4(0.),b=a,c=a;if(k<1.){vec2 q=X/${NEARBY.toFixed(1)}+.5;float l=log2(F*${((small ? 2048 : 3072) / NEARBY).toFixed(3)});a=textureLod(pA,q,l);b=textureGrad(pB,q,ax/${NEARBY.toFixed(1)},ay/${NEARBY.toFixed(1)});c=textureLod(pC,q,l-1.);}
   if(k>0.){vec2 q=wide_(g);float l=log2(F*${((small ? 1024 : 2048) / WIDELY).toFixed(4)});vec4 e=textureGrad(wB,q,bx,by),f=textureLod(wC,q,l);e.a=soft(vec3(g,w.x),n,.0006,length(p));f.b=0.;a=mix(a,textureLod(wA,q,l),k);b=mix(b,e,k);c=mix(c,f,k);}
-  float s=b.a,L=max(0.,dot(n,sunD));vec3 e=plain_(a,b,c,X,F,ax,ay),col=e*(SUN*L*s*cl+AMB*(.86+.14*s));
+  if(gR.z>.5)n=normalize(vec3(n.xy/n.z-drift(g),1.));float s=b.a,L=max(0.,dot(n,sunD));vec3 e=plain_(a,b,c,X,F,ax,ay),col=e*(SUN*L*s*cl+AMB*(.86+.14*s));
   if(w.z>0.&&w.y<.4){float d=length(p);vec4 C=coast(g);vec2 fl=C.gb;if(watery<.5||dot(fl,fl)<.01)fl=vec2(0.);col=stream(e*1.41,w.z,fl,g,min(w.y,C.r),p/d,d,mix(s,1.,.12),cl);}
   o=vec4(film(mix(col,far_.rgb,far_.a)),1.);}`;
 
@@ -165,6 +167,7 @@ precision highp float;in vec2 uv;in float opacity;uniform float mist;out vec4 o;
 
 /* průměrná barva povrchů z webkamery (lineárně): z výšky je z povrchu vidět hlavně ona, kresbu dodá letecký sken */
 const MEAN = { turf: [.166, .105, .037], soil: [.272, .189, .086], pebbles: [.202, .164, .116], litter: [.114, .058, .017], moss: [.071, .063, .019], green: [.173, .155, .046], reddirt: [.188, .087, .038], desert: [.362, .179, .072], tundra: [.045, .036, .014], sand: [.423, .295, .152], snow: [.261, .261, .262], clay: [.345, .215, .118] };
+const FROST = [.44, .475, .535];          // sníh; shodná hodnota jako FIRN v js/land.js
 const SKIN = { logs2: 'planks', straw: 'grass', dark: '', flesh: '', coal: 'bark', ware: 'clay', buff: 'cliff', tent: 'hide' }, MODE = { dark: 1, flesh: 2, tent: 3, straw: 4, buff: 5, bark: 6, snow: 7, ware: 8, coal: 9 };
 
 export async function village(gl, { signal, air, sun, fill, small, lean }) {
@@ -221,7 +224,7 @@ export async function village(gl, { signal, air, sun, fill, small, lean }) {
   /* barvy země z předpisu krajiny */
   function style(me) {
     const mix1 = (a, b, t) => a + (b - a) * t, { d, o } = me, G = d.ground, mul = (a, b, k = 1) => a.map((v, i) => v * (b?.[i] ?? 1) * k), mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), W = d.water, snowy = G.a === 'snow';
-    const L = o.lawn, wild = { turf: 0, green: 0, moss: 1, litter: 1, tundra: 2, desert: 3, reddirt: 3, snow: 0 }[G.a] ?? 0, dim = [.72, .85, .72, .46][wild], soil = (g, f) => (snowy ? mul(MEAN.snow, g, .98) : mul(mix(mul(mul(MEAN[G.a], G.ta), g, .97), mul(f, null, .73), .5), null, dim));          // jas podle webkamery: ta má na zemi méně světla než pohled seshora
+    const L = o.lawn, wild = { turf: 0, green: 0, moss: 1, litter: 1, tundra: 2, desert: 3, reddirt: 3, snow: 0 }[G.a] ?? 0, dim = [.72, .85, .72, .46][wild], soil = (g, f) => (snowy ? FROST : mul(mix(mul(mul(MEAN[G.a], G.ta), g, .97), mul(f, null, .73), .5), null, dim));          // jas podle webkamery: ta má na zemi méně světla než pohled seshora
     const lum = (c) => .3 * c[0] + .6 * c[1] + .1 * c[2], cov = min(1, .75 + .6 * L.even) * min(1, 1.15 * (snowy ? 0 : L.n)), mean = mix(mix(soil(G.g1, G.f1), soil(G.g2, G.f2), .5), mix(mul(L.dry, null, .27), mul(L.lush, null, .30), min(1, L.green + .3)), cov); me.hue = mean.map((v) => v / lum(mean)); me.lum = lum(mean);
     me.style = { sA: soil(G.g1, G.f1), sB: soil(G.g2, G.f2), sW: mul(MEAN[G.b], G.tb, .92 * mix1(dim, 1, .4)), sC: mul(MEAN[G.c], G.tc, (G.c === 'pebbles' ? 1.1 : .95) * mix1(dim, 1, .4)), sF: mix(mul(MEAN.litter, null, .8), MEAN.moss, .5), gD: mul(L.dry, null, .27), gL: mul(L.lush, null, .30), gP: [...(G.strand ?? [.6, 3.4]), 0, 0], gQ: [L.from, L.even, snowy ? 0 : L.n, L.green], gR: [wild === 3 ? 1 : wild === 2 ? 2 : 0, wild === 3 ? 3 : wild === 2 ? 2 : 1, snowy ? 1 : 0, 0], body: [...(W?.body ?? [.028, .05, .045]), W?.k === 'sea' ? .8 : W?.k === 'lake' ? 1.15 : 1], gW: me.wild.slice(0, 4), gT: canopy(o.woods), swell: W?.k === 'sea' ? W.rough ?? .5 : W?.k === 'lake' ? (W.rough ?? .2) * .35 : 0, hue: d.rocks?.tint ?? [1.18, 1.12, 1.02], snowy: d.rocks?.snow ?? 0 };
   }
@@ -269,7 +272,7 @@ export async function village(gl, { signal, air, sun, fill, small, lean }) {
   }
 
   return {
-     site, place, units, set common(f) { common = f; }, get on() { return !!cur?.ready; }, get busy() { return !!cur && !cur.ready && !cur.failed; }, get now() { return cur; }, get crown() { return cur?.ready ? cur.crown * max(0, min(1, (2200 - hypot(site[0], site[1])) / 700)) : 0; }, tone(u) { if (!u.town) return; const k = cur?.ready ? min(1, (clock - cur.born) / 1.5) : 0; gl.uniform4f(u.town, site[0], site[1], k, cur?.lum ?? 0); gl.uniform3fv(u.hue_, cur?.hue ?? [1, 1, 1]); }, get count() { return trees.count; },
+     site, place, units, set common(f) { common = f; }, get on() { return !!cur?.ready; }, get busy() { return !!cur && !cur.ready && !cur.failed; }, get now() { return cur; }, get crown() { return cur?.ready ? cur.crown * max(0, min(1, (2200 - hypot(site[0], site[1])) / 700)) : 0; }, tone(u) { if (!u.town) return; const k = cur?.ready ? min(1, (clock - cur.born) / 1.5) : 0; gl.uniform4f(u.town, site[0], site[1], cur?.style?.gR[2] ? -k : k, cur?.lum ?? 0); gl.uniform3fv(u.hue_, cur?.hue ?? [1, 1, 1]); }, get count() { return trees.count; },
     /* výška země v okolí osady (metry nad mořem), jinak nic */
     height(u, v) { if (!cur?.o) return null; const e = (u - cur.u) * cur.metre, n = (cur.v - v) * cur.metre; if (abs(e) > 1300 || abs(n) > 1300) return null; const x = (e + 1536) / 6 - .5, y = (1536 - n) / 6 - .5, a = floor(x), b = floor(y), s = x - a, t = y - b, H = cur.o.tall, i = b * 512 + a; return (H[i] * (1 - s) + H[i + 1] * s) * (1 - t) + (H[i + 512] * (1 - s) + H[i + 513] * s) * t + cur.s.z; },
     update(v, dt) {

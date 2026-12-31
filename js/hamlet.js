@@ -100,7 +100,7 @@ export function build({ d, lite, book, site, lake, dem, bin, turf: many, span },
       const own = new Uint16Array(N * N), wet = (i) => g[i] < 0 && !te[i] && !tn[i], high = (i) => deep((i % N + .5 - N / 2) * S, (N / 2 - floor(i / N) - .5) * S), Q = new Int32Array(N * N), lev = [0]; let home = -1, near = 1e9;
       for (let i = 0; i < own.length; i++) if (!own[i] && wet(i) && lev.length < 65535) {
         const id = lev.length, l = []; let a = 0, b = 0, d = 1e9; Q[b++] = i; own[i] = id; while (a < b) { const c = Q[a++], x = c % N, y = floor(c / N); d = min(d, hypot(x - N / 2, y - N / 2)); for (const q of [x && c - 1, x < N - 1 && c + 1, c - N, c + N]) if (q > 0 && q < own.length && !own[q] && wet(q)) { own[q] = id; Q[b++] = q; } }
-        const step = max(1, floor(b / 600)); for (let q = 0; q < b; q += step) l.push(high(Q[q])); l.sort((p, q) => p - q); lev.push(l[l.length >> 1]); if (d < near && d < 60) { near = d; home = id; }
+        const step = max(1, floor(b / 600)); for (let q = 0; q < b; q += step) l.push(high(Q[q])); l.sort((p, q) => p - q); lev.push(W?.k === 'sea' && l[floor(l.length * .2)] < 12 ? 0 : l[l.length >> 1]); if (d < near && d < 60) { near = d; home = id; }
       }
       if (W && !river) lev.forEach((v, i) => { if (i === home || abs(v) < (W.k === 'sea' ? 7 : 1.5)) lev[i] = 0; });
       let a = 0, b = 0; for (let i = 0; i < own.length; i++) if (own[i]) { lv[i] = lev[own[i]]; Q[b++] = i; }

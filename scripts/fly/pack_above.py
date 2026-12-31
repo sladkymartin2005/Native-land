@@ -21,8 +21,13 @@ for f in sorted(glob.glob(S + '/nad-*.npz')):
     z = np.load(f); A = z['a'].astype('f4'); L = z['s'].astype('f4'); a = np.clip(A[..., 3:], 0, 1); on = a > .004; rgb = A[..., :3] / np.maximum(a, 1e-3) * on; s = L / np.maximum(a, 1e-3) * on; rgb = rgb * np.array(next((v for p, v in TONE.items() if n.startswith(p)), (1, 1, 1)), 'f4')
     if n.startswith('pine_'): g_ = np.maximum(rgb[..., 1:2], 1e-4); m = np.clip((1.38 - rgb[..., :1] / g_) / .2, 0, 1); rgb = rgb * (1 + m * np.array([-.26, .08, -.02], 'f4'))          # jehlice borovic do zelena, kůra zůstane
     if n.startswith('paint'): r_ = rgb[..., :1]; m = np.clip((r_ - 1.8 * rgb[..., 1:2]) / np.maximum(r_, 1e-3), 0, 1); rgb = rgb * (1 - m * np.array([.10, 0, 0], 'f4')) + m * r_ * np.array([0, .072, .026], 'f4')
-    if n.startswith('isl'): lo, hi = rgb.min(-1, keepdims=True), rgb.max(-1, keepdims=True); m = np.clip((lo / np.maximum(hi, 1e-3) - .60) / .18, 0, 1) * np.clip((hi - .10) / .16, 0, 1); rgb = rgb * (1 + m * np.array([-.52, -.58, -.68], 'f4'))          # bílý kámen u kořenů má barvu země
+    if n.startswith('isl'): lo, hi = rgb.min(-1, keepdims=True), rgb.max(-1, keepdims=True); m = np.clip((lo / np.maximum(hi, 1e-3) - .60) / .18, 0, 1) * np.clip((hi - .10) / .16, 0, 1); rgb = rgb * (1 + m * np.array([-.66, -.71, -.79], 'f4')); s = s * (1 - .73 * m)          # bílý kámen u kořenů má barvu země
+    if n.startswith(('oak', 'maple', 'cotton', 'aspen', 'willow', 'isl', 'small')): g_ = rgb @ np.array([[.3], [.6], [.1]], 'f4'); rgb = (rgb * .88 + g_ * .12) * .66; s = s * .66          # koruna je seshora tmavší než louka pod ní
+    if n.startswith(('saguaro', 'opuntia')): rgb = rgb * .74; s = s * .62          # dužnina kaktusů na slunci nesmí vybělet
+    if n in ('oak', 'maple', 'cotton'): g_ = np.maximum(rgb[..., 1:2], 1e-4); m = np.clip(1 - (g_ - np.maximum(rgb[..., :1], rgb[..., 2:3])) / g_ / .06, 0, 1); rgb = rgb * (1 - .52 * m); s = s * (1 - .52 * m)          # kmen a větve listnáčů ve skutečné tmavosti kůry
     lum = rgb.mean(-1, keepdims=True); q = np.clip(s / np.maximum(lum, .004), 0, 4); d = z['z'].astype('f4')[..., None]; ppm, near, far, top, half, *mid = [float(v) for v in z['size']]
+    tree = top > 3.5          # u stromů musí být hloubka jemná: při 14 stupních (kvalita 60) se kmen zblízka rozpadl na kousky
+    if tree: d = np.stack([(cv2.GaussianBlur(x * m, (0, 0), 1.) / np.maximum(cv2.GaussianBlur(m, (0, 0), 1.), 1e-3)).reshape(x.shape) for x, m in zip(d, a + 1e-3)])
     rgb, q, d = spread(np.clip(rgb, 0, 1.5), a), spread(q, a), spread(d, a); h, w = a.shape[1:3]; mean = (rgb * a).sum((0, 1, 2)) / a.sum(); sun = (q * a).sum((0, 1, 2)) / a.sum()
     sharp = lambda v: np.stack([np.maximum(x + .55 * (x - cv2.GaussianBlur(x, (0, 0), .9).reshape(x.shape)), x * .55) for x in v]); rgb = np.minimum(sharp(rgb), 1)
     im = [np.concatenate([np.clip(sheet(rgb), 0, 1) ** (1 / 2.2), np.clip(sheet(a) * 1.05, 0, 1)], -1), np.concatenate([np.sqrt(np.clip(sheet(q), 0, 4) / 4), .3 + .7 * np.clip(sheet(d), 0, 1)], -1)]
@@ -31,7 +36,7 @@ for f in sorted(glob.glob(S + '/nad-*.npz')):
         for e, x in zip('ab', v):
             if dim != (w * 8, h * 4):
                 cells = x.reshape(4, h, 8, w, 4); x = np.concatenate([np.concatenate([cv2.resize(cells[j, :, i].copy(), (W, H), interpolation=cv2.INTER_AREA) for i in range(8)], 1) for j in range(4)], 0)
-            p = f'{OUT}{name}{n}-{e}.webp'; Image.fromarray((np.clip(x, 0, 1) * 255 + .5).astype('u1')).save(p, quality=80 if e == 'a' else 74, alpha_quality=82 if e == 'a' else 60, method=6, exact=True); size += os.path.getsize(p)
+            p = f'{OUT}{name}{n}-{e}.webp'; Image.fromarray((np.clip(x, 0, 1) * 255 + .5).astype('u1')).save(p, quality=80 if e == 'a' else 74, alpha_quality=82 if e == 'a' else 100 if tree else 60, method=6, exact=True); size += os.path.getsize(p)
     done[n] = {'c': [w, h], 'm': [W, H], 'q': [round(v, 3) for v in (ppm, near, far, top, half, *mid)], 'k': [round(float(v), 4) for v in mean], 's': [round(float(v), 3) for v in sun]}; print(n, (w * 8, h * 4), (W * 8, H * 4), size // 1000, 'kB', done[n]['k'], done[n]['s'], flush=True)
 book = {**(json.load(open(path)) if os.path.exists(path) else {}), **done}          # čte se až teď, aby se dva běhy naráz nepřepsaly
 open(path, 'w').write('{\n' + ',\n'.join(f'"{k}": ' + json.dumps(v, separators=(',', ':')) for k, v in sorted(book.items())) + '\n}\n')

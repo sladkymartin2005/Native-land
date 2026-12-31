@@ -77,7 +77,7 @@ vec3 film(vec3 c){c*=EXPO;c=max(vec3(0.),c-.004);c=(c*(6.2*c+.5))/(c*(6.2*c+1.7)
 export const DAY = `uniform sampler2D grain;uniform float time,eye,mist,dew;
 float cloud(vec2 s){s+=vec2(time*.0006,0.);float n=textureLod(grain,s,0.).b*.62+textureLod(grain,s*3.+.3,0.).b*.38;return 1.-.62*smoothstep(CLOUD,CLOUD+.09,n);}
 /* čím dál a níž, tím hustší opar */
-float air(float d,float z){float mid=(eye+max(0.,eye+z))*.5;return max(1.-exp(-pow(d/FOG,1.25)*exp(-mid/3800.)-dew*(1.-exp(-d/3200.))),mist);}
+float air(float d,float z){float mid=(eye+max(0.,eye+z))*.5;return max(1.-exp(-pow(d/FOG,1.25)*exp(-mid/3800.)-dew*(1.-exp(-pow(d/2100.,1.4)))),mist);}
 `;
 const GROUND_V = (air, plot) => `#version 300 es
 precision highp float;precision highp sampler2D;layout(location=0) in vec3 g;layout(location=1) in vec2 hh;uniform vec3 org;uniform vec4 side;uniform float size,m,skirt;uniform mat4 VP;out vec3 p;out vec2 uv;out vec4 far_;${air}${plot ? `out vec3 n;uniform sampler2D HX;uniform float pit;${PLACE}
@@ -93,6 +93,7 @@ precision highp float;precision highp sampler2D;precision mediump sampler2DArray
 vec2 Q,DX,DY;float SHIFT,FOOT;
 vec3 one(float l,vec2 q,vec2 a,vec2 b){vec3 v=textureGrad(S,vec3(q,l),a,b).rgb;return v*v*4.;}
 /* sken se nikde viditelně neopakuje: každé místo si podle pomalé nepravidelnosti vybere jiný jeho výřez */
+${FIRN}
 vec3 cut(float l,vec2 q,vec2 a,vec2 b){float v=SHIFT*9.+l*.7,i=floor(v),f=v-i;vec3 x=one(l,q+sin(vec2(3.,7.)*i),a,b),y=one(l,q+sin(vec2(3.,7.)*(i+1.)),a,b);return mix(x,y,smoothstep(.25,.75,f-.12*(x.g-y.g)));}
 /* kolik bodů obrazovky zabere jeden výřez: co by se slilo do průměru, se vůbec nečte */
 vec3 scan(float l,float K){float w=1./(FOOT*K);if(w<7.)return vec3(1.);vec3 r=w>26.?cut(l,Q*K,DX*K,DY*K):one(l,Q*K,DX*K,DY*K);return w<12.?mix(vec3(1.),r,(w-7.)/5.):r;}
@@ -129,6 +130,8 @@ void main(){${plot ? '' : 'vec3 n=vec3(texture(NX,uv).rg*2.-1.,rise);n.xy/=1.02-
  }
  /* krajina kolem osady přechází do jejích barev pozvolna: družicový snímek je dnešní, vysušený nebo zoraný */
  if(town.z>0.){float e=town.z*(1.-smoothstep(1300.,9000.,length(p.xy-town.xy)))*(1.-w)*(1.-k.a)*(1.-.55*k.r);if(e>0.)c=mix(c,mix(dot(c,vec3(.3,.6,.1)),town.w,.5)*hue_,e*.85);}
+ /* zimní osada: sníh leží v celém okolí a led na vodě; dál od ní přechází do letního snímku z družice */
+ if(town.z<0.){vec2 g=p.xy-town.xy;float e=-town.z*(1.-smoothstep(13000.,30000.,length(g)+(textureLod(grain,g/41000.,0.).r-.5)*26000.))*(1.-.8*k.r);vec2 s=drift(g);lit=mix(lit,clamp((sunD.z-dot(s,sunD.xy))/sqrt(1.+dot(s,s)),0.,1.)*mix(1.,clamp(lit/sunD.z,0.,1.),smoothstep(.5,.62,t.a)),e);w*=1.-e;c=mix(c,FROST*(.88+.24*textureLod(grain,g/2300.,0.).r),e);}
  float shade_=cloud(air_.xy+uv*air_.z);${plot ? BLEND : ''}
  vec3 col=c*(SUN*lit*shade_+AMB${plot ? '*open_' : ''});
  if(w>.001){vec2 f1=texture(waves,Q*150.+time*vec2(.021,.013)).xy-.5,f2=texture(waves,Q.yx*47.-time*vec2(.006,.009)).xy-.5,f3=texture(waves,Q*600.+time*vec2(-.05,.08)).xy-.5;float gust=mix(.55,1.3,smoothstep(.36,.62,textureLod(grain,Q*3.+time*.0004,0.).b));vec2 f4=texture(waves,Q*13.+time*vec2(.0016,-.0012)).xy-.5;vec2 r=(f1*.55+f2.yx*.5+f3*.45+f4*.2)*WAVE*gust;float rough=1.-exp(-d/9000.);
@@ -136,7 +139,14 @@ void main(){${plot ? '' : 'vec3 n=vec3(texture(NX,uv).rg*2.-1.,rise);n.xy/=1.02-
    col=mix(col,mix(c*(SUN*(.42+.9*dot(r,sunD.xy))*shade_+AMB*1.3),e,fr)+SUN*shade_*fr*(pow(g,mix(700.,90.,rough))*mix(20.,3.,rough)+pow(g,36.)*.22),w);}
  ${plot ? 'if(near_>0.&&coast_.r<.4&&dep>0.)col=mix(col,stream(own_*1.41,dep,coast_.gb,rel,coast_.r,v,d,max(.12,sh_),shade_),near_);' : ''}col=mix(col,far_.rgb,far_.a);o=vec4(film(col),1.);}`;
 /* okolí osady do 1,5 km: barvy a louky scény, stíny lesa a hřebenů; kousek po kousku je střídají družicové snímky */
+/* sníh kolem zimních osad: hřebínky, které vyrývá vítr, mělké vlny pod nimi a dlouhé závěje. Sklony se čtou z vln napočítaných pro vodu, protažených po větru */
+export const FIRN = `vec2 drift(vec2 p){vec2 q=vec2(p.x*.94+p.y*.34,p.y*.94-p.x*.34);q.y+=14.*textureLod(grain,q/230.,0.).r;
+ vec2 a=texture(waves,q/vec2(88.,21.)).xy-.5,b=texture(waves,q/vec2(27.,6.7)+.37).xy-.5,c=texture(waves,q/vec2(430.,160.)+.61).xy-.5,s=vec2(a.x*.22+b.x*.16+c.x*.3,a.y*1.05+b.y*.62+c.y*.75);return vec2(s.x*.94-s.y*.34,s.x*.34+s.y*.94);}
+const vec3 FROST=vec3(.44,.475,.535);
+`;
+/* mapa břehů a výšky se místy o desítky metrů rozcházejí: kde tvar země určuje osada, platí i její břeh, jinak by na kopci ležela voda */
 const BLEND = `float open_=1.,sh_=1.,dep=0.;vec4 coast_=vec4(140.,0.,0.,0.);vec3 own_=vec3(0.);
+ if(watery>.5&&range<2100.){float K=1.-smoothstep(1250.,1480.,max(abs(rel.x),abs(rel.y)));if(K>0.){coast_=coast(rel);float up_=p.z+dot(p.xy,p.xy)/12742000.-site.z-coast_.a;near_=max(near_,coast_.r<.4?(1.-w)*K:w*smoothstep(.5,.75,up_+(textureLod(grain,rel/90.,0.).r-.5)*1.1));}}
  if(near_>0.){vec2 X=turn2(rel),ax=turn2(wx),ay=turn2(wy);vec4 b=textureGrad(wB,at_,vec2(wx.x,-wx.y)/3072.,vec2(wy.x,-wy.y)/3072.);if(kind_.r>.4){coast_=coast(rel);dep=coast_.a-lie(rel).r;}
   own_=plain_(textureLod(wA,at_,lw),b,vec4(kind_.rg,0.,kind_.a),X,F,ax,ay);vec3 q=p-site.xyz;q.z+=dot(p.xy,p.xy)/12742000.;sh_=soft(q,vec3(0.,0.,1.),.0008,d);
   float l=b.a*mix(sh_,lit,smoothstep(600.,750.,range));c=mix(c,own_,near_);lit=mix(lit,l,near_);open_=mix(1.,.86+.14*sh_,near_);w*=1.-near_*watery;}`;
@@ -285,7 +295,7 @@ export async function createLand(gl, { small, lean, signal, sun, look, dome, tur
       if (all.size > KEEP) { const old = [...all.values()].filter((t) => t.used < v.n - 40 && t.z > 5 && t.state !== 1 && !kidsOf(t)).sort((a, b) => a.used - b.used); for (const t of old.slice(0, all.size - KEEP)) drop(t); }
     },
     draw(VP, look3, fov, time, mist = 0) {
-      const focal = gl.drawingBufferHeight / (2 * fov[1]), day = (u) => { gl.uniform1i(u.dome, 2); gl.uniform1i(u.grain, 3); gl.uniform3fv(u.sunD, sun); gl.uniform1f(u.turnS, turn); gl.uniform1f(u.time, time); gl.uniform1f(u.eye, cam.z); gl.uniform1f(u.mist, mist); gl.uniform1f(u.dew, .42 * exp(-max(0, cam.agl) / 700)); gl.uniformMatrix4fv(u.VP, false, VP); };
+      const focal = gl.drawingBufferHeight / (2 * fov[1]), day = (u) => { gl.uniform1i(u.dome, 2); gl.uniform1i(u.grain, 3); gl.uniform3fv(u.sunD, sun); gl.uniform1f(u.turnS, turn); gl.uniform1f(u.time, time); gl.uniform1f(u.eye, cam.z); gl.uniform1f(u.mist, mist); gl.uniform1f(u.dew, .76 * exp(-max(0, cam.agl) / 800)); gl.uniformMatrix4fv(u.VP, false, VP); };
       common();
       gl.bindVertexArray(blank); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); if (camp.on) camp.units();
       plan.sort((a, b) => a[0].far - b[0].far); const put = (i, t) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); }, st = camp.site, off_ = (x, y, size) => hypot(max(x - st[0], 0, st[0] - x - size), max(st[1] - y, 0, y - size - st[1])), by = (x, y, size) => camp.on && off_(x, y, size) < 2100;

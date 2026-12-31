@@ -28,7 +28,7 @@ void main(){gl_Position=vec4(2.,2.,2.,1.);uvec2 id=uvec2(seed.zw)+uvec2(ivec2(lo
 const FRAG = (air) => `#version 300 es
 precision highp float;precision highp sampler2DArray;out vec4 o;flat in vec4 dye;flat in vec3 tint,mistC;flat in vec2 tn;in vec4 lit;${air}${LEAVES(true, true)}${COLOR}
 void main(){float sun,back;vec4 a=leaves(eW.z+eW.w>0.,sun,back);float w=a.a*(1.+lodf*.12),e=clamp((w-.36)/max(fwidth(w),.04)+.5,0.,1.);if(e<.06)discard;
-  float in_=mix(1.,.42+.58*smoothstep(0.,.72,lit.z),lit.w);vec3 b=dress(a.rgb,dye,tint,tn),c=b*(AMB*.80*in_+SUN*lit.x*in_*(vec3(sun)+.35*back*vec3(1.05,1.15,.45)));o=vec4(film(mix(c,mistC,lit.y)),e);}`;
+  float in_=mix(1.,.42+.58*smoothstep(0.,.72,lit.z),lit.w);vec3 b=dress(a.rgb,dye,tint,tn)*gaps(a.rgb),c=b*in_*(AMB*(.80+.40*(1.-lit.x))+SUN*(lit.x*(vec3(sun)+.30*back*vec3(1.05,1.10,.50))+.020*(1.-lit.x)));o=vec4(film(mix(c,mistC,lit.y)),e);}`;
 const DARK = `#version 300 es
 precision highp float;precision highp sampler2DArray;out vec4 o;${LEAVES(true, true)}
 void main(){float s,b;if(leaves(false,s,b).a<.36)discard;o=vec4(1.);}`;
