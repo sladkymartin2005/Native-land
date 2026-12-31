@@ -3,7 +3,7 @@
    Osy jsou jako ve scéně: x doprava, y vzhůru, z dozadu, kamera webkamery v počátku. Do krajiny scénu natočí až js/village.js podle data/fly/sites.json. */
 const { sin, cos, hypot, PI, max, min, abs, sqrt, ceil, floor, round, atan2 } = Math, TAU = 2 * PI;
 /* odstín trávy podle webkamery: tam louka stojí pod jiným sluncem a do kresby stébel se propisuje i stín mezi nimi; změřeno ze stejného místa u všech krajin */
-const TURF = { woods: [.68, .72, .90], boreal: [.84, .92, 1.1], south: [.68, .83, 1.35], swamp: [.72, .84, 1.1], plains: [1.08, 1.04, 1.12], steppe: [.88, .86, .80], pines: [.76, .77, .72], oaks: [.64, .67, .74], rain: [.82, .80, .72], basin: [.66, .66, .55], desert: [.78, .79, .90], canyon: [.80, .80, .84], tundra: [.42, .58, .52], maize: [.72, .86, 1.25], agaves: [.68, .70, .92] };
+const TURF = { woods: [.62, .68, .82], boreal: [.84, .92, 1.1], south: [.62, .78, .98], swamp: [.72, .84, 1.1], plains: [1.08, 1.04, 1.12], steppe: [.88, .86, .80], pines: [.76, .77, .72], oaks: [.64, .67, .74], rain: [.82, .80, .72], basin: [.66, .66, .55], desert: [.78, .79, .90], canyon: [.80, .80, .84], tundra: [.42, .58, .52], maize: [.72, .86, 1.05], agaves: [.68, .70, .92] };
 const clamp = (v, a, b) => max(a, min(b, v)), smooth = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
 
 class Vec {
@@ -157,11 +157,12 @@ export function build({ d, lite, book, site, lake, dem, bin, turf: many, span },
   /* ---------- rostliny druh po druhu: [x, y, z, velikost], [natočení, jas, odstín, –], barva listí, tón ---------- */
   {
     const kinds = new Map(), ring = PI * (208 ** 2 - 90 ** 2), woods = [], low = []; const share = (b0, b1) => { let c = 0; for (let i = 0; i < 900; i++) { const r = sqrt(90 ** 2 + (208 ** 2 - 90 ** 2) * ((i * .618034) % 1)), a = i * 2.39996, b = bank(r * sin(a), -r * cos(a)); c += b >= b0 && b <= b1; } return max(.01, c / 900); };
-    for (const { s: k, dye, list, groups } of greens) {
+    for (const { s: k0, dye, list, groups } of greens) {
+      const k = /^rooi/.test(k0.p) && k0.tint ? { ...k0, tint: k0.tint.map((v, j) => v * [.86, 1, .80][j]) } : k0;          // v poledním světle letu by byly keře do modra
       if (!list.length) continue; const at = kinds.get(k.p) ?? []; kinds.set(k.p, at); for (const g of groups) for (const v of g) if (!wet(v.v[0], v.v[1])) at.push([v, k.tint]);
       const tall = (book[k.p]?.[3] ?? 0) * (k.s?.[1] ?? 1), bloom = /^(lupine|paint|balsam|aster|poppy|rod|fire|yarrow|tith|pick)/.test(k.p), [b0, b1] = k.b ?? [2, 999];
       /* květiny a drobné keříky: kde končí plán osady, pokračují stejně hustě dál, ale kreslí se jen kolem kamery */
-      if (k.r && k.r[1] > 60 && (bloom || tall > .4 && tall <= 1.3) && list.length > 5) low.push({ p: k.p, n: list.length / (PI * (k.r[1] ** 2 - k.r[0] ** 2)) / (W ? share(b0, min(b1, 900)) : 1), b: [b0, b1], s: k.s, clump: 0, h: book[k.p][3], tint: k.tint, dye: null, bloom, real: min(190, k.r[1]) });
+      if (k.r && k.r[1] > 60 && (bloom || tall > .4 && tall <= 1.3) && list.length > 5) low.push({ p: k.p, n: list.length / (PI * (k.r[1] ** 2 - k.r[0] ** 2)) / (W ? share(b0, min(b1, 900)) : 1), b: [b0, b1], s: bloom ? k.s?.map((v) => v * 1.2) : k.s, clump: 0, h: book[k.p][3], tint: k.tint, dye: null, bloom, real: min(190, k.r[1]) });
       if (k.r && !bloom && tall > 1.3) { const n = list.filter(([x, z]) => hypot(x, z) > 90).length / (lite && k.r[0] >= 50 ? .7 : 1); if (n > 5) woods.push({ p: k.p, n: n / ring / (W ? share(b0, min(b1, 900)) : 1), b: [b0, b1], s: k.s, clump: k.clump ? 1 : 0, h: book[k.p][3], tint: k.tint, dye: dye && dye.part * (d.fall ?? 1) > .02 ? { c: dye.c, part: dye.part * (d.fall ?? 1) } : null }); }
     }
     /* suchý kraj, kde scéna stromy nemá: jen tam, kde je na družicovém snímku opravdu les, rostou nízké jalovce a borovice, v poušti keřové stromy */
@@ -174,7 +175,11 @@ export function build({ d, lite, book, site, lake, dem, bin, turf: many, span },
     out.greens = [...kinds].map(([k, list]) => { const sink = /^firs?_/.test(k) ? -.28 : -.05, own = /^(lupine|paint|aster|poppy|rod|fire|yarrow)/.test(k) ? leafage : null; return [k, lay(list, ([{ v: [x, z, s, y = 0], look, leaf }, tint = [1, 1, 1]], f, u, o) => {
       f[o] = x; f[o + 1] = high(x, z) + y + sink * s; f[o + 2] = z; f[o + 3] = s; const b = o * 4 + 16; u[b] = floor(look[1] / 6.2832 * 255.9); u[b + 1] = byte(look[2] / 2); u[b + 2] = byte(look[3]); u[b + 3] = 255; if (leaf ?? own) { const c = leaf ?? own; for (let j = 0; j < 3; j++) u[b + 4 + j] = byte(c[j] / 4); u[b + 7] = byte(c[3]); } for (let j = 0; j < 3; j++) u[b + 8 + j] = byte(tint[j] / 8); u[b + 11] = 255;
     })]; });
-    const lawn = p.lawn(many, 118), pair = [[], []]; sod.forEach(([x, z, w, h, , c, y], i) => { if (i % 3 === 0) lawn.push([x, z, w * 1.7, h * 1.1, c, y]); });          // na drnových střechách roste stejná tráva jako ve webkameře
+    const lawn = p.lawn(many, 118), pair = [[], []], beds = new Uint8Array(65536);
+    /* kolem květin je tráva nižší, jinak se v ní ztratí (webkamera má mezi stébly průhledy) */
+    for (const [k, list] of kinds) if (/^(lupine|paint|balsam|aster|poppy|rod|fire|yarrow|tith)/.test(k)) for (const [{ v: [x, z] }] of list) for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const a = floor(x + 128 + i * .6), b = floor(z + 128 + j * .6); if (a >= 0 && b >= 0 && a < 256 && b < 256) beds[b * 256 + a] = 1; }
+    for (const v of lawn) if (abs(v[0]) < 127 && abs(v[1]) < 127 && beds[floor(v[1] + 128) * 256 + floor(v[0] + 128)]) v[3] *= .58;
+    sod.forEach(([x, z, w, h, , c, y], i) => { if (i % (lite ? 3 : 2) === 0) lawn.push([x, z, w, h * 1.05, c.map((v) => v * .70), y]); });          // na drnových střechách roste stejná tráva jako ve webkameře
     lawn.forEach((v, i) => pair[i & 1].push(v)); ['lawn_a', 'lawn_b'].forEach((k, j) => { if (pair[j].length) out.greens.push([k, lay(pair[j], ([x, z, w, h, c, y], f, u, o) => { f[o] = x; f[o + 1] = y ? height(x, z) + y : high(x, z) - .03; f[o + 2] = z; f[o + 3] = w / 1.5; const b = o * 4 + 16; u[b] = floor(((x * 7.31 + z * 3.17) % 1 + 1) % 1 * 255.9); u[b + 1] = 128; u[b + 2] = 128; u[b + 3] = byte(h / .74 / (w / 1.5) / 2); u[b + 7] = 0; for (let q = 0; q < 3; q++) u[b + 8 + q] = byte(c[q] * turf[q]); u[b + 11] = 255; })]); });
     for (const w of low) if (w.bloom) w.stem = leafage; out.woods = woods; out.low = low;
   }

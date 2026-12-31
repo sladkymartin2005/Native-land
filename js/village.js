@@ -35,7 +35,7 @@ float ns(vec2 q,float l){return textureLod(grain,q,l).r;}
 float sat(float v){return clamp(v,0.,1.);}
 /* dvě různě velké a pootočené nepravidelnosti přes sebe: samotná by se po pár desítkách metrů viditelně opakovala */
 float ns2(vec2 q,float a,float b){return ns(q/a,0.)*.5+ns(vec2(.8*q.x+.6*q.y,.8*q.y-.6*q.x)/b+.37,0.)*.5;}
-vec2 sward(vec2 X,float b){float pat=sat((ns2(X,61.,457.)-.38)*3.6);return vec2(smoothstep(gQ.x,gQ.x+1.4,b)*min(1.,.30+.6*gQ.y+pat)*min(1.,1.15*gQ.z),sat(gQ.w+.55*(1.-smoothstep(6.,70.,b))*step(b,130.)+.85*smoothstep(.46,.62,ns2(X+90.,140.,1130.))));}
+vec2 sward(vec2 X,float b){float pat=sat((ns2(X,61.,457.)-.38)*3.6);return vec2(smoothstep(gQ.x,gQ.x+1.4,b)*(1.-pow(1.-min(1.,.30+.6*gQ.y+pat),1.6))*min(1.,1.15*gQ.z),sat(gQ.w+.55*(1.-smoothstep(6.,70.,b))*step(b,130.)+.85*smoothstep(.46,.62,ns2(X+90.,140.,1130.))));}
 /* zelené pruhy z plánu osady jsou při pohledu shora moc pravidelné, roztrhá je nepravidelnost ze skenu */
 float fresh(vec2 X,float a){return mix(a*min(1.,1.7*smoothstep(.40,.60,ns2(X+37.,53.,389.))),sat(gQ.w+.85*smoothstep(.46,.62,ns2(X+90.,140.,1130.))),.42);}
 vec3 mead(vec2 X,float gr){return mix(gD,gL,gr)*(.62+.76*mix(ns2(X,83.,611.),ns2(X+7.,19.,143.),.45));}
@@ -145,10 +145,10 @@ void main(){float d=length(p);vec3 v=p/d,N=normalize(n),t=vec3(1.);if(dot(N,v)>0
   else if(mode!=1&&mode!=2){vec4 x=texture(skin,uv);t=x.rgb;if(mode==4)a=clamp((x.a-.34)/max(fwidth(x.a),.02)+.5,0.,1.);}
   if(mode==4)t=mix(vec3(dot(t,vec3(.33,.55,.12)))*vec3(1.19,1.,.74),t,.64);vec3 c=t*tone*dull;float amb=1.;
   if(mode==3){vec2 dr=vec2(aux.x/.36,(aux.y-.78)/.66);float open=smoothstep(1.10,.92,length(dr));open=max(open,smoothstep(.12,.03,abs(aux.x)-.02*aux.y+.09)*smoothstep(3.9,4.2,aux.y)*step(aux.y,8.));c*=mix(vec3(1.),vec3(.76,.70,.65),1.-smoothstep(0.,.5,aux.y));c=mix(c,vec3(.022,.014,.009),open);}
-  else{amb=mix(.62,1.,smoothstep(0.,1.1,aux.y));if(mode==1)c=tone*1.4;if(mode==6)c=mix(vec3(dot(c,vec3(.33))),c,.8)*1.25;if(mode==7)c=mix(c,vec3(.60),smoothstep(.56,.26,dot(c,vec3(.333)))*.72)*vec3(1.5,1.55,1.62);if(mode==8)c=mix(c,tone*vec3(.40,.33,.26),.8);if(mode==10)c*=vec3(.62,.46,.50)*(.45+2.4*dot(t,vec3(.3,.6,.1)));          // mezi kameny je stín, zdivo je proto tmavší než omítka
+  else{amb=mix(.62,1.,smoothstep(0.,1.1,aux.y));if(mode==1)c=tone*1.4;if(mode==6)c=mix(vec3(dot(c,vec3(.33))),c,.8)*1.25;if(mode==7)c=mix(c,vec3(.60),smoothstep(.56,.26,dot(c,vec3(.333)))*.72)*vec3(1.5,1.55,1.62);if(mode==8)c=mix(c,tone*vec3(.40,.33,.26),.8);if(mode==10)c*=vec3(.67,.61,.64)*(.45+2.4*dot(t,vec3(.3,.6,.1)));          // mezi kameny je stín, zdivo je proto tmavší než omítka
    if(mode==9)c*=.42;}
   if(a<.08)discard;vec3 s=p-site.xyz;float sh=soft(s,N,.0006,d)*cloud(over(p)),L=max(mode==4?.32:0.,dot(N,sunD));
-  vec3 col=c*(SUN*(L*sh+.10*(1.-N.z)*sh)+AMB*(1.02+.30*N.z)*amb);
+  vec3 col=c*(SUN*(L*sh+(1.-N.z)*mix(.065,.10,sh))+AMB*(1.02+.30*N.z)*amb);
   if(mode==5)col+=c*SUN*vec3(.125,.062,.018)*(.65+.35*smoothstep(-.3,.6,-N.z+.4));          // převis: rozpálená země před ním svítí zpátky do stínu, jinak je skála šedá
   if(mode==9){float e=fired*smoothstep(.55,.0,abs(aux.y-.18))*smoothstep(.45,.9,texture(skin,uv*3.).r*2.);col+=vec3(2.4,.62,.10)*e*(.75+.25*sin(time*9.+q.x*7.)*sin(time*5.3+q.z*9.));}
   o=vec4(film(mix(col,haze(v),air(d,p.z))),a);}`;
@@ -194,7 +194,7 @@ void main(){float v=${b.rise[0].toFixed(5)}+${b.rise[1].toFixed(5)}*q.y;vec2 s=m
 /* průměrná barva povrchů z webkamery (lineárně): z výšky je z povrchu vidět hlavně ona, kresbu dodá letecký sken */
 const MEAN = { turf: [.166, .105, .037], soil: [.272, .189, .086], pebbles: [.202, .164, .116], litter: [.114, .058, .017], moss: [.071, .063, .019], green: [.173, .155, .046], reddirt: [.188, .087, .038], desert: [.362, .179, .072], tundra: [.045, .036, .014], sand: [.423, .295, .152], snow: [.261, .261, .262], clay: [.345, .215, .118] };
 const FROST = [.44, .475, .535];          // sníh; shodná hodnota jako FIRN v js/land.js
-const SKIN = { logs2: 'planks', straw: 'grass', dark: '', flesh: '', coal: 'bark', ware: 'clay', buff: 'cliff', tent: 'hide' }, MODE = { dark: 1, flesh: 2, tent: 3, straw: 4, buff: 5, bark: 6, snow: 7, ware: 8, coal: 9, stones: 10 }, DULL = { tent: [1.32, 1.22, 1.08], clay: [1.10, .91, .98], soil: [.80, .76, .84], reddirt: [.86, .82, 1.1], cliff: [.70, .73, .98], mat: [.92, .79, .70], logs2: [.78, .70, .80], bark: [.76, .72, .74] };          // DULL = o kolik jsou povrchy ve webkameře tmavší než jejich obrázek
+const SKIN = { logs2: 'planks', straw: 'grass', dark: '', flesh: '', coal: 'bark', ware: 'clay', buff: 'cliff', tent: 'hide' }, MODE = { dark: 1, flesh: 2, tent: 3, straw: 4, buff: 5, bark: 6, snow: 7, ware: 8, coal: 9, stones: 10 }, DULL = { tent: [1.27, 1.08, .86], clay: [1.12, .97, 1.06], soil: [.80, .76, .84], reddirt: [.86, .82, 1.1], cliff: [.73, .67, .74], mat: [.92, .79, .70], straw: [.52, .57, .98], slab: [.72, .69, .66], logs2: [.66, .60, .74], bark: [.76, .72, .74] };          // DULL = o kolik jsou povrchy ve webkameře tmavší než jejich obrázek
 
 export async function village(gl, { signal, air, sun, fill, small, lean }) {
   const json = (f) => fetch(f + '?v=' + V, { signal }).then((r) => { if (!r.ok) throw Error(f + ' ' + r.status); return r.json(); }), [scenes, book, places, burn] = await Promise.all([json('data/scenes.json'), json('media/camera/plants.json'), json('data/fly/sites.json'), json('media/camera/flame.json'), prints()]);

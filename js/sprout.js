@@ -36,10 +36,13 @@ vec4 pic(highp sampler2D${array ? 'Array' : ''} s,vec2 u,float l){return texture
 float off_;vec2 spot(vec2 P,vec2 c,float mid){vec2 v=vec2(P.x/(2.*q2f.w)+.5,.5-(P.y-mid)/(2.*q2f.x)),u=clamp(v,.004,.996);off_=dot(abs(v-u),vec2(1.));return(c+u)*vec2(.125,.25);}
 vec3 at_,at0;
 /* d = natočení proti snímku, t = výška snímku, c = políčko; kde na snímku leží bod, který právě vidím */
+/* obrys koruny listnáče: rohy modelu se zaoblí a každý strom má trochu jiný tvar (webkamera dělá totéž); koruna se smí jen zmenšit, aby ji neuřízl okraj obrázku */
+float vary_=.5;vec2 qw_;void crown_(){qw_=qv;float k=q0f.w>3.5?smoothstep(.28,.42,q0f.z/q0f.w):0.;if(k<=0.)return;vec2 m=vec2(0.,.64*q0f.w*eW.x),c=(qv-m)/vec2(q0f.z,mix(.36*q0f.w,q0f.z,eW.y));float r=dot(c,c)+1e-4,s=2.*c.x*c.y/r;
+  qw_=m+(qv-m)*(1.+k*smoothstep(.12,.75,r)*(.17*s*s+.055*(1.+sin(3.4*c.x+2.6*c.y+vary_*47.))));}
 vec4 tap(vec2 d,vec2 t,vec2 c,float mid,vec3 w,bool deep,out float sun,out float back){
-  float ce=eW.x,se=eW.y;vec2 P=vec2(d.x*qv.x+se*d.y*qv.y,-t.y*d.y*qv.x+(t.y*se*d.x+t.x*ce)*qv.y),g=vec2(ce*d.y,t.y*ce*d.x-t.x*se);float f0=-t.x*d.y*qv.x+(t.x*se*d.x-t.y*ce)*qv.y,fV=t.x*ce*d.x+t.y*se,l0=-qv.y*se/max(ce,.35),R=1.2*q0f.z/max(ce,.5),l=l0;vec2 u=spot(P+g*l,c,mid);          // první odhad: svislá rovina osou stromu, tam stojí kmen; hloubka se pak čte vyhlazená, jinak se listí zblízka vlní
+  float ce=eW.x,se=eW.y;vec2 P=vec2(d.x*qw_.x+se*d.y*qw_.y,-t.y*d.y*qw_.x+(t.y*se*d.x+t.x*ce)*qw_.y),g=vec2(ce*d.y,t.y*ce*d.x-t.x*se);float f0=-t.x*d.y*qw_.x+(t.x*se*d.x-t.y*ce)*qw_.y,fV=t.x*ce*d.x+t.y*se,l0=-qw_.y*se/max(ce,.35),R=1.2*q0f.z/max(ce,.5),l=l0;vec2 u=spot(P+g*l,c,mid);          // první odhad: svislá rovina osou stromu, tam stojí kmen; hloubka se pak čte vyhlazená, jinak se listí zblízka vlní
 
-  float broad=smoothstep(.28,.45,q0f.z/q0f.w)*smoothstep(.2,.36,qv.y/(max(ce,.35)*q0f.w)),soft_=max(lodf+mix(.7,2.5,broad),mix(1.,${thrifty ? '3.5' : '4.'},broad));          // koruna listnáče je pro hloubku hladká kupa, jinak se listí zblízka kroutí; kmen a jehličnan potřebují hloubku přesně
+  float broad=smoothstep(.28,.45,q0f.z/q0f.w)*smoothstep(.2,.36,qw_.y/(max(ce,.35)*q0f.w)),soft_=max(lodf+mix(.7,2.5,broad),mix(1.,${thrifty ? '3.5' : '4.'},broad));          // koruna listnáče je pro hloubku hladká kupa, jinak se listí zblízka kroutí; kmen a jehličnan potřebují hloubku přesně
   if(deep){for(int i=0;i<${thrifty ? 1 : 2};i++){float D=q0f.x+(pic(L,u,soft_).a-.3)*1.428571*q0f.y;l=clamp(-(D+f0)/fV,l0-R,l0+R);u=spot(P+g*l,c,mid);}}
   vec4 a=pic(T,u,lodf),e=pic(L,u,lodf);vec3 s=e.rgb;s*=s*4.;sun=dot(s,w);back=s.x*w.x;at_=vec3(u,e.a);a.a*=step(off_,.006);
   /* sedí nalezené místo s hloubkou na snímku? když ne, paprsek strom minul a patří sem průhled, jinak by vedle koruny visely cáry listí a kmen by byl dvakrát */
@@ -47,7 +50,7 @@ vec4 tap(vec2 d,vec2 t,vec2 c,float mid,vec3 w,bool deep,out float sun,out float
 /* škvíry mezi větvemi: co leží hloub než okolí nebo je tmavší, dostane méně světla */
 float rel_=1.;float gaps(vec3 c){vec3 m=pic(T,at0.xy,lodf+3.).rgb;const vec3 W=vec3(.3,.6,.1);rel_=dot(c*c,W)/max(dot(m*m,W),.0004);return clamp(1.+(at0.z-pic(L,at0.xy,lodf+3.).a)*7.,.3,1.25)*clamp(.45+.62*rel_,.45,1.35);}
 vec4 leaves(bool deep,out float sun,out float back){
-  float s,b,wa=eW.z,we=eW.w;vec4 a=tap(dA.xy,dB.xy,cel.xz,miC.x,s0,deep,sun,back);at0=at_;if(!deep)return a;float k=(1.-wa-we)*(a.a+.002),K=k,A=a.a*(1.-wa-we);vec3 c=a.rgb*k;sun*=k;back*=k;
+  crown_();float s,b,wa=eW.z,we=eW.w;vec4 a=tap(dA.xy,dB.xy,cel.xz,miC.x,s0,deep,sun,back);at0=at_;if(!deep)return a;float k=(1.-wa-we)*(a.a+.002),K=k,A=a.a*(1.-wa-we);vec3 c=a.rgb*k;sun*=k;back*=k;
   if(wa>.02){a=tap(dA.zw,dB.xy,cel.yz,miC.x,s1,true,s,b);k=wa*(a.a+.002);c+=a.rgb*k;sun+=s*k;back+=b*k;K+=k;A+=wa*a.a;}
   if(we>.02){a=tap(dA.xy,dB.zw,cel.xw,miC.y,s0,true,s,b);k=we*(a.a+.002);c+=a.rgb*k;sun+=s*k;back+=b*k;K+=k;A+=we*a.a;}
   sun/=K;back/=K;return vec4(c/K,A);}
@@ -94,11 +97,11 @@ void main(){gl_Position=vec4(2.,2.,2.,1.);
   float z=d/(s*focal);zoom=vec3(grassy>0.?0.:clamp(-log2(q2.y*z)*.75,0.,1.),s/8.5,log2(z*s*${(1024 / 8.5).toFixed(1)}));}`;          // zoom = o kolik je obrázek zvětšený přes své rozlišení
 const FRAG = (air, thrifty) => `#version 300 es
 precision highp float;out vec4 o;uniform vec2 edge;uniform vec4 even;uniform float crown,grassy,slim;flat in vec4 dye;flat in vec3 tint,mistC,zoom;flat in vec2 tn;flat in float gone_;in vec4 lit;uniform mediump sampler2DArray G;${air}${LEAVES(false, thrifty)}${CLOSE}${COLOR}
-void main(){float sun,back,fine=1.;vec4 a=leaves(eW.z+eW.w>0.,sun,back);fine=leafy_(a,G,qv,tn,zoom);
+void main(){float sun,back,fine=1.;vary_=tn.y;vec4 a=leaves(eW.z+eW.w>0.,sun,back);fine=leafy_(a,G,qv,tn,zoom);
   float w=a.a*(1.+lodf*(grassy>0.?.70:.10))*(.3+.7*gone_),e=edge.x<0.?min(1.,a.a*-edge.x):clamp((w-edge.x)/max(fwidth(w),edge.y)+.5,0.,1.);e*=grassy>0.?smoothstep(.02,.55,lit.w):slim>0.?smoothstep(0.,.34,lit.w):smoothstep(0.,.3,gone_);if(e<.06)discard;          // pata trsu i květiny se ztratí v trávě
   /* tráva má průměrnou barvu i jas země pod sebou, sken jí dává jen stébla */
-  if(grassy>0.){vec3 k=pow(a.rgb,vec3(2.2))*even.rgb;k=mix(vec3(1.),mix(vec3(dot(k,vec3(.33))),k,.5),.25+.75*exp(-lit.z/150.));vec3 c=tint*k*(AMB*(.86+.14*lit.x)+SUN*lit.x*sunD.z*mix(1.,sun*even.a,.55))*mix(1.,mix(.50,1.22,smoothstep(.08,.85,lit.w)),exp(-lit.z/70.));o=vec4(film(mix(c,mistC,lit.y)),e);return;}          // u země je mezi stébly stín, špičky svítí
-  float gp=mix(1.,gaps(a.rgb),slim>0.?.5:1.)*fine;vec3 b=dress(a.rgb,dye,tint,tn)*gp;vec3 c=b*(AMB*(.80+.40*(1.-lit.x))+SUN*(lit.x*(vec3(sun)+crown*.40*back*vec3(1.05,1.10,.50))+.020*(1.-lit.x)));o=vec4(film(mix(c,mistC,lit.y)),e);}`;
+  if(grassy>0.){vec3 k=pow(a.rgb,vec3(2.2))*even.rgb;k=max(vec3(.12),mix(vec3(1.),mix(vec3(dot(k,vec3(.33))),k,.5),.25+.75*exp(-lit.z/150.)+.45*exp(-lit.z/40.)));vec3 c=tint*k*(AMB*(.86+.14*lit.x)+SUN*lit.x*sunD.z*mix(1.,sun*even.a,.55))*mix(1.,mix(.50,1.22,smoothstep(.08,.85,lit.w)),exp(-lit.z/70.));o=vec4(film(mix(c,mistC,lit.y)),e);return;}          // u země je mezi stébly stín, špičky svítí
+  float gp=gaps(a.rgb);if(q0f.w<3.5)gp=pow(gp,1.5);gp=mix(1.,gp,slim>0.?.6:1.)*fine;vec3 b=dress(a.rgb,dye,tint,tn)*gp;vec3 c=b*(AMB*(.80+.40*(1.-lit.x))+SUN*(lit.x*(vec3(sun)+crown*.40*back*vec3(1.05,1.10,.50))+.020*(1.-lit.x)));o=vec4(film(mix(c,mistC,lit.y)),e);}`;
 const DARK = `#version 300 es
 precision highp float;out vec4 o;uniform vec2 edge;${LEAVES(false, true)}
 void main(){float s,b;if(leaves(false,s,b).a<max(.2,edge.x))discard;o=vec4(1.);}`;

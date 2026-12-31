@@ -30,7 +30,7 @@ void main(){gl_Position=vec4(2.,2.,2.,1.);uvec2 id=uvec2(seed.zw)+uvec2(ivec2(lo
   lit=vec4(sh*cloud(over(p)),air(d,p.z),clamp(qv.y/max(a0.w,.1),0.,1.),river?.4:.85*f*step(4.,a0.w));mistC=haze(p/d);gone_=close_(p,up,a0.z*s);float z=d/(s*focal);zoom=vec3(a2.z>.5?0.:clamp(-log2(a2.y*z)*.75,0.,1.),s/8.5,log2(z*s*${(1024 / 8.5).toFixed(1)}));}`;
 const FRAG = (air) => `#version 300 es
 precision highp float;precision highp sampler2DArray;out vec4 o;flat in vec4 dye;flat in vec3 tint,mistC,zoom;flat in vec2 tn;flat in float gone_;in vec4 lit;uniform mediump sampler2DArray G;${air}${LEAVES(true, true)}${CLOSE}${COLOR}
-void main(){float sun,back;vec4 a=leaves(eW.z+eW.w>0.,sun,back);float fine=leafy_(a,G,qv,tn,zoom),w=a.a*(1.+lodf*.12)*(.3+.7*gone_),e=clamp((w-.36)/max(fwidth(w),.04)+.5,0.,1.)*smoothstep(0.,.3,gone_);if(q2f.z>.5)e=min(1.,a.a*1.35)*smoothstep(0.,.32,lit.z);if(e<.06)discard;          // pata květin se ztratí v trávě
+void main(){float sun,back;vary_=tn.y;vec4 a=leaves(eW.z+eW.w>0.,sun,back);float fine=leafy_(a,G,qv,tn,zoom),w=a.a*(1.+lodf*.12)*(.3+.7*gone_),e=clamp((w-.36)/max(fwidth(w),.04)+.5,0.,1.)*smoothstep(0.,.3,gone_);if(q2f.z>.5)e=min(1.,a.a*1.35)*smoothstep(0.,.32,lit.z);if(e<.06)discard;          // pata květin se ztratí v trávě
   float in_=mix(1.,.42+.58*smoothstep(0.,.72,lit.z),lit.w);float gp=mix(1.,gaps(a.rgb),q2f.z>.5?.5:1.)*fine;vec3 b=dress(a.rgb,dye,tint,tn)*gp,c=b*in_*(AMB*(.80+.40*(1.-lit.x))+SUN*(lit.x*(vec3(sun)+.30*back*vec3(1.05,1.10,.50))+.020*(1.-lit.x)));o=vec4(film(mix(c,mistC,lit.y)),e);}`;
 const DARK = `#version 300 es
 precision highp float;precision highp sampler2DArray;out vec4 o;${LEAVES(true, true)}

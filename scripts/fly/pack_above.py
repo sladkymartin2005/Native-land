@@ -8,6 +8,8 @@ R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..'); OUT = f'{
 S = sys.argv[1]; only = sys.argv[2:]; path = f'{R}/data/fly/plants.json'; done = {}
 # stejné ladění barev jako v scripts/pack_plants.py, aby se strom v letu a ve webkameře nelišil
 TONE = {'burch': (1.42, 1.48, 1.25), 'fern': (1.28, 1.32, 1.12), 'fire': (.68, .96, .88), 'oak': (1.12, 1.40, 1.02), 'cotton': (1.22, 1.46, 1.08), 'aspen': (1.22, 1.30, 1.16), 'maple': (1.22, 1.25, 1.12), 'isl1': (1.08, 1.28, 1.02), 'fir_': (1.2, 1.2, 1.15), 'firs': (1.2, 1.2, 1.15), 'pine': (1.3, 1.3, 1.2), 'lawn': (1.6, 1.6, 1.6)}
+# o kolik je druh ve webkameře ze stejného místa tmavší (změřeno na všech 72 osadách, viz CLAUDE.md, „Okolí osad v letu“); poměr slunce a stínu se nemění
+DIM = {'rooi': .62, 'yucca': .44, 'corn': .74, 'fern': .78, 'agave': .42, 'lucida_c': 1., 'lucida': .66, 'sh2_c': .66, 'sh2': .95, 'reeds': .72, 'tith': .52, 'fire_': .88, 'lupine': .70, 'aster': .76, 'rod': .78, 'yarrow': .52, 'balsam': 1.04, 'paint': .92, 'poppy': .90, 'burch': .74, 'opuntia': .62, 'oak': .88, 'cotton': .86, 'willow': .76, 'isl': .76, 'small': .88}
 def spread(c, a):
     acc, w = c * a, a.copy()
     for k in (2, 6, 18):
@@ -26,6 +28,7 @@ for f in sorted(glob.glob(S + '/nad-*.npz')):
     if n.startswith(('saguaro', 'opuntia')): rgb = rgb * .74; s = s * .62          # dužnina kaktusů na slunci nesmí vybělet
     if n.startswith(('palm', 'sabal')): g_ = np.maximum(rgb[..., 1:2], 1e-4); m = np.clip((1.02 - rgb[..., :1] / g_) / .12, 0, 1); rgb = rgb * (.52 - m * np.array([.16, .06, .10], 'f4')); s = s * (.50 - .06 * m)          # palmy jsou ve webkameře tmavé, s hnědošedým kmenem
     if n in ('oak', 'maple', 'cotton') or n.startswith('isl'): g_ = np.maximum(rgb[..., 1:2], 1e-4); m = np.clip(1 - (g_ - np.maximum(rgb[..., :1], rgb[..., 2:3])) / g_ / .06, 0, 1); rgb = rgb * (1 - .52 * m); s = s * (1 - .52 * m)          # kmen a větve listnáčů ve skutečné tmavosti kůry
+    k_ = next((v for p, v in DIM.items() if n.startswith(p)), 1); rgb = rgb * k_; s = s * k_
     lum = rgb.mean(-1, keepdims=True); q = np.clip(s / np.maximum(lum, .004), 0, 4); d = z['z'].astype('f4')[..., None]; ppm, near, far, top, half, *mid = [float(v) for v in z['size']]
     tree = top > 3.5          # u stromů musí být hloubka jemná: při 14 stupních (kvalita 60) se kmen zblízka rozpadl na kousky
     if tree: d = np.stack([(cv2.GaussianBlur(x * m, (0, 0), 1.) / np.maximum(cv2.GaussianBlur(m, (0, 0), 1.), 1e-3)).reshape(x.shape) for x, m in zip(d, a + 1e-3)])
