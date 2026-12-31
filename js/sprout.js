@@ -37,8 +37,10 @@ float off_;vec2 spot(vec2 P,vec2 c,float mid){vec2 v=vec2(P.x/(2.*q2f.w)+.5,.5-(
 vec3 at_,at0;
 /* d = natočení proti snímku, t = výška snímku, c = políčko; kde na snímku leží bod, který právě vidím */
 /* obrys koruny listnáče: rohy modelu se zaoblí a každý strom má trochu jiný tvar (webkamera dělá totéž); koruna se smí jen zmenšit, aby ji neuřízl okraj obrázku */
-float vary_=.5;vec2 qw_;void crown_(){qw_=qv;float k=q0f.w>3.5?smoothstep(.28,.42,q0f.z/q0f.w):0.;if(k<=0.)return;vec2 m=vec2(0.,.64*q0f.w*eW.x),c=(qv-m)/vec2(q0f.z,mix(.36*q0f.w,q0f.z,eW.y));float r=dot(c,c)+1e-4,s=2.*c.x*c.y/r;
-  qw_=m+(qv-m)*(1.+k*smoothstep(.12,.75,r)*(.17*s*s+.055*(1.+sin(3.4*c.x+2.6*c.y+vary_*47.))));}
+float vary_=.5,clump_=1.;vec2 qw_;void crown_(){qw_=qv;float k=q0f.w>3.5?smoothstep(.28,.42,q0f.z/q0f.w):0.;if(k<=0.)return;vec2 m=vec2(0.,.64*q0f.w*eW.x),c=(qv-m)/vec2(q0f.z,mix(.36*q0f.w,q0f.z,eW.y));float r=dot(c,c)+1e-4,s=2.*c.x*c.y/r;
+  /* jednotlivé shluky větví: mezi nimi je na okraji výkroj a uvnitř stín, jinak koruna vypadá jako přistřižená koule */
+  float th=atan(c.y,c.x)+vary_*6.2832,a=1.-abs(sin(th*2.5+.9*sin(th+vary_*19.))),b=1.-abs(sin(th*5.5+vary_*31.+1.4*r));a*=a;b*=b;clump_=1.-k*smoothstep(.10,.70,r)*(.40*a+.24*b);
+  qw_=m+(qv-m)*(1.+k*smoothstep(.12,.75,r)*(.17*s*s+.04*(1.+sin(3.4*c.x+2.6*c.y+vary_*47.))+.23*a+.11*b));}
 vec4 tap(vec2 d,vec2 t,vec2 c,float mid,vec3 w,bool deep,out float sun,out float back){
   float ce=eW.x,se=eW.y;vec2 P=vec2(d.x*qw_.x+se*d.y*qw_.y,-t.y*d.y*qw_.x+(t.y*se*d.x+t.x*ce)*qw_.y),g=vec2(ce*d.y,t.y*ce*d.x-t.x*se);float f0=-t.x*d.y*qw_.x+(t.x*se*d.x-t.y*ce)*qw_.y,fV=t.x*ce*d.x+t.y*se,l0=-qw_.y*se/max(ce,.35),R=1.2*q0f.z/max(ce,.5),l=l0;vec2 u=spot(P+g*l,c,mid);          // první odhad: svislá rovina osou stromu, tam stojí kmen; hloubka se pak čte vyhlazená, jinak se listí zblízka vlní
 
@@ -50,10 +52,10 @@ vec4 tap(vec2 d,vec2 t,vec2 c,float mid,vec3 w,bool deep,out float sun,out float
 /* škvíry mezi větvemi: co leží hloub než okolí nebo je tmavší, dostane méně světla */
 float rel_=1.;float gaps(vec3 c){vec3 m=pic(T,at0.xy,lodf+3.).rgb;const vec3 W=vec3(.3,.6,.1);rel_=dot(c*c,W)/max(dot(m*m,W),.0004);return clamp(1.+(at0.z-pic(L,at0.xy,lodf+3.).a)*7.,.3,1.25)*clamp(.45+.62*rel_,.45,1.35);}
 vec4 leaves(bool deep,out float sun,out float back){
-  crown_();float s,b,wa=eW.z,we=eW.w;vec4 a=tap(dA.xy,dB.xy,cel.xz,miC.x,s0,deep,sun,back);at0=at_;if(!deep)return a;float k=(1.-wa-we)*(a.a+.002),K=k,A=a.a*(1.-wa-we);vec3 c=a.rgb*k;sun*=k;back*=k;
+  crown_();float s,b,wa=eW.z,we=eW.w;vec4 a=tap(dA.xy,dB.xy,cel.xz,miC.x,s0,deep,sun,back);at0=at_;if(!deep){a.rgb*=clump_;return a;}float k=(1.-wa-we)*(a.a+.002),K=k,A=a.a*(1.-wa-we);vec3 c=a.rgb*k;sun*=k;back*=k;
   if(wa>.02){a=tap(dA.zw,dB.xy,cel.yz,miC.x,s1,true,s,b);k=wa*(a.a+.002);c+=a.rgb*k;sun+=s*k;back+=b*k;K+=k;A+=wa*a.a;}
   if(we>.02){a=tap(dA.xy,dB.zw,cel.xw,miC.y,s0,true,s,b);k=we*(a.a+.002);c+=a.rgb*k;sun+=s*k;back+=b*k;K+=k;A+=we*a.a;}
-  sun/=K;back/=K;return vec4(c/K,A);}
+  sun/=K;back/=K;return vec4(c/K*clump_,A);}
 `;
 /* strom těsně u kamery řídne list po listu, až zmizí, jinak by zakryl celý výhled; p = pata, H = výška, R = poloměr koruny */
 export const CLOSE = `float close_(vec3 p,float H,float R){return H<3.?1.:smoothstep(5.,14.,length(vec3(p.xy,max(0.,-p.z-H)+max(0.,p.z)))-.3*R);}

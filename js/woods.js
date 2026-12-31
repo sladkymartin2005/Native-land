@@ -29,7 +29,7 @@ void main(){gl_Position=vec4(2.,2.,2.,1.);uvec2 id=uvec2(seed.xy)+uvec2(lot.xy)*
  /* který obrázek: směr pohledu mezi dvěma nejbližšími, výška pohledu s malým rozptylem, aby se nepřepínaly všechny najednou */
  float az=fract(atan(v.x,v.y)/6.2831853)*8.,e=degrees(asin(clamp(-v.z,-1.,1.)))+(h4-.5)*9.;int i=int(az),row=e<17.?0:e<36.?1:e<57.?2:3;float f=smoothstep(.25,.75,fract(az));vec2 c=vec2(k.x,1.-k.y)*.98+.01,o=b.xy;
  if(s==6){o.x+=float(row&1)*8.*b.z;o.y+=float(row>>1)*b.w;}else o.y+=float(row)*b.w;ta=vec4(o+(vec2(float(i%8),0.)+c)*b.zw,f,0.);tb=vec4(o+(vec2(float((i+1)%8),0.)+c)*b.zw,0.,0.);
- vec3 g=t.rgb*t.rgb;g*=1.3/max(.01,dot(g,vec3(.3,.6,.1)))*clamp(dot(g,vec3(.3,.6,.1)),.020,.10);tint=clamp(mix(vec3(1.),g/mean[s],.84),.3,2.8)*(.60+.74*h3)*vec3(1.+.36*(h2-.5),1.,1.-.24*(h2-.5));
+ vec3 g=t.rgb*t.rgb;g=mix(g,vec3(min(g.r,g.g*.90),g.g,min(g.b,g.g*.62)),.8);g*=1.3/max(.01,dot(g,vec3(.3,.6,.1)))*clamp(dot(g,vec3(.3,.6,.1)),.020,.10);tint=clamp(mix(vec3(1.),g/mean[s],.84),.3,2.8)*(.60+.74*h3)*vec3(1.+.36*(h2-.5),1.,1.-.24*(h2-.5));
  lit=vec4(smoothstep(.0,.16,(t.a-.5)*2.)*cloud(clouds_.xy+uv*clouds_.z),air(d,p.z),d,smoothstep(0.,.5,k.y));mistC=haze(v);}`;
 const FRAG = (a) => `#version 300 es
 precision highp float;precision highp sampler2D;in vec4 ta,tb;in vec4 lit;in vec3 tint,mistC;out vec4 o;uniform sampler2D T,L;${a}

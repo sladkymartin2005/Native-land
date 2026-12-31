@@ -1,23 +1,19 @@
-/* Obrázek na kartu letu přímo z letu orla (js/fly.js): media/fly/let.webp (1200×750).
-   Potřebuje spuštěný server (python3 -m http.server 8765) a Playwright. Spuštění: node scripts/fly_shots.cjs */
-const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), OUT = path.join(__dirname, '..', 'media', 'fly');
-/* délka, šířka, výška nad zemí v metrech, směr ve stupních, orel */
-const VIEW = { let: [-121.87, 46.74, 1100, 38, true] };
-const ids = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(VIEW);
+/* Obrázek na kartu letu přímo z letu orla (js/fly.js): media/fly/let.webp (1200×750) = oblet osady Šajenů.
+   Potřebuje spuštěný server (python3 -m http.server 8765) a Playwright. Spuštění: node scripts/fly_shots.cjs [port] */
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), OUT = path.join(__dirname, '..', 'media', 'fly'), port = process.argv[2] || 8765;
+/* osada a kolik sekund po začátku obletu */
+const VIEW = { let: ['cheyenne', 12] };
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  for (const id of ids) {
-    const [lng, lat, agl, h, eagle] = VIEW[id], p = await b.newPage({ viewport: { width: 400, height: 250 }, deviceScaleFactor: 1 }); p.setDefaultTimeout(110000);
-    await p.addInitScript(() => { globalThis.nlCheck = true; }); await p.goto(`http://localhost:8765/?norelief#fly/${lng},${lat}`); await p.waitForFunction(() => window.nlFly?.land);
-    /* napřed se v malém okně načte všechno do plné ostrosti, teprve potom se kreslí velký obraz */
-    const run = (last) => p.evaluate(async ({ lng, lat, agl, h, eagle, last }) => {
-      const F = nlFly, P = F.P; F.stop(); F.bare = !eagle; const set = () => { P.u = (lng + 180) / 360; P.v = (1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2; P.h = h * Math.PI / 180; P.bank = P.climb = 0; P.z = Math.max(0, F.land.ground(P.u, P.v)) + agl; };
-      for (let q = 0, t = performance.now(); q < 4 && performance.now() - t < 70000;) { set(); F.step(.12, 1); const s = F.land.stats; q = s.busy + s.ripe + s.want ? 0 : q + 1; await new Promise((r) => setTimeout(r, 20)); }
-      if (!last) return JSON.stringify(F.land.stats); for (let i = 0; i < 12; i++) { set(); F.step(.12, i < 10); } set(); F.step(.016); const c = document.querySelector('.soar canvas'), i = new Image(); i.src = c.toDataURL('image/png'); await i.decode();
-      return [[1200, 750, .86]].map(([w, k, q]) => { const o = document.createElement('canvas'); o.width = w; o.height = k; const g = o.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, 0, w, k); return o.toDataURL('image/webp', q).split(',')[1]; });
-    }, { lng, lat, agl, h, eagle, last });
-    console.log(await run(false)); await p.setViewportSize({ width: 1280, height: 800 }); await p.waitForTimeout(400); const [big] = await run(true);
-    fs.mkdirSync(OUT, { recursive: true }); fs.writeFileSync(path.join(OUT, id + '.webp'), Buffer.from(big, 'base64')); console.log(id, Math.round(big.length * .75 / 1024) + ' kB'); await p.close();
+  for (const [name, [id, at]] of Object.entries(VIEW)) {
+    const c = await b.newContext({ viewport: { width: 400, height: 250 }, screen: { width: 1440, height: 900 }, deviceScaleFactor: 1 }), p = await c.newPage(); p.setDefaultTimeout(110000);
+    await p.addInitScript(() => { globalThis.nlCheck = true; }); await p.goto(`http://localhost:${port}/?norelief#fly/${id}`); await p.waitForFunction(() => window.nlFly?.land);
+    /* napřed se v malém okně doletí na místo a načte všechno do plné ostrosti, teprve potom se kreslí velký obraz */
+    const load = (dt = .001) => p.evaluate(async (dt) => { const F = nlFly; for (let q = 0, t = performance.now(); q < 5 && performance.now() - t < 60000;) { F.step(dt, 1); q = F.land.waiting ? 0 : q + 1; await new Promise((r) => setTimeout(r, 15)); } return JSON.stringify(F.land.stats); }, dt);
+    await p.evaluate(() => nlFly.stop()); await load(.05); await p.evaluate((n) => { for (let i = 0; i < n * 10; i++) nlFly.step(.1, 1); }, at); console.log(await load());
+    await p.setViewportSize({ width: 1280, height: 800 }); await p.waitForTimeout(400); await load();
+    const big = await p.evaluate(async () => { nlFly.step(.016); const c = document.querySelector('.soar canvas'), i = new Image(); i.src = c.toDataURL('image/png'); await i.decode(); const o = document.createElement('canvas'); o.width = 1200; o.height = 750; const g = o.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, 0, 1200, 750); return o.toDataURL('image/webp', .86).split(',')[1]; });
+    fs.mkdirSync(OUT, { recursive: true }); fs.writeFileSync(path.join(OUT, name + '.webp'), Buffer.from(big, 'base64')); console.log(name, Math.round(big.length * .75 / 1024) + ' kB'); await c.close();
   }
   await b.close();
 })();

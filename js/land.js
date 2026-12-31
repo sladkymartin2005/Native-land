@@ -113,7 +113,7 @@ void main(){${plot ? '' : 'vec3 n=vec3(texture(NX,uv).rg*2.-1.,rise);n.xy/=1.02-
      if(e>.01){vec2 q=vec2(Q.y*cs.x,-n.z*cs.y);vec2 a=vec2(DX.y*cs.x,-ZX.x*cs.y),b=vec2(DY.y*cs.x,-ZX.y*cs.y);y+=e*WALL(5.,q,a,b)*mix(vec3(1.),one(5.,q*vec2(.13,.25),a*vec2(.13,.25),b*vec2(.13,.25)),.8);}
      if(e<.99){vec2 q=vec2(Q.x*cs.x,-n.z*cs.y);vec2 a=vec2(DX.x*cs.x,-ZX.x*cs.y),b=vec2(DY.x*cs.x,-ZX.y*cs.y);y+=(1.-e)*WALL(5.,q,a,b)*mix(vec3(1.),one(5.,q*vec2(.13,.25),a*vec2(.13,.25),b*vec2(.13,.25)),.8);}
      r+=wall*y;sum+=wall;}
-   r/=sum;c*=mix(mix(vec3(1.),r,.62),r,smoothstep(0.,.25,lit));}                      // ve stínu je kresba povrchu slabší
+   r/=sum;c*=mix(1.,.70,k.r*(1.-smoothstep(700.,2200.,d)));c*=mix(mix(vec3(1.),r,.62),r,smoothstep(0.,.25,lit));}                      // ve stínu je kresba povrchu slabší
  // Směr sklonu ze skutečných výšek. Drobné terénní zlomy se ukáží
  // v bočním světle, bez přidávání hor nebo změny výšky řek.
  if(d<12000.&&w<.99){
@@ -133,7 +133,7 @@ void main(){${plot ? '' : 'vec3 n=vec3(texture(NX,uv).rg*2.-1.,rise);n.xy/=1.02-
  /* zimní osada: sníh leží v celém okolí a led na vodě; dál od ní přechází do letního snímku z družice */
  if(town.z<0.){vec2 g=p.xy-town.xy;float e=-town.z*(1.-smoothstep(13000.,30000.,length(g)+(textureLod(grain,g/41000.,0.).r-.5)*26000.))*(1.-.8*k.r);vec2 s=drift(g);lit=mix(lit,clamp((sunD.z-dot(s,sunD.xy))/sqrt(1.+dot(s,s)),0.,1.)*mix(1.,clamp(lit/sunD.z,0.,1.),smoothstep(.5,.62,t.a)),e);w*=1.-e;c=mix(c,FROST*(.88+.24*textureLod(grain,g/2300.,0.).r),e);}
  /* holá zem Jihozápadu má i v dálce teplou barvu; snímek z družice je kvůli prachu ve vzduchu bledší */
- {float e=smoothstep(.03,.13,c.r-c.b)*smoothstep(1.12,1.32,c.r/max(c.g,.001))*(1.-w)*(1.-k.a)*(1.-smoothstep(.04,.30,k.r));c=mix(c,max(vec3(0.),mix(vec3(dot(c,vec3(.3,.6,.1))),c,1.55))*.9,e);}
+ {float e=smoothstep(.03,.13,c.r-c.b)*smoothstep(1.12,1.32,c.r/max(c.g,.001))*(1.-w)*(1.-k.a)*(1.-smoothstep(.04,.30,k.r));c=mix(c,max(vec3(0.),mix(vec3(dot(c,vec3(.3,.6,.1))),c,1.18)*vec3(1.,.90,1.02))*.86,e);}
  float shade_=cloud(air_.xy+uv*air_.z);${plot ? BLEND : ''}
  vec3 col=c*(SUN*lit*shade_+AMB${plot ? '*open_' : ''});
  if(w>.001){vec2 f1=texture(waves,Q*150.+time*vec2(.021,.013)).xy-.5,f2=texture(waves,Q.yx*47.-time*vec2(.006,.009)).xy-.5,f3=texture(waves,Q*600.+time*vec2(-.05,.08)).xy-.5;float gust=mix(.55,1.3,smoothstep(.36,.62,textureLod(grain,Q*3.+time*.0004,0.).b));vec2 f4=texture(waves,Q*13.+time*vec2(.0016,-.0012)).xy-.5;vec2 r=(f1*.55+f2.yx*.5+f3*.45+f4*.2)*WAVE*gust;float rough=1.-exp(-d/9000.);
@@ -305,16 +305,16 @@ export async function createLand(gl, { small, lean, signal, sun, look, dome, tur
       gl.bindVertexArray(blank); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); if (camp.on) camp.units();
       plan.sort((a, b) => a[0].far - b[0].far); const put = (i, t) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); }, st = camp.site, off_ = (x, y, size) => hypot(max(x - st[0], 0, st[0] - x - size), max(st[1] - y, 0, y - size - st[1])), by = (x, y, size) => camp.on && off_(x, y, size) < 2100;
       camp.draw(day, focal, cam.planes); fresh = 1;
-      for (const own of (globalThis.nlOff ?? []).includes('tiles') ? [] : camp.on ? [true, false] : [false]) {
+      for (const own of camp.on ? [true, false] : [false]) {
         const { p, u } = own ? GP : G; gl.useProgram(p); day(u); camp.tone(u); if (own) camp.place(u); gl.uniform1i(u.A, 0); gl.uniform1i(u.B, 1); gl.uniform1i(u.MA, 4); gl.uniform1i(u.MB, 5); gl.uniform1i(u.S, 6); gl.uniform1i(u.waves, 7); gl.uniform1i(own ? u.HX : u.NX, own ? 8 : 24);
         for (const [t, q, x, y, size] of plan) {
           if (by(x, y, size) !== own) continue; const m = t.mum ? min(1, (clock - t.born) / .7) : 1, s = m * m * (3 - 2 * m); gl.uniform3f(u.org, x, y, -cam.z); gl.uniform1f(u.size, size); gl.uniform4fv(u.side, t.side); gl.uniform1f(u.m, s); gl.uniform1f(u.skirt, size * .02 + 30); const c = cell(t); gl.uniform3fv(u.cl, c); gl.uniform3fv(u.air_, clouds(t)); gl.uniform2f(u.cs, 220, 220 * c[2] / size); gl.uniform1f(u.leaf, leafy(t)); put(0, t.tx); put(4, t.mx); put(8, t.hx); if (s < 1) { put(1, t.mum.tx); put(5, t.mum.mx); gl.uniform3f(u.up, (t.x & 1) / 2, (t.y & 1) / 2, .5); }
           const in_ = own && off_(x, y, size) < 250, { from, n } = sparse(t, own, size, focal, in_); if (own) gl.uniform1f(u.pit, in_ ? 242 - 1.6 * size / t.net.N : -99); put(24, t.nx); gl.bindVertexArray(t.vao); if (q === 15) gl.drawElements(gl.TRIANGLES, n * 4, gl.UNSIGNED_SHORT, from * 2); else for (let i = 0; i < 4; i++) if (q >> i & 1) gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_SHORT, (from + i * n) * 2);
         }
       }
-      if (!globalThis.nlNoTrees && !(globalThis.nlOff ?? []).includes('woods')) woods?.draw({ plan, cam, day, put, cell, clouds, TOP, broad: leafy, pines, site: camp.site });
+      woods?.draw({ plan, cam, day, put, cell, clouds, TOP, broad: leafy, pines, site: camp.site });
       camp.smoke(day);
-      if (!(globalThis.nlOff ?? []).includes('sky')) gl.bindVertexArray(blank), gl.useProgram(SK.p), gl.depthFunc(gl.LEQUAL), gl.uniform1i(SK.u.dome, 2), gl.uniform3fv(SK.u.sunD, sun), gl.uniform1f(SK.u.turnS, turn), gl.uniform1f(SK.u.eye, max(1, cam.z)), gl.uniform1f(SK.u.mist, mist), gl.uniformMatrix3fv(SK.u.look, false, look3), gl.uniform2fv(SK.u.fov, fov), gl.drawArrays(gl.TRIANGLES, 0, 3), gl.depthFunc(gl.LESS);
+      gl.bindVertexArray(blank); gl.useProgram(SK.p); gl.depthFunc(gl.LEQUAL); gl.uniform1i(SK.u.dome, 2); gl.uniform3fv(SK.u.sunD, sun); gl.uniform1f(SK.u.turnS, turn); gl.uniform1f(SK.u.eye, max(1, cam.z)); gl.uniform1f(SK.u.mist, mist); gl.uniformMatrix3fv(SK.u.look, false, look3); gl.uniform2fv(SK.u.fov, fov); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.depthFunc(gl.LESS);
     },
     /* výška země v daném místě podle nejpodrobnější dlaždice, která už je */
     ground(u, v) { const own = camp.height(u, v); if (own !== null) return own; for (let z = TOP; z >= 5; z--) { const n = 2 ** z, x = floor(u * n), y = floor(v * n), t = all.get(z + '/' + x + '/' + y); if (t?.h) return sample(t.h, u * n - x, v * n - y); } return 0; },
