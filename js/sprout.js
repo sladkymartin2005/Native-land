@@ -37,10 +37,13 @@ float off_;vec2 spot(vec2 P,vec2 c,float mid){vec2 v=vec2(P.x/(2.*q2f.w)+.5,.5-(
 vec3 at_,at0;
 /* d = natočení proti snímku, t = výška snímku, c = políčko; kde na snímku leží bod, který právě vidím */
 vec4 tap(vec2 d,vec2 t,vec2 c,float mid,vec3 w,bool deep,out float sun,out float back){
-  float ce=eW.x,se=eW.y;vec2 P=vec2(d.x*qv.x+se*d.y*qv.y,-t.y*d.y*qv.x+(t.y*se*d.x+t.x*ce)*qv.y),g=vec2(ce*d.y,t.y*ce*d.x-t.x*se);float f0=-t.x*d.y*qv.x+(t.x*se*d.x-t.y*ce)*qv.y,fV=t.x*ce*d.x+t.y*se,l0=qv.y*se/max(ce,.35),R=1.2*q0f.z/max(ce,.5),l=l0;vec2 u=spot(P+g*l,c,mid);          // první odhad: svislá rovina osou stromu, tam stojí kmen
+  float ce=eW.x,se=eW.y;vec2 P=vec2(d.x*qv.x+se*d.y*qv.y,-t.y*d.y*qv.x+(t.y*se*d.x+t.x*ce)*qv.y),g=vec2(ce*d.y,t.y*ce*d.x-t.x*se);float f0=-t.x*d.y*qv.x+(t.x*se*d.x-t.y*ce)*qv.y,fV=t.x*ce*d.x+t.y*se,l0=-qv.y*se/max(ce,.35),R=1.2*q0f.z/max(ce,.5),l=l0;vec2 u=spot(P+g*l,c,mid);          // první odhad: svislá rovina osou stromu, tam stojí kmen; hloubka se pak čte vyhlazená, jinak se listí zblízka vlní
 
-  if(deep){for(int i=0;i<${thrifty ? 1 : 2};i++){float D=q0f.x+(pic(L,u,lodf).a-.3)*1.428571*q0f.y;l=clamp(-(D+f0)/fV,l0-R,l0+R);u=spot(P+g*l,c,mid);}}
-  vec4 a=pic(T,u,lodf),e=pic(L,u,lodf);vec3 s=e.rgb;s*=s*4.;sun=dot(s,w);back=s.x*w.x;at_=vec3(u,e.a);a.a*=step(off_,.006);return a;}
+  float broad=smoothstep(.28,.45,q0f.z/q0f.w),soft_=max(lodf+mix(.7,1.5,broad),mix(1.,${thrifty ? '2.5' : '3.'},broad));          // koruna listnáče snese hrubší hloubku než tenký kmen jehličnanu
+  if(deep){for(int i=0;i<${thrifty ? 1 : 2};i++){float D=q0f.x+(pic(L,u,soft_).a-.3)*1.428571*q0f.y;l=clamp(-(D+f0)/fV,l0-R,l0+R);u=spot(P+g*l,c,mid);}}
+  vec4 a=pic(T,u,lodf),e=pic(L,u,lodf);vec3 s=e.rgb;s*=s*4.;sun=dot(s,w);back=s.x*w.x;at_=vec3(u,e.a);a.a*=step(off_,.006);
+  /* sedí nalezené místo s hloubkou na snímku? když ne, paprsek strom minul a patří sem průhled, jinak by vedle koruny visely cáry listí a kmen by byl dvakrát */
+  if(deep&&q0f.w>3.5)a.a*=1.-smoothstep(.16*q0f.z,.40*q0f.z,abs(q0f.x+(e.a-.3)*1.428571*q0f.y+f0+l*fV));return a;}
 /* škvíry mezi větvemi: co leží hloub než okolí nebo je tmavší, dostane méně světla */
 float rel_=1.;float gaps(vec3 c){vec3 m=pic(T,at0.xy,lodf+3.).rgb;const vec3 W=vec3(.3,.6,.1);rel_=dot(c*c,W)/max(dot(m*m,W),.0004);return clamp(1.+(at0.z-pic(L,at0.xy,lodf+3.).a)*7.,.3,1.25)*clamp(.45+.62*rel_,.45,1.35);}
 vec4 leaves(bool deep,out float sun,out float back){
