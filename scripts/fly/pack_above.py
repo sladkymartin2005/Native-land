@@ -24,6 +24,9 @@ for f in sorted(glob.glob(S + '/nad-*.npz')):
     if n.startswith('pine_'): g_ = np.maximum(rgb[..., 1:2], 1e-4); m = np.clip((1.38 - rgb[..., :1] / g_) / .2, 0, 1); rgb = rgb * (1 + m * np.array([-.26, .08, -.02], 'f4'))          # jehlice borovic do zelena, kůra zůstane
     if n.startswith('paint'): r_ = rgb[..., :1]; m = np.clip((r_ - 1.8 * rgb[..., 1:2]) / np.maximum(r_, 1e-3), 0, 1); rgb = rgb * (1 - m * np.array([.10, 0, 0], 'f4')) + m * r_ * np.array([0, .072, .026], 'f4')
     if n.startswith('isl'): lo, hi = rgb.min(-1, keepdims=True), rgb.max(-1, keepdims=True); m = np.clip((lo / np.maximum(hi, 1e-3) - .60) / .18, 0, 1) * np.clip((hi - .10) / .16, 0, 1); rgb = rgb * (1 + m * np.array([-.66, -.71, -.79], 'f4')); s = s * (1 - .73 * m)          # bílý kámen u kořenů má barvu země
+    if n.startswith('isl1'):          # plochý kámen pod kmenem se vynechá, ze vzduchu svítil jako bílý talíř: všechno níž než 22 cm nad zemí
+        ppm, near, far, top, half, *mid = [float(v) for v in z['size']]; N_, h, w = a.shape[:3]; t = np.radians(np.repeat([5, 22, 42, 66], 8))[:, None, None]; y = np.repeat(mid, 8)[:, None, None] + (h / 2 - .5 - np.arange(h)[None, :, None]) / ppm
+        high = y * np.cos(t) + (far + z['z'].astype('f4') * (near - far)) * np.sin(t); k = np.clip((high - .14) / .12, 0, 1)[..., None]; a = a * k; s = s * k; print(n, 'pod 22 cm', round(float((k < .5).mean()), 3), 'výšky', high[on[..., 0]].min().round(2), high[on[..., 0]].max().round(2))
     if n.startswith(('oak', 'maple', 'cotton', 'aspen', 'willow', 'isl', 'small')): g_ = rgb @ np.array([[.3], [.6], [.1]], 'f4'); rgb = (rgb * .88 + g_ * .12) * .66; s = s * .66          # koruna je seshora tmavší než louka pod ní
     if n.startswith(('saguaro', 'opuntia')): rgb = rgb * .74; s = s * .62          # dužnina kaktusů na slunci nesmí vybělet
     if n.startswith(('palm', 'sabal')): g_ = np.maximum(rgb[..., 1:2], 1e-4); m = np.clip((1.02 - rgb[..., :1] / g_) / .12, 0, 1); rgb = rgb * (.52 - m * np.array([.16, .06, .10], 'f4')); s = s * (.50 - .06 * m)          # palmy jsou ve webkameře tmavé, s hnědošedým kmenem
@@ -41,6 +44,7 @@ for f in sorted(glob.glob(S + '/nad-*.npz')):
             if dim != (w * 8, h * 4):
                 cells = x.reshape(4, h, 8, w, 4); x = np.concatenate([np.concatenate([cv2.resize(cells[j, :, i].copy(), (W, H), interpolation=cv2.INTER_AREA) for i in range(8)], 1) for j in range(4)], 0)
             p = f'{OUT}{name}{n}-{e}.webp'; Image.fromarray((np.clip(x, 0, 1) * 255 + .5).astype('u1')).save(p, quality=80 if e == 'a' else 74, alpha_quality=82 if e == 'a' else 100 if tree else 60, method=6, exact=True); size += os.path.getsize(p)
+    if n.startswith('isl1'): mid = [v - .18 * np.cos(np.radians(t)) for v, t in zip(mid, (5, 22, 42, 66))]          # uříznutý kmen se zapustí do země
     done[n] = {'c': [w, h], 'm': [W, H], 'q': [round(v, 3) for v in (ppm, near, far, top, half, *mid)], 'k': [round(float(v), 4) for v in mean], 's': [round(float(v), 3) for v in sun]}; print(n, (w * 8, h * 4), (W * 8, H * 4), size // 1000, 'kB', done[n]['k'], done[n]['s'], flush=True)
 book = {**(json.load(open(path)) if os.path.exists(path) else {}), **done}          # čte se až teď, aby se dva běhy naráz nepřepsaly
 open(path, 'w').write('{\n' + ',\n'.join(f'"{k}": ' + json.dumps(v, separators=(',', ':')) for k, v in sorted(book.items())) + '\n}\n')

@@ -50,7 +50,8 @@ void plot(vec2 X,float r,float b,vec4 mk,float sl,float wood,out vec4 A,out vec4
   vec3 lawn=mix(gD,gL,gr)*(.62+.76*mix(big,mid,.45)),base=(soil*(1.-cv)*(1.-wo)+sF*(.7+.6*mid)*wo)/max(1.-c,.001);          // pod stromy leží jehličí a listí
   C=vec4(0.,0.,0.,ns(X/47.+.6,0.));if(c>.999)base=soil;
   float t=sat(mk.r*1.15)*.86;c*=1.-t;t=t/max(1.-c,.001);base=mix(base,sW*(.8+.4*mid),t);C.b=t;
-  t=smoothstep(.62,1.05,sl+(mid-.5)*.2);c*=1.-t;t=t/max(1.-c,.001);base=mix(base,mix(soil*.8,hue*dot(soil,vec3(.4))/dot(hue,vec3(.3,.6,.1)),.72),t);C.g=t;          // skála má odstín místních kamenů
+  /* skála má odstín místních kamenů; v zelených krajích drží tráva i na prudkém svahu a holé jsou jen stěny s nepravidelným okrajem a zarostlými lávkami */
+  float wet=smoothstep(.30,.70,gQ.z);t=smoothstep(mix(.62,.86,wet),mix(1.05,1.22,wet),sl+(mid-.5)*mix(.2,.75,wet)+(ns(X/11.+.3,0.)-.5)*.55*wet);c*=1.-t;t=t/max(1.-c,.001);base=mix(base,mix(soil*.8,hue*dot(soil,vec3(.4))/dot(hue,vec3(.3,.6,.1)),.72)*mix(1.,.50+.36*big,wet),t);C.g=t;
  C.b*=1.-t;
   t=1.-smoothstep(gP.x,gP.y,b+(mid-.5)*2.4);c*=1.-t;t=t/max(1.-c,.001);base=mix(base,sC*(.78+.44*mid),t);C.r=t;C.gb*=1.-t;
   if(gR.z>.5){c=0.;base=mix(sA,sB,.5)*(.88+.24*big);C.rgb=vec3(0.);}
@@ -90,7 +91,7 @@ vec3 stream(vec3 bed,float h,vec2 fl,vec2 Q,float b,vec3 v,float d,float lit,flo
   float far=1.-exp(-d/420.),rough=mix(run>.2?.55+1.05*exp(-d/90.):.55,1.,swell);vec2 e=(f*a1.x+s*a1.y)*.34+(f*a2.y+s*a2.x)*.26+a3*.30*(1.+swell)+a4*.24*(1.-far);e*=rough*mix(1.,.5,far);
   vec3 n=normalize(vec3(e,1.)),R=reflect(v,n);R.z=abs(R.z)+.01;R=normalize(R);float c0=max(.0,dot(-v,n)),fr=.02+.98*pow(1.-c0,5.);fr*=1.-.35*far;
   float ct=sqrt(1.-(1.-v.z*v.z)*.565),len=h/ct*(1.+.6*(1.-abs(v.z)));vec3 T=exp(-len*vec3(1.45,1.02,1.22)*body.a);
-  vec3 sunl=SUN*lit*cl,deep=mix(vec3(dot(body.rgb,vec3(.33))),body.rgb,.55)*(sunl*.52+AMB*.9),c=bed*T*(sunl*(.62+1.6*dot(e,sunD.xy))+AMB)+deep*(1.-T);
+  vec3 sunl=SUN*lit*cl,deep=mix(vec3(dot(body.rgb,vec3(.33))),body.rgb,.55)*(sunl*.52+AMB*.9)*clamp(1.+2.6*dot(e,sunD.xy)+.9*(ns(Q/97.+t*.0013,0.)-.5),.45,1.8),c=bed*T*(sunl*(.62+1.6*dot(e,sunD.xy))+AMB)+deep*(1.-T);
   vec3 up_=sky(R);up_=run>.2?mix(vec3(dot(up_,vec3(.3,.6,.1))),up_,.48)*mix(vec3(.19,.20,.15),vec3(1.02,.98,.90),smoothstep(.10,.52,R.z)):up_*mix(vec3(.44,.49,.52),vec3(1.),smoothstep(0.,.6,R.z));          // při pohledu podél hladiny se v řece zrcadlí tmavé břehy a stromy, ne obloha
   c=mix(c,up_,fr);float g=max(0.,dot(R,sunD));c+=sunl*fr*(pow(g,mix(420.,70.,far))*mix(9.,3.,far)+pow(g,24.)*.18);
   /* pěna: na mělčině řeky, u moře v pásech, které běží ke břehu; okraje trhá skutečný sken */
@@ -140,8 +141,8 @@ out vec3 p,n,tone,q;out vec2 uv,aux;void main(){q=a;n=vec3(turn2(b.xz),b.y);tone
 const HOME_F = (air, taps) => `#version 300 es
 precision highp float;precision highp sampler2D;precision highp sampler2DShadow;in vec3 p,n,tone,q;in vec2 uv,aux;out vec4 o;uniform sampler2D skin;uniform int mode;uniform float fired;uniform vec3 dull;${air}${PLACE}${SHADE}${SOFT(taps)}
 void main(){float d=length(p);vec3 v=p/d,N=normalize(n),t=vec3(1.);if(dot(N,v)>0.)N=-N;float a=1.;
-  if(mode==5){vec3 k=pow(abs(vec3(turn2(N.xy),N.z)),vec3(5.));k/=k.x+k.y+k.z;vec2 g=vec2(q.x+q.z*.7,q.y);float h=texture(grain,g/vec2(71.,53.)).r,m=smoothstep(.44,.56,h+(texture(grain,g/9.).r-.5)*.3),st=smoothstep(.50,.66,texture(grain,vec2(g.x/19.+(h-.5)*.12,g.y/330.+.4)).r)*smoothstep(6.,14.,q.y+2.*h);
-    vec3 s=q/5.3,e=q.yzx/7.9+.37;vec2 A=vec2(1.,.93);t=mix(texture(skin,s.zy*A).rgb*k.x+texture(skin,s.xy*A).rgb*k.y+texture(skin,s.xz).rgb*k.z,texture(skin,e.xy).rgb*k.x+texture(skin,e.xz).rgb*k.y+texture(skin,e.yz).rgb*k.z,m);t=mix(dot(t,vec3(.3,.6,.1))*vec3(.86,.64,.41),t*vec3(.66,.58,.46),.28)*.88*mix(1.,.46,st);}
+  if(mode==5){vec3 k=pow(abs(vec3(turn2(N.xy),N.z)),vec3(5.));k/=k.x+k.y+k.z;vec2 g=vec2(q.x+q.z*.7,q.y);float h=texture(grain,g/vec2(71.,53.)).r,m=smoothstep(.44,.56,h+(texture(grain,g/9.).r-.5)*.3),st=smoothstep(.47,.64,texture(grain,vec2(g.x/19.+(h-.5)*.12,g.y/330.+.4)).r)*smoothstep(5.,13.,q.y+2.*h),big=dot(texture(skin,g/vec2(29.,23.)).rgb,vec3(.33))/max(.03,dot(textureLod(skin,vec2(.5),9.).rgb,vec3(.33)));
+    vec3 s=q/5.3,e=q.yzx/7.9+.37;vec2 A=vec2(1.,.93);t=mix(texture(skin,s.zy*A).rgb*k.x+texture(skin,s.xy*A).rgb*k.y+texture(skin,s.xz).rgb*k.z,texture(skin,e.xy).rgb*k.x+texture(skin,e.xz).rgb*k.y+texture(skin,e.yz).rgb*k.z,m);t=mix(dot(t,vec3(.3,.6,.1))*vec3(.86,.64,.41),t*vec3(.66,.58,.46),.28)*vec3(.70,.69,.70)*clamp(big,.5,1.5)*mix(1.,.44,st);}
   else if(mode!=1&&mode!=2){vec4 x=texture(skin,uv);t=x.rgb;if(mode==4)a=clamp((x.a-.34)/max(fwidth(x.a),.02)+.5,0.,1.);}
   if(mode==4)t=mix(vec3(dot(t,vec3(.33,.55,.12)))*vec3(1.19,1.,.74),t,.64);vec3 c=t*tone*dull;float amb=1.;
   if(mode==3){vec2 dr=vec2(aux.x/.36,(aux.y-.78)/.66);float open=smoothstep(1.10,.92,length(dr));open=max(open,smoothstep(.12,.03,abs(aux.x)-.02*aux.y+.09)*smoothstep(3.9,4.2,aux.y)*step(aux.y,8.));c*=mix(vec3(1.),vec3(.76,.70,.65),1.-smoothstep(0.,.5,aux.y));c=mix(c,vec3(.022,.014,.009),open);}

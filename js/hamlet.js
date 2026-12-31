@@ -45,26 +45,32 @@ export function build({ d, lite, book, site, lake, dem, bin, turf: many, span },
   const p = layout(d, { V, homes, lite }), { height, bank, camp, trod, dim, kit, tents, W, river, cx, cz } = p, G = d.ground, L = sunAt(d.sky), out = { move: [] }, keep = (a) => { out.move.push(a.buffer); return a; };
   const greens = p.plants(book, atan2(L[0], -L[2])), sod = p.grass().sets.flat().filter((v) => v[6] > .02); const rocks = p.stones();          // pořadí je dané, náhoda jde z jedné řady
   let wet = () => false;          // skutečná voda opodál, o které scéna neví: rostliny a kameny ze scény tam nepatří
-  const real = land(dem, site), ca = cos(site.a), sa = sin(site.a); let high = height, low = height, inside = null, torn = null;
+  const real = land(dem, site), ca = cos(site.a), sa = sin(site.a); let high = height, low = height, inside = null, torn = null, buried = null;
 
   /* převis ve skále (stěna čelem k +z): webkamera za stěnu ani vedle ní nevidí, v letu tam ale musí být skála. Táž stěna proto pokračuje na obě strany, dokud nezmizí v suti, a nad ní leží země ve výšce její hrany.
      low = totéž pro stíny a hrubou síť: schod leží až za jeskyní, aby ji neucpal */
   const ledge = kit.cliffs[0];
   if (ledge) {
-    const { x: x0, y: y0, z: z0, w, H, deep, wall, nz } = ledge, hw = w / 2, E = hw + 62, bag = kit.bags.buff, soft = (a, b, k) => { const q = max(0, k - abs(a - b)); return max(a, b) + q * q / (4 * k); };
+    const { x: x0, y: y0, z: z0, w, H, deep, cave, floor: shelf, wall, nz } = ledge, hw = w / 2, E = hw + 62, bag = kit.bags.buff, soft = (a, b, k) => { const q = max(0, k - abs(a - b)); return max(a, b) + q * q / (4 * k); };
     const bend = (s) => { const a = abs(s); if (a <= hw) return 6 * (s / hw) ** 2; const b = a - hw, t = min(1, b / 16), u = b - 16; return u < 0 ? 6 + 12 / hw * 16 * (t - t * t / 2) : 6 + 96 / hw - 8 * smooth(0, 50, u) - .16 * max(0, u - 25); };          // dopředu, pak zpátky podél svahu
-    const edge = (s) => H - 8 * smooth(hw + 6, E, abs(s)) + 1.6 * nz(s * .05, 3) * smooth(hw, hw + 14, abs(s)), rim = (s) => z0 + wall(s, H, bend(s)), scree = (s) => smooth(hw - 2, E, abs(s));
+    /* zdálky by pravidelné vlnky stěny z webkamery vypadaly jako cihly, proto má v letu nepravidelný povrch a vodorovné vrstvy pískovce, které kousek přečnívají */
+    const chance = (a, b, k) => { const q = sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return (q - floor(q)) * 2 - 1; }, rough = (a, b, k) => { const i = floor(a), j = floor(b), u = smooth(0, 1, a - i), v = smooth(0, 1, b - j); return (chance(i, j, k) * (1 - u) + chance(i + 1, j, k) * u) * (1 - v) + (chance(i, j + 1, k) * (1 - u) + chance(i + 1, j + 1, k) * u) * v; };
+    const face = (s, y) => { let v = 2.2 * rough(s * .037, y * .05, 1) + 1.15 * rough(s * .11, y * .06, 2) + .45 * rough(s * .31, y * .19, 3) + .16 * rough(s * .9, y * .7, 4); [6, 12.5, 17.5, 23].forEach((h, i) => { const t = h + 1.4 * rough(s * .05, i, 5); v += .75 * (.7 + .5 * rough(s * .12, i, 6)) * (smooth(t - .4, t + .2, y) - smooth(t + .2, t + 6, y)); }); return v; }, slab = (s, y) => bend(s) - y * .10 + face(s, y);
+    { const nu = 150, nv = 96, W = nu + 1, P = bag.p, N = bag.n, at = (i, j) => { const k = 3 * (clamp(j, 0, nv) * W + clamp(i, 0, nu)); return V(P[k], P[k + 1], P[k + 2]); };
+      for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const s = (i / nu - .5) * w, y = j / nv * H, m = 1 - (s / (w * .34)) ** 2, over = m > 0 ? max(0, y - (y > shelf ? sqrt(m) * cave + shelf : y)) : hypot(abs(s) - .34 * w, max(0, y - shelf)); P[3 * (j * W + i) + 2] += smooth(0, 2.5, over) * (face(s, y) - wall(s, y, 0) - y * .10); }
+      for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const n = at(i + 1, j).sub(at(i - 1, j)).cross(at(i, j + 1).sub(at(i, j - 1))).normalize(), k = 3 * (j * W + i); N[k] = n.x; N[k + 1] = n.y; N[k + 2] = n.z; } }
+    const edge = (s) => H - 8 * smooth(hw + 6, E, abs(s)) + 1.6 * nz(s * .05, 3) * smooth(hw, hw + 14, abs(s)), rim = (s) => z0 + slab(s, edge(s)), scree = (s) => smooth(hw - 2, E, abs(s));
     const lift = (x, z, y, back) => {
       const s = x - x0, a = abs(s), B = rim(s) - z - back * (1 - .75 * smooth(hw - 10, hw, a)), r = hypot(x, z); if (r > 240 || B < -60) return y; const top = y0 + edge(s);
       if (B <= 0) { const k = scree(s); return k > 0 ? soft(y, y + k * (top - y) + (.60 + .10 * sin(s * .3)) * B + .5 * sin(B * .5 + s * .2) * smooth(0, 6, -B), 3) : y; }
       const g = real(x * ca - z * sa, -(x * sa + z * ca)), p = top - .4 + .15 * min(B, 34) + (.9 * sin(x * .19 + 1) * sin(z * .16 + 2) + .5 * sin(x * .43 + z * .31)) * smooth(3, 12, B); return soft(p + (g - p) * smooth(hw - 6, E - 12, a) * smooth(2, 34, B), g, 7);
     };
-    high = (x, z) => lift(x, z, height(x, z), 0); low = (x, z) => lift(x, z, height(x, z), deep + 4); inside = (x, z) => abs(x - x0) < E && z < rim(x - x0) + .3;
+    high = (x, z) => lift(x, z, height(x, z), 0); low = (x, z) => lift(x, z, height(x, z), deep + 4); inside = (x, z) => abs(x - x0) < E && z < rim(x - x0) + .3; buried = (x, z) => { const s = x - x0, y = high(x, z) - y0; return abs(s) < E && y < edge(s) - .5 && z < z0 + slab(s, max(0, y)) + .8; };          // keř, který by koukal ze stěny ven
     torn = (x, z) => abs(x - x0) < hw + 38 ? (z < rim(x - x0) ? 1 : 0) : -1;          // schod zakrývá stěna; trojúhelníky přes něj by ucpaly jeskyni
     const sheet = (nu, nv, fn, tone) => { const W = nu + 1, o = bag.p.length / 3; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
       const u = i / nu, v = j / nv, p = fn(u, v), e = 1e-3, n = fn(u + e, v).sub(fn(u - e, v)).cross(fn(u, v + e).sub(fn(u, v - e))).normalize(), t = tone(u, v); bag.p.push(p.x, p.y, p.z); bag.n.push(n.x, n.y, n.z); bag.u.push(p.x / 5, p.y / 5); bag.c.push(t, t, t);
       if (i < nu && j < nv) { const k = o + j * W + i; bag.i.push(k, k + 1, k + W, k + 1, k + W + 1, k + W); } } };
-    for (const d of [-1, 1]) sheet(lite ? 72 : 128, 96, (u, v) => { const s = d * (hw + u * (E - hw)), y = v * edge(s); return V(x0 + s, y0 + y - .3, z0 + wall(s, y, bend(s))); }, (u, v) => .9 + .18 * nz((d * (hw + u * (E - hw)) / w + .5) * 9, v * 30));
+    for (const d of [-1, 1]) sheet(lite ? 72 : 128, 96, (u, v) => { const s = d * (hw + u * (E - hw)), y = v * edge(s); return V(x0 + s, y0 + y - .3, z0 + slab(s, y)); }, (u, v) => .9 + .18 * nz((d * (hw + u * (E - hw)) / w + .5) * 9, v * 30));
     const lip = [[0, -.3], [.35, .02], [1, .2], [1.9, .16], [2.8, .02], [3.8, -.55]]; sheet(lite ? 120 : 220, 5, (u, v) => {          // oblá hrana skály navazuje na zemi nad ní
       const s = (u - .5) * 2 * E, q = clamp(v, 0, 1) * 5, i = min(4, floor(q)), t = q - i, k = .5 + .5 * sin(s * 1.3 + i + t); return V(x0 + s, y0 + edge(s) + lip[i][1] + (lip[i + 1][1] - lip[i][1]) * t + .16 * k * smooth(.5, 2, q) * smooth(5, 4, q) - 1.8 * smooth(.76, .95, scree(s)), rim(s) - lip[i][0] - (lip[i + 1][0] - lip[i][0]) * t); }, () => .96);
   }
@@ -172,7 +178,7 @@ export function build({ d, lite, book, site, lake, dem, bin, turf: many, span },
     }
     const lay = (list, fill) => { const f = keep(new Float32Array(list.length * 7)), u = new Uint8Array(f.buffer); list.forEach((v, i) => fill(v, f, u, i * 7)); return f; };
     const turf = TURF[d.land] ?? [1, 1, 1], hue = (c) => c.map((v, j) => v * turf[j]), hay = hue(p.tone(1, .55, 0)), grey = .3 * hay[0] + .6 * hay[1] + .1 * hay[2], leafage = [...hay.map((v) => v / grey), .7];          // stonky květin mají odstín místní louky
-    out.greens = [...kinds].map(([k, list]) => { const sink = /^firs?_/.test(k) ? -.28 : -.05, own = /^(lupine|paint|aster|poppy|rod|fire|yarrow)/.test(k) ? leafage : null; return [k, lay(list, ([{ v: [x, z, s, y = 0], look, leaf }, tint = [1, 1, 1]], f, u, o) => {
+    out.greens = [...kinds].map(([k, all]) => { const list = buried ? all.filter(([{ v }]) => !buried(v[0], v[1])) : all; const sink = /^firs?_/.test(k) ? -.28 : -.05, own = /^(lupine|paint|aster|poppy|rod|fire|yarrow)/.test(k) ? leafage : null; return [k, lay(list, ([{ v: [x, z, s, y = 0], look, leaf }, tint = [1, 1, 1]], f, u, o) => {
       f[o] = x; f[o + 1] = high(x, z) + y + sink * s; f[o + 2] = z; f[o + 3] = s; const b = o * 4 + 16; u[b] = floor(look[1] / 6.2832 * 255.9); u[b + 1] = byte(look[2] / 2); u[b + 2] = byte(look[3]); u[b + 3] = 255; if (leaf ?? own) { const c = leaf ?? own; for (let j = 0; j < 3; j++) u[b + 4 + j] = byte(c[j] / 4); u[b + 7] = byte(c[3]); } for (let j = 0; j < 3; j++) u[b + 8 + j] = byte(tint[j] / 8); u[b + 11] = 255;
     })]; });
     const lawn = p.lawn(many, 118), pair = [[], []], beds = new Uint8Array(65536);

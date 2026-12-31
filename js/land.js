@@ -104,7 +104,7 @@ void main(){${plot ? '' : 'vec3 n=vec3(texture(NX,uv).rg*2.-1.,rise);n.xy/=1.02-
  ${plot ? `vec2 rel=p.xy-site.xy;float range=length(rel);if(range<${HOLE.toFixed(1)})discard;vec2 at_=wide_(rel),wx=dFdx(rel),wy=dFdy(rel);float F=sqrt(max(1e-8,min(dot(wx,wx),dot(wy,wy)))),lw=log2(F*${((taps < 6 ? 1024 : 2048) / 3072).toFixed(4)});vec4 kind_=textureLod(wC,at_,lw);float near_=range<1500.?kind_.b:0.;` : ''}
  if(w<.99&&d<REACH${plot ? '&&near_<1.' : ''}){SHIFT=textureLod(grain,Q*5.,0.).b;float f=k.r,sn=k.a*(1.-f),s=length(n.xy),wall=smoothstep(.62,1.05,s)*(1.-f*.7)*(1.-sn*.6);
    vec3 r=vec3(0.);float sum=.0001;
-   if(f>.05){vec3 a=leaf<.95?scan(0.,96.):vec3(0.),b=leaf>.05?scan(1.,130.):vec3(0.),e=mix(a,b,leaf);f=clamp(f+(e.g-1.)*.22*(1.-abs(2.*f-1.)),0.,1.);r+=f*e*mix(vec3(1.),plain(0.,17.),.35);sum+=f;}
+   if(f>.05){vec3 a=leaf<.95?scan(0.,96.):vec3(0.),b=leaf>.05?scan(1.,130.):vec3(0.),e=mix(a,b,leaf);e=mix(e,vec3(dot(e,vec3(.3,.6,.1))),.8*smoothstep(.95,1.12,c.r/max(c.g,.001)));f=clamp(f+(e.g-1.)*.22*(1.-abs(2.*f-1.)),0.,1.);r+=f*e*mix(vec3(1.),plain(0.,17.),.35);sum+=f;}
    float left=1.-f;sn*=left/max(.001,1.-k.r);if(sn>.05){r+=sn*(1.-wall)*plain(7.,130.)*mix(vec3(1.),plain(7.,19.),.5);sum+=sn*(1.-wall);}left-=sn;float ro=k.g*left*(1.-wall),dr=k.b*max(0.,left-k.g*left)*(1.-wall),gr=max(0.,left-k.g*left)*(1.-k.b)*(1.-wall);wall*=1.-f;ro=max(0.,ro-.13);dr=max(0.,dr-.13);gr=max(0.,gr-.13);wall=max(0.,wall-.13);          // slabé příměsi se vynechají: ostřejší přechody a méně počítání
    if(ro>0.){r+=ro*scan(4.,140.)*mix(vec3(1.),plain(3.,31.),.7);sum+=ro;}
    if(dr>0.){r+=dr*scan(6.,250.)*mix(vec3(1.),plain(6.,47.),.7)*mix(vec3(1.),plain(4.,9.),.35);sum+=dr;}
@@ -133,7 +133,7 @@ void main(){${plot ? '' : 'vec3 n=vec3(texture(NX,uv).rg*2.-1.,rise);n.xy/=1.02-
  /* zimní osada: sníh leží v celém okolí a led na vodě; dál od ní přechází do letního snímku z družice */
  if(town.z<0.){vec2 g=p.xy-town.xy;float e=-town.z*(1.-smoothstep(13000.,30000.,length(g)+(textureLod(grain,g/41000.,0.).r-.5)*26000.))*(1.-.8*k.r);vec2 s=drift(g);lit=mix(lit,clamp((sunD.z-dot(s,sunD.xy))/sqrt(1.+dot(s,s)),0.,1.)*mix(1.,clamp(lit/sunD.z,0.,1.),smoothstep(.5,.62,t.a)),e);w*=1.-e;c=mix(c,FROST*(.88+.24*textureLod(grain,g/2300.,0.).r),e);}
  /* holá zem Jihozápadu má i v dálce teplou barvu; snímek z družice je kvůli prachu ve vzduchu bledší */
- {float e=smoothstep(.03,.13,c.r-c.b)*smoothstep(1.12,1.32,c.r/max(c.g,.001))*(1.-w)*(1.-k.a);c=mix(c,max(vec3(0.),mix(vec3(dot(c,vec3(.3,.6,.1))),c,1.55))*.9,e);}
+ {float e=smoothstep(.03,.13,c.r-c.b)*smoothstep(1.12,1.32,c.r/max(c.g,.001))*(1.-w)*(1.-k.a)*(1.-smoothstep(.04,.30,k.r));c=mix(c,max(vec3(0.),mix(vec3(dot(c,vec3(.3,.6,.1))),c,1.55))*.9,e);}
  float shade_=cloud(air_.xy+uv*air_.z);${plot ? BLEND : ''}
  vec3 col=c*(SUN*lit*shade_+AMB${plot ? '*open_' : ''});
  if(w>.001){vec2 f1=texture(waves,Q*150.+time*vec2(.021,.013)).xy-.5,f2=texture(waves,Q.yx*47.-time*vec2(.006,.009)).xy-.5,f3=texture(waves,Q*600.+time*vec2(-.05,.08)).xy-.5;float gust=mix(.55,1.3,smoothstep(.36,.62,textureLod(grain,Q*3.+time*.0004,0.).b));vec2 f4=texture(waves,Q*13.+time*vec2(.0016,-.0012)).xy-.5;vec2 r=(f1*.55+f2.yx*.5+f3*.45+f4*.2)*WAVE*gust;float rough=1.-exp(-d/9000.);
