@@ -54,7 +54,7 @@ void plot(vec2 X,float r,float b,vec4 mk,float sl,float wood,out vec4 A,out vec4
  C.b*=1.-t;
   t=1.-smoothstep(gP.x,gP.y,b+(mid-.5)*2.4);c*=1.-t;t=t/max(1.-c,.001);base=mix(base,sC*(.78+.44*mid),t);C.r=t;C.gb*=1.-t;
   if(gR.z>.5){c=0.;base=mix(sA,sB,.5)*(.88+.24*big);C.rgb=vec3(0.);}
-  float dark=mix(1.,.44,1.-smoothstep(.05,.9,b+(mid-.5)*.8))*mix(.30,1.,mk.g);A=vec4(sqrt(lawn*dark),c);B=vec4(sqrt(base*dark),1.);}
+  float dark=mix(.40,1.,smoothstep(gP.z*.12,gP.z,b+(mid-.5)*gP.z*.55))*mix(.30,1.,mk.g);A=vec4(sqrt(lawn*dark),c);B=vec4(sqrt(base*dark),1.);}
 `;
 /* namalovaná zem se za letu jen přečte a přidá se kresba ze skenů, čím blíž, tím drobnější */
 export const GROUND = `uniform mediump sampler2DArray G,S;uniform vec4 gR;
@@ -64,14 +64,20 @@ float ns(vec2 q,float l){return textureLod(grain,q,l).r;}
 vec3 gone(float l,vec2 q,vec2 a,vec2 b){vec3 v=textureGrad(G,vec3(q,l),a,b).rgb;v*=v*4.;v=mix(vec3(dot(v,vec3(.3,.6,.1))),v,l>5.5&&l<6.5?.10:.45);return v/(1.+.42*max(0.,v.g-1.));}
 /* sken se nikde viditelně neopakuje: každé místo si vybere jiný jeho výřez */
 vec3 gcut(float l,vec2 q,vec2 a,vec2 b,float s){float v=s*13.+l*.7,i=floor(v),f=v-i;if(f<.36)return gone(l,q+sin(vec2(3.,7.)*i),a,b);if(f>.64)return gone(l,q+sin(vec2(3.,7.)*(i+1.)),a,b);vec3 x=gone(l,q+sin(vec2(3.,7.)*i),a,b),y=gone(l,q+sin(vec2(3.,7.)*(i+1.)),a,b);return mix(x,y,smoothstep(.38,.62,f-.10*(x.g-y.g)));}
+/* strmá skála: sken skutečné stěny promítnutý z boku, pohled shora by se na svahu roztáhl do skvrn.
+   bank = sklon v osách scény, výška a jak moc je to stěna; lift = o kolik se výška změní mezi body obrazovky */
+vec4 bank=vec4(0.);vec2 lift=vec2(0.);
+vec3 face(vec2 q,vec2 a,vec2 b,float K){vec3 v=textureGrad(S,vec3(q*K,5.),a*K,b*K).rgb;return v*v*4.;}
+vec3 crag_(vec2 q,vec2 a,vec2 b,float s,float px){float v=s*11.,i=floor(v);vec3 r=mix(face(q+80.*sin(vec2(3.,7.)*i),a,b,.024),face(q+80.*sin(vec2(3.,7.)*(i+1.)),a,b,.024),smoothstep(.34,.66,v-i))*mix(vec3(1.),face(q+17.,a,b,.0043),.75);return px>5.?r*mix(vec3(1.),face(q,a,b,.13),smoothstep(5.,14.,px)*.55):r;}
+vec3 crag(vec2 X,vec2 ax,vec2 ay,float s,float px){float e=smoothstep(.40,.60,abs(bank.x)/(abs(bank.x)+abs(bank.y)+.0001));vec3 r=vec3(0.);if(e>.01)r+=e*crag_(vec2(X.y,-bank.z),vec2(ax.y,-lift.x),vec2(ay.y,-lift.y),s,px);if(e<.99)r+=(1.-e)*crag_(vec2(X.x,-bank.z),vec2(ax.x,-lift.x),vec2(ay.x,-lift.y),s,px);return r;}
 vec3 plain_(vec4 a,vec4 b,vec4 w,vec2 X,float F,vec2 ax,vec2 ay){
   vec3 dM=vec3(1.),dS=vec3(1.);float px=1./F;const mat2 T=mat2(.8,.6,-.6,.8);vec2 Y=T*X,bx=T*ax,by=T*ay;a.rgb*=a.rgb;b.rgb*=b.rgb;
   if(gR.z>.5){vec3 v=textureGrad(S,vec3(X/26.,7.),ax/26.,ay/26.).rgb;return b.rgb*mix(vec3(1.),v*v*4.,.45*smoothstep(.3,1.2,px));}
   if(px>.55){float k=smoothstep(.55,1.4,px),n=smoothstep(11.,24.,px)*.62;
     if(a.a>.10){dM=mix(dM,gcut(gR.x,X/15.,ax/15.,ay/15.,w.a),k);if(n>0.)dM*=mix(vec3(1.),gone(gR.x,Y/3.9,bx/3.9,by/3.9),n);}
     if(a.a<.90){if(w.x+w.y+w.z<.95)dS=gcut(gR.y,Y/21.,bx/21.,by/21.,w.a);
-      if(w.b>.03)dS=mix(dS,gone(4.,X/19.,ax/19.,ay/19.),w.b);if(w.g>.03)dS=mix(dS,gcut(6.,X/42.,ax/42.,ay/42.,w.a),w.g*(1.-.75*smoothstep(500.,1150.,length(X))));if(w.r>.03)dS=mix(dS,gone(5.,X/13.,ax/13.,ay/13.),w.r);
-      dS=mix(vec3(1.),dS,k);if(n>0.)dS*=mix(vec3(1.),gone(w.r>.5?5.:gR.y,X/4.7,ax/4.7,ay/4.7),n);}}
+      if(w.b>.03)dS=mix(dS,gone(4.,X/19.,ax/19.,ay/19.),w.b);if(w.g>.03){vec3 r=vec3(1.);if(bank.w<.99)r=gcut(6.,X/42.,ax/42.,ay/42.,w.a);if(bank.w>.01)r=mix(r,crag(X,ax,ay,w.a,px),bank.w);dS=mix(dS,r,w.g*(1.-.75*(1.-bank.w)*smoothstep(500.,1150.,length(X))));}if(w.r>.03)dS=mix(dS,gone(gR.w,X/8.,ax/8.,ay/8.),w.r);
+      dS=mix(vec3(1.),dS,k);n*=1.-w.g*bank.w;if(n>0.)dS*=mix(vec3(1.),gone(w.r>.5?gR.w:gR.y,X/4.7,ax/4.7,ay/4.7),n);}}
   else{if(a.a>.12)dM=mix(dM,gone(gR.x,X/96.,ax/96.,ay/96.),.6);if(a.a<.88)dS=mix(dS,gone(gR.y,Y/110.,bx/110.,by/110.),.6);}
   return mix(b.rgb*dS,a.rgb*dM,sat((a.a-.5)*1.7+.5+(dM.g-1.)*.55-(dS.g-1.)*.25));}
 `;
@@ -81,13 +87,14 @@ export const RIVER = `uniform vec4 body;uniform float swell;
 vec3 stream(vec3 bed,float h,vec2 fl,vec2 Q,float b,vec3 v,float d,float lit,float cl){
   float run=length(fl);vec2 f=run>.2?fl/run:vec2(.8,.6),s=vec2(-f.y,f.x),q=vec2(dot(Q,f),dot(Q,s));float t=time;
   vec2 a1=texture(waves,(q-vec2(1.1*t*run,0.))/vec2(19.,9.)).xy-.5,a2=texture(waves,(q.yx+vec2(.4*t,-.7*t*run))/7.3).xy-.5,a3=texture(waves,Q/31.+t*vec2(.012,-.017)).xy-.5,a4=texture(waves,Q/3.1+t*vec2(-.13,.09)).xy-.5;
-  float far=1.-exp(-d/420.),rough=mix(.55,1.,swell);vec2 e=(f*a1.x+s*a1.y)*.34+(f*a2.y+s*a2.x)*.26+a3*.30*(1.+swell)+a4*.24*(1.-far);e*=rough*mix(1.,.5,far);
+  float far=1.-exp(-d/420.),rough=mix(run>.2?.55+1.05*exp(-d/90.):.55,1.,swell);vec2 e=(f*a1.x+s*a1.y)*.34+(f*a2.y+s*a2.x)*.26+a3*.30*(1.+swell)+a4*.24*(1.-far);e*=rough*mix(1.,.5,far);
   vec3 n=normalize(vec3(e,1.)),R=reflect(v,n);R.z=abs(R.z)+.01;R=normalize(R);float c0=max(.0,dot(-v,n)),fr=.02+.98*pow(1.-c0,5.);fr*=1.-.35*far;
   float ct=sqrt(1.-(1.-v.z*v.z)*.565),len=h/ct*(1.+.6*(1.-abs(v.z)));vec3 T=exp(-len*vec3(1.45,1.02,1.22)*body.a);
   vec3 sunl=SUN*lit*cl,deep=mix(vec3(dot(body.rgb,vec3(.33))),body.rgb,.55)*(sunl*.52+AMB*.9),c=bed*T*(sunl*(.62+1.6*dot(e,sunD.xy))+AMB)+deep*(1.-T);
-  c=mix(c,sky(R),fr);float g=max(0.,dot(R,sunD));c+=sunl*fr*(pow(g,mix(420.,70.,far))*mix(16.,3.,far)+pow(g,24.)*.18);
+  vec3 up_=sky(R);up_=run>.2?mix(vec3(dot(up_,vec3(.3,.6,.1))),up_,.48)*mix(vec3(.19,.20,.15),vec3(1.02,.98,.90),smoothstep(.10,.52,R.z)):up_*mix(vec3(.44,.49,.52),vec3(1.),smoothstep(0.,.6,R.z));          // při pohledu podél hladiny se v řece zrcadlí tmavé břehy a stromy, ne obloha
+  c=mix(c,up_,fr);float g=max(0.,dot(R,sunD));c+=sunl*fr*(pow(g,mix(420.,70.,far))*mix(9.,3.,far)+pow(g,24.)*.18);
   /* pěna: na mělčině řeky, u moře v pásech, které běží ke břehu; okraje trhá skutečný sken */
-  float fm=0.,tx=texture(waves,Q/5.3+e*.2).x;if(run>.2)fm=smoothstep(.60,.78,texture(waves,(q-vec2(1.3*t,0.))/vec2(23.,5.5)).x*.75+tx*.25)*smoothstep(.42,.08,h)*.55;
+  float fm=0.,tx=texture(waves,Q/5.3+e*.2).x;if(run>.2)fm=smoothstep(.66,.90,texture(waves,(q-vec2(1.3*t,0.))/vec2(23.,4.)).x*.70+tx*.12+texture(waves,Q/1.7-e*.4).x*.18)*smoothstep(.34,.06,h)*.5;
   if(swell>.05){float z=-b,ns_=ns(Q/37.,0.),ph=fract((z*.42/(1.+z*.03)+t*.62)/6.2832+ns_*1.7),I=smoothstep(0.,.05,ph)*exp(-ph*4.6)*smoothstep(23.,4.,z)*(.55+.9*ns(Q/83.+.4,0.)),lace=tx*.55+texture(waves,Q.yx/1.9-e*.3).x*.45;
     fm=max(fm,smoothstep(.66-.36*I,.84-.36*I,lace)*min(1.,I*2.2)*min(1.,swell*1.7));fm=max(fm,smoothstep(1.3,.1,z+(lace-.5)*3.2)*(.55+.45*sin(t*.62+ns_*10.7))*.8*swell);}
   return mix(c,vec3(.80,.84,.86)*(sunl*.62+AMB*1.1),sat(fm));}
@@ -121,33 +128,37 @@ precision highp float;precision highp sampler2D;precision highp sampler2DShadow;
 void main(){vec3 n=normalize(N);vec2 ax=dFdx(X),ay=dFdy(X),bx=vec2(dFdx(g.x),-dFdx(g.y))/${WIDELY.toFixed(1)},by=vec2(dFdy(g.x),-dFdy(g.y))/${WIDELY.toFixed(1)};float F=sqrt(max(1e-8,min(dot(ax,ax),dot(ay,ay)))),k=smoothstep(117.,130.,max(abs(X.x),abs(X.y)));
   vec4 a=vec4(0.),b=a,c=a;if(k<1.){vec2 q=X/${NEARBY.toFixed(1)}+.5;float l=log2(F*${((small ? 2048 : 3072) / NEARBY).toFixed(3)});a=textureLod(pA,q,l);b=textureGrad(pB,q,ax/${NEARBY.toFixed(1)},ay/${NEARBY.toFixed(1)});c=textureLod(pC,q,l-1.);}
   if(k>0.){vec2 q=wide_(g);float l=log2(F*${((small ? 1024 : 2048) / WIDELY).toFixed(4)});vec4 e=textureGrad(wB,q,bx,by),f=textureLod(wC,q,l);e.a=soft(vec3(g,w.x),n,.0006,length(p));f.b=0.;a=mix(a,textureLod(wA,q,l),k);b=mix(b,e,k);c=mix(c,f,k);}
-  if(gR.z>.5)n=normalize(vec3(n.xy/n.z-drift(g),1.));float s=b.a,L=max(0.,dot(n,sunD));vec3 e=plain_(a,b,c,X,F,ax,ay),col=e*(SUN*L*s*cl+AMB*(.86+.14*s));
+  if(gR.z>.5)n=normalize(vec3(n.xy/n.z-drift(g),1.));float s=b.a,L=max(0.,dot(n,sunD));bank=vec4(turn2(n.xy/n.z),w.x,smoothstep(.5,.95,length(n.xy)/n.z));lift=vec2(dFdx(w.x),dFdy(w.x));vec3 e=plain_(a,b,c,X,F,ax,ay),col=e*(SUN*L*s*cl+AMB*(.86+.14*s));
   if(w.z>0.&&w.y<.4){float d=length(p);vec4 C=coast(g);vec2 fl=C.gb;if(watery<.5||dot(fl,fl)<.01)fl=vec2(0.);col=stream(e*1.41,w.z,fl,g,min(w.y,C.r),p/d,d,mix(s,1.,.12),cl);}
   o=vec4(film(mix(col,far_.rgb,far_.a)),1.);}`;
 
 /* ---------- domy a věci ---------- */
+/* výřez povrchu se svisle překlápí, protože webkamera obrázky při nahrání otáčí; bez toho by došky braly kresbu z listí keřů */
 const HOME_V = (air) => `#version 300 es
 precision highp float;precision highp sampler2D;layout(location=0) in vec3 a;layout(location=1) in vec3 b;layout(location=2) in vec2 c;layout(location=3) in vec4 e;layout(location=4) in vec2 f;uniform mat4 VP;${air}${PLACE}
-out vec3 p,n,tone,q;out vec2 uv,aux;void main(){q=a;n=vec3(turn2(b.xz),b.y);tone=e.rgb*2.;uv=c;aux=f*32.767;p=seat(a);gl_Position=VP*vec4(p,1.);}`;
+out vec3 p,n,tone,q;out vec2 uv,aux;void main(){q=a;n=vec3(turn2(b.xz),b.y);tone=e.rgb*2.;uv=vec2(c.x,1.-c.y);aux=f*32.767;p=seat(a);gl_Position=VP*vec4(p,1.);}`;
 const HOME_F = (air, taps) => `#version 300 es
-precision highp float;precision highp sampler2D;precision highp sampler2DShadow;in vec3 p,n,tone,q;in vec2 uv,aux;out vec4 o;uniform sampler2D skin;uniform int mode;uniform float fired;${air}${PLACE}${SHADE}${SOFT(taps)}
+precision highp float;precision highp sampler2D;precision highp sampler2DShadow;in vec3 p,n,tone,q;in vec2 uv,aux;out vec4 o;uniform sampler2D skin;uniform int mode;uniform float fired;uniform vec3 dull;${air}${PLACE}${SHADE}${SOFT(taps)}
 void main(){float d=length(p);vec3 v=p/d,N=normalize(n),t=vec3(1.);if(dot(N,v)>0.)N=-N;float a=1.;
   if(mode==5){vec3 k=pow(abs(vec3(turn2(N.xy),N.z)),vec3(5.));k/=k.x+k.y+k.z;vec2 g=vec2(q.x+q.z*.7,q.y);float h=texture(grain,g/vec2(71.,53.)).r,m=smoothstep(.44,.56,h+(texture(grain,g/9.).r-.5)*.3),st=smoothstep(.50,.66,texture(grain,vec2(g.x/19.+(h-.5)*.12,g.y/330.+.4)).r)*smoothstep(6.,14.,q.y+2.*h);
     vec3 s=q/5.3,e=q.yzx/7.9+.37;vec2 A=vec2(1.,.93);t=mix(texture(skin,s.zy*A).rgb*k.x+texture(skin,s.xy*A).rgb*k.y+texture(skin,s.xz).rgb*k.z,texture(skin,e.xy).rgb*k.x+texture(skin,e.xz).rgb*k.y+texture(skin,e.yz).rgb*k.z,m);t=mix(dot(t,vec3(.3,.6,.1))*vec3(.86,.64,.41),t*vec3(.66,.58,.46),.28)*.88*mix(1.,.46,st);}
   else if(mode!=1&&mode!=2){vec4 x=texture(skin,uv);t=x.rgb;if(mode==4)a=clamp((x.a-.34)/max(fwidth(x.a),.02)+.5,0.,1.);}
-  vec3 c=t*tone;float amb=1.;
+  if(mode==4)t=mix(vec3(dot(t,vec3(.33,.55,.12)))*vec3(1.19,1.,.74),t,.64);vec3 c=t*tone*dull;float amb=1.;
   if(mode==3){vec2 dr=vec2(aux.x/.36,(aux.y-.78)/.66);float open=smoothstep(1.10,.92,length(dr));open=max(open,smoothstep(.12,.03,abs(aux.x)-.02*aux.y+.09)*smoothstep(3.9,4.2,aux.y)*step(aux.y,8.));c*=mix(vec3(1.),vec3(.76,.70,.65),1.-smoothstep(0.,.5,aux.y));c=mix(c,vec3(.022,.014,.009),open);}
-  else{amb=mix(.62,1.,smoothstep(0.,1.1,aux.y));if(mode==1)c=tone*1.4;if(mode==6)c=mix(vec3(dot(c,vec3(.33))),c,.8)*1.25;if(mode==7)c=mix(c,vec3(.60),smoothstep(.56,.26,dot(c,vec3(.333)))*.72)*vec3(1.5,1.55,1.62);if(mode==8)c=mix(c,tone*vec3(.40,.33,.26),.8);if(mode==9)c*=.42;}
-  if(a<.08)discard;vec3 s=p-site.xyz;float sh=soft(s,N,.0006,d)*cloud(over(p)),L=max(0.,dot(N,sunD));
-  vec3 col=c*(SUN*(L*sh+.10*(1.-N.z)*sh)+AMB*(.78+.32*N.z)*amb);
+  else{amb=mix(.62,1.,smoothstep(0.,1.1,aux.y));if(mode==1)c=tone*1.4;if(mode==6)c=mix(vec3(dot(c,vec3(.33))),c,.8)*1.25;if(mode==7)c=mix(c,vec3(.60),smoothstep(.56,.26,dot(c,vec3(.333)))*.72)*vec3(1.5,1.55,1.62);if(mode==8)c=mix(c,tone*vec3(.40,.33,.26),.8);if(mode==10)c*=vec3(.62,.46,.50)*(.45+2.4*dot(t,vec3(.3,.6,.1)));          // mezi kameny je stín, zdivo je proto tmavší než omítka
+   if(mode==9)c*=.42;}
+  if(a<.08)discard;vec3 s=p-site.xyz;float sh=soft(s,N,.0006,d)*cloud(over(p)),L=max(mode==4?.32:0.,dot(N,sunD));
+  vec3 col=c*(SUN*(L*sh+.10*(1.-N.z)*sh)+AMB*(1.02+.30*N.z)*amb);
+  if(mode==5)col+=c*SUN*vec3(.125,.062,.018)*(.65+.35*smoothstep(-.3,.6,-N.z+.4));          // převis: rozpálená země před ním svítí zpátky do stínu, jinak je skála šedá
   if(mode==9){float e=fired*smoothstep(.55,.0,abs(aux.y-.18))*smoothstep(.45,.9,texture(skin,uv*3.).r*2.);col+=vec3(2.4,.62,.10)*e*(.75+.25*sin(time*9.+q.x*7.)*sin(time*5.3+q.z*9.));}
   o=vec4(film(mix(col,haze(v),air(d,p.z))),a);}`;
 
 /* ---------- kameny ---------- */
 const TURN4 = `vec3 roll(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}`;
+/* o tom, jestli se vzdálený kámen kreslí, rozhoduje jeho střed; kdyby každý bod zvlášť, natáhl by se zbytek kamene do šikmé tyče */
 const ROCK_V = (air) => `#version 300 es
 precision highp float;precision highp sampler2D;layout(location=0) in vec3 a;layout(location=1) in vec3 b;layout(location=2) in vec2 c;layout(location=3) in vec3 loc;layout(location=4) in vec3 sz;layout(location=5) in vec4 qt;uniform mat4 VP;uniform float focal,least;${air}${PLACE}${TURN4}
-out vec3 p,n;out vec2 uv;out float up;void main(){vec3 s=loc+roll(qt,a*sz);p=seat(s);if(least>0.&&focal*max(sz.x,sz.z)<least*length(p)){gl_Position=vec4(2.,2.,2.,1.);return;}vec3 m=normalize(roll(qt,b/sz));n=vec3(turn2(m.xz),m.y);uv=c;up=s.y;gl_Position=VP*vec4(p,1.);}`;
+out vec3 p,n;out vec2 uv;out float up;void main(){vec3 s=loc+roll(qt,a*sz);p=seat(s);if(least>0.&&focal*max(sz.x,sz.z)<least*length(seat(loc))){gl_Position=vec4(2.,2.,2.,1.);return;}vec3 m=normalize(roll(qt,b/sz));n=vec3(turn2(m.xz),m.y);uv=c;up=s.y;gl_Position=VP*vec4(p,1.);}`;
 const ROCK_F = (air) => `#version 300 es
 precision highp float;precision highp sampler2D;precision highp sampler2DShadow;in vec3 p,n;in vec2 uv;in float up;out vec4 o;uniform sampler2D skin;uniform vec3 hue;uniform float snowy;${air}${PLACE}${SHADE}${SOFT(4)}
 void main(){float d=length(p);vec3 v=p/d,N=normalize(n);vec3 c=texture(skin,uv).rgb*hue;float wet=1.-smoothstep(.04,.24,up);if(watery>.5)c*=mix(1.,.5,wet);if(snowy>0.)c=mix(mix(c,vec3(.40,.55,.66)*(.6+.8*dot(c,vec3(.8))),snowy),vec3(.80,.85,.91),smoothstep(.2,.6,N.z));
@@ -167,14 +178,27 @@ void main(){int i=gl_InstanceID/24;float t=fract(float(gl_InstanceID%24)/24.+tim
 const PLUME_F = `#version 300 es
 precision highp float;in vec2 uv;in float opacity;uniform float mist;out vec4 o;void main(){float a=max(0.,1.-dot(uv,uv));o=vec4(.91,.875,.80,opacity*a*a*(1.-mist));}`;
 
+/* ---------- plameny: snímky z téže simulace hoření jako ve webkameře (js/fire.js), třikrát přes sebe s jiným posunem ---------- */
+const FLAME_V = (air, b) => `#version 300 es
+precision highp float;uniform mat4 VP;uniform vec4 from[8];${air}
+out vec2 q;out vec3 p;flat out vec3 fr;
+void main(){int i=gl_InstanceID/3,j=gl_InstanceID-i*3;vec3 k=j==0?vec3(0.,1.,1.):j==1?vec3(-.15,.66,1.13):vec3(.17,.74,.91),c=from[i].xyz-vec3(0.,0.,.4);vec2 e=vec2(gl_VertexID&1,gl_VertexID>>1),to=normalize(-c.xy),rx=vec2(-to.y,to.x);q=vec2(j==1?1.-e.x:e.x,e.y);
+  float t=mod(time*${b.fps.toFixed(1)}*k.z+float(i)*34.+float(j)*28.4,${b.n}.),h=e.y*${b.h.toFixed(4)}*k.y,g=.5+.3*sin(time*1.3+float(i))+.2*sin(time*3.1);fr=vec3(floor(t),mod(floor(t)+1.,${b.n}.),fract(t));p=c+vec3(rx*(k.x+(e.x-.5)*${b.w.toFixed(3)}*k.y)+to*.12+vec2(.34,.10)*g*h*h*.35,${b.y0.toFixed(3)}*k.y+h);gl_Position=VP*vec4(p,1.);}`;
+const FLAME_F = (air, b) => `#version 300 es
+precision highp float;in vec2 q;in vec3 p;flat in vec3 fr;out vec4 o;uniform sampler2D skin;${air}
+vec3 glow(vec3 c){c=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777)*c;c=(c*(c+.0245786)-.000090537)/(c*(.983729*c+.432951)+.238081);return pow(clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*c,0.,1.),vec3(1./2.2));}
+vec2 at(vec2 a,float i){a=clamp(a,vec2(.02,.012),vec2(.98,.988));return texture(skin,vec2((mod(i,${b.cols}.)+a.x)/${b.cols}.,(floor(i/${b.cols}.)+1.-a.y)/${b.rows}.)).rg;}
+void main(){float v=${b.rise[0].toFixed(5)}+${b.rise[1].toFixed(5)}*q.y;vec2 s=mix(at(q-vec2(0.,v*fr.z),fr.x),at(q+vec2(0.,v*(1.-fr.z)),fr.y),smoothstep(.15,.85,fr.z));float E=max(s.r-.035,0.);E*=E*1.07;if(E<.0004)discard;
+  float d=length(p),a=1.-exp(-E*4.2);vec3 c=vec3(1.,.125+.30*s.g*s.g,.004+.075*s.g*s.g*s.g)*E*8.5;o=vec4(glow(c*(1.-air(d,p.z))),a);}`;
+
 /* průměrná barva povrchů z webkamery (lineárně): z výšky je z povrchu vidět hlavně ona, kresbu dodá letecký sken */
 const MEAN = { turf: [.166, .105, .037], soil: [.272, .189, .086], pebbles: [.202, .164, .116], litter: [.114, .058, .017], moss: [.071, .063, .019], green: [.173, .155, .046], reddirt: [.188, .087, .038], desert: [.362, .179, .072], tundra: [.045, .036, .014], sand: [.423, .295, .152], snow: [.261, .261, .262], clay: [.345, .215, .118] };
 const FROST = [.44, .475, .535];          // sníh; shodná hodnota jako FIRN v js/land.js
-const SKIN = { logs2: 'planks', straw: 'grass', dark: '', flesh: '', coal: 'bark', ware: 'clay', buff: 'cliff', tent: 'hide' }, MODE = { dark: 1, flesh: 2, tent: 3, straw: 4, buff: 5, bark: 6, snow: 7, ware: 8, coal: 9 };
+const SKIN = { logs2: 'planks', straw: 'grass', dark: '', flesh: '', coal: 'bark', ware: 'clay', buff: 'cliff', tent: 'hide' }, MODE = { dark: 1, flesh: 2, tent: 3, straw: 4, buff: 5, bark: 6, snow: 7, ware: 8, coal: 9, stones: 10 }, DULL = { tent: [1.32, 1.22, 1.08], clay: [1.10, .91, .98], soil: [.80, .76, .84], reddirt: [.86, .82, 1.1], cliff: [.70, .73, .98], mat: [.92, .79, .70], logs2: [.78, .70, .80], bark: [.76, .72, .74] };          // DULL = o kolik jsou povrchy ve webkameře tmavší než jejich obrázek
 
 export async function village(gl, { signal, air, sun, fill, small, lean }) {
-  const json = (f) => fetch(f + '?v=' + V, { signal }).then((r) => { if (!r.ok) throw Error(f + ' ' + r.status); return r.json(); }), [scenes, book, places] = await Promise.all([json('data/scenes.json'), json('media/camera/plants.json'), json('data/fly/sites.json'), prints()]);
-  const taps = small ? 5 : 8, A = fill(air), P = { land: program(gl, LAND_V(A), fill(LAND_F(air, small))), paint: [0, 1].map((k) => [program(gl, LAND_V(A, true), fill(PAINT_F(air, false, k))), program(gl, PAINT_V, fill(PAINT_F(air, true, k)))]), home: program(gl, HOME_V(A), fill(HOME_F(air, taps))), rock: program(gl, ROCK_V(A), fill(ROCK_F(air))), homeS: program(gl, HOME_V(A), BLACK), rockS: program(gl, ROCK_V(A), BLACK), hill: program(gl, HILL_V, BLACK), plume: program(gl, PLUME_V, PLUME_F) };
+  const json = (f) => fetch(f + '?v=' + V, { signal }).then((r) => { if (!r.ok) throw Error(f + ' ' + r.status); return r.json(); }), [scenes, book, places, burn] = await Promise.all([json('data/scenes.json'), json('media/camera/plants.json'), json('data/fly/sites.json'), json('media/camera/flame.json'), prints()]);
+  const taps = small ? 5 : 8, A = fill(air), P = { land: program(gl, LAND_V(A), fill(LAND_F(air, small))), paint: [0, 1].map((k) => [program(gl, LAND_V(A, true), fill(PAINT_F(air, false, k))), program(gl, PAINT_V, fill(PAINT_F(air, true, k)))]), home: program(gl, HOME_V(A), fill(HOME_F(air, taps))), rock: program(gl, ROCK_V(A), fill(ROCK_F(air))), homeS: program(gl, HOME_V(A), BLACK), rockS: program(gl, ROCK_V(A), BLACK), hill: program(gl, HILL_V, BLACK), plume: program(gl, PLUME_V, PLUME_F), flame: program(gl, FLAME_V(A, burn), fill(FLAME_F(air, burn))) };
   const beds = garden(gl, { small, lean, air, fill, seat: PLACE, sward: SWARD, shade: 'precision highp sampler2DShadow;' + SHADE }), trees = createGrove(gl, { small, lean, air, fill, place: PLACE, shade: SHADE }), aniso = gl.getExtension('EXT_texture_filter_anisotropic'), bare = gl.createVertexArray(), sites = Object.entries(places).map(([id, s]) => ({ id, s, u: mx(s.p[0]), v: my(s.p[1]), metre: CIRC * cos(s.p[1] * PI / 180) }));
   const site = new Float32Array(4), spin = new Float32Array(2), skyAt = new Float32Array(3), beat = () => new Promise((r) => { requestAnimationFrame(r); });
   const tex = (unit, target = gl.TEXTURE_2D) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(target, t); return t; }, flat = (target, a, b, wrap = gl.CLAMP_TO_EDGE) => { gl.texParameteri(target, gl.TEXTURE_MIN_FILTER, a); gl.texParameteri(target, gl.TEXTURE_MAG_FILTER, b); gl.texParameteri(target, gl.TEXTURE_WRAP_S, wrap); gl.texParameteri(target, gl.TEXTURE_WRAP_T, wrap); };
@@ -220,17 +244,18 @@ export async function village(gl, { signal, air, sun, fill, small, lean }) {
     /* povrchy domů: menší verze z webkamery, z výšky stačí */
     const names = [...new Set([...o.skins.map(([k]) => SKIN[k] ?? k), ...(me.rocks.length ? ['rocks'] : [])])].filter(Boolean), pics = {}; await Promise.all(names.map(async (n) => {
       const wide = n === 'hide', im = await picture(dir(n + '.webp'), min(side, 1024) * (wide ? 2 : 1), min(side, 1024)).catch(() => picture(dir(n + '.webp'))); if (stop.signal.aborted) return im.close(); await beat(); raw(); const t = own(tex(17)); gl.texImage2D(gl.TEXTURE_2D, 0, gl.SRGB8_ALPHA8, gl.RGBA, gl.UNSIGNED_BYTE, im); im.close(); gl.generateMipmap(gl.TEXTURE_2D); flat(gl.TEXTURE_2D, gl.LINEAR_MIPMAP_LINEAR, gl.LINEAR, gl.REPEAT); if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, small ? 4 : 8); pics[n] = t;
-    })); gone(); me.pics = pics; me.skins = o.skins.map(([k, from, n]) => ({ t: pics[SKIN[k] ?? k] ?? null, mode: MODE[k] ?? 0, from, n }));
+    })); gone(); me.pics = pics; me.skins = o.skins.map(([k, from, n]) => ({ t: pics[SKIN[k] ?? k] ?? null, mode: MODE[k] ?? 0, dull: DULL[k] ?? [1, 1, 1], from, n }));
     /* rostliny */
     const crisp = !small && !lean, looks = new Map(); await Promise.all(o.greens.map(async ([k, list]) => { const look = await photos(gl, k, crisp, stop.signal).catch((e) => { if (!stop.signal.aborted) console.warn(e); return null; }); if (!look) return; looks.set(k, look); me.trash.push(() => { gl.deleteTexture(look.T); gl.deleteTexture(look.L); }); if (stop.signal.aborted) return; me.beds.push(beds.plant(k, list, look)); })); gone(); await trees.sow(me, looks, stop.signal).catch((e) => { if (!stop.signal.aborted) console.warn(e); }); gone(); me.trash.push(() => beds.clear(me.beds));
     me.beds.sort((a, b) => b.tall - a.tall); style(me); spin[0] = cos(s.s.a); spin[1] = sin(s.s.a); await beat(); gone(); shadows(me); await beat(); gone(); await paint(me, gone); me.born = clock; me.ready = 1;
+    if (o.fires.length) picture(dir('flame.webp'), small ? 640 : 1280, small ? 800 : 1600).then((im) => { if (stop.signal.aborted || gl.isContextLost()) return im.close(); raw(); const t = own(tex(17)); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, gl.RG, gl.UNSIGNED_BYTE, im); im.close(); gl.generateMipmap(gl.TEXTURE_2D); flat(gl.TEXTURE_2D, gl.LINEAR_MIPMAP_LINEAR, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAX_LEVEL, 3); me.flame = t; }).catch(() => {});
   }
   /* barvy země z předpisu krajiny */
   function style(me) {
     const mix1 = (a, b, t) => a + (b - a) * t, { d, o } = me, G = d.ground, mul = (a, b, k = 1) => a.map((v, i) => v * (b?.[i] ?? 1) * k), mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), W = d.water, snowy = G.a === 'snow';
-    const L = o.lawn, wild = { turf: 0, green: 0, moss: 1, litter: 1, tundra: 2, desert: 3, reddirt: 3, snow: 0 }[G.a] ?? 0, dim = [.72, .85, .72, .46][wild], soil = (g, f) => (snowy ? FROST : mul(mix(mul(mul(MEAN[G.a], G.ta), g, .97), mul(f, null, .73), .5), null, dim));          // jas podle webkamery: ta má na zemi méně světla než pohled seshora
+    const L = o.lawn, wild = { turf: 0, green: 0, moss: 1, litter: 1, tundra: 2, desert: 3, reddirt: 3, snow: 0 }[G.a] ?? 0, dim = [.72, .85, .72, .46][wild], red = G.a === 'reddirt', soil = (g, f) => (snowy ? FROST : mul(mix(mul(mul(MEAN[G.a], G.ta), g, .97), mul(f, null, .73), .5), red ? [.78, .70, .84] : null, dim));          // jas podle webkamery: ta má na zemi méně světla než pohled seshora
     const lum = (c) => .3 * c[0] + .6 * c[1] + .1 * c[2], cov = min(1, .75 + .6 * L.even) * min(1, 1.15 * (snowy ? 0 : L.n)), mean = mix(mix(soil(G.g1, G.f1), soil(G.g2, G.f2), .5), mix(mul(L.dry, null, .27), mul(L.lush, null, .30), min(1, L.green + .3)), cov); me.hue = mean.map((v) => v / lum(mean)); me.lum = lum(mean);
-    me.style = { sA: soil(G.g1, G.f1), sB: soil(G.g2, G.f2), sW: mul(MEAN[G.b], G.tb, .92 * mix1(dim, 1, .4)), sC: mul(MEAN[G.c], G.tc, (G.c === 'pebbles' ? 1.1 : .95) * mix1(dim, 1, .4)), sF: mix(mul(MEAN.litter, null, .8), MEAN.moss, .5), gD: mul(L.dry, null, .27), gL: mul(L.lush, null, .30), gP: [...(G.strand ?? [.6, 3.4]), 0, 0], gQ: [L.from, L.even, snowy ? 0 : L.n, L.green], gR: [wild === 3 ? 1 : wild === 2 ? 2 : 0, wild === 3 ? 3 : wild === 2 ? 2 : 1, snowy ? 1 : 0, 0], body: [...(W?.body ?? [.028, .05, .045]), W?.k === 'sea' ? .8 : W?.k === 'lake' ? 1.15 : 1], gW: me.wild.slice(0, 4), gT: canopy(o.woods), swell: W?.k === 'sea' ? W.rough ?? .5 : W?.k === 'lake' ? (W.rough ?? .2) * .35 : 0, hue: d.rocks?.tint ?? [1.18, 1.12, 1.02], snowy: d.rocks?.snow ?? 0 };
+    me.style = { sA: soil(G.g1, G.f1), sB: soil(G.g2, G.f2), sW: mul(mul(MEAN[G.b], G.tb, .92 * mix1(dim, 1, .4)), red ? [.88, 1, 1.5] : null), sC: mul(MEAN[G.c], G.tc, (G.c === 'pebbles' ? .78 : .95) * mix1(dim, 1, .4)), sF: mix(mul(MEAN.litter, null, .8), MEAN.moss, .5), gD: mul(L.dry, null, .27), gL: mul(L.lush, null, .30), gP: [...(G.strand ?? [.6, 3.4]), W?.k === 'river' ? 1.9 : 4.2, 0], gQ: [L.from, L.even, snowy ? 0 : L.n, L.green], gR: [wild === 3 ? 1 : wild === 2 ? 2 : 0, wild === 3 ? 3 : wild === 2 ? 2 : 1, snowy ? 1 : 0, G.c === 'pebbles' ? 7 : 5], body: [...(W?.body ?? [.028, .05, .045]), W?.k === 'sea' ? .8 : W?.k === 'lake' ? 1.15 : 1], gW: me.wild.slice(0, 4), gT: canopy(o.woods), swell: W?.k === 'sea' ? W.rough ?? .5 : W?.k === 'lake' ? (W.rough ?? .2) * .35 : 0, hue: d.rocks?.tint ?? [1.18, 1.12, 1.02], snowy: d.rocks?.snow ?? 0 };
   }
   /* jaký podíl země zakryjí koruny: v lese a v pásu u vody */
   const canopy = (list) => { const s = [0, 0, 0, 0]; for (const w of list) if (!w.real) { const b = book[w.p], r = (b[1] - b[0]) * .32 * (w.s[0] + w.s[1]) / 2, a = w.n * PI * r * r; if (w.b[1] < 95) { s[1] += a; s[2] = max(s[2], w.b[1]); } else s[0] += a; } return [min(.95, s[0] * 1.2), min(.8, s[1]), s[2] || 1, 0]; };
@@ -286,14 +311,16 @@ export async function village(gl, { signal, air, sun, fill, small, lean }) {
     },
     draw(day, focal, planes) {
       if (!cur?.ready) return; const range = hypot(site[0], site[1], site[2]); units(); const go = (q) => { gl.useProgram(q.p); day(q.u); place(q.u); return q.u; }; gl.disable(gl.CULL_FACE);
-      const off = globalThis.nlOff ?? []; let u = go(P.home); gl.bindVertexArray(cur.home); gl.uniform1f(u.fired, 1); gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); for (const q of off.includes('home') ? [] : cur.skins) { gl.uniform1i(u.mode, q.mode); if (q.t) { gl.activeTexture(gl.TEXTURE17); gl.bindTexture(gl.TEXTURE_2D, q.t); } gl.drawElements(gl.TRIANGLES, q.n, gl.UNSIGNED_INT, q.from * 4); } gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+      const off = globalThis.nlOff ?? []; let u = go(P.home); gl.bindVertexArray(cur.home); gl.uniform1f(u.fired, 1); gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); for (const q of off.includes('home') ? [] : cur.skins) { gl.uniform1i(u.mode, q.mode); gl.uniform3fv(u.dull, q.dull); if (q.t) { gl.activeTexture(gl.TEXTURE17); gl.bindTexture(gl.TEXTURE_2D, q.t); } gl.drawElements(gl.TRIANGLES, q.n, gl.UNSIGNED_INT, q.from * 4); } gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
       if (cur.rocks.length && range < 1400 && !off.includes('rock')) { u = go(P.rock); gl.uniform1f(u.focal, focal); gl.uniform1f(u.least, 1.2); gl.activeTexture(gl.TEXTURE17); gl.bindTexture(gl.TEXTURE_2D, cur.pics.rocks); const l = range > (small ? 120 : 220) ? 1 : 0; for (const { L, n } of cur.rocks) { gl.bindVertexArray(L[l].v); gl.drawElementsInstanced(gl.TRIANGLES, L[l].n, gl.UNSIGNED_SHORT, 0, n); } }
       const set = (q) => { day(q); place(q); }; if (range < 2600) { if (!off.includes('beds')) beds.draw(cur.beds.filter((b) => !b.lawn), set, { focal }); if (!off.includes('lawn')) beds.draw(cur.beds.filter((b) => b.lawn), set, { focal }); if (!off.includes('meadow')) beds.meadow(cur.beds, set, { focal, planes, site, h: cur.o.lawn }); } if (!globalThis.nlNoTrees && !off.includes('grove')) trees.draw(cur, set, { focal, planes, site });
       if (!off.includes('land')) { go(P.land); gl.bindVertexArray(cur.land); gl.drawElements(gl.TRIANGLES, cur.landN, gl.UNSIGNED_INT, 0); } gl.bindVertexArray(null);
     },
     smoke(day) {
-      if (!cur?.ready || hypot(site[0], site[1], site[2]) > 900) return; const l = [...cur.o.fires.map((p) => [...p, 1]), ...cur.o.smoke.map(([x, y, z, k]) => [x, y, z, .8 * (k ?? 1)])].slice(0, 8); if (!l.length) return; const u = P.plume.u; gl.useProgram(P.plume.p); day(u);
-      gl.uniform4fv(u['from[0]'], l.flatMap(([x, y, z, k]) => [site[0] + x * spin[0] - z * spin[1], site[1] - x * spin[1] - z * spin[0], site[2] + y + .4, k])); gl.bindVertexArray(bare); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, l.length * 24); gl.depthMask(true); gl.disable(gl.BLEND);
+      const range = cur?.ready ? hypot(site[0], site[1], site[2]) : 1e9; if (range > 900) return; const f = cur.o.fires.slice(0, 8).map((p) => [...p, 1]), l = [...f, ...cur.o.smoke.map(([x, y, z, k]) => [x, y, z, .8 * (k ?? 1)])].slice(0, 8); if (!l.length) return;
+      const go = (q, list) => { gl.useProgram(q.p); day(q.u); gl.uniform4fv(q.u['from[0]'], list.flatMap(([x, y, z, k]) => [site[0] + x * spin[0] - z * spin[1], site[1] - x * spin[1] - z * spin[0], site[2] + y + .4, k])); }; gl.bindVertexArray(bare); gl.enable(gl.BLEND); gl.depthMask(false);
+      if (cur.flame && f.length && range < 450) { go(P.flame, f); gl.activeTexture(gl.TEXTURE17); gl.bindTexture(gl.TEXTURE_2D, cur.flame); gl.uniform1i(P.flame.u.skin, 17); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, f.length * 3); }
+      go(P.plume, l); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, l.length * 24); gl.depthMask(true); gl.disable(gl.BLEND);
     },
     dispose() { close(); hand?.terminate(); beds.dispose(); trees.dispose(); for (const q of Object.values(P).flat(2)) gl.deleteProgram(q.p); gl.deleteTexture(glade); gl.deleteTexture(none); gl.deleteTexture(lit); for (const m of [nearS, wideS]) { gl.deleteTexture(m.t); gl.deleteFramebuffer(m.b); } gl.deleteVertexArray(bare); }
   };

@@ -7,7 +7,7 @@ import { kept } from 'nl/offline';
 
 /* Kontakt na provozovatele. Dokud je prázdný, stránky říkají, že se doplní. Vyplnit jen se souhlasem majitele. */
 const CONTACT = { name: '', email: '' };
-const VALID = ['Platné od 30. prosince 2026', 'Effective December 30, 2026'];
+const VALID = ['Platné od 31. prosince 2026', 'Effective December 31, 2026'];
 
 /* všechno, co aplikace ukládá v prohlížeči: klíč, [co], [k čemu] */
 const KEYS = [

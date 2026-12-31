@@ -30,7 +30,7 @@ void main(){gl_Position=vec4(2.,2.,2.,1.);uvec2 id=uvec2(seed.zw)+uvec2(ivec2(lo
   lit=vec4(sh*cloud(over(p)),air(d,p.z),clamp(qv.y/max(a0.w,.1),0.,1.),river?.4:.85*f*step(4.,a0.w));mistC=haze(p/d);gone_=close_(p,up,a0.z*s);float z=d/(s*focal);zoom=vec3(a2.z>.5?0.:clamp(-log2(a2.y*z)*.75,0.,1.),s/8.5,log2(z*s*${(1024 / 8.5).toFixed(1)}));}`;
 const FRAG = (air) => `#version 300 es
 precision highp float;precision highp sampler2DArray;out vec4 o;flat in vec4 dye;flat in vec3 tint,mistC,zoom;flat in vec2 tn;flat in float gone_;in vec4 lit;uniform mediump sampler2DArray G;${air}${LEAVES(true, true)}${CLOSE}${COLOR}
-void main(){float sun,back;vec4 a=leaves(eW.z+eW.w>0.,sun,back);float fine=leafy_(a,G,qv,tn,zoom),w=a.a*(1.+lodf*.12),e=clamp((w-.36)/max(fwidth(w),.04)+.5,0.,1.)*gone_;if(q2f.z>.5)e=min(1.,a.a*1.35)*smoothstep(0.,.32,lit.z);if(e<.06)discard;          // pata květin se ztratí v trávě
+void main(){float sun,back;vec4 a=leaves(eW.z+eW.w>0.,sun,back);float fine=leafy_(a,G,qv,tn,zoom),w=a.a*(1.+lodf*.12)*(.3+.7*gone_),e=clamp((w-.36)/max(fwidth(w),.04)+.5,0.,1.)*smoothstep(0.,.3,gone_);if(q2f.z>.5)e=min(1.,a.a*1.35)*smoothstep(0.,.32,lit.z);if(e<.06)discard;          // pata květin se ztratí v trávě
   float in_=mix(1.,.42+.58*smoothstep(0.,.72,lit.z),lit.w);float gp=mix(1.,gaps(a.rgb),q2f.z>.5?.5:1.)*fine;vec3 b=dress(a.rgb,dye,tint,tn)*gp,c=b*in_*(AMB*(.80+.40*(1.-lit.x))+SUN*(lit.x*(vec3(sun)+.30*back*vec3(1.05,1.10,.50))+.020*(1.-lit.x)));o=vec4(film(mix(c,mistC,lit.y)),e);}`;
 const DARK = `#version 300 es
 precision highp float;precision highp sampler2DArray;out vec4 o;${LEAVES(true, true)}
@@ -70,7 +70,7 @@ export function createGrove(gl, { small, lean, air, fill, place, shade }) {
       }
       /* květiny a keříky jen kolem kamery */
       const near = small ? lean ? 130 : 200 : lean ? 260 : 380; if (me.low) {
-        const all = []; for (let j = floor((-F - near) / LOW); j <= (near - F) / LOW; j++) for (let i = floor((-E - near) / LOW); i <= (near - E) / LOW; i++) { const X = E + (i + .5) * LOW, Y = F + (j + .5) * LOW, r = hypot(X - E, Y - F); if (r < 30 || r > TO + 34) continue; const d = max(0, hypot(X, Y, Z + (me.o.span[0] < -40 || me.o.span[1] > 40 ? 0 : 0)) - 36); if (d > near || planes.some((p) => p[0] * X + p[1] * Y + p[2] * Z + p[3] < -40 - (me.o.span[1] - me.o.span[0]) * .5)) continue; all.push([d, i, j]); }
+        const all = []; for (let j = floor((-F - near) / LOW); j <= (near - F) / LOW; j++) for (let i = floor((-E - near) / LOW); i <= (near - E) / LOW; i++) { const X = E + (i + .5) * LOW, Y = F + (j + .5) * LOW, r = hypot(X - E, Y - F); if (r < 30 || r > TO + 34) continue; const d = max(0, hypot(X, Y, Z) - 36); if (d > near || planes.some((p) => p[0] * X + p[1] * Y + p[2] * Z + p[3] < -40 - (me.o.span[1] - me.o.span[0]) * .5)) continue; all.push([d, i, j]); }
         u = ready(P, me.low, set, null, focal, near); for (const [d, i, j] of all.sort((a, b) => a[0] - b[0])) { const k = max(.08, 1 / (1 + (d / (small ? 75 : 110)) ** 2)), m = ceil(me.low.per * k); gl.uniform3f(u.lot, i * LOW, j * LOW, LOW); gl.uniform1f(u.grow_, min(1.7, (1 / k) ** .24)); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 6, m); count += m; }
       }
       gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.bindVertexArray(null);

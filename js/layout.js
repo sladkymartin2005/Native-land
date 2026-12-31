@@ -138,9 +138,9 @@ export function layout(d, { V, homes, lite, names }) {
      turf(x, z) = [porost 0–1, zelenost 0–1]; lawn(počet, dosah) = trsy [x, z, šířka, výška, barva]. Má vlastní náhodná čísla, plán osady se tím nezmění. */
   const turf = (x, z) => { const b = bank(x, z), k = camp(x, z) ** 1.9, pat = .5 + .5 * sin(x * .31 + 2 * sin(z * .21)) * cos(z * .27 + x * .1), f2 = .5 + .5 * sin(x * .13 - z * .19 + 2.2 * sin(x * .07 + 1)); return [smooth(Y.from ?? 1.5, (Y.from ?? 1.5) + 1.4, b) * max(0, 1 - k * (Y.camp ?? 1.15)) * min(1, (Y.even ?? .55) + pat) * min(1, 1.15 * (Y.n ?? 1)), clamp((W && b < 9 ? wet0 * (1 - b / 9) : 0) + (Y.green ?? 0) + .75 * smooth(.62, .95, f2), 0, 1), pat]; };
   function lawn(n, reach) {
-    const dice = random(d.seed * 31 + 7), A = (a, b) => a + dice() * (b - a), list = []; if ((Y.n ?? 1) <= .02) return list;
+    const dice = random(d.seed * 31 + 7), A = (a, b) => a + dice() * (b - a), list = [], slim = clamp(.3 + .9 * (Y.n ?? 1), .35, 1); if ((Y.n ?? 1) <= .02) return list;          // v poušti rostou jen úzké trsy
     for (let i = 0; i < n; i++) { const r = reach * sqrt(dice()), a = A(0, TAU), x = cx * .5 + r * sin(a), z = cz * .5 - r * cos(a), [cover, green, pat] = turf(x, z), take = dice(); if (take > (cover * .95 + .02 * +(cover > 0)) * (1 - smooth(.70, 1, r / reach)) || !clear(x, z, .15)) continue; const rim = W ? smooth(1.2, 6.5, bank(x, z)) : 1, k = camp(x, z);
-      list.push([x, z, A(1.05, 1.75) * mix(.6, 1, rim), A(.34, .86) * hh * mix(.72, 1.25, pat) * (1 - .55 * k) * mix(.5, 1, rim) * 1.12, tone(A(.80, 1.10) * mix(.86, 1.06, pat), clamp(green + A(-.12, .2), 0, 1), A(-.10, .10))]); }
+      list.push([x, z, A(1.05, 1.75) * mix(.6, 1, rim) * slim, A(.34, .86) * hh * mix(.72, 1.25, pat) * (1 - .55 * k) * mix(.5, 1, rim) * 1.12, tone(A(.80, 1.10) * mix(.86, 1.06, pat), clamp(green + A(-.12, .2), 0, 1), A(-.10, .10))]); }
     return list;
   }
 

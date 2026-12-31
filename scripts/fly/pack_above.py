@@ -32,7 +32,7 @@ for f in sorted(glob.glob(S + '/nad-*.npz')):
     rgb, q, d = spread(np.clip(rgb, 0, 1.5), a), spread(q, a), spread(d, a); h, w = a.shape[1:3]; mean = (rgb * a).sum((0, 1, 2)) / a.sum(); sun = (q * a).sum((0, 1, 2)) / a.sum()
     sharp = lambda v: np.stack([np.maximum(x + .55 * (x - cv2.GaussianBlur(x, (0, 0), .9).reshape(x.shape)), x * .55) for x in v]); rgb = np.minimum(sharp(rgb), 1)
     im = [np.concatenate([np.clip(sheet(rgb), 0, 1) ** (1 / 2.2), np.clip(sheet(a) * 1.05, 0, 1)], -1), np.concatenate([np.sqrt(np.clip(sheet(q), 0, 4) / 4), .3 + .7 * np.clip(sheet(d), 0, 1)], -1)]
-    small = min(1, (15 if ppm < 30 else 28 if ppm < 60 else 40 if ppm < 90 else 56) / ppm); W, H = (max(4, int(round(v * small / 2) * 2)) for v in (w, h)); size = 0
+    small = min(1, (15 if ppm < 30 else 28 if ppm < 60 else 32 if ppm < 90 else 56 if ppm < 100 else 46) / ppm); W, H = (max(4, int(round(v * small / 2) * 2)) for v in (w, h)); size = 0
     for name, v, dim in (('', im, (w * 8, h * 4)), ('m/', im, (W * 8, H * 4))):
         for e, x in zip('ab', v):
             if dim != (w * 8, h * 4):

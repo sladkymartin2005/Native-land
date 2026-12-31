@@ -19,13 +19,16 @@ async function unpng(blob) {
 }
 /* Na spojích různých měření zůstaly ve výškách úzké příkopy a jehly, někdy stovky metrů. Co je užší než pár bodů a přitom příliš hluboké nebo vysoké, srovná se podle okolí; skutečné kaňony a hřebeny jsou širší. */
 function mend(H, z, y) {
-  /* kde měření chybí, je ve zdroji místy nesmysl (±32 km); doplní se z okolních bodů, jinak z krajiny trčí jehla až do nebe */
-  let gone = []; for (let i = 0; i < 65536; i++) if (!(H[i] < 6400 && H[i] > -11500)) gone.push(i); for (const i of gone) H[i] = NaN;
-  while (gone.length) { const set = [], left = []; for (const i of gone) { const x = i & 255; let v = 0, n = 0; for (const q of [x && i - 1, x < 255 && i + 1, i > 255 && i - 256, i < 65280 && i + 256]) if (q !== false && q !== 0 && H[q] === H[q]) { v += H[q]; n++; } if (n) set.push([i, v / n]); else left.push(i); } if (!set.length) { for (const i of left) H[i] = 0; break; } for (const [i, v] of set) H[i] = v; gone = left; }
-  const px = 156543 * Math.cos(Math.atan(Math.sinh(Math.PI * (1 - 2 * (y + .5) / 2 ** z)))) / 2 ** z, T = max(60, 2.2 * px), R = z > 12 ? 3 : z > 10 ? 2 : 1; let bad = false; for (let i = 0; i < 65280 && !bad; i++) { const a = H[i] - H[i + 256], b = i % 256 < 255 ? H[i] - H[i + 1] : 0; bad = a > T || a < -T || b > T || b < -T; }
+  /* kde měření chybí, je ve zdroji místy nesmysl (±32 km) a kolem něj zákmity stovek metrů; doplní se z okolních bodů, jinak z krajiny trčí jehla až do nebe */
+  const patch = (gone) => { for (const i of gone) H[i] = NaN; while (gone.length) { const set = [], left = []; for (const i of gone) { const x = i & 255; let v = 0, n = 0; if (x && H[i - 1] === H[i - 1]) v += H[i - 1], n++; if (x < 255 && H[i + 1] === H[i + 1]) v += H[i + 1], n++; if (i > 255 && H[i - 256] === H[i - 256]) v += H[i - 256], n++; if (i < 65280 && H[i + 256] === H[i + 256]) v += H[i + 256], n++; if (n) set.push([i, v / n]); else left.push(i); } if (!set.length) { for (const i of left) H[i] = 0; return; } for (const [i, v] of set) H[i] = v; gone = left; } };
+  const lost = []; for (let i = 0; i < 65536; i++) if (!(H[i] < 6400 && H[i] > -11500)) lost.push(i); patch(lost);
+  const px = 156543 * Math.cos(Math.atan(Math.sinh(Math.PI * (1 - 2 * (y + .5) / 2 ** z)))) / 2 ** z, R = z > 12 ? 3 : z > 10 ? 2 : 1; let bad = false; for (let i = 0; i < 65280 && !bad; i++) { const a = H[i] - H[i + 256], b = i % 256 < 255 ? H[i] - H[i + 1] : 0; bad = a > 60 || a < -60 || b > 60 || b < -60; }
   if (bad) {
     const run = (A, f) => { for (const [s, t] of [[1, 256], [256, 1]]) { const B = new Float32Array(65536); for (let j = 0; j < 256; j++) for (let k = 0; k < 256; k++) { let v = A[j * t + k * s]; for (let q = max(0, k - R), e = min(255, k + R); q <= e; q++) v = f(v, A[j * t + q * s]); B[j * t + k * s] = v; } A = B; } return A; };
-    const full = run(run(H, max), min), bare = run(run(H, min), max); for (let i = 0; i < 65536; i++) { const v = H[i]; if (full[i] - v > (v < 0 ? max(150, T) : T)) H[i] = full[i]; else if (v - bare[i] > T) H[i] = bare[i]; }
+    const full = run(run(H, max), min), bare = run(run(H, min), max), hit = new Uint8Array(65536), rough = (A, i) => { const x = i & 255, y = i >> 8; let a = 1e9, b = -1e9; for (let j = max(0, y - 6); j <= min(255, y + 6); j++) for (let k = max(0, x - 6); k <= min(255, x + 6); k++) { const v = A[j * 256 + k]; if (v < a) a = v; if (v > b) b = v; } return b - a; };
+    /* skutečný kaňon nebo štít má členité okolí a zůstane, jak je; vada je hluboká přes 600 m, nebo trčí z roviny (v nížině u moře stačí 60 m) */
+    for (let i = 0; i < 65536; i++) { const d = full[i] - H[i], u = H[i] - bare[i], k = max(d, u); if (k < max(full[i] < 200 ? 60 : 250, 2.2 * px) || k < 600 && k < 5 * rough(d > u ? full : bare, i)) continue; const x = i & 255, y = i >> 8; for (let j = max(0, y - 3); j <= min(255, y + 3); j++) for (let q = max(0, x - 3); q <= min(255, x + 3); q++) hit[j * 256 + q] = 1; }
+    const l = []; for (let i = 0; i < 65536; i++) if (hit[i]) l.push(i); patch(l);
   }
   for (let i = 0; i < 65536; i++) if (!(H[i] > 0)) H[i] = 0; return H;
 }

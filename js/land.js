@@ -132,6 +132,8 @@ void main(){${plot ? '' : 'vec3 n=vec3(texture(NX,uv).rg*2.-1.,rise);n.xy/=1.02-
  if(town.z>0.){float e=town.z*(1.-smoothstep(1300.,9000.,length(p.xy-town.xy)))*(1.-w)*(1.-k.a)*(1.-.55*k.r);if(e>0.)c=mix(c,mix(dot(c,vec3(.3,.6,.1)),town.w,.5)*hue_,e*.85);}
  /* zimní osada: sníh leží v celém okolí a led na vodě; dál od ní přechází do letního snímku z družice */
  if(town.z<0.){vec2 g=p.xy-town.xy;float e=-town.z*(1.-smoothstep(13000.,30000.,length(g)+(textureLod(grain,g/41000.,0.).r-.5)*26000.))*(1.-.8*k.r);vec2 s=drift(g);lit=mix(lit,clamp((sunD.z-dot(s,sunD.xy))/sqrt(1.+dot(s,s)),0.,1.)*mix(1.,clamp(lit/sunD.z,0.,1.),smoothstep(.5,.62,t.a)),e);w*=1.-e;c=mix(c,FROST*(.88+.24*textureLod(grain,g/2300.,0.).r),e);}
+ /* holá zem Jihozápadu má i v dálce teplou barvu; snímek z družice je kvůli prachu ve vzduchu bledší */
+ {float e=smoothstep(.03,.13,c.r-c.b)*smoothstep(1.12,1.32,c.r/max(c.g,.001))*(1.-w)*(1.-k.a);c=mix(c,max(vec3(0.),mix(vec3(dot(c,vec3(.3,.6,.1))),c,1.55))*.9,e);}
  float shade_=cloud(air_.xy+uv*air_.z);${plot ? BLEND : ''}
  vec3 col=c*(SUN*lit*shade_+AMB${plot ? '*open_' : ''});
  if(w>.001){vec2 f1=texture(waves,Q*150.+time*vec2(.021,.013)).xy-.5,f2=texture(waves,Q.yx*47.-time*vec2(.006,.009)).xy-.5,f3=texture(waves,Q*600.+time*vec2(-.05,.08)).xy-.5;float gust=mix(.55,1.3,smoothstep(.36,.62,textureLod(grain,Q*3.+time*.0004,0.).b));vec2 f4=texture(waves,Q*13.+time*vec2(.0016,-.0012)).xy-.5;vec2 r=(f1*.55+f2.yx*.5+f3*.45+f4*.2)*WAVE*gust;float rough=1.-exp(-d/9000.);
@@ -150,9 +152,9 @@ const BLEND = `float ow_=w,open_=1.,sh_=1.,dep=0.;vec4 coast_=vec4(140.,0.,0.,0.
    if(dry_>0.&&t.a<.86){vec2 e=vec2(3./512.,0.);ow_=max(w,smoothstep(.50,.36,min(min(textureLod(A,uv+e,1.).a,textureLod(A,uv-e,1.).a),min(textureLod(A,uv+e.yx,1.).a,textureLod(A,uv-e.yx,1.).a))));}
    near_=max(near_,coast_.r<.4?(1.-w)*K:ow_*dry_);}}
  if(near_>0.){vec2 X=turn2(rel),ax=turn2(wx),ay=turn2(wy);vec4 b=textureGrad(wB,at_,vec2(wx.x,-wx.y)/3072.,vec2(wy.x,-wy.y)/3072.);if(kind_.r>.4){coast_=coast(rel);dep=coast_.a-lie(rel).r;}
-  own_=plain_(textureLod(wA,at_,lw),b,vec4(kind_.rg,0.,kind_.a),X,F,ax,ay);vec3 q=p-site.xyz;q.z+=dot(p.xy,p.xy)/12742000.;sh_=soft(q,vec3(0.,0.,1.),.0008,d);
+  bank=vec4(turn2(n.xy),n.z,smoothstep(.5,.95,length(n.xy)));lift=ZX;own_=plain_(textureLod(wA,at_,lw),b,vec4(kind_.rg,0.,kind_.a),X,F,ax,ay);vec3 q=p-site.xyz;q.z+=dot(p.xy,p.xy)/12742000.;sh_=soft(q,vec3(0.,0.,1.),.0008,d);
   /* kde byla ve snímku voda a osada tam má zem, není ve snímku ani světlo: vezme se ze sklonu, jinak by v krajině ležela tmavá plocha */
-  float l=b.a*mix(sh_,mix(lit,clamp(dot(normalize(vec3(n.xy,1.)),sunD),0.,1.),ow_),smoothstep(600.,750.,range));c=mix(c,own_,near_);lit=mix(lit,l,near_);open_=mix(1.,.86+.14*sh_,near_);w*=1.-near_*watery;}`;
+  float l=b.a*mix(sh_,mix(lit,clamp(dot(normalize(vec3(n.xy,1.)),sunD),0.,1.),ow_),smoothstep(600.,750.,range));l=mix(l,lit,.75*kind_.g*bank.w*(1.-ow_));c=mix(c,own_,near_);lit=mix(lit,l,near_);open_=mix(1.,.86+.14*sh_,near_);w*=1.-near_*watery;}`;
 const SKY_F = (a) => `#version 300 es
 precision highp float;in vec2 uv;out vec4 o;uniform mat3 look;uniform vec2 fov;uniform float eye,mist;${a}
 void main(){vec3 d=normalize(look*vec3((uv*2.-1.)*fov,1.));float dip=-sqrt(2.*eye/6371000.);vec3 u=vec3(d.xy,d.z-dip);vec3 c=mix(haze(d),sky(normalize(u)),smoothstep(-.004,.13,u.z)*(1.-mist));o=vec4(film(c),1.);}`;

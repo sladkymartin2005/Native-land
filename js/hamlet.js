@@ -2,6 +2,8 @@
    Běží mimo hlavní program (js/village.js ho pustí jako „worker“), takže se let při příletu k osadě nezasekne.
    Osy jsou jako ve scéně: x doprava, y vzhůru, z dozadu, kamera webkamery v počátku. Do krajiny scénu natočí až js/village.js podle data/fly/sites.json. */
 const { sin, cos, hypot, PI, max, min, abs, sqrt, ceil, floor, round, atan2 } = Math, TAU = 2 * PI;
+/* odstín trávy podle webkamery: tam louka stojí pod jiným sluncem a do kresby stébel se propisuje i stín mezi nimi; změřeno ze stejného místa u všech krajin */
+const TURF = { woods: [.68, .72, .90], boreal: [.84, .92, 1.1], south: [.68, .83, 1.35], swamp: [.72, .84, 1.1], plains: [1.08, 1.04, 1.12], steppe: [.88, .86, .80], pines: [.76, .77, .72], oaks: [.64, .67, .74], rain: [.82, .80, .72], basin: [.66, .66, .55], desert: [.78, .79, .90], canyon: [.80, .80, .84], tundra: [.42, .58, .52], maize: [.72, .86, 1.25], agaves: [.68, .70, .92] };
 const clamp = (v, a, b) => max(a, min(b, v)), smooth = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
 
 class Vec {
@@ -41,7 +43,7 @@ function lump(P, I, cell) {
 
 export function build({ d, lite, book, site, lake, dem, bin, turf: many, span }, { layout, sunAt, homes }) {
   const p = layout(d, { V, homes, lite }), { height, bank, camp, trod, dim, kit, tents, W, river, cx, cz } = p, G = d.ground, L = sunAt(d.sky), out = { move: [] }, keep = (a) => { out.move.push(a.buffer); return a; };
-  const greens = p.plants(book, atan2(L[0], -L[2])); p.grass(); const rocks = p.stones();          // pořadí je dané, náhoda jde z jedné řady
+  const greens = p.plants(book, atan2(L[0], -L[2])), sod = p.grass().sets.flat().filter((v) => v[6] > .02); const rocks = p.stones();          // pořadí je dané, náhoda jde z jedné řady
   let wet = () => false;          // skutečná voda opodál, o které scéna neví: rostliny a kameny ze scény tam nepatří
   const real = land(dem, site), ca = cos(site.a), sa = sin(site.a); let high = height, low = height, inside = null, torn = null;
 
@@ -168,11 +170,12 @@ export function build({ d, lite, book, site, lake, dem, bin, turf: many, span },
       if (c / q > .1) for (const [p, n, s, tint] of d.land === 'canyon' ? [['burch_a', .0105, [1.05, 1.8], [.50, .66, .52]], ['pine_b', .0045, [.28, .46], [.9, .95, .9]]] : [['burch_a', .0055, [.95, 1.6], [.78, .86, .60]]]) woods.push({ p, n, b: [4, 999], s, clump: 0, h: book[p]?.[3] ?? 4, tint, dye: null, real: 1 });
     }
     const lay = (list, fill) => { const f = keep(new Float32Array(list.length * 7)), u = new Uint8Array(f.buffer); list.forEach((v, i) => fill(v, f, u, i * 7)); return f; };
-    const hay = p.tone(1, .55, 0), grey = .3 * hay[0] + .6 * hay[1] + .1 * hay[2], leafage = [...hay.map((v) => v / grey), .7];          // stonky květin mají odstín místní louky
+    const turf = TURF[d.land] ?? [1, 1, 1], hue = (c) => c.map((v, j) => v * turf[j]), hay = hue(p.tone(1, .55, 0)), grey = .3 * hay[0] + .6 * hay[1] + .1 * hay[2], leafage = [...hay.map((v) => v / grey), .7];          // stonky květin mají odstín místní louky
     out.greens = [...kinds].map(([k, list]) => { const sink = /^firs?_/.test(k) ? -.28 : -.05, own = /^(lupine|paint|aster|poppy|rod|fire|yarrow)/.test(k) ? leafage : null; return [k, lay(list, ([{ v: [x, z, s, y = 0], look, leaf }, tint = [1, 1, 1]], f, u, o) => {
-      f[o] = x; f[o + 1] = high(x, z) + y + sink * s; f[o + 2] = z; f[o + 3] = s; const b = o * 4 + 16; u[b] = floor(look[1] / 6.2832 * 255.9); u[b + 1] = byte(look[2] / 2); u[b + 2] = byte(look[3]); u[b + 3] = 255; if (leaf ?? own) { const c = leaf ?? own; for (let j = 0; j < 3; j++) u[b + 4 + j] = byte(c[j] / 4); u[b + 7] = byte(c[3]); } for (let j = 0; j < 3; j++) u[b + 8 + j] = byte(tint[j] / 4); u[b + 11] = 255;
+      f[o] = x; f[o + 1] = high(x, z) + y + sink * s; f[o + 2] = z; f[o + 3] = s; const b = o * 4 + 16; u[b] = floor(look[1] / 6.2832 * 255.9); u[b + 1] = byte(look[2] / 2); u[b + 2] = byte(look[3]); u[b + 3] = 255; if (leaf ?? own) { const c = leaf ?? own; for (let j = 0; j < 3; j++) u[b + 4 + j] = byte(c[j] / 4); u[b + 7] = byte(c[3]); } for (let j = 0; j < 3; j++) u[b + 8 + j] = byte(tint[j] / 8); u[b + 11] = 255;
     })]; });
-    const lawn = p.lawn(many, 118), pair = [[], []]; lawn.forEach((v, i) => pair[i & 1].push(v)); ['lawn_a', 'lawn_b'].forEach((k, j) => { if (pair[j].length) out.greens.push([k, lay(pair[j], ([x, z, w, h, c], f, u, o) => { f[o] = x; f[o + 1] = high(x, z) - .03; f[o + 2] = z; f[o + 3] = w / 1.5; const b = o * 4 + 16; u[b] = floor(((x * 7.31 + z * 3.17) % 1 + 1) % 1 * 255.9); u[b + 1] = 128; u[b + 2] = 128; u[b + 3] = byte(h / .74 / (w / 1.5) / 2); u[b + 7] = 0; for (let q = 0; q < 3; q++) u[b + 8 + q] = byte(c[q] / 1.0); u[b + 11] = 255; })]); });
+    const lawn = p.lawn(many, 118), pair = [[], []]; sod.forEach(([x, z, w, h, , c, y], i) => { if (i % 3 === 0) lawn.push([x, z, w * 1.7, h * 1.1, c, y]); });          // na drnových střechách roste stejná tráva jako ve webkameře
+    lawn.forEach((v, i) => pair[i & 1].push(v)); ['lawn_a', 'lawn_b'].forEach((k, j) => { if (pair[j].length) out.greens.push([k, lay(pair[j], ([x, z, w, h, c, y], f, u, o) => { f[o] = x; f[o + 1] = y ? height(x, z) + y : high(x, z) - .03; f[o + 2] = z; f[o + 3] = w / 1.5; const b = o * 4 + 16; u[b] = floor(((x * 7.31 + z * 3.17) % 1 + 1) % 1 * 255.9); u[b + 1] = 128; u[b + 2] = 128; u[b + 3] = byte(h / .74 / (w / 1.5) / 2); u[b + 7] = 0; for (let q = 0; q < 3; q++) u[b + 8 + q] = byte(c[q] * turf[q]); u[b + 11] = 255; })]); });
     for (const w of low) if (w.bloom) w.stem = leafage; out.woods = woods; out.low = low;
   }
 
@@ -184,7 +187,7 @@ export function build({ d, lite, book, site, lake, dem, bin, turf: many, span },
   /* ---------- čísla pro výpočty povrchu ---------- */
   const y = d.grass ?? {}; Object.assign(out, {
     fires: d.fires.map(([x, z]) => [x, height(x, z), z]), smoke: kit.smoke.map(([v, k]) => [v.x, v.y, v.z, k]), camp: [cx, cz, d.radius], water: W ? { river, sea: p.sea, rk: p.rk, rz: p.rz, rw: p.rw, seed: d.seed, a: W.a ?? 1, d: W.d ?? 0, t: W.t ?? 0, far: W.far ?? 0 } : null,
-    lawn: { n: y.n ?? 1, h: y.h ?? 1, even: y.even ?? .55, green: y.green ?? 0, wet: y.wet ?? .6, from: y.from ?? 1.5, dry: p.tone(1, 0, 0), lush: p.tone(1, 1, 0) }, seeds: [p.s1, p.s2]
+    lawn: { n: y.n ?? 1, h: y.h ?? 1, even: y.even ?? .55, green: y.green ?? 0, wet: y.wet ?? .6, from: y.from ?? 1.5, dry: p.tone(1, 0, 0).map((v, j) => v * (TURF[d.land]?.[j] ?? 1)), lush: p.tone(1, 1, 0).map((v, j) => v * (TURF[d.land]?.[j] ?? 1)) }, seeds: [p.s1, p.s2]
   });
   return out;
 }

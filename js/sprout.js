@@ -39,11 +39,11 @@ vec3 at_,at0;
 vec4 tap(vec2 d,vec2 t,vec2 c,float mid,vec3 w,bool deep,out float sun,out float back){
   float ce=eW.x,se=eW.y;vec2 P=vec2(d.x*qv.x+se*d.y*qv.y,-t.y*d.y*qv.x+(t.y*se*d.x+t.x*ce)*qv.y),g=vec2(ce*d.y,t.y*ce*d.x-t.x*se);float f0=-t.x*d.y*qv.x+(t.x*se*d.x-t.y*ce)*qv.y,fV=t.x*ce*d.x+t.y*se,l0=-qv.y*se/max(ce,.35),R=1.2*q0f.z/max(ce,.5),l=l0;vec2 u=spot(P+g*l,c,mid);          // první odhad: svislá rovina osou stromu, tam stojí kmen; hloubka se pak čte vyhlazená, jinak se listí zblízka vlní
 
-  float broad=smoothstep(.28,.45,q0f.z/q0f.w),soft_=max(lodf+mix(.7,1.5,broad),mix(1.,${thrifty ? '2.5' : '3.'},broad));          // koruna listnáče snese hrubší hloubku než tenký kmen jehličnanu
+  float broad=smoothstep(.28,.45,q0f.z/q0f.w)*smoothstep(.2,.36,qv.y/(max(ce,.35)*q0f.w)),soft_=max(lodf+mix(.7,2.5,broad),mix(1.,${thrifty ? '3.5' : '4.'},broad));          // koruna listnáče je pro hloubku hladká kupa, jinak se listí zblízka kroutí; kmen a jehličnan potřebují hloubku přesně
   if(deep){for(int i=0;i<${thrifty ? 1 : 2};i++){float D=q0f.x+(pic(L,u,soft_).a-.3)*1.428571*q0f.y;l=clamp(-(D+f0)/fV,l0-R,l0+R);u=spot(P+g*l,c,mid);}}
   vec4 a=pic(T,u,lodf),e=pic(L,u,lodf);vec3 s=e.rgb;s*=s*4.;sun=dot(s,w);back=s.x*w.x;at_=vec3(u,e.a);a.a*=step(off_,.006);
   /* sedí nalezené místo s hloubkou na snímku? když ne, paprsek strom minul a patří sem průhled, jinak by vedle koruny visely cáry listí a kmen by byl dvakrát */
-  if(deep&&q0f.w>3.5)a.a*=1.-smoothstep(.16*q0f.z,.40*q0f.z,abs(q0f.x+(e.a-.3)*1.428571*q0f.y+f0+l*fV));return a;}
+  if(deep&&q0f.w>3.5)a.a*=1.-smoothstep(${thrifty ? '.24*q0f.z,.50*q0f.z' : '.16*q0f.z,.40*q0f.z'},abs(q0f.x+(e.a-.3)*1.428571*q0f.y+f0+l*fV));return a;}
 /* škvíry mezi větvemi: co leží hloub než okolí nebo je tmavší, dostane méně světla */
 float rel_=1.;float gaps(vec3 c){vec3 m=pic(T,at0.xy,lodf+3.).rgb;const vec3 W=vec3(.3,.6,.1);rel_=dot(c*c,W)/max(dot(m*m,W),.0004);return clamp(1.+(at0.z-pic(L,at0.xy,lodf+3.).a)*7.,.3,1.25)*clamp(.45+.62*rel_,.45,1.35);}
 vec4 leaves(bool deep,out float sun,out float back){
@@ -52,7 +52,7 @@ vec4 leaves(bool deep,out float sun,out float back){
   if(we>.02){a=tap(dA.xy,dB.zw,cel.xw,miC.y,s0,true,s,b);k=we*(a.a+.002);c+=a.rgb*k;sun+=s*k;back+=b*k;K+=k;A+=we*a.a;}
   sun/=K;back/=K;return vec4(c/K,A);}
 `;
-/* strom těsně u kamery se rozplyne, jinak by zakryl celý výhled; p = pata, H = výška, R = poloměr koruny */
+/* strom těsně u kamery řídne list po listu, až zmizí, jinak by zakryl celý výhled; p = pata, H = výška, R = poloměr koruny */
 export const CLOSE = `float close_(vec3 p,float H,float R){return H<3.?1.:smoothstep(5.,14.,length(vec3(p.xy,max(0.,-p.z-H)+max(0.,p.z)))-.3*R);}
 /* úplně zblízka dodá listy skutečný sken porostu: okraj koruny i její vnitřek zůstanou ostré; z.x = o kolik je obrázek zvětšený přes své rozlišení */
 float leafy_(inout vec4 a,mediump sampler2DArray G,vec2 q,vec2 t,vec3 z){if(z.x<.02||a.a<.02)return 1.;float v=textureLod(G,vec3(q*z.y+t*vec2(3.1,7.7),7.),z.z).g;v=v*v*4.;float k=z.x*mix(.15,1.,smoothstep(-.05,.03,a.g-a.r));a.a+=(v-1.)*.34*k;return mix(1.,clamp(.30+.70*v,.30,1.7),k);}
@@ -87,7 +87,7 @@ void main(){gl_Position=vec4(2.,2.,2.,1.);
   /* co by bylo menší než bod a půl, se nekreslí; mizí plynule */
   if(aim==vec3(0.)){float px=focal/d*max(q0.w*tall,q0.z)*s;float g=smoothstep(tiny,tiny*1.7,px);if(g<=0.)return;s*=g;}
   layer=0.;q0f=q0;q2f=q2;lodf=clamp(log2(q2.y/s*(aim==vec3(0.)?d:1.)/focal)-.35,0.,4.);dye=leaf*vec4(4.,4.,4.,1.);
-  ${wild ? 'tn=vec2(1.);tint=mead(X,clamp(c.y+.3*(h1-.5),0.,1.))*(.84+.32*h2);' : 'tn=vec2(look.y*2.,look.z);tint=grassy>0.?mead(loc.xz,clamp(fresh(loc.xz,texture(marks,loc.xz/256.+.5).a)+.3*(look.x-.5),0.,1.))*(.84+.32*fract(look.x*7.3)):tint_.rgb*4.;'}
+  ${wild ? 'tn=vec2(1.);tint=mead(X,clamp(c.y+.3*(h1-.5),0.,1.))*(.84+.32*h2);' : 'tn=vec2(look.y*2.,look.z);tint=grassy>0.?mead(loc.xz,clamp(fresh(loc.xz,texture(marks,loc.xz/256.+.5).a)+.3*(look.x-.5),0.,1.))*(.84+.32*fract(look.x*7.3)):tint_.rgb*8.;'}
   gl_Position=stand(p,s,tall,yaw,k,q0,q1,q2,aim,VP,grassy>0.||focal/d*q0.w*s<${small ? 46 : 30}.?0.:1.);if(aim!=vec3(0.))return;
   float up=q0.w*s*tall,sh=grassy>0.?shadow(p+vec3(0.,0.,up*.7)+sunD*.35):(shadow(p+vec3(0.,0.,up*.30)+sunD*(q0.z*s+.6))+shadow(p+vec3(0.,0.,up*.60)+sunD*(q0.z*s+.6))+shadow(p+vec3(0.,0.,up*.85)+sunD*(q0.z*s*.7+.6)))/3.;
   lit=vec4(sh*cloud(over(p)),air(d,p.z),d,RISE);mistC=haze(p/d);gone_=grassy>0.?1.:close_(p,up,q0.z*s);
@@ -95,9 +95,9 @@ void main(){gl_Position=vec4(2.,2.,2.,1.);
 const FRAG = (air, thrifty) => `#version 300 es
 precision highp float;out vec4 o;uniform vec2 edge;uniform vec4 even;uniform float crown,grassy,slim;flat in vec4 dye;flat in vec3 tint,mistC,zoom;flat in vec2 tn;flat in float gone_;in vec4 lit;uniform mediump sampler2DArray G;${air}${LEAVES(false, thrifty)}${CLOSE}${COLOR}
 void main(){float sun,back,fine=1.;vec4 a=leaves(eW.z+eW.w>0.,sun,back);fine=leafy_(a,G,qv,tn,zoom);
-  float w=a.a*(1.+lodf*.10),e=edge.x<0.?min(1.,a.a*-edge.x):clamp((w-edge.x)/max(fwidth(w),edge.y)+.5,0.,1.);e*=grassy>0.?smoothstep(.02,.55,lit.w):slim>0.?smoothstep(0.,.34,lit.w):gone_;if(e<.06)discard;          // pata trsu i květiny se ztratí v trávě
+  float w=a.a*(1.+lodf*(grassy>0.?.70:.10))*(.3+.7*gone_),e=edge.x<0.?min(1.,a.a*-edge.x):clamp((w-edge.x)/max(fwidth(w),edge.y)+.5,0.,1.);e*=grassy>0.?smoothstep(.02,.55,lit.w):slim>0.?smoothstep(0.,.34,lit.w):smoothstep(0.,.3,gone_);if(e<.06)discard;          // pata trsu i květiny se ztratí v trávě
   /* tráva má průměrnou barvu i jas země pod sebou, sken jí dává jen stébla */
-  if(grassy>0.){vec3 k=pow(a.rgb,vec3(2.2))*even.rgb;k=mix(vec3(1.),mix(vec3(dot(k,vec3(.33))),k,.5),.25+.75*exp(-lit.z/150.));vec3 c=tint*k*(AMB*(.86+.14*lit.x)+SUN*lit.x*sunD.z*mix(1.,sun*even.a,.55));o=vec4(film(mix(c,mistC,lit.y)),e);return;}
+  if(grassy>0.){vec3 k=pow(a.rgb,vec3(2.2))*even.rgb;k=mix(vec3(1.),mix(vec3(dot(k,vec3(.33))),k,.5),.25+.75*exp(-lit.z/150.));vec3 c=tint*k*(AMB*(.86+.14*lit.x)+SUN*lit.x*sunD.z*mix(1.,sun*even.a,.55))*mix(1.,mix(.50,1.22,smoothstep(.08,.85,lit.w)),exp(-lit.z/70.));o=vec4(film(mix(c,mistC,lit.y)),e);return;}          // u země je mezi stébly stín, špičky svítí
   float gp=mix(1.,gaps(a.rgb),slim>0.?.5:1.)*fine;vec3 b=dress(a.rgb,dye,tint,tn)*gp;vec3 c=b*(AMB*(.80+.40*(1.-lit.x))+SUN*(lit.x*(vec3(sun)+crown*.40*back*vec3(1.05,1.10,.50))+.020*(1.-lit.x)));o=vec4(film(mix(c,mistC,lit.y)),e);}`;
 const DARK = `#version 300 es
 precision highp float;out vec4 o;uniform vec2 edge;${LEAVES(false, true)}
@@ -113,7 +113,7 @@ export function garden(gl, { small, lean, air, fill, seat, sward, shade }) {
     plant(kind, list, look) {
       const vao = gl.createVertexArray(), b = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, corner); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, list, gl.STATIC_DRAW);
       gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 28, 0); [16, 20, 24].forEach((o, i) => { gl.enableVertexAttribArray(i + 2); gl.vertexAttribPointer(i + 2, 4, gl.UNSIGNED_BYTE, true, 28, o); }); for (const i of [1, 2, 3, 4]) gl.vertexAttribDivisor(i, 1); gl.bindVertexArray(null);
-      const thin = /^(sh2|rooi|lupine|paint|balsam|aster|poppy|rod|fire|yarrow|tith|pick|reeds|dead)/.test(kind), lawn = /^lawn/.test(kind); return { slim: /^(lupine|paint|balsam|aster|poppy|rod|fire|yarrow|tith|pick)/.test(kind), kind, vao, b, n: list.length / 7, look, thin, lawn, tall: look.q0[3], edge: lawn ? [.30, .30] : thin ? [-1.35, 0] : [.38, .03], crown: /^(oak|maple|cotton)/.test(kind) ? 1 : /^(aspen|willow|isl|small)/.test(kind) ? .5 : 0 };
+      const thin = /^(sh2|rooi|lupine|paint|balsam|aster|poppy|rod|fire|yarrow|tith|pick|reeds|dead)/.test(kind), lawn = /^lawn/.test(kind); return { slim: /^(lupine|paint|balsam|aster|poppy|rod|fire|yarrow|tith|pick)/.test(kind), kind, vao, b, n: list.length / 7, look, thin, lawn, tall: look.q0[3], edge: lawn ? [.13, .24] : thin ? [-1.35, 0] : [.38, .03], crown: /^(oak|maple|cotton)/.test(kind) ? 1 : /^(aspen|willow|isl|small)/.test(kind) ? .5 : 0 };
     },
     /* set(u) nastaví vše společné; aim = směr slunce při kreslení stínu, jinak nic */
     draw(beds, set, { focal = 1, aim = null } = {}) {

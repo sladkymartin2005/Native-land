@@ -48,7 +48,7 @@ def shoot(name, dots=None):
         o.select_set(True); bpy.context.view_layer.objects.active = o; bpy.ops.object.join()
     me = o.data; v = np.empty(len(me.vertices) * 3, 'f'); me.vertices.foreach_get('co', v); v = v.reshape(-1, 3); move = np.zeros(3, 'f')
     if name != 'dead' and not name.startswith('lawn') and (abs(v[:, 0].mean()) > 2.5 or abs(v[:, 1].mean()) > 2.5): move[:2] = -v[:, :2].mean(0)
-    v = v + move; base = max(v[:, 2].min(), -.05 * max(1, v[:, 2].max() / 4)); move[2] = -base; v[:, 2] -= base; me.vertices.foreach_set('co', (np.array([0, 0, 0], 'f') + v).ravel()); me.update(); v = v[v[:, 2] >= -.02]; top = float(v[:, 2].max()); d = dots or (96 if name.startswith('lawn') else 72 if top < 1.7 else 48 if top < 4 else 18 if np.hypot(v[:, 0], v[:, 1]).max() > 5.4 else 22)
+    v = v + move; base = max(v[:, 2].min(), -.05 * max(1, v[:, 2].max() / 4)); move[2] = -base; v[:, 2] -= base; me.vertices.foreach_set('co', (np.array([0, 0, 0], 'f') + v).ravel()); me.update(); v = v[v[:, 2] >= -.02]; top = float(v[:, 2].max()); d = dots or (96 if name.startswith('lawn') else 120 if top < 1.7 else 80 if top < 4 and not name.startswith(('burch', 'ocotillo', 'isl')) else 48 if top < 4 else 18 if np.hypot(v[:, 0], v[:, 1]).max() > 5.4 else 22)
     if len(v) > 400000: v = v[:: len(v) // 400000 + 1]
     print('model', name, len(me.polygons), round(time.time() - t0), 's', flush=True); hs = [i * 2 * math.pi / AZ for i in range(AZ)]; turn = [np.stack([v[:, 0] * math.cos(h) - v[:, 1] * math.sin(h), v[:, 0] * math.sin(h) + v[:, 1] * math.cos(h), v[:, 2]], 1) for h in hs]
     F = [np.array([0, math.cos(math.radians(e)), -math.sin(math.radians(e))]) for e in EL]; U = [np.array([0, math.sin(math.radians(e)), math.cos(math.radians(e))]) for e in EL]
