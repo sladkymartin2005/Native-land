@@ -59,8 +59,8 @@ vec4 leaves(bool deep,out float sun,out float back){
 `;
 /* strom těsně u kamery řídne list po listu, až zmizí, jinak by zakryl celý výhled; p = pata, H = výška, R = poloměr koruny */
 export const CLOSE = `float close_(vec3 p,float H,float R){return H<3.?1.:smoothstep(5.,14.,length(vec3(p.xy,max(0.,-p.z-H)+max(0.,p.z)))-.3*R);}
-/* úplně zblízka dodá listy skutečný sken porostu: okraj koruny i její vnitřek zůstanou ostré; z.x = o kolik je obrázek zvětšený přes své rozlišení */
-float leafy_(inout vec4 a,mediump sampler2DArray G,vec2 q,vec2 t,vec3 z){if(z.x<.02||a.a<.02)return 1.;float v=textureLod(G,vec3(q*z.y+t*vec2(3.1,7.7),7.),z.z).g;v=v*v*4.;float k=z.x*mix(.15,1.,smoothstep(-.05,.03,a.g-a.r));a.a+=(v-1.)*.34*k;return mix(1.,clamp(.30+.70*v,.30,1.7),k);}
+/* úplně zblízka dodá listy skutečný sken porostu ve dvou velikostech, listy a jejich shluky: okraj koruny i její vnitřek zůstanou ostré; z.x = o kolik je obrázek zvětšený přes své rozlišení */
+float leafy_(inout vec4 a,mediump sampler2DArray G,vec2 q,vec2 t,vec3 z){if(z.x<.02||a.a<.02)return 1.;vec2 g=q*z.y+t*vec2(3.1,7.7);float v=textureLod(G,vec3(g,7.),z.z-.4).g,y=textureLod(G,vec3(g.yx*.27+.31,7.),z.z-1.9).g;v=v*v*4.*(.45+2.2*y*y);float k=z.x*mix(.15,1.,smoothstep(-.05,.03,a.g-a.r));a.a+=(v-1.)*.46*k;return mix(1.,clamp(.10+.95*v,.20,2.1),k);}
 `;
 /* podzimní listí: ve stínu koruny rudší a tmavší, na světle žlutější, jinak je celý strom jedna barevná skvrna */
 export const COLOR = `vec3 dress(vec3 c,vec4 dye,vec3 tint,vec2 t){vec3 b=pow(c,vec3(2.2));if(dye.a>.01)b=mix(b,dye.rgb*(dye.r>1.9?.74*mix(vec3(.80,.50,.60),vec3(1.05,1.18,1.0),smoothstep(.40,1.45,rel_)):vec3(1.))*dot(b,vec3(.3,.6,.1)),dye.a*smoothstep(-.01,.13,(b.g-max(b.r,b.b))/max(b.g,.001)));return b*tint*vec3(t.x*(.86+.34*t.y),t.x*(.97+.06*t.y),t.x*(1.04-.14*t.y));}
@@ -79,14 +79,18 @@ export async function photos(gl, kind, crisp, signal) {
 
 /* ---------- rostliny z plánu osady ---------- */
 /* wild = louka dál od osady: trsy si rozmístí grafická karta podle stejných pravidel, jaká má plán */
-const VERT = (air, seat, shade, wild, small) => `#version 300 es
+/* kde louka začíná a končí: u osady tam, kde přestávají trsy z plánu; otevřená krajina má vlastní pravidlo (js/wilds.js) */
+const RIM = `float rim_(vec2 g,vec2 X,float h){float r=length(X);return r<109.+10.*h?0.:1.-smoothstep(1100.,1440.,r);}
+uvec2 salt_(){return uvec2(0u);}
+`;
+const VERT = (air, seat, shade, wild, small, rim = RIM) => `#version 300 es
 precision highp float;precision highp int;precision highp sampler2D;layout(location=0) in vec2 k;${wild ? 'layout(location=1) in vec4 seed;uniform vec4 lot;uniform float tuft;' : 'layout(location=1) in vec4 loc;layout(location=2) in vec4 look;layout(location=3) in vec4 leaf;layout(location=4) in vec4 tint_;uniform sampler2D marks;'}
 uniform mat4 VP;uniform vec4 q0,q1,q2;uniform vec3 aim;uniform float focal,tiny,grassy;${air}${seat}${shade}${TURN}
 float hash(uvec2 p){uint h=p.x*374761393u+p.y*668265263u;h=(h^(h>>13))*1274126177u;return float((h^(h>>16))&65535u)/65535.;}
-flat out vec4 q0f,q2f,dye;flat out float lodf,layer;flat out vec3 tint,mistC,zoom;flat out vec2 tn;flat out float gone_;out vec4 lit;${CLOSE}
+${wild ? rim : ''}flat out vec4 q0f,q2f,dye;flat out float lodf,layer;flat out vec3 tint,mistC,zoom;flat out vec2 tn;flat out float gone_;out vec4 lit;${CLOSE}
 void main(){gl_Position=vec4(2.,2.,2.,1.);
-  ${wild ? `uvec2 id=uvec2(seed.zw)+uvec2(ivec2(lot.xy/lot.z)+128)*uvec2(997u,1009u);float h1=hash(id),h2=hash(id+7919u),h3=hash(id+104729u),h4=hash(id+15485u),h5=hash(id+32452u);
-  vec2 g=lot.xy+(seed.xy+(vec2(h1,h2)-.5)*.05)*lot.z,X=turn2(g);float r=length(X);if(r<109.+10.*h4)return;vec4 L=lie(g);vec2 c=sward(X,coast(g).r);if(h3>c.x*(1.-smoothstep(1100.,1440.,r))||length(L.gb)>.6+.4*h5)return;
+  ${wild ? `uvec2 id=uvec2(seed.zw)+salt_()+uvec2(ivec2(lot.xy/lot.z)+128)*uvec2(997u,1009u);float h1=hash(id),h2=hash(id+7919u),h3=hash(id+104729u),h4=hash(id+15485u),h5=hash(id+32452u);
+  vec2 g=lot.xy+(seed.xy+(vec2(h1,h2)-.5)*.05)*lot.z,X=turn2(g);float ro=rim_(g,X,h4);if(ro<=0.)return;vec2 c=sward(X,coast(g).r);if(h3>c.x*ro)return;vec4 L=lie(g);if(length(L.gb)>.6+.4*h5)return;
   vec3 p=site.xyz+vec3(g,L.r-.04);p.z-=dot(p.xy,p.xy)/12742000.;float s=(.70+.47*h4)*lot.w,d=length(p),tall=(.46+.70*h5)*tuft*(.74+.5*ns(X/61.+.21,0.))/s*min(1.35,.5+.5*lot.w),yaw=h2*6.2831853;vec4 leaf=vec4(0.);`
   : `vec3 p=seat(loc.xyz);float s=loc.w,d=length(p),tall=grassy>0.?look.w*2.0078:1.,yaw=look.x*6.2831853;`}
   /* co by bylo menší než bod a půl, se nekreslí; mizí plynule */
@@ -96,7 +100,7 @@ void main(){gl_Position=vec4(2.,2.,2.,1.);
   gl_Position=stand(p,s,tall,yaw,k,q0,q1,q2,aim,VP,grassy>0.||focal/d*q0.w*s<${small ? 46 : 30}.?0.:1.);if(aim!=vec3(0.))return;
   float up=q0.w*s*tall,sh=grassy>0.?shadow(p+vec3(0.,0.,up*.7)+sunD*.35):(shadow(p+vec3(0.,0.,up*.30)+sunD*(q0.z*s+.6))+shadow(p+vec3(0.,0.,up*.60)+sunD*(q0.z*s+.6))+shadow(p+vec3(0.,0.,up*.85)+sunD*(q0.z*s*.7+.6)))/3.;
   lit=vec4(sh*cloud(over(p)),air(d,p.z),d,RISE);mistC=haze(p/d);gone_=grassy>0.?1.:close_(p,up,q0.z*s);
-  float z=d/(s*focal);zoom=vec3(grassy>0.?0.:clamp(-log2(q2.y*z)*.75,0.,1.),s/8.5,log2(z*s*${(1024 / 8.5).toFixed(1)}));}`;          // zoom = o kolik je obrázek zvětšený přes své rozlišení
+  float z=d/(s*focal);zoom=vec3(grassy>0.?0.:clamp(-log2(q2.y*z)*.75,0.,1.),s/8.5,log2(z*s*${((small ? 512 : 1024) / 8.5).toFixed(1)}));}`;          // zoom = o kolik je obrázek zvětšený přes své rozlišení
 const FRAG = (air, thrifty) => `#version 300 es
 precision highp float;out vec4 o;uniform vec2 edge;uniform vec4 even;uniform float crown,grassy,slim;flat in vec4 dye;flat in vec3 tint,mistC,zoom;flat in vec2 tn;flat in float gone_;in vec4 lit;uniform mediump sampler2DArray G;${air}${LEAVES(false, thrifty)}${CLOSE}${COLOR}
 void main(){float sun,back,fine=1.;vary_=tn.y;vec4 a=leaves(eW.z+eW.w>0.,sun,back);fine=leafy_(a,G,qv,tn,zoom);
@@ -108,12 +112,14 @@ const DARK = `#version 300 es
 precision highp float;out vec4 o;uniform vec2 edge;${LEAVES(false, true)}
 void main(){float s,b;if(leaves(false,s,b).a<max(.2,edge.x))discard;o=vec4(1.);}`;
 
-export function garden(gl, { small, lean, air, fill, seat, sward, shade }) {
+export function garden(gl, { small, lean, air, fill, seat, sward, shade, rim }) {          // rim = jen louka v otevřené krajině, bez rostlin z plánu
   const N = 1024, LOT = 32, wide = small ? (lean ? 170 : 260) : lean ? 260 : 430, seeds = new Float32Array(N * 4); { let s = 5; const rnd = () => { s = Math.imul(s ^ s >>> 15, 2246822519) + 0x9e3779b9 | 0; return ((s ^ s >>> 13) >>> 0) / 4294967296; }, o = [...Array(N).keys()]; for (let i = N - 1; i > 0; i--) { const j = floor(rnd() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } o.forEach((v, i) => seeds.set([(v % 32 + .05 + .9 * rnd()) / 32, (floor(v / 32) + .05 + .9 * rnd()) / 32, i, v], i * 4)); }
-  const P = program(gl, VERT(fill(air), seat + sward, shade, false, small), fill(FRAG(air, small))), W = program(gl, VERT(fill(air), seat + sward, shade, true, small), fill(FRAG(air, small))), D = program(gl, VERT(fill(air), seat + sward, shade), DARK), corner = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, corner); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1, 0, 2, 1, 2]), gl.STATIC_DRAW);
+  const P = rim ? null : program(gl, VERT(fill(air), seat + sward, shade, false, small), fill(FRAG(air, small))), W = program(gl, VERT(fill(air), seat + sward, shade, true, small, rim), fill(FRAG(air, small))), D = rim ? null : program(gl, VERT(fill(air), seat + sward, shade), DARK), corner = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, corner); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1, 0, 2, 1, 2]), gl.STATIC_DRAW);
   const field = gl.createVertexArray(), sb = gl.createBuffer(); gl.bindVertexArray(field); gl.bindBuffer(gl.ARRAY_BUFFER, corner); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, sb); gl.bufferData(gl.ARRAY_BUFFER, seeds, gl.STATIC_DRAW); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(1, 1); gl.bindVertexArray(null);
   const wear = (u, g) => { const l = g.look; gl.activeTexture(gl.TEXTURE9); gl.bindTexture(gl.TEXTURE_2D, l.T); gl.activeTexture(gl.TEXTURE10); gl.bindTexture(gl.TEXTURE_2D, l.L); gl.uniform4fv(u.q0, l.q0); gl.uniform4fv(u.q1, l.q1); gl.uniform4fv(u.q2, l.q2); gl.uniform2fv(u.edge, g.edge); if (u.crown) gl.uniform1f(u.crown, g.crown); if (u.grassy) gl.uniform1f(u.grassy, g.lawn ? 1 : 0); if (u.slim) gl.uniform1f(u.slim, g.slim ? 1 : 0); if (u.even) gl.uniform4f(u.even, ...l.mean.map((v) => 1 / v), 3 / (l.sun[0] + l.sun[1] + l.sun[2])); };
   return {
+    /* pro louku v otevřené krajině: program, stébla v lánu a oblečení do obrázku trsu */
+    W, field, wear, N,
     /* list = 28 bajtů na rostlinu: místo a velikost, vzhled, barva listí, tón */
     plant(kind, list, look) {
       const vao = gl.createVertexArray(), b = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, corner); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, list, gl.STATIC_DRAW);
@@ -139,6 +145,6 @@ export function garden(gl, { small, lean, air, fill, seat, sward, shade }) {
       own.forEach((g, w) => { wear(u, g); for (const [d, i, j] of lots[w].sort((a, b) => a[0] - b[0])) { const k = (small ? .5 : 1) / (1 + (d / (small ? 120 : 190)) ** 2) * (lean ? .6 : 1); gl.uniform4f(u.lot, i * LOT, j * LOT, LOT, k ** -.3); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 6, Math.ceil(N * k)); } }); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.bindVertexArray(null);
     },
     clear(beds) { for (const g of beds) { gl.deleteVertexArray(g.vao); gl.deleteBuffer(g.b); } },
-    dispose() { gl.deleteBuffer(corner); gl.deleteBuffer(sb); gl.deleteVertexArray(field); for (const q of [P, D, W]) gl.deleteProgram(q.p); }
+    dispose() { gl.deleteBuffer(corner); gl.deleteBuffer(sb); gl.deleteVertexArray(field); for (const q of [P, D, W]) if (q) gl.deleteProgram(q.p); }
   };
 }

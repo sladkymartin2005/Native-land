@@ -3,7 +3,7 @@
    Slunce stojí, proto se stíny spočítají jednou při příletu a za letu se jen čtou. Povrchy jsou letecké skeny (media/fly/glade.webp), nic není malované. */
 import { V } from 'nl/core';
 import { FAR, shade } from 'nl/base';
-import { mx, my, program, FIRN } from 'nl/land';
+import { mx, my, program, FIRN, SEA } from 'nl/land';
 import { compose } from 'nl/layout';
 import { garden, photos } from 'nl/sprout';
 import { createGrove, WOODED } from 'nl/grove';
@@ -20,6 +20,10 @@ vec4 coast(vec2 g){return watery>.5?textureLod(shoreT,vec2(g.x,-g.y)/4096.+.5,0.
 /* blízko platí přesný terén scény, od 135 m výšky okolí (ty na scénu samy plynule navazují, js/hamlet.js) */
 vec3 seat(vec3 q){vec2 g=turn2(q.xz);float k=smoothstep(105.,135.,length(q.xz)),h=k>0.?mix(q.y,lie(g).r,k):q.y;vec3 p=site.xyz+vec3(g,h);p.z-=dot(p.xy,p.xy)/12742000.;return p;}
 vec2 over(vec3 p){return skyAt.xy+(p.xy-site.xy)*vec2(1.,-1.)*skyAt.z;}
+`;
+/* břeh podle osady i pro rostliny z okolní krajiny: kde osada ukazuje původní jezero, neplatí dnešní hladina z mapy (přehrady, vyschlá voda). lake_ = osada vůči kameře, její výška nad mořem a jestli má vlastní břeh */
+export const LAKE = `uniform highp sampler2D shoreT;uniform vec4 lake_;
+bool ours(vec2 p,out vec4 c){vec2 q=p-lake_.xy;c=vec4(0.);if(lake_.w<.5||max(abs(q.x),abs(q.y))>1365.)return false;c=textureLod(shoreT,vec2(q.x,-q.y)/4096.+.5,0.);return true;}
 `;
 export const SHADE = `uniform highp sampler2DShadow sunN,sunW;uniform mat4 mN,mW;
 float shadow(vec3 p){vec3 q=p-site.xyz;vec3 a=(mN*vec4(q,1.)).xyz;if(max(abs(a.x-.5),abs(a.y-.5))<.49)return texture(sunN,a-vec3(0.,0.,.0004));a=(mW*vec4(q,1.)).xyz;return max(abs(a.x-.5),abs(a.y-.5))<.49?texture(sunW,a-vec3(0.,0.,.0008)):1.;}
@@ -88,11 +92,12 @@ export const RIVER = `uniform vec4 body;uniform float swell;
 vec3 stream(vec3 bed,float h,vec2 fl,vec2 Q,float b,vec3 v,float d,float lit,float cl){
   float run=length(fl);vec2 f=run>.2?fl/run:vec2(.8,.6),s=vec2(-f.y,f.x),q=vec2(dot(Q,f),dot(Q,s));float t=time;
   vec2 a1=texture(waves,(q-vec2(1.1*t*run,0.))/vec2(19.,9.)).xy-.5,a2=texture(waves,(q.yx+vec2(.4*t,-.7*t*run))/7.3).xy-.5,a3=texture(waves,Q/31.+t*vec2(.012,-.017)).xy-.5,a4=texture(waves,Q/3.1+t*vec2(-.13,.09)).xy-.5;
-  float far=1.-exp(-d/420.),rough=mix(run>.2?.55+1.05*exp(-d/90.):.55,1.,swell);vec2 e=(f*a1.x+s*a1.y)*.34+(f*a2.y+s*a2.x)*.26+a3*.30*(1.+swell)+a4*.24*(1.-far);e*=rough*mix(1.,.5,far);
+  float far=1.-exp(-d/420.),rough=mix(run>.2?.55+1.05*exp(-d/90.):.55,1.,swell);vec2 e=(f*a1.x+s*a1.y)*.34+(f*a2.y+s*a2.x)*.26+a3*.30*(1.+swell)+a4*(run>.2?.24:.10)*(1.-far);e*=rough*mix(1.,.5,far);
   vec3 n=normalize(vec3(e,1.)),R=reflect(v,n);R.z=abs(R.z)+.01;R=normalize(R);float c0=max(.0,dot(-v,n)),fr=.02+.98*pow(1.-c0,5.);fr*=1.-.35*far;
   float ct=sqrt(1.-(1.-v.z*v.z)*.565),len=h/ct*(1.+.6*(1.-abs(v.z)));vec3 T=exp(-len*vec3(1.45,1.02,1.22)*body.a);
-  vec3 sunl=SUN*lit*cl,deep=mix(vec3(dot(body.rgb,vec3(.33))),body.rgb,.55)*(sunl*.52+AMB*.9)*clamp(1.+2.6*dot(e,sunD.xy)+.9*(ns(Q/97.+t*.0013,0.)-.5),.45,1.8),c=bed*T*(sunl*(.62+1.6*dot(e,sunD.xy))+AMB)+deep*(1.-T);
-  vec3 up_=sky(R);up_=run>.2?mix(vec3(dot(up_,vec3(.3,.6,.1))),up_,.48)*mix(vec3(.19,.20,.15),vec3(1.02,.98,.90),smoothstep(.10,.52,R.z)):up_*mix(vec3(.44,.49,.52),vec3(1.),smoothstep(0.,.6,R.z));          // při pohledu podél hladiny se v řece zrcadlí tmavé břehy a stromy, ne obloha
+  vec3 sunl=SUN*lit*cl,deep=mix(vec3(dot(body.rgb,vec3(.33))),body.rgb,.55)*(sunl*.52+AMB*.9)*clamp(1.+(run>.2?2.6:2.)*dot(e,sunD.xy)+.9*(ns(Q/97.+t*.0013,0.)-.5)*(1.-smoothstep(150.,600.,d)),.45,1.8),c=bed*T*(sunl*(.62+1.6*dot(e,sunD.xy))+AMB)+deep*(1.-T);
+  /* drobné vlnky odraz oblohy rozmažou; ostrý odraz mraků dělal na hladině tvrdé světlé skvrny */
+  vec3 up_=pure(textureLod(dome,at(vec3(R.xy,max(R.z,.004))),mix(run>.2?4.4:5.8,6.8,far)).rgb);up_=run>.2?mix(vec3(dot(up_,vec3(.3,.6,.1))),up_,.48)*mix(vec3(.19,.20,.15),vec3(1.02,.98,.90),smoothstep(.10,.52,R.z)):up_*mix(vec3(.44,.49,.52),vec3(1.),smoothstep(0.,.6,R.z));          // při pohledu podél hladiny se v řece zrcadlí tmavé břehy a stromy, ne obloha
   c=mix(c,up_,fr);float g=max(0.,dot(R,sunD));c+=sunl*fr*(pow(g,mix(420.,70.,far))*mix(9.,3.,far)+pow(g,24.)*.18);
   /* pěna: na mělčině řeky, u moře v pásech, které běží ke břehu; okraje trhá skutečný sken */
   float fm=0.,tx=texture(waves,Q/5.3+e*.2).x;if(run>.2)fm=smoothstep(.66,.90,texture(waves,(q-vec2(1.3*t,0.))/vec2(23.,4.)).x*.70+tx*.12+texture(waves,Q/1.7-e*.4).x*.18)*smoothstep(.34,.06,h)*.5;
@@ -125,12 +130,12 @@ export const PAINT = `uniform sampler2D wA,wB,wC;
 vec2 wide_(vec2 g){return vec2(g.x,-g.y)/${WIDELY.toFixed(1)}+.5;}
 `;
 const LAND_F = (air, small) => `#version 300 es
-precision highp float;precision highp sampler2D;precision highp sampler2DShadow;precision mediump sampler2DArray;in vec3 p,N;in vec2 g,X;in vec4 w,far_;in float cl;out vec4 o;uniform sampler2D waves,pA,pB,pC;${air}${PLACE}${SHADE}${SOFT(4)}${GROUND}${RIVER}${PAINT}${FIRN}
+precision highp float;precision highp sampler2D;precision highp sampler2DShadow;precision mediump sampler2DArray;in vec3 p,N;in vec2 g,X;in vec4 w,far_;in float cl;out vec4 o;uniform sampler2D waves,pA,pB,pC;${air}${PLACE}${SHADE}${SOFT(4)}${GROUND}${RIVER}${PAINT}${FIRN}${SEA}
 void main(){vec3 n=normalize(N);vec2 ax=dFdx(X),ay=dFdy(X),bx=vec2(dFdx(g.x),-dFdx(g.y))/${WIDELY.toFixed(1)},by=vec2(dFdy(g.x),-dFdy(g.y))/${WIDELY.toFixed(1)};float F=sqrt(max(1e-8,min(dot(ax,ax),dot(ay,ay)))),k=smoothstep(117.,130.,max(abs(X.x),abs(X.y)));
   vec4 a=vec4(0.),b=a,c=a;if(k<1.){vec2 q=X/${NEARBY.toFixed(1)}+.5;float l=log2(F*${((small ? 2048 : 3072) / NEARBY).toFixed(3)});a=textureLod(pA,q,l);b=textureGrad(pB,q,ax/${NEARBY.toFixed(1)},ay/${NEARBY.toFixed(1)});c=textureLod(pC,q,l-1.);}
   if(k>0.){vec2 q=wide_(g);float l=log2(F*${((small ? 1024 : 2048) / WIDELY).toFixed(4)});vec4 e=textureGrad(wB,q,bx,by),f=textureLod(wC,q,l);e.a=soft(vec3(g,w.x),n,.0006,length(p));f.b=0.;a=mix(a,textureLod(wA,q,l),k);b=mix(b,e,k);c=mix(c,f,k);}
   if(gR.z>.5)n=normalize(vec3(n.xy/n.z-drift(g),1.));float s=b.a,L=max(0.,dot(n,sunD));bank=vec4(turn2(n.xy/n.z),w.x,smoothstep(.5,.95,length(n.xy)/n.z));lift=vec2(dFdx(w.x),dFdy(w.x));vec3 e=plain_(a,b,c,X,F,ax,ay),col=e*(SUN*L*s*cl+AMB*(.86+.14*s));
-  if(w.z>0.&&w.y<.4){float d=length(p);vec4 C=coast(g);vec2 fl=C.gb;if(watery<.5||dot(fl,fl)<.01)fl=vec2(0.);col=stream(e*1.41,w.z,fl,g,min(w.y,C.r),p/d,d,mix(s,1.,.12),cl);}
+  if(w.z>0.&&w.y<.4){float d=length(p);vec4 C=coast(g);vec2 fl=C.gb;if(watery<.5||dot(fl,fl)<.01)fl=vec2(0.);float far2=smoothstep(350.,1300.,d);if(far2<1.)col=stream(e*1.41,w.z,fl,g,min(w.y,C.r),p/d,d,mix(s,1.,.12),cl);if(far2>0.){float K=2.*skyAt.z*${WIDELY.toFixed(1)};col=mix(col,sea_(deep_(e,w.z),p/d,over(p)*2.,bx*K,by*K,cl*mix(s,1.,.3)),far2);}}
   o=vec4(film(mix(col,far_.rgb,far_.a)),1.);}`;
 
 /* ---------- domy a věci ---------- */
@@ -301,14 +306,32 @@ export async function village(gl, { signal, air, sun, fill, small, lean }) {
     if (u.mN && cur.mN) gl.uniformMatrix4fv(u.mN, false, cur.mN); if (u.mW && cur.mW) gl.uniformMatrix4fv(u.mW, false, cur.mW); for (const k of ['sA', 'sB', 'sW', 'sC', 'sF', 'gD', 'gL', 'hue']) v3(k, s[k]); for (const k of ['gP', 'gQ', 'gR', 'gW', 'gT', 'body']) v4(k, s[k]); f('swell', s.swell); f('snowy', s.snowy);
   }
 
+  /* les v širokém okolí je stejný jako u osady a do 9 km plynule přejde v to, co tam roste podle kraje: podíl listnáčů a borovic, mezi listnáči dubů a javorů (mix), podíl stromů s podzimním listím a jejich tři barvy
+     pro břízy a osiky, javory a duby (js/woods.js) a jejich průměr pro vzdálené koruny (js/land.js). Počítá se z předpisu krajiny, takže je hotový dřív, než se k osadě doletí */
+  const autumn = { of: null, first: true, k: 0, x: 0, y: 0, dyes: new Float32Array(36), mean: [1, 1, 1, 0], mix: [-1, -1, .66, .86] };
+  function hues(id) {
+    const d = compose(scenes, id, 'day'), trees = d.plants.map((k) => { const h = (book[k.p]?.[3] ?? 0) * (k.s?.[1] ?? 1), y = d.dyes?.[k.p]; return { p: k.p, h, n: k.n * h * h, part: (y?.part ?? 0) * (d.fall ?? 1), c: y?.c, wide: k.r && k.r[1] > 60 && (k.b?.[1] ?? 999) > 95 ? 1 / (k.r[1] ** 2 - k.r[0] ** 2) : 0 }; }).filter((k) => k.h > 1.3);
+    const sum = (re, f) => trees.reduce((v, k) => v + (re.test(k.p) ? k.n * f(k) : 0), 0), one = () => 1, wide = (k) => k.wide, LEAFY = /^(aspen|birch|maple|small|cotton|willow|oak|isl|sabal|palm)/, whole = sum(LEAFY, one), dyes = new Float32Array(36), mean = [0, 0, 0, 0];
+    /* druh, který u osady skoro neroste, dostane barvy těch ostatních */
+    const KIND = [/^(aspen|birch)/, /^(maple|small|cotton|willow)/, /^(oak|isl|sabal|palm)/], much = whole ? KIND.map((re) => sum(re, one) / whole) : [.14, .2, .66];
+    KIND.forEach((re, i) => {
+      const w = much[i], from = w > .12 ? re : LEAFY, c = trees.filter((k) => from.test(k.p) && k.part > .02).sort((a, b) => b.n * b.part - a.n * a.part)[0]?.c ?? [[1, 1, 1]], part = whole ? sum(from, (k) => k.part) / sum(from, one) : 0;
+      for (let j = 0; j < 3; j++) { const e = c[j % c.length], y = .3 * e[0] + .6 * e[1] + .1 * e[2]; dyes.set([...e, part], (i * 3 + j) * 4); e.forEach((v, a) => { mean[a] += v / y * part * w / 3; }); mean[3] += part * w / 3; }
+    });
+    const leaf = sum(LEAFY, wide), pine = sum(/^pine/, wide), firs = sum(/^fir/, wide), all = leaf + pine + firs; return { dyes, mean: mean[3] > .01 ? [...mean.slice(0, 3).map((v) => v / mean[3]), mean[3]] : [1, 1, 1, 0], mix: [all ? leaf / all : -1, all && pine + firs ? pine / (pine + firs) : -1, much[2], much[2] + much[1]] };
+  }
+  function season(v, dt, s, d) {
+    const a = autumn, from = d < 14000 ? s : null; if (a.of !== from) { a.k = a.of ? max(0, a.k - dt / 2) : 0; if (a.k <= 0) { a.of = from; if (from) { Object.assign(a, hues(from.id)); a.k = +a.first; } } } else if (from) a.k = min(1, a.k + dt / 2); a.first = false; if (a.of) { a.x = (a.of.u - v.u) * v.metre; a.y = (v.v - a.of.v) * v.metre; }
+  }
   return {
-     site, place, units, set common(f) { common = f; }, get on() { return !!cur?.ready; }, get busy() { return !!cur && !cur.ready && !cur.failed; }, get now() { return cur; }, get crown() { return cur?.ready ? cur.crown * max(0, min(1, (2200 - hypot(site[0], site[1])) / 700)) : 0; }, tone(u) { if (!u.town) return; const k = cur?.ready ? min(1, (clock - cur.born) / 1.5) : 0; gl.uniform4f(u.town, site[0], site[1], cur?.style?.gR[2] ? -k : k, cur?.lum ?? 0); gl.uniform3fv(u.hue_, cur?.hue ?? [1, 1, 1]); }, get count() { return trees.count; },
+     autumn(u) { const a = autumn; if (u.turn_) gl.uniform3f(u.turn_, a.x, a.y, a.k); if (u['dyes[0]']) gl.uniform4fv(u['dyes[0]'], a.dyes); if (u.fall) gl.uniform4f(u.fall, a.mean[0], a.mean[1], a.mean[2], a.mean[3] * a.k); if (u.mix_) gl.uniform4fv(u.mix_, a.mix); },
+     site, place, units, glade, atlas: { scenes, book, sites }, set common(f) { common = f; }, get on() { return !!cur?.ready; }, get busy() { return !!cur && !cur.ready && !cur.failed; }, get now() { return cur; }, get crown() { return cur?.ready ? cur.crown * max(0, min(1, (2200 - hypot(site[0], site[1])) / 700)) : 0; }, lake(u) { if (u.lake_) { gl.uniform4f(u.lake_, site[0], site[1], cur?.s?.z ?? 0, cur?.ready && cur.shore ? 1 : 0); gl.uniform1i(u.shoreT, 12); } }, tone(u) { if (!u.town) return; const k = cur?.ready ? min(1, (clock - cur.born) / 1.5) : 0; gl.uniform4f(u.town, site[0], site[1], cur?.style?.gR[2] ? -k : k, cur?.lum ?? 0); gl.uniform3fv(u.hue_, cur?.hue ?? [1, 1, 1]); }, get count() { return trees.count; },
     /* výška země v okolí osady (metry nad mořem), jinak nic */
     height(u, v) { if (!cur?.o) return null; const e = (u - cur.u) * cur.metre, n = (cur.v - v) * cur.metre; if (abs(e) > 1300 || abs(n) > 1300) return null; const x = (e + 1536) / 6 - .5, y = (1536 - n) / 6 - .5, a = floor(x), b = floor(y), s = x - a, t = y - b, H = cur.o.tall, i = b * 512 + a; return (H[i] * (1 - s) + H[i + 1] * s) * (1 - t) + (H[i + 512] * (1 - s) + H[i + 513] * s) * t + cur.s.z; },
     update(v, dt) {
       clock += dt; let best = 1e9, next = null; for (const s of sites) { const d = hypot(s.u - v.u, s.v - v.v) * v.metre; if (d < best) { best = d; next = s; } }
       if (cur && (best > 9000 || cur.id !== next.id && best < 5000)) close(); if (!cur && best < 6500 && v.agl < 4500 && clock > (rest[next.id] ?? 0)) { const id = next.id; open(next).catch((e) => { if (cur?.id === id && !cur.stop.signal.aborted) { console.warn(e); rest[id] = clock + 20; close(); } }); }
-      if (!cur?.ready) { site[3] = 0; return; } const { s, u, metre } = cur; site[0] = (u - v.u) * v.metre; site[1] = (v.v - cur.v) * v.metre; site[2] = s.z - v.z; site[3] = HOLE; spin[0] = cos(s.a); spin[1] = sin(s.a); const k = 2048; skyAt[0] = (u * k % 2) * .5; skyAt[1] = (cur.v * k % 2) * .5; skyAt[2] = k * .5 / metre;
+      season(v, dt, next, best); if (!cur?.ready) { site[3] = 0; return; } const { s, u, metre } = cur; site[0] = (u - v.u) * v.metre; site[1] = (v.v - cur.v) * v.metre; site[2] = s.z - v.z; site[3] = HOLE; spin[0] = cos(s.a); spin[1] = sin(s.a); const k = 2048; skyAt[0] = (u * k % 2) * .5; skyAt[1] = (cur.v * k % 2) * .5; skyAt[2] = k * .5 / metre;
     },
     draw(day, focal, planes) {
       if (!cur?.ready) return; const range = hypot(site[0], site[1], site[2]); units(); const go = (q) => { gl.useProgram(q.p); day(q.u); place(q.u); return q.u; }; gl.disable(gl.CULL_FACE);
@@ -317,6 +340,7 @@ export async function village(gl, { signal, air, sun, fill, small, lean }) {
       const set = (q) => { day(q); place(q); }; if (range < 2600) { beds.draw(cur.beds, set, { focal }); beds.meadow(cur.beds, set, { focal, planes, site, h: cur.o.lawn }); } trees.draw(cur, set, { focal, planes, site });
       go(P.land); gl.bindVertexArray(cur.land); gl.drawElements(gl.TRIANGLES, cur.landN, gl.UNSIGNED_INT, 0); gl.bindVertexArray(null);
     },
+    falls(day, focal) { if (!cur?.ready || !cur.grove) return; units(); trees.fall(cur, (q) => { day(q); place(q); }, focal); },
     smoke(day) {
       const range = cur?.ready ? hypot(site[0], site[1], site[2]) : 1e9; if (range > 900) return; const f = cur.o.fires.slice(0, 8).map((p) => [...p, 1]), l = [...f, ...cur.o.smoke.map(([x, y, z, k]) => [x, y, z, .8 * (k ?? 1)])].slice(0, 8); if (!l.length) return;
       const go = (q, list) => { gl.useProgram(q.p); day(q.u); gl.uniform4fv(q.u['from[0]'], list.flatMap(([x, y, z, k]) => [site[0] + x * spin[0] - z * spin[1], site[1] - x * spin[1] - z * spin[0], site[2] + y + .4, k])); }; gl.bindVertexArray(bare); gl.enable(gl.BLEND); gl.depthMask(false);

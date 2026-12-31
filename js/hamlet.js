@@ -4,6 +4,11 @@
 const { sin, cos, hypot, PI, max, min, abs, sqrt, ceil, floor, round, atan2 } = Math, TAU = 2 * PI;
 /* odstín trávy podle webkamery: tam louka stojí pod jiným sluncem a do kresby stébel se propisuje i stín mezi nimi; změřeno ze stejného místa u všech krajin */
 const TURF = { woods: [.62, .68, .82], boreal: [.84, .92, 1.1], south: [.62, .78, .98], swamp: [.72, .84, 1.1], plains: [1.08, 1.04, 1.12], steppe: [.88, .86, .80], pines: [.76, .77, .72], oaks: [.64, .67, .74], rain: [.82, .80, .72], basin: [.66, .66, .55], desert: [.78, .79, .90], canyon: [.80, .80, .84], tundra: [.42, .58, .52], maize: [.72, .86, 1.05], agaves: [.68, .70, .92] };
+/* odstíny louky dané krajiny: suchá, svěží a stonky květin; stejně je počítá js/layout.js, tady pro krajinu dál od osad (js/wilds.js) */
+export function meadowHue(d) {
+  const y = d.grass ?? {}, t = TURF[d.land] ?? [1, 1, 1], dry = [.335, .262, .098].map((v, i) => v * (y.dry ?? [1.34, 1.24, 1])[i] / [1.34, 1.24, 1][i] * t[i]), lush = [.102, .165, .036].map((v, i) => v * (y.lush ?? [.70, 1.09, .66])[i] / [.70, 1.09, .66][i] * t[i]), hay = dry.map((v, i) => v + (lush[i] - v) * .55), grey = .3 * hay[0] + .6 * hay[1] + .1 * hay[2];
+  return { dry, lush, leafage: [...hay.map((v) => v / grey), .7] };
+}
 const clamp = (v, a, b) => max(a, min(b, v)), smooth = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
 
 class Vec {
