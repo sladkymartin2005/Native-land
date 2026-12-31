@@ -80,8 +80,8 @@ float cloud(vec2 s){s+=vec2(time*.0006,0.);float n=textureLod(grain,s,0.).b*.62+
 float air(float d,float z){float mid=(eye+max(0.,eye+z))*.5;return max(1.-exp(-pow(d/FOG,1.25)*exp(-mid/3800.)-dew*(1.-exp(-pow(d/2100.,1.4)))),mist);}
 `;
 const GROUND_V = (air, plot) => `#version 300 es
-precision highp float;precision highp sampler2D;layout(location=0) in vec3 g;layout(location=1) in vec2 hh;uniform vec3 org;uniform vec4 side;uniform float size,m,skirt;uniform mat4 VP;out vec3 p;out vec2 uv;out vec4 far_;${air}${plot ? `out vec3 n;uniform sampler2D HX;uniform float pit;${PLACE}
-float at_(ivec2 i){return texelFetch(HX,clamp(i,0,255),0).r;}` : 'out float rise;'}
+precision highp float;precision highp sampler2D;layout(location=0) in vec3 g;layout(location=1) in vec2 hh;uniform vec3 org;uniform vec4 side;uniform float size,m,skirt;uniform mat4 VP;centroid out vec3 p;centroid out vec2 uv;centroid out vec4 far_;${air}${plot ? `centroid out vec3 n;uniform sampler2D HX;uniform float pit;${PLACE}
+float at_(ivec2 i){return texelFetch(HX,clamp(i,0,255),0).r;}` : 'centroid out float rise;'}
 /* na hraně s hrubší dlaždicí přejde výška plynule na její, jinak tam zůstane schod */
 float hem(float a){return 1.-smoothstep(0.,.16,a);}
 void main(){float e=max(max(side.x*hem(g.x),side.y*hem(1.-g.x)),max(side.z*hem(g.y),side.w*hem(1.-g.y))),h=mix(hh.y,hh.x,min(m,1.-e));p=vec3(org.x+g.x*size,org.y-g.y*size,h+org.z-g.z*skirt);
@@ -89,7 +89,7 @@ p.z-=dot(p.xy,p.xy)/12742000.;uv=g.xy;
   ${plot ? `ivec2 i=ivec2(g.xy*255.);n=vec3(vec2(at_(i-ivec2(2,0))-at_(i+ivec2(2,0)),at_(i+ivec2(0,2))-at_(i-ivec2(0,2)))*64./size,h);vec2 G=p.xy-site.xy;float K=1.-smoothstep(1250.,1480.,max(abs(G.x),abs(G.y)));if(K>0.){vec4 L=lie(G),C=coast(G);float z=site.z+(C.r<.4?max(L.r,C.a):L.r)-g.z*skirt-dot(p.xy,p.xy)/12742000.;p.z=mix(p.z,z,K)-8.*(1.-smoothstep(pit-14.,pit,length(G)));n=mix(n,vec3(-L.gb,h),K);}` : 'rise=h;'}far_=vec4(haze(normalize(p)),air(length(p),p.z));gl_Position=VP*vec4(p,1.);}`;
 /* plot = dlaždice, na které leží osada: povrch, voda a stíny jejího okolí (js/village.js) plynule přecházejí do družicových barev */
 const GROUND_F = (a, plot, taps) => `#version 300 es
-precision highp float;precision highp sampler2D;precision mediump sampler2DArray;precision highp sampler2DShadow;in vec3 p;in vec2 uv;in vec4 far_;${plot ? 'in vec3 n;' : 'in float rise;uniform sampler2D NX;'}out vec4 o;uniform sampler2D A,B,MA,MB,waves;uniform sampler2DArray S;uniform vec3 up,cl,air_,hue_;uniform vec4 town;uniform vec2 cs;uniform float m,leaf;${a}${plot ? PLACE + SHADE + SOFT(taps) + GROUND.replace('G,S;', 'G;') + RIVER + PAINT : ''}
+precision highp float;precision highp sampler2D;precision mediump sampler2DArray;precision highp sampler2DShadow;centroid in vec3 p;centroid in vec2 uv;centroid in vec4 far_;${plot ? 'centroid in vec3 n;' : 'centroid in float rise;uniform sampler2D NX;'}out vec4 o;uniform sampler2D A,B,MA,MB,waves;uniform sampler2DArray S;uniform vec3 up,cl,air_,hue_;uniform vec4 town;uniform vec2 cs;uniform float m,leaf;${a}${plot ? PLACE + SHADE + SOFT(taps) + GROUND.replace('G,S;', 'G;') + RIVER + PAINT : ''}
 vec2 Q,DX,DY;float SHIFT,FOOT;
 vec3 one(float l,vec2 q,vec2 a,vec2 b){vec3 v=textureGrad(S,vec3(q,l),a,b).rgb;return v*v*4.;}
 /* sken se nikde viditelně neopakuje: každé místo si podle pomalé nepravidelnosti vybere jiný jeho výřez */
@@ -145,11 +145,14 @@ export const FIRN = `vec2 drift(vec2 p){vec2 q=vec2(p.x*.94+p.y*.34,p.y*.94-p.x*
 const vec3 FROST=vec3(.44,.475,.535);
 `;
 /* mapa břehů a výšky se místy o desítky metrů rozcházejí: kde tvar země určuje osada, platí i její břeh, jinak by na kopci ležela voda */
-const BLEND = `float open_=1.,sh_=1.,dep=0.;vec4 coast_=vec4(140.,0.,0.,0.);vec3 own_=vec3(0.);
- if(watery>.5&&range<2100.){float K=1.-smoothstep(1250.,1480.,max(abs(rel.x),abs(rel.y)));if(K>0.){coast_=coast(rel);float up_=p.z+dot(p.xy,p.xy)/12742000.-site.z-coast_.a;near_=max(near_,coast_.r<.4?(1.-w)*K:w*smoothstep(.5,.75,up_+(textureLod(grain,rel/90.,0.).r-.5)*1.1));}}
+const BLEND = `float ow_=w,open_=1.,sh_=1.,dep=0.;vec4 coast_=vec4(140.,0.,0.,0.);vec3 own_=vec3(0.);
+ if(watery>.5&&range<2100.){float K=1.-smoothstep(1250.,1480.,max(abs(rel.x),abs(rel.y)));if(K>0.){coast_=coast(rel);float up_=p.z+dot(p.xy,p.xy)/12742000.-site.z-coast_.a,dry_=coast_.r<.4?0.:smoothstep(.5,.75,up_+(textureLod(grain,rel/90.,0.).r-.5)*1.1);
+   if(dry_>0.&&t.a<.86){vec2 e=vec2(3./512.,0.);ow_=max(w,smoothstep(.50,.36,min(min(textureLod(A,uv+e,1.).a,textureLod(A,uv-e,1.).a),min(textureLod(A,uv+e.yx,1.).a,textureLod(A,uv-e.yx,1.).a))));}
+   near_=max(near_,coast_.r<.4?(1.-w)*K:ow_*dry_);}}
  if(near_>0.){vec2 X=turn2(rel),ax=turn2(wx),ay=turn2(wy);vec4 b=textureGrad(wB,at_,vec2(wx.x,-wx.y)/3072.,vec2(wy.x,-wy.y)/3072.);if(kind_.r>.4){coast_=coast(rel);dep=coast_.a-lie(rel).r;}
   own_=plain_(textureLod(wA,at_,lw),b,vec4(kind_.rg,0.,kind_.a),X,F,ax,ay);vec3 q=p-site.xyz;q.z+=dot(p.xy,p.xy)/12742000.;sh_=soft(q,vec3(0.,0.,1.),.0008,d);
-  float l=b.a*mix(sh_,lit,smoothstep(600.,750.,range));c=mix(c,own_,near_);lit=mix(lit,l,near_);open_=mix(1.,.86+.14*sh_,near_);w*=1.-near_*watery;}`;
+  /* kde byla ve snímku voda a osada tam má zem, není ve snímku ani světlo: vezme se ze sklonu, jinak by v krajině ležela tmavá plocha */
+  float l=b.a*mix(sh_,mix(lit,clamp(dot(normalize(vec3(n.xy,1.)),sunD),0.,1.),ow_),smoothstep(600.,750.,range));c=mix(c,own_,near_);lit=mix(lit,l,near_);open_=mix(1.,.86+.14*sh_,near_);w*=1.-near_*watery;}`;
 const SKY_F = (a) => `#version 300 es
 precision highp float;in vec2 uv;out vec4 o;uniform mat3 look;uniform vec2 fov;uniform float eye,mist;${a}
 void main(){vec3 d=normalize(look*vec3((uv*2.-1.)*fov,1.));float dip=-sqrt(2.*eye/6371000.);vec3 u=vec3(d.xy,d.z-dip);vec3 c=mix(haze(d),sky(normalize(u)),smoothstep(-.004,.13,u.z)*(1.-mist));o=vec4(film(c),1.);}`;

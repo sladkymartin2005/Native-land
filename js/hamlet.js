@@ -139,15 +139,28 @@ export function build({ d, lite, book, site, lake, dem, bin, turf: many, span },
     }
     const R = keep(new Uint16Array(M * M * 4)); for (let j = 0, i = 0; j < M; j++) for (let k = 0; k < M; k++, i++) { const a = max(0, k - 1), b = min(M - 1, k + 1), c = max(0, j - 1), f = min(M - 1, j + 1), o = i * 4; R[o] = half(Hs[i]); R[o + 1] = half((Hs[j * M + b] - Hs[j * M + a]) / ((b - a) * D)); R[o + 2] = half((Hs[c * M + k] - Hs[f * M + k]) / ((f - c) * D)); R[o + 3] = half(lake ? pick(lake, 1, ((k + .5) * D - O) / 16 + 127.5, ((j + .5) * D - O) / 16 + 127.5) / 255 : .5); }
     if (any) { const Q = keep(new Uint16Array(N * N * 4)); for (let i = 0; i < g.length; i++) { const o = i * 4; Q[o] = half(g[i]); Q[o + 1] = half(te[i]); Q[o + 2] = half(tn[i]); Q[o + 3] = half(lv[i]); } out.shore = Q; } else out.shore = null;
+    /* balvany i dál: podél řeky a břehu a po svazích, stejné kameny a stejně často jako ve scéně; vlastní řada náhodných čísel, aby se plán osady nepřeskládal */
+    {
+      const K = d.rocks ?? {}, bulk = { pines: 1.75, steppe: 1.5, basin: 1.6, rain: 1.4, boreal: 1.4, woods: 1.2, oaks: 1.2 }[d.land] ?? 1, far = [[], [], []], side = [], M_ = lite ? .5 : 1; let s = 77; const rnd = () => { s = Math.imul(s ^ s >>> 15, 2246822519) + 0x9e3779b9 | 0; return ((s ^ s >>> 13) >>> 0) / 4294967296; };
+      const ground = (e, n) => { const u = clamp((e + O) / D - .5, 0, M - 1.001), v = clamp((O - n) / D - .5, 0, M - 1.001), a = floor(u), b = floor(v), p = u - a, q = v - b, i = b * M + a; return (H[i] * (1 - p) + H[i + 1] * p) * (1 - q) + (H[i + M] * (1 - p) + H[i + M + 1] * p) * q; };
+      const lay = (e, n, s, sink) => { const a = (rnd() - .5) * .3, b = rnd() * PI, c = (rnd() - .5) * .3, [c1, s1, c2, s2, c3, s3] = [cos(a), sin(a), cos(b), sin(b), cos(c), sin(c)]; far[floor(rnd() * 3)].push(X(e, n), ground(e, n) - sink * s, Z(e, n), s * (.85 + .4 * rnd()), s * (.7 + .3 * rnd()), s, s1 * c2 * c3 + c1 * s2 * s3, c1 * s2 * c3 - s1 * c2 * s3, c1 * c2 * s3 + s1 * s2 * c3, c1 * c2 * c3 - s1 * s2 * s3); };
+      if (any && W && (K.edge ?? 420) > 0) { for (let i = 0; i < g.length; i++) if (g[i] > -2.6 && g[i] < 6.5) { const e = (i % N + .5 - N / 2) * S, n = (N / 2 - floor(i / N) - .5) * S, r = hypot(e, n); if (r > 190 && r < 760) side.push([e, n]); }
+        const want = min(side.length * .35, 320 * min(1.4, (K.edge ?? 420) / 420)) * M_; for (let q = 0; q < want; q++) { const [e, n] = side[floor(rnd() * side.length)]; lay(e + (rnd() - .5) * S, n + (rnd() - .5) * S, (.26 + 1.05 * rnd() ** 2.6) * (K.size ?? 1) * bulk, .22); } }
+      const land_ = (K.land ?? 0) * 2.4 * M_; for (let q = 0, t = 0; q < land_ && t < 6000; t++) { const r = sqrt(150 ** 2 + (700 ** 2 - 150 ** 2) * rnd()), a = rnd() * TAU, e = r * sin(a), n = r * cos(a), sl = hypot(ground(e + 5, n) - ground(e - 5, n), ground(e, n + 5) - ground(e, n - 5)) / 10; if (rnd() > .25 + 1.4 * sl || any && at(g, e, n) < 3) continue; const c = 1 + floor(rnd() * 3.4); for (let i = 0; i < c; i++, q++) lay(e + (rnd() - .5) * 7 * c, n + (rnd() - .5) * 7 * c, (.3 + 1.5 * rnd() ** 3.4) * (K.big ?? 1), .24); }
+      out.stray = far.map((l) => keep(new Float32Array(l)));
+    }
     out.relief = R; out.tall = H; const span = (q) => { let a = 1e9, b = -1e9; for (let j = q; j < M - q; j++) for (let k = q; k < M - q; k++) { const v = H[j * M + k]; if (v < a) a = v; if (v > b) b = v; } return [a, b]; }; out.span = span(0); out.near = span(M / 2 - 23);          // rozsah výšek v širokém okolí a do 138 m: podle něj se nastaví stíny
   }
 
   /* ---------- rostliny druh po druhu: [x, y, z, velikost], [natočení, jas, odstín, –], barva listí, tón ---------- */
   {
-    const kinds = new Map(), ring = PI * (208 ** 2 - 90 ** 2), woods = []; const share = (b0, b1) => { let c = 0; for (let i = 0; i < 900; i++) { const r = sqrt(90 ** 2 + (208 ** 2 - 90 ** 2) * ((i * .618034) % 1)), a = i * 2.39996, b = bank(r * sin(a), -r * cos(a)); c += b >= b0 && b <= b1; } return max(.01, c / 900); };
+    const kinds = new Map(), ring = PI * (208 ** 2 - 90 ** 2), woods = [], low = []; const share = (b0, b1) => { let c = 0; for (let i = 0; i < 900; i++) { const r = sqrt(90 ** 2 + (208 ** 2 - 90 ** 2) * ((i * .618034) % 1)), a = i * 2.39996, b = bank(r * sin(a), -r * cos(a)); c += b >= b0 && b <= b1; } return max(.01, c / 900); };
     for (const { s: k, dye, list, groups } of greens) {
       if (!list.length) continue; const at = kinds.get(k.p) ?? []; kinds.set(k.p, at); for (const g of groups) for (const v of g) if (!wet(v.v[0], v.v[1])) at.push([v, k.tint]);
-      if (k.r && book[k.p][3] * k.s[1] > 1.3) { const n = list.filter(([x, z]) => hypot(x, z) > 90).length / (lite && k.r[0] >= 50 ? .7 : 1), [b0, b1] = k.b ?? [2, 999]; if (n > 5) woods.push({ p: k.p, n: n / ring / (W ? share(b0, min(b1, 900)) : 1), b: [b0, b1], s: k.s, clump: k.clump ? 1 : 0, h: book[k.p][3], tint: k.tint, dye: dye && dye.part * (d.fall ?? 1) > .02 ? { c: dye.c, part: dye.part * (d.fall ?? 1) } : null }); }
+      const tall = (book[k.p]?.[3] ?? 0) * (k.s?.[1] ?? 1), bloom = /^(lupine|paint|balsam|aster|poppy|rod|fire|yarrow|tith|pick)/.test(k.p), [b0, b1] = k.b ?? [2, 999];
+      /* květiny a drobné keříky: kde končí plán osady, pokračují stejně hustě dál, ale kreslí se jen kolem kamery */
+      if (k.r && k.r[1] > 60 && (bloom || tall > .4 && tall <= 1.3) && list.length > 5) low.push({ p: k.p, n: list.length / (PI * (k.r[1] ** 2 - k.r[0] ** 2)) / (W ? share(b0, min(b1, 900)) : 1), b: [b0, b1], s: k.s, clump: 0, h: book[k.p][3], tint: k.tint, dye: null, bloom, real: min(190, k.r[1]) });
+      if (k.r && !bloom && tall > 1.3) { const n = list.filter(([x, z]) => hypot(x, z) > 90).length / (lite && k.r[0] >= 50 ? .7 : 1); if (n > 5) woods.push({ p: k.p, n: n / ring / (W ? share(b0, min(b1, 900)) : 1), b: [b0, b1], s: k.s, clump: k.clump ? 1 : 0, h: book[k.p][3], tint: k.tint, dye: dye && dye.part * (d.fall ?? 1) > .02 ? { c: dye.c, part: dye.part * (d.fall ?? 1) } : null }); }
     }
     /* suchý kraj, kde scéna stromy nemá: jen tam, kde je na družicovém snímku opravdu les, rostou nízké jalovce a borovice, v poušti keřové stromy */
     if (lake && (d.land === 'canyon' || d.land === 'desert')) {
@@ -160,7 +173,7 @@ export function build({ d, lite, book, site, lake, dem, bin, turf: many, span },
       f[o] = x; f[o + 1] = high(x, z) + y + sink * s; f[o + 2] = z; f[o + 3] = s; const b = o * 4 + 16; u[b] = floor(look[1] / 6.2832 * 255.9); u[b + 1] = byte(look[2] / 2); u[b + 2] = byte(look[3]); u[b + 3] = 255; if (leaf ?? own) { const c = leaf ?? own; for (let j = 0; j < 3; j++) u[b + 4 + j] = byte(c[j] / 4); u[b + 7] = byte(c[3]); } for (let j = 0; j < 3; j++) u[b + 8 + j] = byte(tint[j] / 4); u[b + 11] = 255;
     })]; });
     const lawn = p.lawn(many, 118), pair = [[], []]; lawn.forEach((v, i) => pair[i & 1].push(v)); ['lawn_a', 'lawn_b'].forEach((k, j) => { if (pair[j].length) out.greens.push([k, lay(pair[j], ([x, z, w, h, c], f, u, o) => { f[o] = x; f[o + 1] = high(x, z) - .03; f[o + 2] = z; f[o + 3] = w / 1.5; const b = o * 4 + 16; u[b] = floor(((x * 7.31 + z * 3.17) % 1 + 1) % 1 * 255.9); u[b + 1] = 128; u[b + 2] = 128; u[b + 3] = byte(h / .74 / (w / 1.5) / 2); u[b + 7] = 0; for (let q = 0; q < 3; q++) u[b + 8 + q] = byte(c[q] / 1.0); u[b + 11] = 255; })]); });
-    out.woods = woods;
+    for (const w of low) if (w.bloom) w.stem = leafage; out.woods = woods; out.low = low;
   }
 
   /* ---------- kameny: tři tvary, [místo, velikost po osách, natočení (čtveřice)] ---------- */

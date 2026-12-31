@@ -19,6 +19,9 @@ async function unpng(blob) {
 }
 /* Na spojích různých měření zůstaly ve výškách úzké příkopy a jehly, někdy stovky metrů. Co je užší než pár bodů a přitom příliš hluboké nebo vysoké, srovná se podle okolí; skutečné kaňony a hřebeny jsou širší. */
 function mend(H, z, y) {
+  /* kde měření chybí, je ve zdroji místy nesmysl (±32 km); doplní se z okolních bodů, jinak z krajiny trčí jehla až do nebe */
+  let gone = []; for (let i = 0; i < 65536; i++) if (!(H[i] < 6400 && H[i] > -11500)) gone.push(i); for (const i of gone) H[i] = NaN;
+  while (gone.length) { const set = [], left = []; for (const i of gone) { const x = i & 255; let v = 0, n = 0; for (const q of [x && i - 1, x < 255 && i + 1, i > 255 && i - 256, i < 65280 && i + 256]) if (q !== false && q !== 0 && H[q] === H[q]) { v += H[q]; n++; } if (n) set.push([i, v / n]); else left.push(i); } if (!set.length) { for (const i of left) H[i] = 0; break; } for (const [i, v] of set) H[i] = v; gone = left; }
   const px = 156543 * Math.cos(Math.atan(Math.sinh(Math.PI * (1 - 2 * (y + .5) / 2 ** z)))) / 2 ** z, T = max(60, 2.2 * px), R = z > 12 ? 3 : z > 10 ? 2 : 1; let bad = false; for (let i = 0; i < 65280 && !bad; i++) { const a = H[i] - H[i + 256], b = i % 256 < 255 ? H[i] - H[i + 1] : 0; bad = a > T || a < -T || b > T || b < -T; }
   if (bad) {
     const run = (A, f) => { for (const [s, t] of [[1, 256], [256, 1]]) { const B = new Float32Array(65536); for (let j = 0; j < 256; j++) for (let k = 0; k < 256; k++) { let v = A[j * t + k * s]; for (let q = max(0, k - R), e = min(255, k + R); q <= e; q++) v = f(v, A[j * t + q * s]); B[j * t + k * s] = v; } A = B; } return A; };
