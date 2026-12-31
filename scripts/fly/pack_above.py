@@ -1,0 +1,36 @@
+"""Zabalí rostliny vykreslené seshora (above.py) pro let: media/fly/p/<druh>-a.webp a -b.webp, pro telefon media/fly/p/m, míry v data/fly/plants.json.
+   Obrázek má 8 sloupců (směry po 45°) a 4 řádky (výška pohledu 5, 22, 42 a 66°). a = barva ve světle oblohy s průhledností,
+   b = sluneční jas ze tří stran (odmocnina poměru, 4 = plná hodnota) a v průhlednosti hloubka (0,3 vzadu až 1 vpředu).
+   python scripts/fly/pack_above.py <složka s nad-*.npz> [druh…]"""
+import sys, os, json, glob, numpy as np, cv2
+from PIL import Image
+R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..'); OUT = f'{R}/media/fly/p/'; os.makedirs(OUT + 'm', exist_ok=True)
+S = sys.argv[1]; only = sys.argv[2:]; path = f'{R}/data/fly/plants.json'; done = {}
+# stejné ladění barev jako v scripts/pack_plants.py, aby se strom v letu a ve webkameře nelišil
+TONE = {'burch': (1.42, 1.48, 1.25), 'fern': (1.28, 1.32, 1.12), 'fire': (.68, .96, .88), 'oak': (1.12, 1.40, 1.02), 'cotton': (1.22, 1.46, 1.08), 'aspen': (1.22, 1.30, 1.16), 'maple': (1.22, 1.25, 1.12), 'isl1': (1.08, 1.28, 1.02), 'fir_': (1.2, 1.2, 1.15), 'firs': (1.2, 1.2, 1.15), 'pine': (1.3, 1.3, 1.2), 'lawn': (1.6, 1.6, 1.6)}
+def spread(c, a):
+    acc, w = c * a, a.copy()
+    for k in (2, 6, 18):
+        acc = acc + np.stack([cv2.GaussianBlur(v * m, (0, 0), k).reshape(v.shape) for v, m in zip(c, a)]) * .02; w = w + np.stack([cv2.GaussianBlur(m, (0, 0), k).reshape(m.shape) for m in a]) * .02
+    return acc / np.maximum(w, 1e-4)
+def sheet(v):          # 32 políček → 4 řádky po 8
+    n, h, w, c = v.shape; return v.reshape(4, 8, h, w, c).transpose(0, 2, 1, 3, 4).reshape(4 * h, 8 * w, c)
+for f in sorted(glob.glob(S + '/nad-*.npz')):
+    n = os.path.basename(f)[4:-4]
+    if only and n not in only: continue
+    z = np.load(f); A = z['a'].astype('f4'); L = z['s'].astype('f4'); a = np.clip(A[..., 3:], 0, 1); on = a > .004; rgb = A[..., :3] / np.maximum(a, 1e-3) * on; s = L / np.maximum(a, 1e-3) * on; rgb = rgb * np.array(next((v for p, v in TONE.items() if n.startswith(p)), (1, 1, 1)), 'f4')
+    if n.startswith('pine_'): g_ = np.maximum(rgb[..., 1:2], 1e-4); m = np.clip((1.38 - rgb[..., :1] / g_) / .2, 0, 1); rgb = rgb * (1 + m * np.array([-.26, .08, -.02], 'f4'))          # jehlice borovic do zelena, kůra zůstane
+    if n.startswith('paint'): r_ = rgb[..., :1]; m = np.clip((r_ - 1.8 * rgb[..., 1:2]) / np.maximum(r_, 1e-3), 0, 1); rgb = rgb * (1 - m * np.array([.10, 0, 0], 'f4')) + m * r_ * np.array([0, .072, .026], 'f4')
+    lum = rgb.mean(-1, keepdims=True); q = np.clip(s / np.maximum(lum, .004), 0, 4); d = z['z'].astype('f4')[..., None]; ppm, near, far, top, half, *mid = [float(v) for v in z['size']]
+    rgb, q, d = spread(np.clip(rgb, 0, 1.5), a), spread(q, a), spread(d, a); h, w = a.shape[1:3]; mean = (rgb * a).sum((0, 1, 2)) / a.sum(); sun = (q * a).sum((0, 1, 2)) / a.sum()
+    sharp = lambda v: np.stack([np.maximum(x + .55 * (x - cv2.GaussianBlur(x, (0, 0), .9).reshape(x.shape)), x * .55) for x in v]); rgb = np.minimum(sharp(rgb), 1)
+    im = [np.concatenate([np.clip(sheet(rgb), 0, 1) ** (1 / 2.2), np.clip(sheet(a) * 1.05, 0, 1)], -1), np.concatenate([np.sqrt(np.clip(sheet(q), 0, 4) / 4), .3 + .7 * np.clip(sheet(d), 0, 1)], -1)]
+    small = min(1, (15 if ppm < 30 else 28 if ppm < 60 else 40 if ppm < 90 else 56) / ppm); W, H = (max(4, int(round(v * small / 2) * 2)) for v in (w, h)); size = 0
+    for name, v, dim in (('', im, (w * 8, h * 4)), ('m/', im, (W * 8, H * 4))):
+        for e, x in zip('ab', v):
+            if dim != (w * 8, h * 4):
+                cells = x.reshape(4, h, 8, w, 4); x = np.concatenate([np.concatenate([cv2.resize(cells[j, :, i].copy(), (W, H), interpolation=cv2.INTER_AREA) for i in range(8)], 1) for j in range(4)], 0)
+            p = f'{OUT}{name}{n}-{e}.webp'; Image.fromarray((np.clip(x, 0, 1) * 255 + .5).astype('u1')).save(p, quality=80 if e == 'a' else 74, alpha_quality=82 if e == 'a' else 60, method=6, exact=True); size += os.path.getsize(p)
+    done[n] = {'c': [w, h], 'm': [W, H], 'q': [round(v, 3) for v in (ppm, near, far, top, half, *mid)], 'k': [round(float(v), 4) for v in mean], 's': [round(float(v), 3) for v in sun]}; print(n, (w * 8, h * 4), (W * 8, H * 4), size // 1000, 'kB', done[n]['k'], done[n]['s'], flush=True)
+book = {**(json.load(open(path)) if os.path.exists(path) else {}), **done}          # čte se až teď, aby se dva běhy naráz nepřepsaly
+open(path, 'w').write('{\n' + ',\n'.join(f'"{k}": ' + json.dumps(v, separators=(',', ':')) for k, v in sorted(book.items())) + '\n}\n')

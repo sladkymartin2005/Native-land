@@ -1,0 +1,136 @@
+/* Osada a její okolí pro let orla: stejný plán jako ve webkameře (js/layout.js) přepočítaný do polí pro grafickou kartu.
+   Běží mimo hlavní program (js/village.js ho pustí jako „worker“), takže se let při příletu k osadě nezasekne.
+   Osy jsou jako ve scéně: x doprava, y vzhůru, z dozadu, kamera webkamery v počátku. Do krajiny scénu natočí až js/village.js podle data/fly/sites.json. */
+const { sin, cos, hypot, PI, max, min, abs, sqrt, ceil, floor, round, atan2 } = Math, TAU = 2 * PI;
+const clamp = (v, a, b) => max(a, min(b, v)), smooth = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
+
+class Vec {
+  constructor(x, y, z) { this.x = x; this.y = y; this.z = z; }
+  set(x, y, z) { this.x = x; this.y = y; this.z = z; return this; } setX(v) { this.x = v; return this; } setY(v) { this.y = v; return this; } setZ(v) { this.z = v; return this; }
+  clone() { return new Vec(this.x, this.y, this.z); } copy(v) { return this.set(v.x, v.y, v.z); } toArray() { return [this.x, this.y, this.z]; }
+  add(v) { return this.set(this.x + v.x, this.y + v.y, this.z + v.z); } sub(v) { return this.set(this.x - v.x, this.y - v.y, this.z - v.z); }
+  addVectors(a, b) { return this.set(a.x + b.x, a.y + b.y, a.z + b.z); } subVectors(a, b) { return this.set(a.x - b.x, a.y - b.y, a.z - b.z); } addScaledVector(v, k) { return this.set(this.x + v.x * k, this.y + v.y * k, this.z + v.z * k); }
+  multiplyScalar(k) { return this.set(this.x * k, this.y * k, this.z * k); } divideScalar(k) { return this.multiplyScalar(1 / k); } negate() { return this.multiplyScalar(-1); }
+  dot(v) { return this.x * v.x + this.y * v.y + this.z * v.z; } lengthSq() { return this.dot(this); } length() { return sqrt(this.dot(this)); } normalize() { return this.divideScalar(this.length() || 1); } distanceTo(v) { return hypot(this.x - v.x, this.y - v.y, this.z - v.z); }
+  cross(v) { return this.crossVectors(this, v); } crossVectors(a, b) { return this.set(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x); }
+  lerp(v, t) { return this.lerpVectors(this, v, t); } lerpVectors(a, b, t) { return this.set(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t); }
+  applyAxisAngle(a, t) { const c = cos(t), s = sin(t), d = this.dot(a) * (1 - c), { x, y, z } = this; return this.set(x * c + (a.y * z - a.z * y) * s + a.x * d, y * c + (a.z * x - a.x * z) * s + a.y * d, z * c + (a.x * y - a.y * x) * s + a.z * d); }
+}
+const V = (x = 0, y = 0, z = 0) => new Vec(x, y, z), byte = (v) => clamp(round(v * 255), 0, 255), sign = (v) => clamp(round(v * 127), -127, 127);
+const half = ((f, u) => (v) => { f[0] = v; const x = u[0], s = x >> 16 & 0x8000, e = (x >> 23 & 255) - 112; return e <= 0 ? s : e > 30 ? s | 0x7bff : s | e << 10 | x >> 13 & 0x3ff; })(...((f) => [f, new Int32Array(f.buffer)])(new Float32Array(1)));
+
+/* d = složená scéna, book = míry rostlin webkamery, site = místo v krajině, lake = vzdálenost od skutečné vody (256², 16 m na bod, 128 = břeh) */
+/* skutečné výšky kolem osady: dílky dem spojené dohromady, chybné body nahradí prostřední ze sousedů, mezi body vede hladká křivka; vrací výšku nad nulou scény */
+function land(dem, site) {
+  if (!dem) return () => 0; const { n, h, z, x, y, u, v, metre } = dem, w = n * 256, D = new Float32Array(w * w), k = 2 ** z * 256, q = [];
+  h.forEach((t, i) => { const X = (i % n) * 256, Y = floor(i / n) * 256; for (let j = 0; j < 256; j++) D.set(t.subarray(j * 256, j * 256 + 256), (Y + j) * w + X); });
+  const F = D.slice(); for (let j = 1; j < w - 1; j++) for (let i = 1; i < w - 1; i++) { const o = j * w + i, c = F[o]; let up = 0, dn = 0; for (const e of [-w - 1, -w, -w + 1, -1, 1, w - 1, w, w + 1]) { const s = F[o + e] - c; up += s > 6; dn += s < -6; } if (up > 5 || dn > 5) { q.length = 0; for (const e of [-w - 1, -w, -w + 1, -1, 1, w - 1, w, w + 1]) q.push(F[o + e]); q.sort((a, b) => a - b); D[o] = (q[3] + q[4]) / 2; } }
+  return (e, s) => { const X = clamp((u + e / metre) * k - x * 256 - .5, 1, w - 3), Y = clamp((v - s / metre) * k - y * 256 - .5, 1, w - 3), i = floor(X), j = floor(Y), a = X - i, b = Y - j, A = [(1 - a) ** 3 / 6, (3 * a ** 3 - 6 * a * a + 4) / 6, (-3 * a ** 3 + 3 * a * a + 3 * a + 1) / 6, a ** 3 / 6], B = [(1 - b) ** 3 / 6, (3 * b ** 3 - 6 * b * b + 4) / 6, (-3 * b ** 3 + 3 * b * b + 3 * b + 1) / 6, b ** 3 / 6]; let r = 0; for (let p = 0; p < 4; p++) { const o = (j + p - 1) * w + i - 1; r += B[p] * (A[0] * D[o] + A[1] * D[o + 1] + A[2] * D[o + 2] + A[3] * D[o + 3]); } return r - site.z; };
+}
+
+/* hrubší kámen: blízké body splynou do jednoho (jako coarser v js/stones.js); vrchol = místo, normála, výřez */
+function lump(P, I, cell) {
+  const at = new Map(), map = []; for (let i = 0; i < P.length / 8; i++) { const o = i * 8, k = [0, 1, 2].map((q) => floor(P[o + q] / cell)).join() + '|' + floor(P[o + 6] * 5) + ',' + floor(P[o + 7] * 5); let s = at.get(k); if (!s) at.set(k, s = { v: new Float64Array(8), c: 0, i: at.size, g: k.split('|')[0] }); for (let q = 0; q < 8; q++) s.v[q] += P[o + q]; s.c++; map.push(s); }
+  const box = new Map(); for (const s of at.values()) { let b = box.get(s.g); if (!b) box.set(s.g, b = [0, 0, 0, 0]); for (let q = 0; q < 3; q++) b[q] += s.v[q]; b[3] += s.c; }
+  const f = new Float32Array(at.size * 8), ix = []; for (const s of at.values()) { const b = box.get(s.g), l = hypot(s.v[3], s.v[4], s.v[5]) || 1; for (let q = 0; q < 3; q++) { f[s.i * 8 + q] = b[q] / b[3]; f[s.i * 8 + 3 + q] = s.v[3 + q] / l; } f[s.i * 8 + 6] = s.v[6] / s.c; f[s.i * 8 + 7] = s.v[7] / s.c; }
+  for (let i = 0; i < I.length; i += 3) { const a = map[I[i]], b = map[I[i + 1]], c = map[I[i + 2]]; if (a.g !== b.g && b.g !== c.g && a.g !== c.g) ix.push(a.i, b.i, c.i); } return [f, new Uint16Array(ix)];
+}
+
+export function build({ d, lite, book, site, lake, dem, bin, turf: many, span }, { layout, sunAt, homes }) {
+  const p = layout(d, { V, homes, lite }), { height, bank, camp, trod, dim, kit, tents, W, river, cx, cz } = p, G = d.ground, L = sunAt(d.sky), out = { move: [] }, keep = (a) => { out.move.push(a.buffer); return a; };
+  const greens = p.plants(book, atan2(L[0], -L[2])); p.grass(); const rocks = p.stones();          // pořadí je dané, náhoda jde z jedné řady
+
+  /* ---------- domy a věci: 32 bajtů na vrchol: místo, normála, výřez povrchu, barva, [dveře, výška nad zemí] ---------- */
+  {
+    const list = Object.entries(kit.bags).filter(([k, b]) => k !== 'coal' && b.p.length); let n = tents.p.length / 3, m = tents.i.length; for (const [, b] of list) { n += b.p.length / 3; m += b.i.length; }
+    const f = keep(new Float32Array(n * 8)), i8 = new Int8Array(f.buffer), u8 = new Uint8Array(f.buffer), i16 = new Int16Array(f.buffer), ix = keep(new Uint32Array(m)); let o = 0, q = 0; out.skins = [];
+    const put = (k, b, tent) => {
+      const base = o, from = q, c = b.p.length / 3; for (let i = 0; i < c; i++, o++) {
+        const x = b.p[i * 3], y = b.p[i * 3 + 1], z = b.p[i * 3 + 2], e = o * 8, w = tent ? b.f[i * 4 + 3] : 1; f[e] = x; f[e + 1] = y; f[e + 2] = z; for (let j = 0; j < 3; j++) { i8[e * 4 + 12 + j] = sign(b.n[i * 3 + j]); u8[e * 4 + 24 + j] = byte(b.c[i * 3 + j] * w / 2); }
+        f[e + 4] = b.u[i * 2]; f[e + 5] = b.u[i * 2 + 1]; i16[e * 2 + 14] = round(clamp(tent ? b.f[i * 4] : 9, -9, 9) * 1000); i16[e * 2 + 15] = round(clamp(tent ? b.f[i * 4 + 1] : y - height(x, z), -9, 30) * 1000);
+      }
+      for (const v of b.i) ix[q++] = v + base; out.skins.push([k, from, q - from]);
+    };
+    for (const [k, b] of list) put(k, b); if (tents.p.length) put('tent', tents, true); out.home = f; out.homeI = ix;
+  }
+
+  /* ---------- země: kruhová síť, výška scény; za 105 m přechází do skutečných výšek (js/village.js) ---------- */
+  {
+    const A = lite ? 360 : 512, R = [.01]; for (let r = lite ? 1.4 : 1; r < span - 8; r += max(lite ? 1.05 : .72, r * TAU / A)) R.push(r); R.push(span - 6, span);
+    const f = keep(new Float32Array(R.length * (A + 1) * 4)), i8 = new Int8Array(f.buffer), ix = keep(new Uint32Array((R.length - 1) * A * 6)); let o = 0, q = 0;
+    R.forEach((r, j) => { for (let i = 0; i <= A; i++, o += 4) {
+      const a = i / A * TAU, x = r * sin(a), z = -r * cos(a), e = max(.35, r * .008), nx = height(x - e, z) - height(x + e, z), nz = height(x, z - e) - height(x, z + e), l = hypot(nx, 2 * e, nz); f[o] = x; f[o + 1] = height(x, z); f[o + 2] = z; const b = o * 4 + 12; i8[b] = sign(nx / l); i8[b + 1] = sign(2 * e / l); i8[b + 2] = sign(nz / l); i8[b + 3] = clamp(round(bank(x, z) * 8), -127, 127);
+      if (j < R.length - 1 && i < A) { const k = j * (A + 1) + i; ix[q++] = k; ix[q++] = k + 1; ix[q++] = k + A + 1; ix[q++] = k + 1; ix[q++] = k + A + 2; ix[q++] = k + A + 1; } } });
+    out.land = f; out.landI = ix;
+  }
+
+  /* ---------- co kde na zemi je: vyšlapáno, šero u zdí, porost, zelenost (512 bodů na 256 m) ---------- */
+  {
+    const M = 512, H = 128, m = keep(new Uint8Array(M * M * 4)), near = new Uint8Array(M * M), mark = (x, z, r) => { const a = max(0, floor((x - r + H) * 2)), b = min(M - 1, ceil((x + r + H) * 2)), c = max(0, floor((z - r + H) * 2)), e = min(M - 1, ceil((z + r + H) * 2)); for (let j = c; j <= e; j++) near.fill(1, j * M + a, j * M + b + 1); };
+    for (const [a, b, w, l] of kit.mark) mark(a, b, hypot(w, l) + 2.2); for (const [a, b] of d.fires) mark(a, b, 4.4);
+    for (let j = 0, i = 0; j < M; j++) for (let k = 0; k < M; k++, i++) { const x = (k + .5) / 2 - H, z = (j + .5) / 2 - H, on = near[i], [cover, green] = p.turf(x, z); m[i * 4] = byte(min(1, camp(x, z) * (G.worn ?? .95) + (on ? trod(x, z) : 0))); m[i * 4 + 1] = byte(on ? dim(x, z) : 1); m[i * 4 + 2] = byte(cover); m[i * 4 + 3] = byte(green); }
+    out.marks = m;
+  }
+
+  /* ---------- skutečné okolí: voda (1024 bodů na 4096 m: metry od břehu, směr proudu, hladina) a výšky (512 bodů na 3072 m: výška, sklony, les); osy východ a jih ---------- */
+  {
+    const N = 1024, S = 4, g = new Float32Array(N * N).fill(140), te = new Float32Array(N * N), tn = new Float32Array(N * N), lv = new Float32Array(N * N), ca = cos(site.a), sa = sin(site.a), X = (e, n) => e * ca - n * sa, Z = (e, n) => -(e * sa + n * ca); let any = !!W;
+    const deep = land(dem, site), pick = (m, c, u, v) => { u = clamp(u, 0, 254.999); v = clamp(v, 0, 254.999); const a = floor(u), b = floor(v), s = u - a, t = v - b, q = (b * 256 + a) * 4 + c; return (m[q] * (1 - s) + m[q + 4] * s) * (1 - t) + (m[q + 1024] * (1 - s) + m[q + 1028] * s) * t; };
+    if (lake) for (let j = 0, i = 0; j < N; j++) for (let k = 0; k < N; k++, i++) { const v = pick(lake, 0, (k + .5) / 4 - .5, (j + .5) / 4 - .5) - 128; g[i] = v > 126 ? 140 : v; if (v < 0) any = true; }
+    if (site.r) {
+      const P = site.r, C = [], K = 4; for (let i = 0; i < P.length - 1; i++) { const a = P[max(0, i - 1)], b = P[i], c = P[i + 1], e = P[min(P.length - 1, i + 2)]; for (let k = 0; k < K; k++) { const t = k / K; C.push([0, 1, 2].map((q) => .5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - e[q]) * t * t + (3 * b[q] - a[q] - 3 * c[q] + e[q]) * t ** 3))); } } C.push(P[P.length - 1]);
+      /* hladina klesá po proudu: od osady jedním směrem dolů, druhým vzhůru, podle nejnižších míst údolí */
+      const low = C.map(([e, n]) => { let v = 1e9; for (let i = -2; i <= 2; i++) for (let k = -2; k <= 2; k++) v = min(v, deep(e + i * 9, n + k * 9)); return v; }), home = C.reduce((m, [e, n], i) => (hypot(e, n) < hypot(C[m][0], C[m][1]) ? i : m), 0), L = new Float32Array(C.length), end = (a, b) => { let v = 0, c = 0; for (let i = max(0, a); i < min(C.length, b); i++) { v += low[i]; c++; } return c ? v / c : 0; }, down = end(C.length - 60, C.length) < end(0, 60) ? 1 : -1;
+      for (const way of [1, -1]) { let v = 0; for (let i = home; i >= 0 && i < C.length; i += way) { if (hypot(C[i][0], C[i][1]) > 170) { const q = low[i] + .2, step = hypot(C[i][0] - C[i - way][0], C[i][1] - C[i - way][1]); v += way === down ? max(-.05 * step, min(0, q - v)) : min(.05 * step, max(0, q - v)); } L[i] = v; } }
+      for (let q = 0; q < 6; q++) for (let i = 1; i < C.length - 1; i++) if (hypot(C[i][0], C[i][1]) > 150) L[i] = (L[i - 1] + L[i] * 2 + L[i + 1]) / 4;
+      const far = 110; for (let i = 0; i < C.length - 1; i++) {
+        const [ax, ay, aw] = C[i], [bx, by, bw] = C[i + 1], dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy || 1, u = sqrt(l) * down, x0 = max(0, floor((min(ax, bx) - far) / S + N / 2)), x1 = min(N - 1, ceil((max(ax, bx) + far) / S + N / 2)), y0 = max(0, floor(N / 2 - (max(ay, by) + far) / S)), y1 = min(N - 1, ceil(N / 2 - (min(ay, by) - far) / S));
+        for (let j = y0; j <= y1; j++) for (let k = x0; k <= x1; k++) { const x = (k + .5 - N / 2) * S - ax, y = (N / 2 - j - .5) * S - ay, t = clamp((x * dx + y * dy) / l, 0, 1), v = hypot(x - dx * t, y - dy * t) - (aw + (bw - aw) * t) / 2, q = j * N + k; if (v < g[q]) { g[q] = v; te[q] = dx / u; tn[q] = dy / u; lv[q] = L[i] + (L[i + 1] - L[i]) * t; } }
+      }
+    }
+    /* skutečné vody opodál mají vlastní hladinu; ve výškách je to rovina */
+    const M = 512, O = 1536, D = 6, H = keep(new Float32Array(M * M)), at = (f, e, n) => { const u = clamp(e / S + N / 2 - .5, 0, N - 1.001), v = clamp(N / 2 - n / S - .5, 0, N - 1.001), a = floor(u), b = floor(v), s = u - a, t = v - b, q = b * N + a; return (f[q] * (1 - s) + f[q + 1] * s) * (1 - t) + (f[q + N] * (1 - s) + f[q + N + 1] * s) * t; };
+    if (any) for (let j = 0, i = 0; j < N; j++) for (let k = 0; k < N; k++, i++) if (g[i] < 60 && !te[i] && !tn[i]) { const v = deep((k + .5 - N / 2) * S, (N / 2 - j - .5) * S); lv[i] = W && !river && abs(v) < 7 ? 0 : v; }
+    for (let j = 0, i = 0; j < M; j++) for (let k = 0; k < M; k++, i++) {
+      const e = (k + .5) * D - O, n = O - (j + .5) * D, r = hypot(e, n), t = smooth(105, 205, r); let h = t > 0 ? deep(e, n) : 0; if (t < 1) { const y = height(X(e, n), Z(e, n)); h = y + (h - y) * t; }
+      if (any && r > 95) { const b = at(g, e, n), w = at(lv, e, n), q = smooth(95, 150, r); if (b < 45) { const y = b < 0 ? min(h, w - .25 - min(5, -b * (river ? .16 : .07))) : clamp(h, w + min(1.1, .12 + b * .13), w + .35 + b * .55); h += (y - h) * q * (b < 0 ? 1 : 1 - smooth(25, 45, b)); } }
+      H[i] = h;
+    }
+    const R = keep(new Uint16Array(M * M * 4)); for (let j = 0, i = 0; j < M; j++) for (let k = 0; k < M; k++, i++) { const a = max(0, k - 1), b = min(M - 1, k + 1), c = max(0, j - 1), f = min(M - 1, j + 1), o = i * 4; R[o] = half(H[i]); R[o + 1] = half((H[j * M + b] - H[j * M + a]) / ((b - a) * D)); R[o + 2] = half((H[c * M + k] - H[f * M + k]) / ((f - c) * D)); R[o + 3] = half(lake ? pick(lake, 1, ((k + .5) * D - O) / 16 + 127.5, ((j + .5) * D - O) / 16 + 127.5) / 255 : .5); }
+    if (any) { const Q = keep(new Uint16Array(N * N * 4)); for (let i = 0; i < g.length; i++) { const o = i * 4; Q[o] = half(g[i]); Q[o + 1] = half(te[i]); Q[o + 2] = half(tn[i]); Q[o + 3] = half(lv[i]); } out.shore = Q; } else out.shore = null;
+    out.relief = R; out.tall = H; let a = 1e9, b = -1e9; for (const v of H) { if (v < a) a = v; if (v > b) b = v; } out.span = [a, b];
+  }
+
+  /* ---------- rostliny druh po druhu: [x, y, z, velikost], [natočení, jas, odstín, –], barva listí, tón ---------- */
+  {
+    const kinds = new Map(), ring = PI * (208 ** 2 - 90 ** 2), woods = []; const share = (b0, b1) => { let c = 0; for (let i = 0; i < 900; i++) { const r = sqrt(90 ** 2 + (208 ** 2 - 90 ** 2) * ((i * .618034) % 1)), a = i * 2.39996, b = bank(r * sin(a), -r * cos(a)); c += b >= b0 && b <= b1; } return max(.01, c / 900); };
+    for (const { s: k, dye, list, groups } of greens) {
+      if (!list.length) continue; const at = kinds.get(k.p) ?? []; kinds.set(k.p, at); for (const g of groups) for (const v of g) at.push([v, k.tint]);
+      if (k.r && book[k.p][3] * k.s[1] > 1.3) { const n = list.filter(([x, z]) => hypot(x, z) > 90).length / (lite && k.r[0] >= 50 ? .7 : 1), [b0, b1] = k.b ?? [2, 999]; if (n > 5) woods.push({ p: k.p, n: n / ring / (W ? share(b0, min(b1, 900)) : 1), b: [b0, b1], s: k.s, clump: k.clump ? 1 : 0, h: book[k.p][3], tint: k.tint, dye: dye && dye.part * (d.fall ?? 1) > .02 ? { c: dye.c, part: dye.part * (d.fall ?? 1) } : null }); }
+    }
+    const lay = (list, fill) => { const f = keep(new Float32Array(list.length * 7)), u = new Uint8Array(f.buffer); list.forEach((v, i) => fill(v, f, u, i * 7)); return f; };
+    out.greens = [...kinds].map(([k, list]) => { const sink = /^firs?_/.test(k) ? -.28 : -.05; return [k, lay(list, ([{ v: [x, z, s, y = 0], look, leaf }, tint = [1, 1, 1]], f, u, o) => {
+      f[o] = x; f[o + 1] = height(x, z) + y + sink * s; f[o + 2] = z; f[o + 3] = s; const b = o * 4 + 16; u[b] = floor(look[1] / 6.2832 * 255.9); u[b + 1] = byte(look[2] / 2); u[b + 2] = byte(look[3]); u[b + 3] = 255; if (leaf) { for (let j = 0; j < 3; j++) u[b + 4 + j] = byte(leaf[j] / 4); u[b + 7] = byte(leaf[3]); } for (let j = 0; j < 3; j++) u[b + 8 + j] = byte(tint[j] / 4); u[b + 11] = 255;
+    })]; });
+    const lawn = p.lawn(many, 118), pair = [[], []]; lawn.forEach((v, i) => pair[i & 1].push(v)); ['lawn_a', 'lawn_b'].forEach((k, j) => { if (pair[j].length) out.greens.push([k, lay(pair[j], ([x, z, w, h, c], f, u, o) => { f[o] = x; f[o + 1] = height(x, z) - .03; f[o + 2] = z; f[o + 3] = w / 1.5; const b = o * 4 + 16; u[b] = floor(((x * 7.31 + z * 3.17) % 1 + 1) % 1 * 255.9); u[b + 1] = 128; u[b + 2] = 128; u[b + 3] = byte(h / .74 / (w / 1.5) / 2); u[b + 7] = 0; for (let q = 0; q < 3; q++) u[b + 8 + q] = byte(c[q] / 1.0); u[b + 11] = 255; })]); });
+    out.woods = woods;
+  }
+
+  /* ---------- kameny: tři tvary, [místo, velikost po osách, natočení (čtveřice)] ---------- */
+  out.rocks = rocks.list.map((l) => { const f = keep(new Float32Array(l.length * 10)); l.forEach(([x, z, s, y, a, b, c, w, h], i) => { const e = [a, b, c].map((v) => [cos(v / 2), sin(v / 2)]), [[c1, s1], [c2, s2], [c3, s3]] = e; f.set([x, height(x, z) + y, z, w, h, s, s1 * c2 * c3 + c1 * s2 * s3, c1 * s2 * c3 - s1 * c2 * s3, c1 * c2 * s3 + s1 * s2 * c3, c1 * c2 * c3 - s1 * s2 * s3], i * 10); }); return f; });
+
+  if (bin && rocks.list.some((l) => l.length)) { const head = new Uint32Array(bin, 0, 6); let o = 24; out.lumps = [0, 1, 2].map((k) => { const nv = head[k * 2], ni = head[k * 2 + 1], P = new Float32Array(bin.slice(o, o + nv * 32)); o += nv * 32; const I = new Uint32Array(bin.slice(o, o + ni * 4)); o += ni * 4; return [[P, new Uint16Array(I)], lump(P, I, .24)].map(([a, b]) => [keep(a), keep(b)]); }); }
+
+  /* ---------- čísla pro výpočty povrchu ---------- */
+  const y = d.grass ?? {}; Object.assign(out, {
+    fires: d.fires.map(([x, z]) => [x, height(x, z), z]), smoke: kit.smoke.map(([v, k]) => [v.x, v.y, v.z, k]), camp: [cx, cz, d.radius], water: W ? { river, sea: p.sea, rk: p.rk, rz: p.rz, rw: p.rw, seed: d.seed, a: W.a ?? 1, d: W.d ?? 0, t: W.t ?? 0, far: W.far ?? 0 } : null,
+    lawn: { n: y.n ?? 1, h: y.h ?? 1, even: y.even ?? .55, green: y.green ?? 0, wet: y.wet ?? .6, from: y.from ?? 1.5, dry: p.tone(1, 0, 0), lush: p.tone(1, 1, 0) }, seeds: [p.s1, p.s2]
+  });
+  return out;
+}
+
+/* samostatný běh: stejná verze souborů, jakou má celá aplikace */
+if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope) {
+  const tag = self.location.search, parts = Promise.all([import('./layout.js' + tag), import('./homes.js' + tag)]);
+  self.onmessage = async ({ data }) => { try { const [a, b] = await parts, o = build(data, { ...a, ...b }), move = o.move; delete o.move; self.postMessage({ id: data.id, o }, move); } catch (e) { self.postMessage({ id: data.id, bad: String(e?.stack || e) }); } };
+}

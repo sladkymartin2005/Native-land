@@ -4,10 +4,10 @@
    Všechno je ve skutečném měřítku, hory se nepřevyšují a země se k obzoru zakřivuje. Nic se nekreslí: každá skvrna je z družice nebo ze skenu. */
 import { V } from 'nl/core';
 import { shade, FAR } from 'nl/base';
-import { village } from 'nl/village';
+import { village, PLACE, SHADE, SOFT, GROUND, RIVER, PAINT, HOLE } from 'nl/village';
 import { createWoods } from 'nl/woods';
 
-const { sin, cos, tan, atan, atan2, sinh, asinh, PI, min, max, abs, floor, hypot, exp, sqrt } = Math, CIRC = 40075016;
+const { sin, cos, tan, atan, sinh, asinh, PI, min, max, floor, hypot, exp, sqrt } = Math, CIRC = 40075016;
 export const mx = (lo) => (lo + 180) / 360, my = (la) => (1 - asinh(tan(la * PI / 180)) / PI) / 2, lon = (x) => x * 360 - 180, lat = (y) => atan(sinh(PI * (1 - 2 * y))) * 180 / PI;
 const inRow = (r, x) => { if (r) for (let i = 0; i < r.length; i += 2) if (x >= r[i] && x <= r[i + 1]) return true; return false; };
 
@@ -67,28 +67,29 @@ export const AIR = `uniform sampler2D dome;uniform vec3 sunD;uniform float turnS
 const float PI=3.14159265;
 /* fotografie oblohy; svisle je posunutá tak, aby slunce stálo stejně vysoko jako to, které vrhá stíny */
 vec2 at(vec3 d){float a=atan(d.x,d.y)-turnS,e=asin(clamp(d.z,-1.,1.));float k=e/(PI*.5);e=e*(1.+HIGH*exp(-pow(max(0.,e-SUNEL)/.55,2.))*smoothstep(0.,SUNEL,e));return vec2(fract(a/(2.*PI)),.5-min(e,PI*.5)/PI);}
-vec3 sky(vec3 d){vec2 q=at(vec3(d.xy,max(d.z,.004)));vec3 c=textureLod(dome,q,0.).rgb;return pow(c,vec3(2.2))*1.35;}
-vec3 haze(vec3 d){vec3 e=normalize(vec3(d.xy,.045));vec2 q=at(e);vec3 c=pow(textureLod(dome,q,5.5).rgb,vec3(2.2))*1.2;float s=max(0.,dot(normalize(d.xy+1e-5),normalize(sunD.xy)));return mix(c,vec3(.62,.72,.84),.42)*mix(vec3(.92,.98,1.06),vec3(1.24,1.08,.88),s*s*s);}
-vec3 film(vec3 c){c*=EXPO;c=max(vec3(0.),c-.004);c=(c*(6.2*c+.5))/(c*(6.2*c+1.7)+.06);return c;}
+/* fotografie má modrou do fialova; ve skutečnosti je obloha v poledne čistší a u obzoru světlá */
+vec3 pure(vec3 c){c=pow(c,vec3(2.2));float l=dot(c,vec3(.3,.6,.1));return mix(vec3(l),c,.80)*mix(vec3(.90,1.30,1.62),vec3(1.40,1.44,1.42),smoothstep(.24,.52,l));}
+vec3 sky(vec3 d){return pure(textureLod(dome,at(vec3(d.xy,max(d.z,.004))),0.).rgb);}
+vec3 haze(vec3 d){vec3 e=normalize(vec3(d.xy,.045));vec2 q=at(e);vec3 c=pure(textureLod(dome,q,5.5).rgb)*.86;float s=max(0.,dot(normalize(d.xy+1e-5),normalize(sunD.xy)));return mix(c,vec3(.62,.72,.84),.42)*mix(vec3(.92,.98,1.06),vec3(1.24,1.08,.88),s*s*s);}
+vec3 film(vec3 c){c*=EXPO;c=max(vec3(0.),c-.004);c=(c*(6.2*c+.5))/(c*(6.2*c+1.7)+.06);return mix(c,c*c*(3.-2.*c),.30);}
 `;
 /* slunce, stíny mraků a vzduch jsou stejné pro zemi i stromy */
-export const DAY = `uniform sampler2D grain;uniform float time,eye,mist;
+export const DAY = `uniform sampler2D grain;uniform float time,eye,mist,dew;
 float cloud(vec2 s){s+=vec2(time*.0006,0.);float n=textureLod(grain,s,0.).b*.62+textureLod(grain,s*3.+.3,0.).b*.38;return 1.-.62*smoothstep(CLOUD,CLOUD+.09,n);}
 /* čím dál a níž, tím hustší opar */
-float air(float d,float z){float mid=(eye+max(0.,eye+z))*.5;return max(1.-exp(-pow(d/FOG,1.25)*exp(-mid/3800.)),mist);}
+float air(float d,float z){float mid=(eye+max(0.,eye+z))*.5;return max(1.-exp(-pow(d/FOG,1.25)*exp(-mid/3800.)-dew*(1.-exp(-d/3200.))),mist);}
 `;
-const GROUND_V = `#version 300 es
-precision highp float;precision highp sampler2D;layout(location=0) in vec3 g;layout(location=1) in vec2 hh;uniform vec3 org;uniform vec4 side,site;uniform float size,m,skirt;uniform mat4 VP;uniform sampler2D HX;out vec3 p;out vec2 uv;out vec3 n;
-float at_(ivec2 i){return texelFetch(HX,clamp(i,0,255),0).r;}
+const GROUND_V = (air, plot) => `#version 300 es
+precision highp float;precision highp sampler2D;layout(location=0) in vec3 g;layout(location=1) in vec2 hh;uniform vec3 org;uniform vec4 side;uniform float size,m,skirt;uniform mat4 VP;out vec3 p;out vec2 uv;out vec4 far_;${air}${plot ? `out vec3 n;uniform sampler2D HX;${PLACE}
+float at_(ivec2 i){return texelFetch(HX,clamp(i,0,255),0).r;}` : 'out float rise;'}
 /* na hraně s hrubší dlaždicí přejde výška plynule na její, jinak tam zůstane schod */
 float hem(float a){return 1.-smoothstep(0.,.16,a);}
-void main(){float e=max(max(side.x*hem(g.x),side.y*hem(1.-g.x)),max(side.z*hem(g.y),side.w*hem(1.-g.y))),h=mix(hh.y,hh.x,min(m,1.-e));p=vec3(org.x+g.x*size,org.y-g.y*size,h+org.z-g.z*skirt);if(site.w>0.){
-  float apron=1.-smoothstep(site.w+26.,site.w+95.,distance(p.xy,site.xy));
-  p.z=mix(p.z,site.z-g.z*skirt,apron);
-}
-p.z-=dot(p.xy,p.xy)/12742000.;uv=g.xy;ivec2 i=ivec2(g.xy*255.);n=vec3(vec2(at_(i-ivec2(2,0))-at_(i+ivec2(2,0)),at_(i+ivec2(0,2))-at_(i-ivec2(0,2)))*64./size,h);gl_Position=VP*vec4(p,1.);}`;
-const GROUND_F = (a) => `#version 300 es
-precision highp float;precision highp sampler2D;precision mediump sampler2DArray;in vec3 p;in vec2 uv;in vec3 n;out vec4 o;uniform sampler2D A,B,MA,MB,waves,tracks;uniform vec4 site;uniform sampler2DArray S;uniform vec3 up,cl;uniform vec2 cs;uniform float m,leaf,arid,green;${a}
+void main(){float e=max(max(side.x*hem(g.x),side.y*hem(1.-g.x)),max(side.z*hem(g.y),side.w*hem(1.-g.y))),h=mix(hh.y,hh.x,min(m,1.-e));p=vec3(org.x+g.x*size,org.y-g.y*size,h+org.z-g.z*skirt);
+p.z-=dot(p.xy,p.xy)/12742000.;uv=g.xy;
+  ${plot ? `ivec2 i=ivec2(g.xy*255.);n=vec3(vec2(at_(i-ivec2(2,0))-at_(i+ivec2(2,0)),at_(i+ivec2(0,2))-at_(i-ivec2(0,2)))*64./size,h);vec2 G=p.xy-site.xy;float K=1.-smoothstep(1250.,1480.,max(abs(G.x),abs(G.y)));if(K>0.){vec4 L=lie(G),C=coast(G);float z=site.z+(C.r<.4?max(L.r,C.a):L.r)-g.z*skirt-dot(p.xy,p.xy)/12742000.;p.z=mix(p.z,z,K);n=mix(n,vec3(-L.gb,h),K);}` : 'rise=h;'}far_=vec4(haze(normalize(p)),air(length(p),p.z));gl_Position=VP*vec4(p,1.);}`;
+/* plot = dlaždice, na které leží osada: povrch, voda a stíny jejího okolí (js/village.js) plynule přecházejí do družicových barev */
+const GROUND_F = (a, plot, taps) => `#version 300 es
+precision highp float;precision highp sampler2D;precision mediump sampler2DArray;precision highp sampler2DShadow;in vec3 p;in vec2 uv;in vec4 far_;${plot ? 'in vec3 n;' : 'in float rise;uniform sampler2D NX;'}out vec4 o;uniform sampler2D A,B,MA,MB,waves;uniform sampler2DArray S;uniform vec3 up,cl,air_,hue_;uniform vec4 town;uniform vec2 cs;uniform float m,leaf;${a}${plot ? PLACE + SHADE + SOFT(taps) + GROUND.replace('G,S;', 'G;') + RIVER + PAINT : ''}
 vec2 Q,DX,DY;float SHIFT,FOOT;
 vec3 one(float l,vec2 q,vec2 a,vec2 b){vec3 v=textureGrad(S,vec3(q,l),a,b).rgb;return v*v*4.;}
 /* sken se nikde viditelně neopakuje: každé místo si podle pomalé nepravidelnosti vybere jiný jeho výřez */
@@ -96,13 +97,11 @@ vec3 cut(float l,vec2 q,vec2 a,vec2 b){float v=SHIFT*9.+l*.7,i=floor(v),f=v-i;ve
 /* kolik bodů obrazovky zabere jeden výřez: co by se slilo do průměru, se vůbec nečte */
 vec3 scan(float l,float K){float w=1./(FOOT*K);if(w<7.)return vec3(1.);vec3 r=w>26.?cut(l,Q*K,DX*K,DY*K):one(l,Q*K,DX*K,DY*K);return w<12.?mix(vec3(1.),r,(w-7.)/5.):r;}
 vec3 plain(float l,float K){float w=1./(FOOT*K);if(w<7.)return vec3(1.);vec3 r=one(l,Q*K+l*.31,DX*K,DY*K);return w<12.?mix(vec3(1.),r,(w-7.)/5.):r;}
-void main(){vec4 t=texture(A,uv),k=texture(MA,uv);if(m<1.){t=mix(texture(B,up.xy+uv*up.z),t,m);k=mix(texture(MB,up.xy+uv*up.z),k,m);}
+void main(){${plot ? '' : 'vec3 n=vec3(texture(NX,uv).rg*2.-1.,rise);n.xy/=1.02-abs(n.xy);'}vec4 t=texture(A,uv),k=texture(MA,uv);if(m<1.){t=mix(texture(B,up.xy+uv*up.z),t,m);k=mix(texture(MB,up.xy+uv*up.z),k,m);}
  float d=length(p),lit=mix(.42,clamp((t.a-.5)*2.,0.,1.),smoothstep(.45,.5,t.a)),w=1.-smoothstep(.18,.30,t.a);          // průhlednost: 0 = voda, 0,5 až 1 = stín až plné slunce; mezi tím je jen břeh
  vec3 v=p/d,c=t.rgb*t.rgb;Q=cl.xy+uv*cl.z;DX=dFdx(Q);DY=dFdy(Q);FOOT=sqrt(min(dot(DX,DX),dot(DY,DY)))+1e-9;vec2 ZX=vec2(dFdx(n.z),dFdy(n.z));
- vec2 rel=p.xy-site.xy;
- float yard=site.w>0.?1.-smoothstep(site.w,site.w+17.,length(rel)):0.;
- w*=1.-yard;
- if(w<.99&&d<REACH){SHIFT=textureLod(grain,Q*5.,0.).b;float f=k.r,sn=k.a*(1.-f),s=length(n.xy),wall=smoothstep(.62,1.05,s)*(1.-f*.7)*(1.-sn*.6);
+ ${plot ? `vec2 rel=p.xy-site.xy;float range=length(rel);if(range<${HOLE.toFixed(1)})discard;vec2 at_=wide_(rel),wx=dFdx(rel),wy=dFdy(rel);float F=sqrt(max(1e-8,min(dot(wx,wx),dot(wy,wy)))),lw=log2(F*${((taps < 6 ? 1024 : 2048) / 3072).toFixed(4)});vec4 kind_=textureLod(wC,at_,lw);float near_=range<1500.?kind_.b:0.;` : ''}
+ if(w<.99&&d<REACH${plot ? '&&near_<1.' : ''}){SHIFT=textureLod(grain,Q*5.,0.).b;float f=k.r,sn=k.a*(1.-f),s=length(n.xy),wall=smoothstep(.62,1.05,s)*(1.-f*.7)*(1.-sn*.6);
    vec3 r=vec3(0.);float sum=.0001;
    if(f>.05){vec3 a=leaf<.95?scan(0.,96.):vec3(0.),b=leaf>.05?scan(1.,130.):vec3(0.),e=mix(a,b,leaf);f=clamp(f+(e.g-1.)*.22*(1.-abs(2.*f-1.)),0.,1.);r+=f*e*mix(vec3(1.),plain(0.,17.),.35);sum+=f;}
    float left=1.-f;sn*=left/max(.001,1.-k.r);if(sn>.05){r+=sn*(1.-wall)*plain(7.,130.)*mix(vec3(1.),plain(7.,19.),.5);sum+=sn*(1.-wall);}left-=sn;float ro=k.g*left*(1.-wall),dr=k.b*max(0.,left-k.g*left)*(1.-wall),gr=max(0.,left-k.g*left)*(1.-k.b)*(1.-wall);wall*=1.-f;ro=max(0.,ro-.13);dr=max(0.,dr-.13);gr=max(0.,gr-.13);wall=max(0.,wall-.13);          // slabé příměsi se vynechají: ostřejší přechody a méně počítání
@@ -118,35 +117,7 @@ void main(){vec4 t=texture(A,uv),k=texture(MA,uv);if(m<1.){t=mix(texture(B,up.xy
  // v bočním světle, bez přidávání hor nebo změny výšky řek.
  if(d<12000.&&w<.99){
    float sideLight=dot(normalize(vec3(n.xy,1.)),sunD)-sunD.z;
-   lit=clamp(lit+sideLight*.34*(1.-smoothstep(2300.,12000.,d))*(1.-yard),0.,1.);
- }
- // Zimní podklad pouze u tří scén, které mají v osadě zasněženou zem.
- // Na hraně se vynořují kameny, voda mimo osadu a strmé skály zůstávají.
- if(site.w>0.&&green<0.&&length(rel)<430.){
-   SHIFT=textureLod(grain,rel*.011,0.).b;
-   vec3 drift=scan(7.,132.)*mix(vec3(1.),plain(7.,20.),.62);
-   float exposed=clamp(.65*(drift.g-1.)+.58*(SHIFT-.5),-.38,.38);
-   float thaw=smoothstep(.15,.83,length(rel)/350.+exposed);
-   float snow=(1.-thaw*(1.-yard))*(1.-smoothstep(.48,1.,length(n.xy))*(1.-yard));
-   c=mix(c,vec3(.46,.51,.56)*drift,snow*(1.-w));
- }
- if(site.w>0.&&length(rel)<112.){
-   vec3 track=textureLod(tracks,rel/192.+.5,max(0.,log2(d*.005))).rgb;
-   track*=1.-smoothstep(82.,95.,length(rel));
-   float coverValue=textureLod(grain,rel*.029,0.).r;
-   float fringe=1.-smoothstep(site.w+16.,site.w+58.,length(rel)+(coverValue-.5)*36.);
-   SHIFT=coverValue;
-   vec3 turf=scan(2.,175.)*mix(vec3(1.),scan(2.,54.),.53);
-   vec3 soil=scan(6.,220.);
-   float grazed=smoothstep(.22,.74,coverValue+.13*(turf.g-1.)-.18*yard+.42*max(0.,green));
-   vec3 field=mix(vec3(.133,.088,.045)*soil,vec3(.078,.087,.032)*turf,grazed);
-   vec3 scrub=mix(vec3(.200,.137,.077)*soil,vec3(.118,.107,.049)*turf,grazed*.38);
-   vec3 under=mix(vec3(.048,.068,.018)*turf,scrub*.65,arid);
-   field=mix(mix(field,scrub,arid),under,min(1.,track.b*1.2));
-   if(green<0.)field=c;
-   c=mix(c,field,fringe*.78*(1.-k.a)*(1.-w));
-   c=mix(c,green<0.?c*.76:vec3(.166,.102,.056)*soil,track.r*.89);
-   lit=mix(lit,.48,yard)*(1.-track.g*.94);
+   lit=clamp(lit+sideLight*.34*(1.-smoothstep(2300.,12000.,d)),0.,1.);
  }
  // Jemnější modelování skutečných svahů. Barva se opírá o normálu z DEM,
  // takže se zvýrazní sklon terénu a světlo zůstane přirozené i v dálce.
@@ -156,12 +127,19 @@ void main(){vec4 t=texture(A,uv),k=texture(MA,uv);if(m<1.){t=mix(texture(B,up.xy
    float slopeLight=clamp(.84+.20*dot(slopeNormal,sunD),.72,1.08);
    c*=mix(vec3(1.),vec3(.94,.955,.92),slope*.24)*slopeLight;
  }
- float shade_=cloud(cl.xy*.5+uv*cl.z*.5);
- vec3 col=c*(SUN*lit*shade_+AMB);
+ /* krajina kolem osady přechází do jejích barev pozvolna: družicový snímek je dnešní, vysušený nebo zoraný */
+ if(town.z>0.){float e=town.z*(1.-smoothstep(1300.,9000.,length(p.xy-town.xy)))*(1.-w)*(1.-k.a)*(1.-.55*k.r);if(e>0.)c=mix(c,mix(dot(c,vec3(.3,.6,.1)),town.w,.5)*hue_,e*.85);}
+ float shade_=cloud(air_.xy+uv*air_.z);${plot ? BLEND : ''}
+ vec3 col=c*(SUN*lit*shade_+AMB${plot ? '*open_' : ''});
  if(w>.001){vec2 f1=texture(waves,Q*150.+time*vec2(.021,.013)).xy-.5,f2=texture(waves,Q.yx*47.-time*vec2(.006,.009)).xy-.5,f3=texture(waves,Q*600.+time*vec2(-.05,.08)).xy-.5;float gust=mix(.55,1.3,smoothstep(.36,.62,textureLod(grain,Q*3.+time*.0004,0.).b));vec2 f4=texture(waves,Q*13.+time*vec2(.0016,-.0012)).xy-.5;vec2 r=(f1*.55+f2.yx*.5+f3*.45+f4*.2)*WAVE*gust;float rough=1.-exp(-d/9000.);
    vec3 nn=normalize(vec3(r,1.)),f=reflect(v,nn);f.z=abs(f.z)+.01;f=normalize(f);float fr=.02+.98*pow(1.-max(0.,dot(-v,nn)),5.);fr*=1.-.45*rough;vec3 e=sky(f);float g=max(0.,dot(f,sunD));
    col=mix(col,mix(c*(SUN*(.42+.9*dot(r,sunD.xy))*shade_+AMB*1.3),e,fr)+SUN*shade_*fr*(pow(g,mix(700.,90.,rough))*mix(20.,3.,rough)+pow(g,36.)*.22),w);}
- col=mix(col,haze(v),air(d,p.z));o=vec4(film(col),1.);}`;
+ ${plot ? 'if(near_>0.&&coast_.r<.4&&dep>0.)col=mix(col,stream(own_*1.41,dep,coast_.gb,rel,coast_.r,v,d,max(.12,sh_),shade_),near_);' : ''}col=mix(col,far_.rgb,far_.a);o=vec4(film(col),1.);}`;
+/* okolí osady do 1,5 km: barvy a louky scény, stíny lesa a hřebenů; kousek po kousku je střídají družicové snímky */
+const BLEND = `float open_=1.,sh_=1.,dep=0.;vec4 coast_=vec4(140.,0.,0.,0.);vec3 own_=vec3(0.);
+ if(near_>0.){vec2 X=turn2(rel),ax=turn2(wx),ay=turn2(wy);vec4 b=textureGrad(wB,at_,vec2(wx.x,-wx.y)/3072.,vec2(wy.x,-wy.y)/3072.);if(kind_.r>.4){coast_=coast(rel);dep=coast_.a-lie(rel).r;}
+  own_=plain_(textureLod(wA,at_,lw),b,vec4(kind_.rg,0.,kind_.a),X,F,ax,ay);vec3 q=p-site.xyz;q.z+=dot(p.xy,p.xy)/12742000.;sh_=soft(q,vec3(0.,0.,1.),.0008,d);
+  float l=b.a*mix(sh_,lit,smoothstep(600.,750.,range));c=mix(c,own_,near_);lit=mix(lit,l,near_);open_=mix(1.,.86+.14*sh_,near_);w*=1.-near_*watery;}`;
 const SKY_F = (a) => `#version 300 es
 precision highp float;in vec2 uv;out vec4 o;uniform mat3 look;uniform vec2 fov;uniform float eye,mist;${a}
 void main(){vec3 d=normalize(look*vec3((uv*2.-1.)*fov,1.));float dip=-sqrt(2.*eye/6371000.);vec3 u=vec3(d.xy,d.z-dip);vec3 c=mix(haze(d),sky(normalize(u)),smoothstep(-.004,.13,u.z)*(1.-mist));o=vec4(film(c),1.);}`;
@@ -205,15 +183,23 @@ export async function createLand(gl, { small, lean, signal, sun, look, dome, tur
   const TOP = 14, REACH = (small ? 1.45 : 2.1) * (lean ? .75 : 1), KEEP = (small ? 100 : 210) * (lean ? .5 : 1), RES = 512, KR = small ? 256 : 512, el = Math.asin(sun[2]);
   const vec = (a) => `vec3(${a.map((v) => v.toFixed(4)).join(',')})`, air = AIR.replace(/HIGH/g, look.lift.toFixed(3)).replace(/SUNEL/g, el.toFixed(4)).replace('EXPO', look.expo.toFixed(3));
   const fill = (t) => t.replace(/SUN\*/g, vec(look.sun) + '*').replace(/AMB/g, vec(look.amb)).replace('FOG', look.fog.toFixed(1)).replace(/CLOUD/g, look.cloud.toFixed(3)).replace('REACH', small ? '34000.' : '60000.').replace('WAVE', '1.0').replace(/WALL/g, small ? 'one' : 'cut'), aniso = gl.getExtension('EXT_texture_filter_anisotropic');
-  const [camp, skin, woods] = await Promise.all([village(gl, signal, air + DAY, sun, fill, small), scans(gl, small, aniso, signal), createWoods(gl, { small, signal, air: air + DAY, fill, sun, turn }).catch((e) => { if (signal.aborted) throw e; console.warn(e); return null; })]);
-  const G = program(gl, GROUND_V, fill(GROUND_F(air + DAY))), SK = program(gl, FULL, SKY_F(air)), B = program(gl, FULL, BAKE.replace(/CRISP/g, look.crisp.toFixed(2))), fbo = gl.createFramebuffer(), dots = grain(gl), sea = waves(gl), blank = gl.createVertexArray();
+  const [camp, skin, woods] = await Promise.all([village(gl, { signal, air: air + DAY, sun, fill, small, lean }), scans(gl, small, aniso, signal), createWoods(gl, { small, signal, air: air + DAY, fill, sun, turn }).catch((e) => { if (signal.aborted) throw e; console.warn(e); return null; })]);
+  const G = program(gl, GROUND_V(fill(air + DAY), false), fill(GROUND_F(air + DAY, false))), GP = program(gl, GROUND_V(fill(air + DAY), true), fill(GROUND_F(air + DAY, true, small ? 5 : 8))), SK = program(gl, FULL, SKY_F(air)), B = program(gl, FULL, BAKE.replace(/CRISP/g, look.crisp.toFixed(2))), fbo = gl.createFramebuffer(), dots = grain(gl), sea = waves(gl), blank = gl.createVertexArray();
   const plain = (d) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(d)); return t; }, empty = plain([90, 95, 70, 0]), none = plain([0, 0, 0, 0]);
+  /* obloha, nepravidelnosti, vlnky a skeny: potřebují je všechny programy krajiny i osady */
+  const common = () => { for (const [i, t, k] of [[2, dome], [3, dots], [7, sea], [6, skin, gl.TEXTURE_2D_ARRAY]]) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(k ?? gl.TEXTURE_2D, t); } }; camp.common = common;
   /* společná síť: čtyři čtvrtiny (rodič se kreslí jen tam, kde děti ještě nejsou) a svislý okraj, který zakryje spáry */
   function terrainGrid(N) {
     const W = N + 3, grid = new Float32Array(W * W * 3), at = new Uint16Array(W * W * 2); for (let j = 0, i = 0; j < W; j++) for (let k = 0; k < W; k++, i++) { const x = min(N, max(0, k - 1)), y = min(N, max(0, j - 1)); grid.set([x / N, y / N, +(k === 0 || j === 0 || k === W - 1 || j === W - 1)], i * 3); at[i * 2] = x; at[i * 2 + 1] = y; }
-    const list = []; for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const h = N / 2 + 1; for (let j = b * h; j < (b + 1) * h + 0; j++) for (let k = a * h; k < (a + 1) * h; k++) { const i = j * W + k; list.push(i, i + W, i + 1, i + 1, i + W, i + W + 1); } }
-    const gb = gl.createBuffer(), ib = gl.createBuffer(), quarter = list.length / 4; gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, gb); gl.bufferData(gl.ARRAY_BUFFER, grid, gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(list), gl.STATIC_DRAW);
-    return { N, W, at, gb, ib, quarter };
+    /* tatáž síť pětkrát, pokaždé z polovičního počtu bodů; vybere se ta nejřidší, u které by rozdíl nebyl na obrazovce vidět */
+    const list = [], parts = []; for (const s of [1, 2, 4, 8, 16]) { const from = list.length, line = (a) => { const l = a ? [] : [0]; for (let x = a * N / 2; x <= (a + 1) * N / 2; x += s) l.push(x + 1); if (a) l.push(N + 2); return l; };
+      for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const K = line(a), J = line(b).map((j) => j * W); for (let j = 1; j < J.length; j++) for (let k = 1; k < K.length; k++) { const i = J[j - 1] + K[k - 1], e = J[j - 1] + K[k], f = J[j] + K[k - 1]; list.push(i, f, e, e, f, J[j] + K[k]); } } parts.push({ s, from, n: (list.length - from) / 4 }); }
+    const gb = gl.createBuffer(), ib = gl.createBuffer(); gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, gb); gl.bufferData(gl.ARRAY_BUFFER, grid, gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(list), gl.STATIC_DRAW);
+    return { N, W, at, gb, ib, parts };
+  }
+  /* o kolik metrů se každá řidší síť nejvíc odchýlí od skutečných výšek */
+  function stray(H, { N, W, parts }, k = 2) {
+    return parts.map(({ s }) => { let m = 0; if (s > 1) for (let y = 0; y < N; y++) { const b = y - y % s, q = (y - b) / s, r0 = ((b + 1) * W + 1) * k, r1 = r0 + s * W * k, r = ((y + 1) * W + 1) * k; for (let x = 0; x < N; x += s > 4 ? 2 : 1) { const a = x - x % s, p = (x - a) / s, e = a * k, f = e + s * k, h = p + q <= 1 ? H[r0 + e] * (1 - p - q) + H[r0 + f] * p + H[r1 + e] * q : H[r1 + f] * (p + q - 1) + H[r1 + e] * (1 - p) + H[r0 + f] * (1 - q), d = h - H[r + x * k]; if (d > m) m = d; else if (-d > m) m = -d; } } return m; });
   }
   // Hustší síť jen pro nejbližší výškové dlaždice. V úsporném režimu
   // zůstává jediná mřížka. Výšky řek i hřebenů vycházejí ze stejných dat.
@@ -246,12 +232,16 @@ export async function createLand(gl, { small, lean, signal, sun, look, dome, tur
   const pines = (t) => t.pine ??= pine(lon((t.x + .5) / 2 ** t.z), lat((t.y + .5) / 2 ** t.z));
   const leafy = (t) => t.leaf ??= broad(lon((t.x + .5) / 2 ** t.z), lat((t.y + .5) / 2 ** t.z), (t.lo + t.hi) / 2);
   const cell = (t) => { const k = 2 ** (t.z - 11), n = max(1, k); return [(t.x % n) / k, (t.y % n) / k, 1 / k]; };          // kde dlaždice leží ve čtverci úrovně 11, podle něj na sebe skeny navazují
+  const clouds = (t) => { const k = 2 ** (t.z - 11), n = 2 * max(1, k); return [(t.x % n) / k / 2, (t.y % n) / k / 2, .5 / k]; };          // totéž pro stíny mraků, jejich mapa se opakuje po dvou čtvercích
   const fbo2 = gl.createFramebuffer(), spare = KR < RES ? tex(null, 0, gl.LINEAR) : null; if (spare) gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, RES, RES);
+  const slopes = new Uint8Array(256 * 256 * 2);
   function bake(t) {
-    const { N, W, at, gb, ib, quarter } = t.z === TOP ? close : distant;
-    t.quarter = quarter;
+    const net = t.net = t.z === TOP ? close : distant, { N, W, at, gb, ib } = net;
     const e = 1 / 2 ** t.z, m = t.mum, H = new Float32Array(W * W * 2); t.hx = tex(null, 0, gl.NEAREST); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, 256, 256, 0, gl.RED, gl.FLOAT, t.h);
-    let lo = 1e9, hi = 0; for (let i = 0; i < W * W; i++) { const u = at[i * 2] / N, v = at[i * 2 + 1] / N, a = sample(t.h, u, v); H[i * 2] = a; H[i * 2 + 1] = m?.h ? sample(m.h, (t.x & 1) / 2 + u / 2, (t.y & 1) / 2 + v / 2) : a; if (a < lo) lo = a; if (a > hi) hi = a; } t.lo = lo; t.hi = hi;
+    let lo = 1e9, hi = 0; for (let i = 0; i < W * W; i++) { const u = at[i * 2] / N, v = at[i * 2 + 1] / N, a = sample(t.h, u, v); H[i * 2] = a; H[i * 2 + 1] = m?.h ? sample(m.h, (t.x & 1) / 2 + u / 2, (t.y & 1) / 2 + v / 2) : a; if (a < lo) lo = a; if (a > hi) hi = a; } t.lo = lo; t.hi = hi; t.stray = stray(H, net);
+    /* sklony z těchže výšek jako obrázek, aby stínování svahů nezáviselo na hustotě sítě */
+    const h = t.h, k = 64 / (CIRC * cos(lat((t.y + .5) * e) * PI / 180) * e), tilt = (v) => 127.5 + 127.5 * v / (1 + (v < 0 ? -v : v)) + .5; for (let y = 0, i = 0; y < 256; y++) { const r = y * 256, up = max(0, y - 2) * 256, dn = min(255, y + 2) * 256; for (let x = 0; x < 256; x++, i += 2) { slopes[i] = tilt((h[r + (x < 2 ? 0 : x - 2)] - h[r + (x > 253 ? 255 : x + 2)]) * k); slopes[i + 1] = tilt((h[dn + x] - h[up + x]) * k); } }
+    t.nx = tex(null, 0, gl.LINEAR); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, 256, 256, 0, gl.RG, gl.UNSIGNED_BYTE, slopes);
     t.vao = gl.createVertexArray(); t.vb = gl.createBuffer(); gl.bindVertexArray(t.vao); gl.bindBuffer(gl.ARRAY_BUFFER, gb); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, t.vb); gl.bufferData(gl.ARRAY_BUFFER, H, gl.STATIC_DRAW); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bindVertexArray(blank);
     const pic = t.pic || empty, mask = t.mask ? tex(t.mask, 0, gl.LINEAR) : none; if (t.mask) { gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); t.mask.close(); }
     t.mx = tex(null, 0, gl.LINEAR); gl.texStorage2D(gl.TEXTURE_2D, small ? 9 : 10, gl.RGBA8, KR, KR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
@@ -268,7 +258,12 @@ export async function createLand(gl, { small, lean, signal, sun, look, dome, tur
     gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); gl.framebufferTexture2D(gl.READ_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, null, 0); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null); asked.push([t, b, gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)]);
   }
   function reap() { while (asked.length) { const [t, b, s] = asked[0]; if (!gl.isContextLost() && gl.getSyncParameter(s, gl.SYNC_STATUS) !== gl.SIGNALED) return; const d = new Uint8Array(256); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, b); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, d); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); gl.deleteBuffer(b); gl.deleteSync(s); t.sown = d; asked.shift(); } }
-  function drop(t) { t.stop?.abort(); hold(t.from, -1); t.from = null; t.mask?.close?.(); if (t.mx) gl.deleteTexture(t.mx); if (t.hx) gl.deleteTexture(t.hx); if (t.tx) gl.deleteTexture(t.tx); if (t.vb) { gl.deleteBuffer(t.vb); gl.deleteVertexArray(t.vao); } all.delete(t.k); }
+  function drop(t) { t.stop?.abort(); hold(t.from, -1); t.from = null; t.mask?.close?.(); if (t.mx) gl.deleteTexture(t.mx); if (t.hx) gl.deleteTexture(t.hx); if (t.tx) gl.deleteTexture(t.tx); if (t.nx) gl.deleteTexture(t.nx); if (t.vb) { gl.deleteBuffer(t.vb); gl.deleteVertexArray(t.vao); } all.delete(t.k); }
+  /* nejřidší síť, která se od skutečnosti liší o méně než půl bodu obrazovky; u osady platí její vlastní výšky, ty se proměří postupně */
+  let fresh = 0; function sparse(t, own, size, focal) {
+    const { parts, N, W, at } = t.net, id = own && camp.now?.id; if (own && t.seat !== id) { if (fresh-- <= 0) return parts[0]; const H = new Float32Array(W * W), e = 1 / 2 ** t.z; for (let i = 0; i < W * W; i++) { const u = at[i * 2] / N, v = at[i * 2 + 1] / N; H[i] = camp.height((t.x + u) * e, (t.y + v) * e) ?? sample(t.h, u, v); } t.seat = id; t.home = stray(H, t.net, 1); }
+    const off = own ? t.home : t.stray, room = .5 * t.far / focal, cell = max(50, t.far * .3) * N / size; let l = 0; while (l + 1 < parts.length && off[l + 1] < room && parts[l + 1].s < cell) l++; return parts[l];
+  }
   /* co kreslit: plan = [dlaždice, které čtvrtiny] */
   let plan = [], cam = null;
   function walk(t, c) {
@@ -279,34 +274,37 @@ export async function createLand(gl, { small, lean, signal, sun, look, dome, tur
     if (q && seen) { for (let i = 0; i < 4; i++) if (q >> i & 1) { const X = x0 + size * (.25 + .5 * (i & 1)), Y = y1 - size * (.25 + .5 * (i >> 1)), Z = (t.lo + t.hi) / 2 - c.z - (X * X + Y * Y) / 12742000, R = size * .37 + (t.hi - t.lo) / 2 + 60 + size * .02; for (const p of c.planes) if (p[0] * X + p[1] * Y + p[2] * Z + p[3] < -R) { q &= ~(1 << i); break; } } if (q) plan.push([t, q, x0, y1, size]); }
   }
   return {
-    get made() { return made; }, get waiting() { return busy.size + ripe.length + want.length; }, get failed() { return rest && clock - rest < 4 && !made; },
+    get made() { return made; }, get waiting() { return busy.size + ripe.length + want.length + camp.busy; }, get failed() { return rest && clock - rest < 4 && !made; },
     /* v = místo a pohled: u, v (Mercator), z, agl, planes; budget = kolik dlaždic smí upéct */
     update(v, dt, budget) {
-      clock += dt; cam = v; camp.update(v, this); plan = []; want.length = 0; reap(); const s = 2 ** 5, r = 300000 / v.metre; for (let x = floor((v.u - r) * s); x <= floor((v.u + r) * s); x++) for (let y = floor((v.v - r) * s); y <= floor((v.v + r) * s); y++) { if (y < 0 || y >= s || x < 0) continue; const t = tile(5, x, y); if (t.state === 3) { t.shown = v.n; walk(t, v); } else { t.used = v.n; if (!t.state && clock > (t.wait || 0)) want.push([-1, t]); } }
+      clock += dt; cam = v; camp.update(v, dt); plan = []; want.length = 0; reap(); const s = 2 ** 5, r = 300000 / v.metre; for (let x = floor((v.u - r) * s); x <= floor((v.u + r) * s); x++) for (let y = floor((v.v - r) * s); y <= floor((v.v + r) * s); y++) { if (y < 0 || y >= s || x < 0) continue; const t = tile(5, x, y); if (t.state === 3) { t.shown = v.n; walk(t, v); } else { t.used = v.n; if (!t.state && clock > (t.wait || 0)) want.push([-1, t]); } }
       for (const [t] of plan) { const f = t.side ??= [0, 0, 0, 0], k = t.sided ? min(1, dt / .7) : 1; t.sided = 1; [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([i, j], s) => { const x = t.x + i, y = t.y + j, a = all.get(t.z + '/' + x + '/' + y), b = all.get(t.z - 1 + '/' + (x >> 1) + '/' + (y >> 1)); if (a?.shown === v.n) f[s] = max(0, f[s] - k); else if (b?.shown === v.n) f[s] = min(1, f[s] + k); }); }
       ripe.sort((a, b) => a.z - b.z); while (budget-- > 0 && ripe.length) { const t = ripe.shift(); if (all.get(t.k) === t) bake(t); }
       want.sort((a, b) => a[0] - b[0]); const room = (small ? 6 : 10) - busy.size - max(0, ripe.length - 4); for (let i = 0; i < min(room, want.length); i++) fetchTile(want[i][1]).catch(() => {});
       if (all.size > KEEP) { const old = [...all.values()].filter((t) => t.used < v.n - 40 && t.z > 5 && t.state !== 1 && !kidsOf(t)).sort((a, b) => a.used - b.used); for (const t of old.slice(0, all.size - KEEP)) drop(t); }
     },
     draw(VP, look3, fov, time, mist = 0) {
-      const day = (u) => { if (u.site) gl.uniform4fv(u.site, camp.site); gl.uniform1i(u.dome, 2); gl.uniform1i(u.grain, 3); gl.uniform3fv(u.sunD, sun); gl.uniform1f(u.turnS, turn); gl.uniform1f(u.time, time); gl.uniform1f(u.eye, cam.z); gl.uniform1f(u.mist, mist); gl.uniformMatrix4fv(u.VP, false, VP); };
-      gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, dome); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, dots); gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, sea); gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D_ARRAY, skin);
-      gl.bindVertexArray(blank); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.useProgram(G.p); const u = G.u; day(u); gl.activeTexture(gl.TEXTURE11); gl.bindTexture(gl.TEXTURE_2D, camp.map); gl.uniform1i(u.tracks, 11); gl.uniform1f(u.arid,camp.dry); gl.uniform1f(u.green,camp.rim[3]); gl.uniform1i(u.A, 0); gl.uniform1i(u.B, 1); gl.uniform1i(u.MA, 4); gl.uniform1i(u.MB, 5); gl.uniform1i(u.S, 6); gl.uniform1i(u.waves, 7); gl.uniform1i(u.HX, 8);
-      plan.sort((a, b) => a[0].far - b[0].far); const put = (i, t) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); };
-      for (const [t, q, x, y, size] of plan) {
-        const m = t.mum ? min(1, (clock - t.born) / .7) : 1, s = m * m * (3 - 2 * m); gl.uniform3f(u.org, x, y, -cam.z); gl.uniform1f(u.size, size); gl.uniform4fv(u.side, t.side); gl.uniform1f(u.m, s); gl.uniform1f(u.skirt, size * .02 + 30); const c = cell(t); gl.uniform3fv(u.cl, c); gl.uniform2f(u.cs, 220, 220 * c[2] / size); gl.uniform1f(u.leaf, leafy(t)); put(0, t.tx); put(4, t.mx); put(8, t.hx); if (s < 1) { put(1, t.mum.tx); put(5, t.mum.mx); gl.uniform3f(u.up, (t.x & 1) / 2, (t.y & 1) / 2, .5); }
-        const quarter = t.quarter; gl.bindVertexArray(t.vao); if (q === 15) gl.drawElements(gl.TRIANGLES, quarter * 4, gl.UNSIGNED_SHORT, 0); else for (let i = 0; i < 4; i++) if (q >> i & 1) gl.drawElements(gl.TRIANGLES, quarter, gl.UNSIGNED_SHORT, i * quarter * 2);
+      const focal = gl.drawingBufferHeight / (2 * fov[1]), day = (u) => { gl.uniform1i(u.dome, 2); gl.uniform1i(u.grain, 3); gl.uniform3fv(u.sunD, sun); gl.uniform1f(u.turnS, turn); gl.uniform1f(u.time, time); gl.uniform1f(u.eye, cam.z); gl.uniform1f(u.mist, mist); gl.uniform1f(u.dew, .42 * exp(-max(0, cam.agl) / 700)); gl.uniformMatrix4fv(u.VP, false, VP); };
+      common();
+      gl.bindVertexArray(blank); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); if (camp.on) camp.units();
+      plan.sort((a, b) => a[0].far - b[0].far); const put = (i, t) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); }, st = camp.site, by = (x, y, size) => camp.on && hypot(max(x - st[0], 0, st[0] - x - size), max(st[1] - y, 0, y - size - st[1])) < 2100;
+      camp.draw(day, focal, cam.planes); fresh = 1;
+      for (const own of (globalThis.nlOff ?? []).includes('tiles') ? [] : camp.on ? [true, false] : [false]) {
+        const { p, u } = own ? GP : G; gl.useProgram(p); day(u); camp.tone(u); if (own) camp.place(u); gl.uniform1i(u.A, 0); gl.uniform1i(u.B, 1); gl.uniform1i(u.MA, 4); gl.uniform1i(u.MB, 5); gl.uniform1i(u.S, 6); gl.uniform1i(u.waves, 7); gl.uniform1i(own ? u.HX : u.NX, own ? 8 : 24);
+        for (const [t, q, x, y, size] of plan) {
+          if (by(x, y, size) !== own) continue; const m = t.mum ? min(1, (clock - t.born) / .7) : 1, s = m * m * (3 - 2 * m); gl.uniform3f(u.org, x, y, -cam.z); gl.uniform1f(u.size, size); gl.uniform4fv(u.side, t.side); gl.uniform1f(u.m, s); gl.uniform1f(u.skirt, size * .02 + 30); const c = cell(t); gl.uniform3fv(u.cl, c); gl.uniform3fv(u.air_, clouds(t)); gl.uniform2f(u.cs, 220, 220 * c[2] / size); gl.uniform1f(u.leaf, leafy(t)); put(0, t.tx); put(4, t.mx); put(8, t.hx); if (s < 1) { put(1, t.mum.tx); put(5, t.mum.mx); gl.uniform3f(u.up, (t.x & 1) / 2, (t.y & 1) / 2, .5); }
+          const { from, n } = sparse(t, own, size, focal); put(24, t.nx); gl.bindVertexArray(t.vao); if (q === 15) gl.drawElements(gl.TRIANGLES, n * 4, gl.UNSIGNED_SHORT, from * 2); else for (let i = 0; i < 4; i++) if (q >> i & 1) gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_SHORT, (from + i * n) * 2);
+        }
       }
-      camp.draw(day);
-      if (!globalThis.nlNoTrees) woods?.draw({ plan, cam, day, put, cell, TOP, broad: leafy, pines, grove: camp.grove, rim: camp.rim, site: camp.site });
+      if (!globalThis.nlNoTrees && !(globalThis.nlOff ?? []).includes('woods')) woods?.draw({ plan, cam, day, put, cell, clouds, TOP, broad: leafy, pines, site: camp.site });
       camp.smoke(day);
-      gl.bindVertexArray(blank); gl.useProgram(SK.p); gl.depthFunc(gl.LEQUAL); gl.uniform1i(SK.u.dome, 2); gl.uniform3fv(SK.u.sunD, sun); gl.uniform1f(SK.u.turnS, turn); gl.uniform1f(SK.u.eye, max(1, cam.z)); gl.uniform1f(SK.u.mist, mist); gl.uniformMatrix3fv(SK.u.look, false, look3); gl.uniform2fv(SK.u.fov, fov); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.depthFunc(gl.LESS);
+      if (!(globalThis.nlOff ?? []).includes('sky')) gl.bindVertexArray(blank), gl.useProgram(SK.p), gl.depthFunc(gl.LEQUAL), gl.uniform1i(SK.u.dome, 2), gl.uniform3fv(SK.u.sunD, sun), gl.uniform1f(SK.u.turnS, turn), gl.uniform1f(SK.u.eye, max(1, cam.z)), gl.uniform1f(SK.u.mist, mist), gl.uniformMatrix3fv(SK.u.look, false, look3), gl.uniform2fv(SK.u.fov, fov), gl.drawArrays(gl.TRIANGLES, 0, 3), gl.depthFunc(gl.LESS);
     },
     /* výška země v daném místě podle nejpodrobnější dlaždice, která už je */
-    ground(u, v) { for (let z = TOP; z >= 5; z--) { const n = 2 ** z, x = floor(u * n), y = floor(v * n), t = all.get(z + '/' + x + '/' + y); if (t?.h) return sample(t.h, u * n - x, v * n - y); } return 0; },
+    ground(u, v) { const own = camp.height(u, v); if (own !== null) return own; for (let z = TOP; z >= 5; z--) { const n = 2 ** z, x = floor(u * n), y = floor(v * n), t = all.get(z + '/' + x + '/' + y); if (t?.h) return sample(t.h, u * n - x, v * n - y); } return 0; },
     /* prostorové stromy jen blíž */
     ease() { woods?.ease(); },
-    get stats() { return { all: all.size, live: [...all.values()].filter((t) => t.used >= cam.n - 2).length, plan: plan.length, busy: busy.size, ripe: ripe.length, want: want.length, made, trees: woods?.count, z: Math.max(0, ...plan.map((p) => p[0].z)) }; },
+    get camp() { return camp; }, get crown() { return camp.crown; }, get stats() { return { all: all.size, live: [...all.values()].filter((t) => t.used >= cam.n - 2).length, plan: plan.length, busy: busy.size, ripe: ripe.length, want: want.length, made, trees: (woods?.count ?? 0) + camp.count, z: Math.max(0, ...plan.map((p) => p[0].z)) }; },
     dispose() { for (const t of [...all.values()]) drop(t); camp.dispose(); woods?.dispose();
       for (const g of new Set([distant, close])) { gl.deleteBuffer(g.gb); gl.deleteBuffer(g.ib); } }
   };
