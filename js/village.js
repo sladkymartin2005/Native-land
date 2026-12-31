@@ -43,14 +43,15 @@ vec3 mead(vec2 X,float gr){return mix(gD,gL,gr)*(.62+.76*mix(ns2(X,83.,611.),ns2
 /* ---------- povrch: hlína, louka, štěrk, vyšlapaná zem; barvy jsou z webkamery, kresba z leteckých skenů ---------- */
 /* předpis pro předem namalovanou zem. A = louka a kolik jí roste, B = ostatní zem, C = kolik z ní je štěrk, skála a vyšlapaná hlína a který výřez skenu se použije.
    g = metry od osady (východ, sever), X = totéž v osách scény, b = metry od vody, mk = vyšlapáno, šero, porost, zelenost, sl = sklon, wood = koruny nad zemí */
-const PLAN = SWARD + `uniform vec3 sA,sB,sW,sC,sF;uniform vec4 gP,gR;
+const PLAN = SWARD + `uniform vec3 sA,sB,sW,sC,sF,hue;uniform vec4 gP,gR;
 void plot(vec2 X,float r,float b,vec4 mk,float sl,float wood,out vec4 A,out vec4 B,out vec4 C){
   float big=ns2(X,83.,611.),low=ns(X/310.+.37,0.),mid=ns2(X+7.,19.,143.);vec3 soil=mix(sA,sB,smoothstep(.36,.64,low*.6+big*.4))*(.66+.68*big);
   vec2 sw=sward(X,b);float k=smoothstep(104.,124.,r),cv=mix(mk.b,sw.x,k),gr=mix(fresh(X,mk.a),sw.y,k),wo=wood*.72,c=cv*(1.-wo);
   vec3 lawn=mix(gD,gL,gr)*(.62+.76*mix(big,mid,.45)),base=(soil*(1.-cv)*(1.-wo)+sF*(.7+.6*mid)*wo)/max(1.-c,.001);          // pod stromy leží jehličí a listí
   C=vec4(0.,0.,0.,ns(X/47.+.6,0.));if(c>.999)base=soil;
   float t=sat(mk.r*1.15)*.86;c*=1.-t;t=t/max(1.-c,.001);base=mix(base,sW*(.8+.4*mid),t);C.b=t;
-  t=smoothstep(.62,1.05,sl+(mid-.5)*.2);c*=1.-t;t=t/max(1.-c,.001);base=mix(base,mix(soil*.8,vec3(dot(soil,vec3(.33))),.45),t);C.g=t;C.b*=1.-t;
+  t=smoothstep(.62,1.05,sl+(mid-.5)*.2);c*=1.-t;t=t/max(1.-c,.001);base=mix(base,mix(soil*.8,hue*dot(soil,vec3(.4))/dot(hue,vec3(.3,.6,.1)),.72),t);C.g=t;          // skála má odstín místních kamenů
+ C.b*=1.-t;
   t=1.-smoothstep(gP.x,gP.y,b+(mid-.5)*2.4);c*=1.-t;t=t/max(1.-c,.001);base=mix(base,sC*(.78+.44*mid),t);C.r=t;C.gb*=1.-t;
   if(gR.z>.5){c=0.;base=mix(sA,sB,.5)*(.88+.24*big);C.rgb=vec3(0.);}
   float dark=mix(1.,.44,1.-smoothstep(.05,.9,b+(mid-.5)*.8))*mix(.30,1.,mk.g);A=vec4(sqrt(lawn*dark),c);B=vec4(sqrt(base*dark),1.);}
@@ -105,7 +106,7 @@ out vec2 uv;void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);uv=p;gl_Po
 const PAINT_F = (air, wide, kinds) => `#version 300 es
 precision highp float;precision highp sampler2D;precision highp sampler2DShadow;layout(location=0) out vec4 o;${kinds ? '' : 'layout(location=1) out vec4 u;'}uniform sampler2D marks;${air}${PLACE}${SHADE}${PLAN}${WOODED}${wide ? 'in vec2 uv;' : 'in vec3 N;in vec2 g,X;in vec4 w;'}
 /* stín s měkkým okrajem z mnoha vzorků: počítá se jen jednou */
-float dusk(vec3 q){vec3 a=(mN*vec4(q,1.)).xyz;float s=0.;for(int i=0;i<20;i++){float f=float(i),r=sqrt((f+.5)/20.)*.0011,e=f*2.39996;s+=texture(sunN,vec3(a.xy+vec2(cos(e),sin(e)*1.4)*r,a.z-.0005));}return s/20.;}
+float dusk(vec3 q){vec3 a=(mN*vec4(q,1.)).xyz;if(max(abs(a.x-.5),abs(a.y-.5))>.485){float s=0.;for(int i=0;i<4;i++)s+=shadow(q+site.xyz+vec3(float(i&1)-.5,float(i>>1)-.5,0.)*1.6);return s*.25;}float s=0.;for(int i=0;i<20;i++){float f=float(i),r=sqrt((f+.5)/20.)*.0011,e=f*2.39996;s+=texture(sunN,vec3(a.xy+vec2(cos(e),sin(e)*1.4)*r,a.z-.0005));}return s/20.;}
 void main(){vec4 A,B,C;
   ${wide ? `vec2 g=vec2(uv.x-.5,.5-uv.y)*${WIDELY.toFixed(1)},X=turn2(g);float r=length(g);vec4 L=lie(g),K=coast(g);float dep=K.a-L.r,wd=min(1.,wooded(g,r,L)*gT.x+gT.y*step(K.r,gT.z)*step(1.,K.r))*smoothstep(130.,300.,r);
   plot(X,r,dep>0.&&K.r<.4?-dep*4.:K.r,vec4(0.,1.,0.,0.),length(L.gb),wd,A,B,C);B.a=mix(max(0.,dot(normalize(vec3(-L.gb,1.)),sunD)),1.-.62*wd,smoothstep(600.,750.,r));C.b=1.-smoothstep(.40,1.,(r-${HOLE.toFixed(1)})/${(REACH - HOLE).toFixed(1)}+(ns(g/430.,0.)-.5)*.5);`
@@ -131,7 +132,8 @@ out vec3 p,n,tone,q;out vec2 uv,aux;void main(){q=a;n=vec3(turn2(b.xz),b.y);tone
 const HOME_F = (air, taps) => `#version 300 es
 precision highp float;precision highp sampler2D;precision highp sampler2DShadow;in vec3 p,n,tone,q;in vec2 uv,aux;out vec4 o;uniform sampler2D skin;uniform int mode;uniform float fired;${air}${PLACE}${SHADE}${SOFT(taps)}
 void main(){float d=length(p);vec3 v=p/d,N=normalize(n),t=vec3(1.);if(dot(N,v)>0.)N=-N;float a=1.;
-  if(mode==5){vec3 k=pow(abs(N),vec3(5.));k/=k.x+k.y+k.z;vec3 s=vec3(turn2(vec2(0.)),0.)+q/5.;t=texture(skin,s.zy).rgb*k.x+texture(skin,s.xy).rgb*k.y+texture(skin,s.xz).rgb*k.z;t=mix(dot(t,vec3(.3,.6,.1))*vec3(.86,.64,.41),t*vec3(.66,.58,.46),.28)*1.05;}
+  if(mode==5){vec3 k=pow(abs(vec3(turn2(N.xy),N.z)),vec3(5.));k/=k.x+k.y+k.z;vec2 g=vec2(q.x+q.z*.7,q.y);float h=texture(grain,g/vec2(71.,53.)).r,m=smoothstep(.44,.56,h+(texture(grain,g/9.).r-.5)*.3),st=smoothstep(.50,.66,texture(grain,vec2(g.x/19.+(h-.5)*.12,g.y/330.+.4)).r)*smoothstep(6.,14.,q.y+2.*h);
+    vec3 s=q/5.3,e=q.yzx/7.9+.37;vec2 A=vec2(1.,.93);t=mix(texture(skin,s.zy*A).rgb*k.x+texture(skin,s.xy*A).rgb*k.y+texture(skin,s.xz).rgb*k.z,texture(skin,e.xy).rgb*k.x+texture(skin,e.xz).rgb*k.y+texture(skin,e.yz).rgb*k.z,m);t=mix(dot(t,vec3(.3,.6,.1))*vec3(.86,.64,.41),t*vec3(.66,.58,.46),.28)*.88*mix(1.,.46,st);}
   else if(mode!=1&&mode!=2){vec4 x=texture(skin,uv);t=x.rgb;if(mode==4)a=clamp((x.a-.34)/max(fwidth(x.a),.02)+.5,0.,1.);}
   vec3 c=t*tone;float amb=1.;
   if(mode==3){vec2 dr=vec2(aux.x/.36,(aux.y-.78)/.66);float open=smoothstep(1.10,.92,length(dr));open=max(open,smoothstep(.12,.03,abs(aux.x)-.02*aux.y+.09)*smoothstep(3.9,4.2,aux.y)*step(aux.y,8.));c*=mix(vec3(1.),vec3(.76,.70,.65),1.-smoothstep(0.,.5,aux.y));c=mix(c,vec3(.022,.014,.009),open);}
@@ -203,7 +205,7 @@ export async function village(gl, { signal, air, sun, fill, small, lean }) {
     const map = await picture(`data/fly/site/${s.id}.webp?v=${V}`).then((im) => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); im.close(); return g.getImageData(0, 0, 256, 256).data; }), [dem, bin] = await Promise.all([heights(s, stop.signal), fetch(dir('rocks.bin'), { signal }).then((r) => r.arrayBuffer())]); gone();
     const o = await work({ d, lite: small, book, site: s.s, lake: map, dem, bin, turf: small ? 15000 : 42000, span: SPAN }, [...new Set(dem.h.map((h) => h.buffer))]); gone();
     /* les opodál: kde začínají světliny (nepravidelnost od–do, víc na svazích, nejmíň) a kolikrát je hustší než v zahradě kolem kamery; jen stromy, keře zůstávají */
-    const wild = me.wild = { woods: [.24, .42, .10, .08, 2.2], boreal: [.26, .44, .10, .08, 2.4], rain: [.16, .34, .12, .20, 2], pines: [.33, .49, .16, .05, 2.4], south: [.28, .46, .08, .06, 2], oaks: [.40, .56, .08, .08, 1.3], swamp: [.28, .46, 0, .10, 1.6], maize: [.30, .48, .08, .08, 1.8] }[d.land] ?? [.40, .60, .05, .15, 1]; for (const w of o.woods) if (w.b[1] >= 95 && w.h * w.s[1] > 4.5) w.n *= wild[4];
+    const wild = me.wild = { woods: [.24, .42, .10, .08, 2.2], boreal: [.26, .44, .10, .08, 2.4], rain: [.16, .34, .12, .20, 2], pines: [.33, .49, .16, .05, 2.4], south: [.28, .46, .08, .06, 2], oaks: [.40, .56, .08, .08, 1.3], swamp: [.28, .46, 0, .10, 1.6], maize: [.30, .48, .08, .08, 1.8] }[d.land] ?? [.40, .60, .05, .15, 1]; for (const w of o.woods) if (w.b[1] >= 95 && w.h * w.s[1] > 4.5) w.n *= w.real ? 1 : wild[4];
     me.crown = max(0, ...o.woods.filter((w) => w.n > 2e-5).map((w) => w.h * w.s[1])); me.o = o; me.d = d; const buffer = (data, target = gl.ARRAY_BUFFER) => { const b = gl.createBuffer(); gl.bindBuffer(target, b); gl.bufferData(target, data, gl.STATIC_DRAW); me.trash.push(() => gl.deleteBuffer(b)); return b; }, vao = () => { const v = gl.createVertexArray(); gl.bindVertexArray(v); me.trash.push(() => gl.deleteVertexArray(v)); return v; }, attr = (i, n, t, norm, stride, off, div) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, t, norm, stride, off); if (div) gl.vertexAttribDivisor(i, div); }, own = (t) => { me.trash.push(() => gl.deleteTexture(t)); return t; };
     raw(); me.relief = own(tex(11)); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, 512, 512, 0, gl.RGBA, gl.HALF_FLOAT, o.relief); flat(gl.TEXTURE_2D, gl.LINEAR, gl.LINEAR);
     if (o.shore) { me.shore = own(tex(12)); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, 1024, 1024, 0, gl.RGBA, gl.HALF_FLOAT, o.shore); flat(gl.TEXTURE_2D, gl.LINEAR, gl.LINEAR); }
@@ -229,12 +231,12 @@ export async function village(gl, { signal, air, sun, fill, small, lean }) {
     me.style = { sA: soil(G.g1, G.f1), sB: soil(G.g2, G.f2), sW: mul(MEAN[G.b], G.tb, .92 * mix1(dim, 1, .4)), sC: mul(MEAN[G.c], G.tc, (G.c === 'pebbles' ? 1.1 : .95) * mix1(dim, 1, .4)), sF: mix(mul(MEAN.litter, null, .8), MEAN.moss, .5), gD: mul(L.dry, null, .27), gL: mul(L.lush, null, .30), gP: [...(G.strand ?? [.6, 3.4]), 0, 0], gQ: [L.from, L.even, snowy ? 0 : L.n, L.green], gR: [wild === 3 ? 1 : wild === 2 ? 2 : 0, wild === 3 ? 3 : wild === 2 ? 2 : 1, snowy ? 1 : 0, 0], body: [...(W?.body ?? [.028, .05, .045]), W?.k === 'sea' ? .8 : W?.k === 'lake' ? 1.15 : 1], gW: me.wild.slice(0, 4), gT: canopy(o.woods), swell: W?.k === 'sea' ? W.rough ?? .5 : W?.k === 'lake' ? (W.rough ?? .2) * .35 : 0, hue: d.rocks?.tint ?? [1.18, 1.12, 1.02], snowy: d.rocks?.snow ?? 0 };
   }
   /* jaký podíl země zakryjí koruny: v lese a v pásu u vody */
-  const canopy = (list) => { const s = [0, 0, 0, 0]; for (const w of list) { const b = book[w.p], r = (b[1] - b[0]) * .32 * (w.s[0] + w.s[1]) / 2, a = w.n * PI * r * r; if (w.b[1] < 95) { s[1] += a; s[2] = max(s[2], w.b[1]); } else s[0] += a; } return [min(.95, s[0] * 1.2), min(.8, s[1]), s[2] || 1, 0]; };
+  const canopy = (list) => { const s = [0, 0, 0, 0]; for (const w of list) if (!w.real) { const b = book[w.p], r = (b[1] - b[0]) * .32 * (w.s[0] + w.s[1]) / 2, a = w.n * PI * r * r; if (w.b[1] < 95) { s[1] += a; s[2] = max(s[2], w.b[1]); } else s[0] += a; } return [min(.95, s[0] * 1.2), min(.8, s[1]), s[2] || 1, 0]; };
   /* pohled od slunce: pravoúhlý, jednou při příletu */
   const sv = sun.map((v) => -v), sr = [sv[1], -sv[0], 0].map((v) => v / hypot(sv[0], sv[1])), su = [sr[1] * sv[2] - sr[2] * sv[1], sr[2] * sv[0] - sr[0] * sv[2], sr[0] * sv[1] - sr[1] * sv[0]];
   function lens(R, lo, hi) { const y = [], z = []; for (const e of [-1, 1]) for (const h of [lo, hi]) { y.push(e * R * abs(sun[2]) + h * su[2]); z.push(e * R * hypot(sun[0], sun[1]) + h * sv[2]); } const [y0, y1, z0, z1] = [min(...y), max(...y), min(...z), max(...z)], k = [1 / R, 2 / (y1 - y0), 2 / (z1 - z0)], o = [0, -(y0 + y1) / (y1 - y0), -(z0 + z1) / (z1 - z0)], M = new Float32Array(16), T = new Float32Array(16); [sr, su, sv].forEach((a, j) => { for (let i = 0; i < 3; i++) { M[i * 4 + j] = a[i] * k[j]; T[i * 4 + j] = M[i * 4 + j] / 2; } M[12 + j] = o[j]; T[12 + j] = o[j] / 2 + .5; }); M[15] = T[15] = 1; return { M, T }; }
   function shadows(me) {
-    const a = lens(NEAR, -7, 34), b = lens(WIDE, me.o.span[0] - 4, me.o.span[1] + 30); me.mN = a.T; me.mW = b.T; const keep = [...site], seat = (u, M) => { place(u); if (u.site) gl.uniform4f(u.site, 0, 0, 0, HOLE); gl.uniformMatrix4fv(u.VP, false, M); };
+    const a = lens(NEAR, min(-7, me.o.near[0] - 3), max(34, me.o.near[1] + 12)), b = lens(WIDE, me.o.span[0] - 4, me.o.span[1] + 30); me.mN = a.T; me.mW = b.T; const keep = [...site], seat = (u, M) => { place(u); if (u.site) gl.uniform4f(u.site, 0, 0, 0, HOLE); gl.uniformMatrix4fv(u.VP, false, M); };
     gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.enable(gl.POLYGON_OFFSET_FILL);
     for (const [map, M, wide] of [[nearS, a.M, 0], [wideS, b.M, 1]]) {
       units(); for (const i of [14, 15]) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, lit); } gl.bindFramebuffer(gl.FRAMEBUFFER, map.b); gl.viewport(0, 0, map.n, map.n); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); gl.polygonOffset(1.5, 2);

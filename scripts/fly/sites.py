@@ -42,7 +42,7 @@ def water(lon, lat, half, step):
                 q = P(np.cumsum(np.array(r[1:], 'f8').reshape(-1, 2), 0), d['q'])
                 if not far(q): T = np.zeros((n, n), 'u1'); cv2.polylines(T, [np.round(q * 16).astype('i4')], False, 1, max(1, int(round(7.5 * math.sqrt(4 * 2 ** r[0]) / step))), shift=4); M[(T > 0) & (M == 0)] = 3
     return M
-START = {'mikmaq': (-62.87, 44.73), 'chumash': (-119.53, 34.395)}          # ikona na mapě leží ve vnitrozemí nebo u dnešního přístavu
+START = {'mikmaq': (-62.87, 44.73), 'chumash': (-119.53, 34.395), 'anasazi': (-108.473, 37.168)}          # ikona na mapě leží ve vnitrozemí nebo u dnešního přístavu
 def scene(k): c = SC['camps'][k]; return {**SC['lands'][c['land']], **c}
 def flow(H, wet):
     """kudy by tekla voda: předchůdce každého bodu na cestě k moři, jezeru nebo okraji a kolik bodů jím protéká"""
@@ -147,19 +147,28 @@ def forest(lon, lat, half, step):
 def dry(S, lon, lat):
     """osada bez vody: rovné místo poblíž, ne ve skutečné vodě"""
     half, step = 2600, 13; wide = water(lon, lat, 2600, 26); half, step = (7000, 28) if np.isin(wide, (1, 2)).mean() > .8 and S.k not in ('inuit', 'dorset') else (half, step); H = dem(lon, lat, half, step, 13 if half > 3000 else 14); m, _ = pool(H, water(lon, lat, half, step), half, step); far = cv2.distanceTransform((1 - m).astype("u1"), cv2.DIST_L2, 5).astype("f4") * step; n = H.shape[0]; y, x = np.mgrid[0:n, 0:n]; e, no = x * step - half, half - y * step; d = np.hypot(e, no); s = rough(H, 90, step) / 2.2 + rough(H, 180, step) / 7 + d / 1300 + np.where(far < 260, 9, 0) + np.where(d > half * .73, 99, 0); j, i = np.unravel_index(np.argmin(s), s.shape); c = turn(S.cx, S.cz, 0); return float(s[j, i]), (float(e[j, i] - c[0]), float(no[j, i] - c[1])), 0., float(d[j, i])
+def cliff(S, lon, lat):
+    """osada pod skalním převisem: rovné dno kaňonu, za ním prudce vzhůru, a stěna obrácená ke slunci letu (252°)"""
+    half, step = 3600, 8; H = dem(lon, lat, half, step); at = lambda e, n: cv2.remap(H, ((e + half) / step).astype('f4'), ((half - n) / step).astype('f4'), cv2.INTER_LINEAR); g = np.arange(-half + 260, half - 260, 24.); E, N = np.meshgrid(g, g); best = (99,); F = [(x, z) for x in range(-80, 81, 16) for z in range(-14, 75, 12) if math.hypot(x, z) < 92]
+    for a in range(0, 360, 15):
+        c, s = cos(math.radians(a)), sin(math.radians(a)); see = lambda P: np.stack([at(E + x * c - z * s, N - (x * s + z * c)) for x, z in P]); f = see(F); m = np.median(f, 0); r = np.abs(f - m); up = [see([(x, -q) for x in range(-60, 61, 15)]) - m for q in (48, 80, 120)]
+        v = r.mean(0) * 1.2 + np.percentile(r, 92, axis=0) * .35 + np.maximum(0, 16 - up[0].mean(0)) * .35 + np.maximum(0, 34 - up[1].mean(0)) * .25 + np.maximum(0, 50 - up[2].mean(0)) * .1 + np.maximum(0, 24 - up[1].min(0)) * .2 + np.hypot(E, N) / 4000 + 1.5 * (1 - cos(math.radians(a - 72))); j, i = np.unravel_index(np.argmin(v), v.shape)
+        if v[j, i] < best[0]: best = (float(v[j, i]), (float(E[j, i]), float(N[j, i])), math.radians(a), float(m[j, i]), float(np.hypot(E[j, i], N[j, i])))
+    return best
 def dist(m, step): return np.where(m > 0, -(cv2.distanceTransform(m, cv2.DIST_L2, 5) - .5), cv2.distanceTransform(1 - m, cv2.DIST_L2, 5) - .5) * step
 def safe(k, show):
     try: return plan(k, show)
     except Exception as e: print(f'{k:13s} CHYBA {type(e).__name__}: {e}', flush=True); return None
 def plan(k, show=None):
-    S = Scene(k); lon, lat = START.get(k) or CA[k]['p']; river = None; note = ''
+    S = Scene(k); lon, lat = START.get(k) or CA[k]['p']; river = floor = None; note = ''
     if S.kind == 'river': (s, o, an, hr, far, up, dev, *_), W, side, wet, src = stream(S, lon, lat); river = course(S, W, side, an, wet, src); note = f'údolí {len(W) * 12} m, osada {up:+.1f} m, ohyb {dev:.0f} m, ústí {"voda" if wet else "okraj"}, povodí {src:.2f}'
     elif S.kind and not (S.far and S.far < 125): b = shore(S, lon, lat); (s, o, an, hr, far, up, line) = b; note = f'břeh, osada {up:+.1f} m, křivost {line}'
+    elif any(h[0] == 'alcove' for h in S.d['homes']): s, o, an, floor, far = cliff(S, lon, lat); hr = None
     else: s, o, an, far = dry(S, lon, lat); hr = None
     p = spot(lon, lat, *o); cc = turn(S.cx, S.cz, an); half, step = 2048, 8; H = dem(*p, half, step); M = water(*p, half, step); m, lev = pool(H, M, half, step, S.kind == 'sea' or None); q = np.linspace(0, 2 * pi, 24, endpoint=False); land = float(np.median(near(H, half, step, cc[0] + 55 * np.cos(q), cc[1] + 55 * np.sin(q)))); y, x = np.mgrid[0:H.shape[0], 0:H.shape[1]]; E, N = x * step - half, half - y * step; X, Z = E * cos(an) - N * sin(an), -(E * sin(an) + N * cos(an)); D = np.hypot(X, Z)
     if S.kind == 'river': z = hr + min(2.5, max(0, land - 1.6 - hr) * .5)
     elif hr is not None: z = lev if lev is not None else hr
-    else: z = land - 1.5
+    else: z = (floor if floor is not None else land) - 1.5
     # voda ve scéně a skutečná voda kolem: blízko platí břeh z webkamery, dál skutečný
     d = dist(m.astype('u1'), step) if m.any() else np.full(H.shape, 500.)
     if S.kind and S.kind != 'river':

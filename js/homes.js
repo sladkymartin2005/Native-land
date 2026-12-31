@@ -11,7 +11,7 @@ const dice = (x, y) => { const v = sin(x * 127.1 + y * 311.7) * 43758.5453; retu
 function evenly(fn, a, b, n = 400) { const T = [], S = [0], Q = Math.round((b - a) / (PI / 2)); let q; for (let i = 0; i <= n; i++) { const g = i / n * Q, e = min(Q - 1, floor(g)), r = g - e, t = a + (e + (r < .5 ? .5 * (2 * r) ** 4 : 1 - .5 * (2 - 2 * r) ** 4)) * PI / 2, p = fn(t); T.push(t); if (i) S.push(S[i - 1] + Math.hypot(p[0] - q[0], p[1] - q[1])); q = p; } return (u) => { const w = floor(u), s = (u - w) * S[n]; let l = 0, h = n; while (h - l > 1) { const m = (l + h) >> 1; S[m] <= s ? l = m : h = m; } return mix(T[l], T[h], (s - S[l]) / max(1e-6, S[h] - S[l])) + w * (b - a); }; }
 
 export function homes({ V, R, rand, height, tipi, lite }) {
-  const bags = {}, smoke = [], mark = [], turf = [], sod = [];                          // mark = půdorysy: kudy nesmí tráva a kde je ušlapáno
+  const bags = {}, smoke = [], mark = [], turf = [], sod = [], cliffs = [];                          // mark = půdorysy: kudy nesmí tráva a kde je ušlapáno
   const bag = (k) => bags[k] ??= { p: [], n: [], u: [], c: [], i: [] };
   const grey = (t) => Array.isArray(t) ? t : [t, t, t];
   /* plocha daná funkcí fn(u,v) → bod; m = metrů textury na jednotku */
@@ -310,8 +310,8 @@ sheet(cover, 120, 12, S, { wrap: true, size: 2.4, plan: true, tone: [.62, .66, .
     ladder(a, b, w) { const D = b.clone().sub(a), X = V(D.z, 0, -D.x); if (X.lengthSq() < 1e-4) X.set(1, 0, 0); X.normalize().multiplyScalar(w / 2); pole(a.clone().add(X), b.clone().add(X), .045, .035, .9); pole(a.clone().sub(X), b.clone().sub(X), .045, .035, .9); const n = floor(D.length() / .33); for (let i = 1; i < n; i++) { const p = a.clone().lerp(b, i / n); pole(p.clone().addScaledVector(X, 1.18), p.clone().addScaledVector(X, -1.18), .025, .025, .85, 5); } },
     /* skalní převis: stěna s mělkou jeskyní, ve které stojí domy */
     alcove(x, z, w, face, warm, { H = 26, deep = 13, cave = 9, floor = 2.2 } = {}) {
-      const f = frame(x, z, face), nz = (a, b) => sin(a * 2.1 + b * 1.3) * .5 + sin(a * 5.3 - b * 2.7 + 1) * .28 + sin(a * 11.7 + b * 7.1) * .13 + sin(a * 23 + b * 17) * .06;
-      sheet('buff', 150, 96, (u, v) => { const s = (u - .5) * w, y = v * H, m = 1 - (s / (w * .34)) ** 2, ce = max(0, m) ** .5 * cave + floor, inC = m > 0 && y > floor && y < ce, t = m > 0 ? clamp((y - floor) / max(.1, ce - floor), 0, 1) : 0; let dpt = 0; if (m > 0) dpt = -deep * min(1, max(0, m) ** .6) * (y <= floor ? smooth(floor - .5, floor, y) : inC ? (1 - t ** 2.4) : 0) ; const wall = -((s / (w * .5)) ** 2) * -6 - y * .10 + nz(s * .13, y * .16) * 1.5 + .35 * sin(y * 1.9 + nz(s * .1, 1)) ; return f.at(s, y - .3, wall * (inC ? .3 : 1) + dpt); }, { size: 5, tone: (u, v, p) => { const k = .9 + .18 * nz(u * 9, v * 30), s = (u - .5) * w, m = 1 - (s / (w * .34)) ** 2, y = v * H, deepIn = m > 0 ? smooth(floor - 1, floor + 1, y) * (1 - smooth(max(0, m) ** .5 * cave + floor - 1.5, max(0, m) ** .5 * cave + floor + .5, y)) : 0; const q = k * mix(1, .92, deepIn); return [q, q, q]; } });          // světlý pískovec Mesa Verde (barva, déšť a kresba kamene bez roztažení: 'buff' v js/camp.js)
+      const f = frame(x, z, face), nz = (a, b) => sin(a * 2.1 + b * 1.3) * .5 + sin(a * 5.3 - b * 2.7 + 1) * .28 + sin(a * 11.7 + b * 7.1) * .13 + sin(a * 23 + b * 17) * .06, wall = (s, y, bend = 6 * (s / (w * .5)) ** 2) => bend - y * .10 + nz(s * .13, y * .16) * 1.5 + .35 * sin(y * 1.9 + nz(s * .1, 1)); cliffs.push({ x, y: f.O.y, z, w, H, deep, wall, nz });          // v letu orla stěna pokračuje do stran (js/hamlet.js)
+      sheet('buff', 150, 96, (u, v) => { const s = (u - .5) * w, y = v * H, m = 1 - (s / (w * .34)) ** 2, ce = max(0, m) ** .5 * cave + floor, inC = m > 0 && y > floor && y < ce, t = m > 0 ? clamp((y - floor) / max(.1, ce - floor), 0, 1) : 0; let dpt = 0; if (m > 0) dpt = -deep * min(1, max(0, m) ** .6) * (y <= floor ? smooth(floor - .5, floor, y) : inC ? (1 - t ** 2.4) : 0) ; return f.at(s, y - .3, wall(s, y) * (inC ? .3 : 1) + dpt); }, { size: 5, tone: (u, v, p) => { const k = .9 + .18 * nz(u * 9, v * 30), s = (u - .5) * w, m = 1 - (s / (w * .34)) ** 2, y = v * H, deepIn = m > 0 ? smooth(floor - 1, floor + 1, y) * (1 - smooth(max(0, m) ** .5 * cave + floor - 1.5, max(0, m) ** .5 * cave + floor + .5, y)) : 0; const q = k * mix(1, .92, deepIn); return [q, q, q]; } });          // světlý pískovec Mesa Verde (barva, déšť a kresba kamene bez roztažení: 'buff' v js/camp.js)
       sheet('soil', 40, 10, (u, v) => { const s = (u - .5) * w * .66, m = max(0, 1 - (s / (w * .34)) ** 2) ** .6; return f.at(s, floor - .28 + .1 * nz(s, v * 5), 1 - v * (deep * m + 1.5)); }, { size: 3 });
       mark.push([x, z, w * .5, 3, face]);
     },
@@ -401,5 +401,5 @@ sheet(cover, 120, 12, S, { wrap: true, size: 2.4, plan: true, tone: [.62, .66, .
     },
     log(x, z, t, L = 3.4, r = .22) { const f = frame(x, z, t); rod('bark', step(8).map((q) => f.at((q - .5) * L, r * .75 + .03 * sin(q * 9), .05 * sin(q * 5))), r, r * .8, [.85, .76, .66], 12, 1.4); mark.push([x, z, L * .5, r * 1.4, t]); },
   };
-  return { build, props, bags, smoke, mark, turf, sod, pole, sheet, rod, shag };
+  return { build, props, bags, smoke, mark, turf, sod, cliffs, pole, sheet, rod, shag };
 }

@@ -42,14 +42,15 @@ vec4 tap(vec2 d,vec2 t,vec2 c,float mid,vec3 w,bool deep,out float sun,out float
   if(deep){for(int i=0;i<${thrifty ? 1 : 2};i++){float D=q0f.x+(pic(L,u,lodf).a-.3)*1.428571*q0f.y;l=clamp(-(D+f0)/fV,l0-R,l0+R);u=spot(P+g*l,c,mid);}}
   vec4 a=pic(T,u,lodf),e=pic(L,u,lodf);vec3 s=e.rgb;s*=s*4.;sun=dot(s,w);back=s.x*w.x;at_=vec3(u,e.a);a.a*=step(off_,.006);return a;}
 /* škvíry mezi větvemi: co leží hloub než okolí nebo je tmavší, dostane méně světla */
-float gaps(vec3 c){vec3 m=pic(T,at0.xy,lodf+3.).rgb;const vec3 W=vec3(.3,.6,.1);return clamp(1.+(at0.z-pic(L,at0.xy,lodf+3.).a)*7.,.3,1.25)*clamp(.45+.62*dot(c*c,W)/max(dot(m*m,W),.0004),.45,1.35);}
+float rel_=1.;float gaps(vec3 c){vec3 m=pic(T,at0.xy,lodf+3.).rgb;const vec3 W=vec3(.3,.6,.1);rel_=dot(c*c,W)/max(dot(m*m,W),.0004);return clamp(1.+(at0.z-pic(L,at0.xy,lodf+3.).a)*7.,.3,1.25)*clamp(.45+.62*rel_,.45,1.35);}
 vec4 leaves(bool deep,out float sun,out float back){
   float s,b,wa=eW.z,we=eW.w;vec4 a=tap(dA.xy,dB.xy,cel.xz,miC.x,s0,deep,sun,back);at0=at_;if(!deep)return a;float k=(1.-wa-we)*(a.a+.002),K=k,A=a.a*(1.-wa-we);vec3 c=a.rgb*k;sun*=k;back*=k;
   if(wa>.02){a=tap(dA.zw,dB.xy,cel.yz,miC.x,s1,true,s,b);k=wa*(a.a+.002);c+=a.rgb*k;sun+=s*k;back+=b*k;K+=k;A+=wa*a.a;}
   if(we>.02){a=tap(dA.xy,dB.zw,cel.xw,miC.y,s0,true,s,b);k=we*(a.a+.002);c+=a.rgb*k;sun+=s*k;back+=b*k;K+=k;A+=we*a.a;}
   sun/=K;back/=K;return vec4(c/K,A);}
 `;
-export const COLOR = `vec3 dress(vec3 c,vec4 dye,vec3 tint,vec2 t){vec3 b=pow(c,vec3(2.2));if(dye.a>.01)b=mix(b,dye.rgb*dot(b,vec3(.3,.6,.1)),dye.a*smoothstep(-.01,.13,(b.g-max(b.r,b.b))/max(b.g,.001)));return b*tint*vec3(t.x*(.86+.34*t.y),t.x*(.97+.06*t.y),t.x*(1.04-.14*t.y));}
+/* podzimní listí: ve stínu koruny rudší a tmavší, na světle žlutější, jinak je celý strom jedna barevná skvrna */
+export const COLOR = `vec3 dress(vec3 c,vec4 dye,vec3 tint,vec2 t){vec3 b=pow(c,vec3(2.2));if(dye.a>.01)b=mix(b,dye.rgb*.74*mix(vec3(.80,.50,.60),vec3(1.05,1.18,1.0),smoothstep(.40,1.45,rel_))*dot(b,vec3(.3,.6,.1)),dye.a*smoothstep(-.01,.13,(b.g-max(b.r,b.b))/max(b.g,.001)));return b*tint*vec3(t.x*(.86+.34*t.y),t.x*(.97+.06*t.y),t.x*(1.04-.14*t.y));}
 `;
 
 const texture = (gl, im, level) => {
@@ -69,7 +70,7 @@ const VERT = (air, seat, shade, wild, small) => `#version 300 es
 precision highp float;precision highp int;precision highp sampler2D;layout(location=0) in vec2 k;${wild ? 'layout(location=1) in vec4 seed;uniform vec4 lot;uniform float tuft;' : 'layout(location=1) in vec4 loc;layout(location=2) in vec4 look;layout(location=3) in vec4 leaf;layout(location=4) in vec4 tint_;uniform sampler2D marks;'}
 uniform mat4 VP;uniform vec4 q0,q1,q2;uniform vec3 aim;uniform float focal,tiny,grassy;${air}${seat}${shade}${TURN}
 float hash(uvec2 p){uint h=p.x*374761393u+p.y*668265263u;h=(h^(h>>13))*1274126177u;return float((h^(h>>16))&65535u)/65535.;}
-flat out vec4 q0f,q2f,dye;flat out float lodf,layer;flat out vec3 tint,mistC;flat out vec2 tn;out vec4 lit;
+flat out vec4 q0f,q2f,dye;flat out float lodf,layer;flat out vec3 tint,mistC,zoom;flat out vec2 tn;out vec4 lit;
 void main(){gl_Position=vec4(2.,2.,2.,1.);
   ${wild ? `uvec2 id=uvec2(seed.zw)+uvec2(ivec2(lot.xy/lot.z)+128)*uvec2(997u,1009u);float h1=hash(id),h2=hash(id+7919u),h3=hash(id+104729u),h4=hash(id+15485u),h5=hash(id+32452u);
   vec2 g=lot.xy+(seed.xy+(vec2(h1,h2)-.5)*.05)*lot.z,X=turn2(g);float r=length(X);if(r<109.+10.*h4)return;vec4 L=lie(g);vec2 c=sward(X,coast(g).r);if(h3>c.x*(1.-smoothstep(1100.,1440.,r))||length(L.gb)>.6+.4*h5)return;
@@ -81,13 +82,17 @@ void main(){gl_Position=vec4(2.,2.,2.,1.);
   ${wild ? 'tn=vec2(1.);tint=mead(X,clamp(c.y+.3*(h1-.5),0.,1.))*(.84+.32*h2);' : 'tn=vec2(look.y*2.,look.z);tint=grassy>0.?mead(loc.xz,clamp(fresh(loc.xz,texture(marks,loc.xz/256.+.5).a)+.3*(look.x-.5),0.,1.))*(.84+.32*fract(look.x*7.3)):tint_.rgb*4.;'}
   gl_Position=stand(p,s,tall,yaw,k,q0,q1,q2,aim,VP,grassy>0.||focal/d*q0.w*s<${small ? 46 : 30}.?0.:1.);if(aim!=vec3(0.))return;
   float up=q0.w*s*tall,sh=grassy>0.?shadow(p+vec3(0.,0.,up*.7)+sunD*.35):(shadow(p+vec3(0.,0.,up*.30)+sunD*(q0.z*s+.6))+shadow(p+vec3(0.,0.,up*.60)+sunD*(q0.z*s+.6))+shadow(p+vec3(0.,0.,up*.85)+sunD*(q0.z*s*.7+.6)))/3.;
-  lit=vec4(sh*cloud(over(p)),air(d,p.z),d,RISE);mistC=haze(p/d);}`;
+  lit=vec4(sh*cloud(over(p)),air(d,p.z),d,RISE);mistC=haze(p/d);
+  float z=d/(s*focal);zoom=vec3(grassy>0.?0.:clamp(-log2(q2.y*z)*.75,0.,1.),s/8.5,log2(z*s*${(1024 / 8.5).toFixed(1)}));}`;          // zoom = o kolik je obrázek zvětšený přes své rozlišení
 const FRAG = (air, thrifty) => `#version 300 es
-precision highp float;out vec4 o;uniform vec2 edge;uniform vec4 even;uniform float crown,grassy,slim;flat in vec4 dye;flat in vec3 tint,mistC;flat in vec2 tn;in vec4 lit;${air}${LEAVES(false, thrifty)}${COLOR}
-void main(){float sun,back;vec4 a=leaves(eW.z+eW.w>0.,sun,back);float w=a.a*(1.+lodf*.10),e=edge.x<0.?min(1.,a.a*-edge.x):clamp((w-edge.x)/max(fwidth(w),edge.y)+.5,0.,1.);e*=grassy>0.?smoothstep(.02,.55,lit.w):slim>0.?smoothstep(0.,.34,lit.w):1.;if(e<.06)discard;          // pata trsu i květiny se ztratí v trávě
+precision highp float;out vec4 o;uniform vec2 edge;uniform vec4 even;uniform float crown,grassy,slim;flat in vec4 dye;flat in vec3 tint,mistC,zoom;flat in vec2 tn;in vec4 lit;uniform mediump sampler2DArray G;${air}${LEAVES(false, thrifty)}${COLOR}
+void main(){float sun,back,fine=1.;vec4 a=leaves(eW.z+eW.w>0.,sun,back);
+  /* úplně zblízka dodá listy skutečný sken porostu: okraj koruny i její vnitřek zůstanou ostré */
+  if(zoom.x>.02&&a.a>.02){float v=textureLod(G,vec3(qv*zoom.y+tn*vec2(3.1,7.7),7.),zoom.z).g;v=v*v*4.;float k=zoom.x*mix(.15,1.,smoothstep(-.05,.03,a.g-a.r));a.a+=(v-1.)*.34*k;fine=mix(1.,clamp(.30+.70*v,.30,1.7),k);}
+  float w=a.a*(1.+lodf*.10),e=edge.x<0.?min(1.,a.a*-edge.x):clamp((w-edge.x)/max(fwidth(w),edge.y)+.5,0.,1.);e*=grassy>0.?smoothstep(.02,.55,lit.w):slim>0.?smoothstep(0.,.34,lit.w):1.;if(e<.06)discard;          // pata trsu i květiny se ztratí v trávě
   /* tráva má průměrnou barvu i jas země pod sebou, sken jí dává jen stébla */
   if(grassy>0.){vec3 k=pow(a.rgb,vec3(2.2))*even.rgb;k=mix(vec3(1.),mix(vec3(dot(k,vec3(.33))),k,.5),.25+.75*exp(-lit.z/150.));vec3 c=tint*k*(AMB*(.86+.14*lit.x)+SUN*lit.x*sunD.z*mix(1.,sun*even.a,.55));o=vec4(film(mix(c,mistC,lit.y)),e);return;}
-  vec3 b=dress(a.rgb,dye,tint,tn)*mix(1.,gaps(a.rgb),slim>0.?.5:1.);vec3 c=b*(AMB*(.80+.40*(1.-lit.x))+SUN*(lit.x*(vec3(sun)+crown*.40*back*vec3(1.05,1.10,.50))+.020*(1.-lit.x)));o=vec4(film(mix(c,mistC,lit.y)),e);}`;
+  float gp=mix(1.,gaps(a.rgb),slim>0.?.5:1.)*fine;vec3 b=dress(a.rgb,dye,tint,tn)*gp;vec3 c=b*(AMB*(.80+.40*(1.-lit.x))+SUN*(lit.x*(vec3(sun)+crown*.40*back*vec3(1.05,1.10,.50))+.020*(1.-lit.x)));o=vec4(film(mix(c,mistC,lit.y)),e);}`;
 const DARK = `#version 300 es
 precision highp float;out vec4 o;uniform vec2 edge;${LEAVES(false, true)}
 void main(){float s,b;if(leaves(false,s,b).a<max(.2,edge.x))discard;o=vec4(1.);}`;
