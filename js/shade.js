@@ -14,16 +14,25 @@ const exact = (() => { const c = board(4), g = c.getContext('2d', { willReadFreq
 async function unpng(blob) {
   const b = new Uint8Array(await blob.arrayBuffer()), v = new DataView(b.buffer), part = []; for (let p = 8; p < b.length;) { const n = v.getUint32(p), k = String.fromCharCode(...b.subarray(p + 4, p + 8)); if (k === 'IDAT') part.push(b.subarray(p + 8, p + 8 + n)); p += n + 12; }
   if (b[24] !== 8 || b[25] !== 2 || b[28]) throw Error('png'); const d = new Uint8Array(await new Response(new Blob(part).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()), R = 768, H = new Float32Array(65536), row = new Uint8Array(R), up = new Uint8Array(R);
-  for (let y = 0; y < 256; y++) { const o = y * (R + 1), f = d[o]; for (let i = 0; i < R; i++) { const l = i > 2 ? row[i - 3] : 0, u = up[i], c = i > 2 ? up[i - 3] : 0; let q = 0; if (f === 1) q = l; else if (f === 2) q = u; else if (f === 3) q = (l + u) >> 1; else if (f === 4) { const e = l + u - c, A = abs(e - l), B = abs(e - u), C = abs(e - c); q = A <= B && A <= C ? l : B <= C ? u : c; } row[i] = d[o + 1 + i] + q; } up.set(row); for (let x = 0; x < 256; x++) H[y * 256 + x] = max(0, row[x * 3] * 256 + row[x * 3 + 1] + row[x * 3 + 2] / 256 - 32768); }
+  for (let y = 0; y < 256; y++) { const o = y * (R + 1), f = d[o]; for (let i = 0; i < R; i++) { const l = i > 2 ? row[i - 3] : 0, u = up[i], c = i > 2 ? up[i - 3] : 0; let q = 0; if (f === 1) q = l; else if (f === 2) q = u; else if (f === 3) q = (l + u) >> 1; else if (f === 4) { const e = l + u - c, A = abs(e - l), B = abs(e - u), C = abs(e - c); q = A <= B && A <= C ? l : B <= C ? u : c; } row[i] = d[o + 1 + i] + q; } up.set(row); for (let x = 0; x < 256; x++) H[y * 256 + x] = row[x * 3] * 256 + row[x * 3 + 1] + row[x * 3 + 2] / 256 - 32768; }
   return H;
+}
+/* Na spojích různých měření zůstaly ve výškách úzké příkopy a jehly, někdy stovky metrů. Co je užší než pár bodů a přitom příliš hluboké nebo vysoké, srovná se podle okolí; skutečné kaňony a hřebeny jsou širší. */
+function mend(H, z, y) {
+  const px = 156543 * Math.cos(Math.atan(Math.sinh(Math.PI * (1 - 2 * (y + .5) / 2 ** z)))) / 2 ** z, T = max(60, 2.2 * px), R = z > 12 ? 3 : z > 10 ? 2 : 1; let bad = false; for (let i = 0; i < 65280 && !bad; i++) { const a = H[i] - H[i + 256], b = i % 256 < 255 ? H[i] - H[i + 1] : 0; bad = a > T || a < -T || b > T || b < -T; }
+  if (bad) {
+    const run = (A, f) => { for (const [s, t] of [[1, 256], [256, 1]]) { const B = new Float32Array(65536); for (let j = 0; j < 256; j++) for (let k = 0; k < 256; k++) { let v = A[j * t + k * s]; for (let q = max(0, k - R), e = min(255, k + R); q <= e; q++) v = f(v, A[j * t + q * s]); B[j * t + k * s] = v; } A = B; } return A; };
+    const full = run(run(H, max), min), bare = run(run(H, min), max); for (let i = 0; i < 65536; i++) { const v = H[i]; if (full[i] - v > (v < 0 ? max(150, T) : T)) H[i] = full[i]; else if (v - bare[i] > T) H[i] = bare[i]; }
+  }
+  for (let i = 0; i < 65536; i++) if (!(H[i] > 0)) H[i] = 0; return H;
 }
 /* rozbalené výšky se chvíli pamatují, sousední dlaždice je potřebují taky */
 const seen = new Map();
 function dem(url, signal) {
   let j = seen.get(url); if (j) { seen.delete(url); seen.set(url, j); return j; }
-  j = (async () => {
-    if (!exact) return unpng(await get(url)); const img = await createImageBitmap(await get(url), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), c = board(256), H = new Float32Array(65536); c.getContext('2d', { willReadFrequently: true }).drawImage(img, 0, 0); img.close();
-    const d = read(c, 256).data; for (let i = 0, q = 0; i < 65536; i++, q += 4) H[i] = max(0, d[q] * 256 + d[q + 1] + d[q + 2] / 256 - 32768); return H;
+  const [z, , y] = url.match(/(\d+)\/(\d+)\/(\d+)\.png/).slice(1).map(Number); j = (async () => {
+    if (!exact) return mend(await unpng(await get(url)), z, y); const img = await createImageBitmap(await get(url), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), c = board(256), H = new Float32Array(65536); c.getContext('2d', { willReadFrequently: true }).drawImage(img, 0, 0); img.close();
+    const d = read(c, 256).data; for (let i = 0, q = 0; i < 65536; i++, q += 4) H[i] = d[q] * 256 + d[q + 1] + d[q + 2] / 256 - 32768; return mend(H, z, y);
   })();
   j.catch(() => seen.delete(url)); seen.set(url, j); if (seen.size > 72) seen.delete(seen.keys().next().value); return j;
 }
@@ -114,8 +123,14 @@ async function stage({ z, x, y, dem: url, pic, water }, signal) {
     const line = (a, q, from) => { let u = 0, v = 0; for (let i = from; i < a.length; i += 2) { u += a[i]; v += a[i + 1]; g[i === from ? 'moveTo' : 'lineTo'](X(u / q), Y(v / q)); } };
     g.fillStyle = g.strokeStyle = '#fff'; g.lineCap = g.lineJoin = 'round';
     for (const d of wet) if (d) { for (const rings of d.w) { g.beginPath(); for (const r of rings) { line(r, d.q, 0); g.closePath(); } g.fill('evenodd'); } for (const r of d.r) { g.lineWidth = max(.9, 7.5 * sqrt(4 * 2 ** r[0]) / m); g.globalAlpha = min(1, 7.5 * sqrt(4 * 2 ** r[0]) / m + .15); g.beginPath(); line(r, d.q, 1); g.stroke(); } g.globalAlpha = 1; }
-    /* moře je všude v nule; ve výškách z různých zdrojů v něm jinak zůstávají schody */
-    if (H && wet.some((d) => d?.sea.includes(1))) { const e = board(256), k = e.getContext('2d', { willReadFrequently: true }); k.scale(.5, .5); k.fillStyle = '#fff'; for (const d of wet) if (d) d.w.forEach((rings, i) => { if (!d.sea[i]) return; k.beginPath(); for (const r of rings) { let u = 0, v = 0; for (let j = 0; j < r.length; j += 2) { u += r[j]; v += r[j + 1]; k[j ? 'lineTo' : 'moveTo'](X(u / d.q), Y(v / d.q)); } k.closePath(); } k.fill('evenodd'); }); const p = read(e, 256).data; for (let i = 0; i < 65536; i++) if (p[i * 4 + 3] > 40) H[i] *= max(0, 1 - p[i * 4 + 3] / 150); }
+    /* moře je všude v nule; ve výškách z různých zdrojů v něm jinak zůstávají schody. Břeh stoupá od vody pozvolna, protože čára břehu a výšky se často o pár metrů rozcházejí */
+    if (H && wet.some((d) => d?.sea.includes(1))) {
+      const P = 28, N = 256 + 2 * P, e = board(N), k = e.getContext('2d', { willReadFrequently: true }), D = new Float32Array(N * N), px = 2 * m; k.translate(P, P); k.scale(.5, .5); k.fillStyle = '#fff'; for (const d of wet) if (d) d.w.forEach((rings, i) => { if (!d.sea[i]) return; k.beginPath(); for (const r of rings) { let u = 0, v = 0; for (let j = 0; j < r.length; j += 2) { u += r[j]; v += r[j + 1]; k[j ? 'lineTo' : 'moveTo'](X(u / d.q), Y(v / d.q)); } k.closePath(); } k.fill('evenodd'); });
+      const p = read(e, N).data, q = 1.414 * px; for (let i = 0; i < D.length; i++) D[i] = p[i * 4 + 3] > 40 ? 0 : 1e9;
+      for (let y = 1; y < N; y++) for (let x = 1, i = y * N + 1; x < N - 1; x++, i++) if (D[i]) D[i] = min(D[i], D[i - 1] + px, D[i - N] + px, D[i - N - 1] + q, D[i - N + 1] + q);
+      for (let y = N - 2; y >= 0; y--) for (let x = N - 2, i = y * N + x; x > 0; x--, i--) if (D[i]) D[i] = min(D[i], D[i + 1] + px, D[i + N] + px, D[i + N + 1] + q, D[i + N - 1] + q);
+      for (let y = 0, i = 0; y < 256; y++) for (let x = 0; x < 256; x++, i++) { const j = (y + P) * N + x + P, a = p[j * 4 + 3], b = D[j] - px / 2; if (a > 40) H[i] *= max(0, 1 - a / 150); else if (b < 160) H[i] = min(H[i], .4 + b * .6 + max(0, b - 70) * 4); }
+    }
     mask = c.transferToImageBitmap();
   }
   return { h: H, pic: img, mask };

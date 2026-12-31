@@ -80,13 +80,13 @@ float cloud(vec2 s){s+=vec2(time*.0006,0.);float n=textureLod(grain,s,0.).b*.62+
 float air(float d,float z){float mid=(eye+max(0.,eye+z))*.5;return max(1.-exp(-pow(d/FOG,1.25)*exp(-mid/3800.)-dew*(1.-exp(-d/3200.))),mist);}
 `;
 const GROUND_V = (air, plot) => `#version 300 es
-precision highp float;precision highp sampler2D;layout(location=0) in vec3 g;layout(location=1) in vec2 hh;uniform vec3 org;uniform vec4 side;uniform float size,m,skirt;uniform mat4 VP;out vec3 p;out vec2 uv;out vec4 far_;${air}${plot ? `out vec3 n;uniform sampler2D HX;${PLACE}
+precision highp float;precision highp sampler2D;layout(location=0) in vec3 g;layout(location=1) in vec2 hh;uniform vec3 org;uniform vec4 side;uniform float size,m,skirt;uniform mat4 VP;out vec3 p;out vec2 uv;out vec4 far_;${air}${plot ? `out vec3 n;uniform sampler2D HX;uniform float pit;${PLACE}
 float at_(ivec2 i){return texelFetch(HX,clamp(i,0,255),0).r;}` : 'out float rise;'}
 /* na hraně s hrubší dlaždicí přejde výška plynule na její, jinak tam zůstane schod */
 float hem(float a){return 1.-smoothstep(0.,.16,a);}
 void main(){float e=max(max(side.x*hem(g.x),side.y*hem(1.-g.x)),max(side.z*hem(g.y),side.w*hem(1.-g.y))),h=mix(hh.y,hh.x,min(m,1.-e));p=vec3(org.x+g.x*size,org.y-g.y*size,h+org.z-g.z*skirt);
 p.z-=dot(p.xy,p.xy)/12742000.;uv=g.xy;
-  ${plot ? `ivec2 i=ivec2(g.xy*255.);n=vec3(vec2(at_(i-ivec2(2,0))-at_(i+ivec2(2,0)),at_(i+ivec2(0,2))-at_(i-ivec2(0,2)))*64./size,h);vec2 G=p.xy-site.xy;float K=1.-smoothstep(1250.,1480.,max(abs(G.x),abs(G.y)));if(K>0.){vec4 L=lie(G),C=coast(G);float z=site.z+(C.r<.4?max(L.r,C.a):L.r)-g.z*skirt-dot(p.xy,p.xy)/12742000.;p.z=mix(p.z,z,K);n=mix(n,vec3(-L.gb,h),K);}` : 'rise=h;'}far_=vec4(haze(normalize(p)),air(length(p),p.z));gl_Position=VP*vec4(p,1.);}`;
+  ${plot ? `ivec2 i=ivec2(g.xy*255.);n=vec3(vec2(at_(i-ivec2(2,0))-at_(i+ivec2(2,0)),at_(i+ivec2(0,2))-at_(i-ivec2(0,2)))*64./size,h);vec2 G=p.xy-site.xy;float K=1.-smoothstep(1250.,1480.,max(abs(G.x),abs(G.y)));if(K>0.){vec4 L=lie(G),C=coast(G);float z=site.z+(C.r<.4?max(L.r,C.a):L.r)-g.z*skirt-dot(p.xy,p.xy)/12742000.;p.z=mix(p.z,z,K)-8.*(1.-smoothstep(pit-14.,pit,length(G)));n=mix(n,vec3(-L.gb,h),K);}` : 'rise=h;'}far_=vec4(haze(normalize(p)),air(length(p),p.z));gl_Position=VP*vec4(p,1.);}`;
 /* plot = dlaždice, na které leží osada: povrch, voda a stíny jejího okolí (js/village.js) plynule přecházejí do družicových barev */
 const GROUND_F = (a, plot, taps) => `#version 300 es
 precision highp float;precision highp sampler2D;precision mediump sampler2DArray;precision highp sampler2DShadow;in vec3 p;in vec2 uv;in vec4 far_;${plot ? 'in vec3 n;' : 'in float rise;uniform sampler2D NX;'}out vec4 o;uniform sampler2D A,B,MA,MB,waves;uniform sampler2DArray S;uniform vec3 up,cl,air_,hue_;uniform vec4 town;uniform vec2 cs;uniform float m,leaf;${a}${plot ? PLACE + SHADE + SOFT(taps) + GROUND.replace('G,S;', 'G;') + RIVER + PAINT : ''}
@@ -259,10 +259,11 @@ export async function createLand(gl, { small, lean, signal, sun, look, dome, tur
   }
   function reap() { while (asked.length) { const [t, b, s] = asked[0]; if (!gl.isContextLost() && gl.getSyncParameter(s, gl.SYNC_STATUS) !== gl.SIGNALED) return; const d = new Uint8Array(256); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, b); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, d); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); gl.deleteBuffer(b); gl.deleteSync(s); t.sown = d; asked.shift(); } }
   function drop(t) { t.stop?.abort(); hold(t.from, -1); t.from = null; t.mask?.close?.(); if (t.mx) gl.deleteTexture(t.mx); if (t.hx) gl.deleteTexture(t.hx); if (t.tx) gl.deleteTexture(t.tx); if (t.nx) gl.deleteTexture(t.nx); if (t.vb) { gl.deleteBuffer(t.vb); gl.deleteVertexArray(t.vao); } all.delete(t.k); }
+  /* pit = pod vlastní zemí osady se krajina propadne, aby ji grafika vůbec nepočítala */
   /* nejřidší síť, která se od skutečnosti liší o méně než půl bodu obrazovky; u osady platí její vlastní výšky, ty se proměří postupně */
-  let fresh = 0; function sparse(t, own, size, focal) {
+  let fresh = 0; function sparse(t, own, size, focal, pit) {
     const { parts, N, W, at } = t.net, id = own && camp.now?.id; if (own && t.seat !== id) { if (fresh-- <= 0) return parts[0]; const H = new Float32Array(W * W), e = 1 / 2 ** t.z; for (let i = 0; i < W * W; i++) { const u = at[i * 2] / N, v = at[i * 2 + 1] / N; H[i] = camp.height((t.x + u) * e, (t.y + v) * e) ?? sample(t.h, u, v); } t.seat = id; t.home = stray(H, t.net, 1); }
-    const off = own ? t.home : t.stray, room = .5 * t.far / focal, cell = max(50, t.far * .3) * N / size; let l = 0; while (l + 1 < parts.length && off[l + 1] < room && parts[l + 1].s < cell) l++; return parts[l];
+    if (pit) return parts[0]; const off = own ? t.home : t.stray, room = .5 * t.far / focal, cell = max(50, t.far * .3) * N / size; let l = 0; while (l + 1 < parts.length && off[l + 1] < room && parts[l + 1].s < cell) l++; return parts[l];
   }
   /* co kreslit: plan = [dlaždice, které čtvrtiny] */
   let plan = [], cam = null;
@@ -287,13 +288,13 @@ export async function createLand(gl, { small, lean, signal, sun, look, dome, tur
       const focal = gl.drawingBufferHeight / (2 * fov[1]), day = (u) => { gl.uniform1i(u.dome, 2); gl.uniform1i(u.grain, 3); gl.uniform3fv(u.sunD, sun); gl.uniform1f(u.turnS, turn); gl.uniform1f(u.time, time); gl.uniform1f(u.eye, cam.z); gl.uniform1f(u.mist, mist); gl.uniform1f(u.dew, .42 * exp(-max(0, cam.agl) / 700)); gl.uniformMatrix4fv(u.VP, false, VP); };
       common();
       gl.bindVertexArray(blank); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); if (camp.on) camp.units();
-      plan.sort((a, b) => a[0].far - b[0].far); const put = (i, t) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); }, st = camp.site, by = (x, y, size) => camp.on && hypot(max(x - st[0], 0, st[0] - x - size), max(st[1] - y, 0, y - size - st[1])) < 2100;
+      plan.sort((a, b) => a[0].far - b[0].far); const put = (i, t) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); }, st = camp.site, off_ = (x, y, size) => hypot(max(x - st[0], 0, st[0] - x - size), max(st[1] - y, 0, y - size - st[1])), by = (x, y, size) => camp.on && off_(x, y, size) < 2100;
       camp.draw(day, focal, cam.planes); fresh = 1;
       for (const own of (globalThis.nlOff ?? []).includes('tiles') ? [] : camp.on ? [true, false] : [false]) {
         const { p, u } = own ? GP : G; gl.useProgram(p); day(u); camp.tone(u); if (own) camp.place(u); gl.uniform1i(u.A, 0); gl.uniform1i(u.B, 1); gl.uniform1i(u.MA, 4); gl.uniform1i(u.MB, 5); gl.uniform1i(u.S, 6); gl.uniform1i(u.waves, 7); gl.uniform1i(own ? u.HX : u.NX, own ? 8 : 24);
         for (const [t, q, x, y, size] of plan) {
           if (by(x, y, size) !== own) continue; const m = t.mum ? min(1, (clock - t.born) / .7) : 1, s = m * m * (3 - 2 * m); gl.uniform3f(u.org, x, y, -cam.z); gl.uniform1f(u.size, size); gl.uniform4fv(u.side, t.side); gl.uniform1f(u.m, s); gl.uniform1f(u.skirt, size * .02 + 30); const c = cell(t); gl.uniform3fv(u.cl, c); gl.uniform3fv(u.air_, clouds(t)); gl.uniform2f(u.cs, 220, 220 * c[2] / size); gl.uniform1f(u.leaf, leafy(t)); put(0, t.tx); put(4, t.mx); put(8, t.hx); if (s < 1) { put(1, t.mum.tx); put(5, t.mum.mx); gl.uniform3f(u.up, (t.x & 1) / 2, (t.y & 1) / 2, .5); }
-          const { from, n } = sparse(t, own, size, focal); put(24, t.nx); gl.bindVertexArray(t.vao); if (q === 15) gl.drawElements(gl.TRIANGLES, n * 4, gl.UNSIGNED_SHORT, from * 2); else for (let i = 0; i < 4; i++) if (q >> i & 1) gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_SHORT, (from + i * n) * 2);
+          const in_ = own && off_(x, y, size) < 250, { from, n } = sparse(t, own, size, focal, in_); if (own) gl.uniform1f(u.pit, in_ ? 242 - 1.6 * size / t.net.N : -99); put(24, t.nx); gl.bindVertexArray(t.vao); if (q === 15) gl.drawElements(gl.TRIANGLES, n * 4, gl.UNSIGNED_SHORT, from * 2); else for (let i = 0; i < 4; i++) if (q >> i & 1) gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_SHORT, (from + i * n) * 2);
         }
       }
       if (!globalThis.nlNoTrees && !(globalThis.nlOff ?? []).includes('woods')) woods?.draw({ plan, cam, day, put, cell, clouds, TOP, broad: leafy, pines, site: camp.site });

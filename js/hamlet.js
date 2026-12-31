@@ -25,6 +25,9 @@ function land(dem, site) {
   if (!dem) return () => 0; const { n, h, z, x, y, u, v, metre } = dem, w = n * 256, D = new Float32Array(w * w), k = 2 ** z * 256, q = [];
   h.forEach((t, i) => { const X = (i % n) * 256, Y = floor(i / n) * 256; for (let j = 0; j < 256; j++) D.set(t.subarray(j * 256, j * 256 + 256), (Y + j) * w + X); });
   const F = D.slice(); for (let j = 1; j < w - 1; j++) for (let i = 1; i < w - 1; i++) { const o = j * w + i, c = F[o]; let up = 0, dn = 0; for (const e of [-w - 1, -w, -w + 1, -1, 1, w - 1, w, w + 1]) { const s = F[o + e] - c; up += s > 6; dn += s < -6; } if (up > 5 || dn > 5) { q.length = 0; for (const e of [-w - 1, -w, -w + 1, -1, 1, w - 1, w, w + 1]) q.push(F[o + e]); q.sort((a, b) => a - b); D[o] = (q[3] + q[4]) / 2; } }
+  /* jehly a jámy užší než asi 45 m jsou téměř vždy chyba měření: srovnají se podle okolí */
+  const R = max(1, round(22 * k / metre)), run = (A, f) => { for (const [s, t] of [[1, w], [w, 1]]) { const B = new Float32Array(w * w); for (let j = 0; j < w; j++) for (let i = 0; i < w; i++) { let v = A[j * t + i * s]; for (let q = max(0, i - R), e = min(w - 1, i + R); q <= e; q++) { const a = A[j * t + q * s]; if (f ? a > v : a < v) v = a; } B[j * t + i * s] = v; } A = B; } return A; };
+  const low = run(run(D, false), true), top = run(run(D, true), false); for (let i = 0; i < D.length; i++) D[i] = max(min(D[i], low[i] + 9), top[i] - 20);
   return (e, s) => { const X = clamp((u + e / metre) * k - x * 256 - .5, 1, w - 3), Y = clamp((v - s / metre) * k - y * 256 - .5, 1, w - 3), i = floor(X), j = floor(Y), a = X - i, b = Y - j, A = [(1 - a) ** 3 / 6, (3 * a ** 3 - 6 * a * a + 4) / 6, (-3 * a ** 3 + 3 * a * a + 3 * a + 1) / 6, a ** 3 / 6], B = [(1 - b) ** 3 / 6, (3 * b ** 3 - 6 * b * b + 4) / 6, (-3 * b ** 3 + 3 * b * b + 3 * b + 1) / 6, b ** 3 / 6]; let r = 0; for (let p = 0; p < 4; p++) { const o = (j + p - 1) * w + i - 1; r += B[p] * (A[0] * D[o] + A[1] * D[o + 1] + A[2] * D[o + 2] + A[3] * D[o + 3]); } return r - site.z; };
 }
 
@@ -39,6 +42,7 @@ function lump(P, I, cell) {
 export function build({ d, lite, book, site, lake, dem, bin, turf: many, span }, { layout, sunAt, homes }) {
   const p = layout(d, { V, homes, lite }), { height, bank, camp, trod, dim, kit, tents, W, river, cx, cz } = p, G = d.ground, L = sunAt(d.sky), out = { move: [] }, keep = (a) => { out.move.push(a.buffer); return a; };
   const greens = p.plants(book, atan2(L[0], -L[2])); p.grass(); const rocks = p.stones();          // pořadí je dané, náhoda jde z jedné řady
+  let wet = () => false;          // skutečná voda opodál, o které scéna neví: rostliny a kameny ze scény tam nepatří
 
   /* ---------- domy a věci: 32 bajtů na vrchol: místo, normála, výřez povrchu, barva, [dveře, výška nad zemí] ---------- */
   {
@@ -90,10 +94,24 @@ export function build({ d, lite, book, site, lake, dem, bin, turf: many, span },
     }
     /* skutečné vody opodál mají vlastní hladinu; ve výškách je to rovina */
     const M = 512, O = 1536, D = 6, H = keep(new Float32Array(M * M)), at = (f, e, n) => { const u = clamp(e / S + N / 2 - .5, 0, N - 1.001), v = clamp(N / 2 - n / S - .5, 0, N - 1.001), a = floor(u), b = floor(v), s = u - a, t = v - b, q = b * N + a; return (f[q] * (1 - s) + f[q + 1] * s) * (1 - t) + (f[q + N] * (1 - s) + f[q + N + 1] * s) * t; };
-    if (any) for (let j = 0, i = 0; j < N; j++) for (let k = 0; k < N; k++, i++) if (g[i] < 60 && !te[i] && !tn[i]) { const v = deep((k + .5 - N / 2) * S, (N / 2 - j - .5) * S); lv[i] = W && !river && abs(v) < 7 ? 0 : v; }
+    if (any) wet = (x, z) => { const e = x * ca - z * sa, n = -(x * sa + z * ca), r = hypot(e, n); if (r < 100 || r > 2000) return false; const u = e / S + N / 2 - .5, v = N / 2 - n / S - .5; return g[clamp(round(v), 0, N - 1) * N + clamp(round(u), 0, N - 1)] < .6; };
+    /* každá souvislá voda má jednu hladinu (prostřední z výšek pod ní), břeh patří k nejbližší vodě; výšky a mapa vody totiž často pocházejí z různých měření */
+    if (any) {
+      const own = new Uint16Array(N * N), wet = (i) => g[i] < 0 && !te[i] && !tn[i], high = (i) => deep((i % N + .5 - N / 2) * S, (N / 2 - floor(i / N) - .5) * S), Q = new Int32Array(N * N), lev = [0]; let home = -1, near = 1e9;
+      for (let i = 0; i < own.length; i++) if (!own[i] && wet(i) && lev.length < 65535) {
+        const id = lev.length, l = []; let a = 0, b = 0, d = 1e9; Q[b++] = i; own[i] = id; while (a < b) { const c = Q[a++], x = c % N, y = floor(c / N); d = min(d, hypot(x - N / 2, y - N / 2)); for (const q of [x && c - 1, x < N - 1 && c + 1, c - N, c + N]) if (q > 0 && q < own.length && !own[q] && wet(q)) { own[q] = id; Q[b++] = q; } }
+        const step = max(1, floor(b / 600)); for (let q = 0; q < b; q += step) l.push(high(Q[q])); l.sort((p, q) => p - q); lev.push(l[l.length >> 1]); if (d < near && d < 60) { near = d; home = id; }
+      }
+      if (W && !river) lev.forEach((v, i) => { if (i === home || abs(v) < (W.k === 'sea' ? 7 : 1.5)) lev[i] = 0; });
+      let a = 0, b = 0; for (let i = 0; i < own.length; i++) if (own[i]) { lv[i] = lev[own[i]]; Q[b++] = i; }
+      while (a < b) { const c = Q[a++], x = c % N, y = floor(c / N); for (const q of [x && c - 1, x < N - 1 && c + 1, y && c - N, y < N - 1 && c + N]) if (q && !own[q] && g[q] < 64 && !te[q] && !tn[q]) { own[q] = own[c]; lv[q] = lv[c]; Q[b++] = q; } }
+      for (let i = 0; i < own.length; i++) if (!own[i] && g[i] < 64 && !te[i] && !tn[i]) lv[i] = W && !river ? 0 : high(i);
+    }
+    /* dno pod hladinou, břeh pozvolna vzhůru; strmá věž hned u vody je chyba dat */
+    const tame = (h, b, w) => { if (b < 45) { const y = b < 0 ? min(h, w - .25 - min(5, -b * (river ? .16 : .07))) : clamp(h, w + min(1.1, .12 + b * .13), w + .35 + b * .55); h += (y - h) * (b < 0 ? 1 : 1 - smooth(25, 45, b)); } return b > 0 && b < 125 ? min(h, w + 4 + b * .8 + max(0, b - 90) * 4) : h; };
     for (let j = 0, i = 0; j < M; j++) for (let k = 0; k < M; k++, i++) {
-      const e = (k + .5) * D - O, n = O - (j + .5) * D, r = hypot(e, n), t = smooth(105, 205, r); let h = t > 0 ? deep(e, n) : 0; if (t < 1) { const y = height(X(e, n), Z(e, n)); h = y + (h - y) * t; }
-      if (any && r > 95) { const b = at(g, e, n), w = at(lv, e, n), q = smooth(95, 150, r); if (b < 45) { const y = b < 0 ? min(h, w - .25 - min(5, -b * (river ? .16 : .07))) : clamp(h, w + min(1.1, .12 + b * .13), w + .35 + b * .55); h += (y - h) * q * (b < 0 ? 1 : 1 - smooth(25, 45, b)); } }
+      const e = (k + .5) * D - O, n = O - (j + .5) * D, r = hypot(e, n), t = smooth(105, 205, r), b = any ? at(g, e, n) : 999, w = b < 125 ? at(lv, e, n) : 0; let h = t > 0 ? tame(deep(e, n), b, w) : 0;
+      if (t < 1) { const y = height(X(e, n), Z(e, n)); h = y + (h - y) * t; } if (r > 95) h += (tame(h, b, w) - h) * smooth(95, 150, r);
       H[i] = h;
     }
     const R = keep(new Uint16Array(M * M * 4)); for (let j = 0, i = 0; j < M; j++) for (let k = 0; k < M; k++, i++) { const a = max(0, k - 1), b = min(M - 1, k + 1), c = max(0, j - 1), f = min(M - 1, j + 1), o = i * 4; R[o] = half(H[i]); R[o + 1] = half((H[j * M + b] - H[j * M + a]) / ((b - a) * D)); R[o + 2] = half((H[c * M + k] - H[f * M + k]) / ((f - c) * D)); R[o + 3] = half(lake ? pick(lake, 1, ((k + .5) * D - O) / 16 + 127.5, ((j + .5) * D - O) / 16 + 127.5) / 255 : .5); }
@@ -105,19 +123,20 @@ export function build({ d, lite, book, site, lake, dem, bin, turf: many, span },
   {
     const kinds = new Map(), ring = PI * (208 ** 2 - 90 ** 2), woods = []; const share = (b0, b1) => { let c = 0; for (let i = 0; i < 900; i++) { const r = sqrt(90 ** 2 + (208 ** 2 - 90 ** 2) * ((i * .618034) % 1)), a = i * 2.39996, b = bank(r * sin(a), -r * cos(a)); c += b >= b0 && b <= b1; } return max(.01, c / 900); };
     for (const { s: k, dye, list, groups } of greens) {
-      if (!list.length) continue; const at = kinds.get(k.p) ?? []; kinds.set(k.p, at); for (const g of groups) for (const v of g) at.push([v, k.tint]);
+      if (!list.length) continue; const at = kinds.get(k.p) ?? []; kinds.set(k.p, at); for (const g of groups) for (const v of g) if (!wet(v.v[0], v.v[1])) at.push([v, k.tint]);
       if (k.r && book[k.p][3] * k.s[1] > 1.3) { const n = list.filter(([x, z]) => hypot(x, z) > 90).length / (lite && k.r[0] >= 50 ? .7 : 1), [b0, b1] = k.b ?? [2, 999]; if (n > 5) woods.push({ p: k.p, n: n / ring / (W ? share(b0, min(b1, 900)) : 1), b: [b0, b1], s: k.s, clump: k.clump ? 1 : 0, h: book[k.p][3], tint: k.tint, dye: dye && dye.part * (d.fall ?? 1) > .02 ? { c: dye.c, part: dye.part * (d.fall ?? 1) } : null }); }
     }
     const lay = (list, fill) => { const f = keep(new Float32Array(list.length * 7)), u = new Uint8Array(f.buffer); list.forEach((v, i) => fill(v, f, u, i * 7)); return f; };
-    out.greens = [...kinds].map(([k, list]) => { const sink = /^firs?_/.test(k) ? -.28 : -.05; return [k, lay(list, ([{ v: [x, z, s, y = 0], look, leaf }, tint = [1, 1, 1]], f, u, o) => {
-      f[o] = x; f[o + 1] = height(x, z) + y + sink * s; f[o + 2] = z; f[o + 3] = s; const b = o * 4 + 16; u[b] = floor(look[1] / 6.2832 * 255.9); u[b + 1] = byte(look[2] / 2); u[b + 2] = byte(look[3]); u[b + 3] = 255; if (leaf) { for (let j = 0; j < 3; j++) u[b + 4 + j] = byte(leaf[j] / 4); u[b + 7] = byte(leaf[3]); } for (let j = 0; j < 3; j++) u[b + 8 + j] = byte(tint[j] / 4); u[b + 11] = 255;
+    const hay = p.tone(1, .55, 0), grey = .3 * hay[0] + .6 * hay[1] + .1 * hay[2], leafage = [...hay.map((v) => v / grey), .7];          // stonky květin mají odstín místní louky
+    out.greens = [...kinds].map(([k, list]) => { const sink = /^firs?_/.test(k) ? -.28 : -.05, own = /^(lupine|paint|aster|poppy|rod|fire|yarrow)/.test(k) ? leafage : null; return [k, lay(list, ([{ v: [x, z, s, y = 0], look, leaf }, tint = [1, 1, 1]], f, u, o) => {
+      f[o] = x; f[o + 1] = height(x, z) + y + sink * s; f[o + 2] = z; f[o + 3] = s; const b = o * 4 + 16; u[b] = floor(look[1] / 6.2832 * 255.9); u[b + 1] = byte(look[2] / 2); u[b + 2] = byte(look[3]); u[b + 3] = 255; if (leaf ?? own) { const c = leaf ?? own; for (let j = 0; j < 3; j++) u[b + 4 + j] = byte(c[j] / 4); u[b + 7] = byte(c[3]); } for (let j = 0; j < 3; j++) u[b + 8 + j] = byte(tint[j] / 4); u[b + 11] = 255;
     })]; });
     const lawn = p.lawn(many, 118), pair = [[], []]; lawn.forEach((v, i) => pair[i & 1].push(v)); ['lawn_a', 'lawn_b'].forEach((k, j) => { if (pair[j].length) out.greens.push([k, lay(pair[j], ([x, z, w, h, c], f, u, o) => { f[o] = x; f[o + 1] = height(x, z) - .03; f[o + 2] = z; f[o + 3] = w / 1.5; const b = o * 4 + 16; u[b] = floor(((x * 7.31 + z * 3.17) % 1 + 1) % 1 * 255.9); u[b + 1] = 128; u[b + 2] = 128; u[b + 3] = byte(h / .74 / (w / 1.5) / 2); u[b + 7] = 0; for (let q = 0; q < 3; q++) u[b + 8 + q] = byte(c[q] / 1.0); u[b + 11] = 255; })]); });
     out.woods = woods;
   }
 
   /* ---------- kameny: tři tvary, [místo, velikost po osách, natočení (čtveřice)] ---------- */
-  out.rocks = rocks.list.map((l) => { const f = keep(new Float32Array(l.length * 10)); l.forEach(([x, z, s, y, a, b, c, w, h], i) => { const e = [a, b, c].map((v) => [cos(v / 2), sin(v / 2)]), [[c1, s1], [c2, s2], [c3, s3]] = e; f.set([x, height(x, z) + y, z, w, h, s, s1 * c2 * c3 + c1 * s2 * s3, c1 * s2 * c3 - s1 * c2 * s3, c1 * c2 * s3 + s1 * s2 * c3, c1 * c2 * c3 - s1 * s2 * s3], i * 10); }); return f; });
+  out.rocks = rocks.list.map((l) => { if (!river) l = l.filter(([x, z]) => !wet(x, z)); const f = keep(new Float32Array(l.length * 10)); l.forEach(([x, z, s, y, a, b, c, w, h], i) => { const e = [a, b, c].map((v) => [cos(v / 2), sin(v / 2)]), [[c1, s1], [c2, s2], [c3, s3]] = e; f.set([x, height(x, z) + y, z, w, h, s, s1 * c2 * c3 + c1 * s2 * s3, c1 * s2 * c3 - s1 * c2 * s3, c1 * c2 * s3 + s1 * s2 * c3, c1 * c2 * c3 - s1 * s2 * s3], i * 10); }); return f; });
 
   if (bin && rocks.list.some((l) => l.length)) { const head = new Uint32Array(bin, 0, 6); let o = 24; out.lumps = [0, 1, 2].map((k) => { const nv = head[k * 2], ni = head[k * 2 + 1], P = new Float32Array(bin.slice(o, o + nv * 32)); o += nv * 32; const I = new Uint32Array(bin.slice(o, o + ni * 4)); o += ni * 4; return [[P, new Uint16Array(I)], lump(P, I, .24)].map(([a, b]) => [keep(a), keep(b)]); }); }
 

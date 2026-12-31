@@ -17,7 +17,8 @@ export const PLACE = `uniform vec4 site;uniform vec2 spin;uniform vec3 skyAt;uni
 vec2 turn2(vec2 q){return vec2(q.x*spin.x-q.y*spin.y,-(q.x*spin.y+q.y*spin.x));}          // osy scény ↔ východ a sever
 vec4 lie(vec2 g){return textureLod(relief,vec2(g.x,-g.y)/3072.+.5,0.);}
 vec4 coast(vec2 g){return watery>.5?textureLod(shoreT,vec2(g.x,-g.y)/4096.+.5,0.):vec4(140.,0.,0.,0.);}
-vec3 seat(vec3 q){vec2 g=turn2(q.xz);float k=smoothstep(105.,205.,length(q.xz)),h=k>0.?mix(q.y,lie(g).r,k):q.y;vec3 p=site.xyz+vec3(g,h);p.z-=dot(p.xy,p.xy)/12742000.;return p;}
+/* blízko platí přesný terén scény, od 135 m výšky okolí (ty na scénu samy plynule navazují, js/hamlet.js) */
+vec3 seat(vec3 q){vec2 g=turn2(q.xz);float k=smoothstep(105.,135.,length(q.xz)),h=k>0.?mix(q.y,lie(g).r,k):q.y;vec3 p=site.xyz+vec3(g,h);p.z-=dot(p.xy,p.xy)/12742000.;return p;}
 vec2 over(vec3 p){return skyAt.xy+(p.xy-site.xy)*vec2(1.,-1.)*skyAt.z;}
 `;
 export const SHADE = `uniform highp sampler2DShadow sunN,sunW;uniform mat4 mN,mW;
@@ -59,16 +60,16 @@ float ns(vec2 q,float l){return textureLod(grain,q,l).r;}
 /* sken dává kresbu, barvu určuje krajina: jeho vlastní odstín se tlumí */
 vec3 gone(float l,vec2 q,vec2 a,vec2 b){vec3 v=textureGrad(G,vec3(q,l),a,b).rgb;v*=v*4.;return min(mix(vec3(dot(v,vec3(.3,.6,.1))),v,.45),vec3(1.9));}
 /* sken se nikde viditelně neopakuje: každé místo si vybere jiný jeho výřez */
-vec3 gcut(float l,vec2 q,vec2 a,vec2 b,float s){float v=s*13.+l*.7,i=floor(v),f=v-i;if(f<.22)return gone(l,q+sin(vec2(3.,7.)*i),a,b);if(f>.78)return gone(l,q+sin(vec2(3.,7.)*(i+1.)),a,b);vec3 x=gone(l,q+sin(vec2(3.,7.)*i),a,b),y=gone(l,q+sin(vec2(3.,7.)*(i+1.)),a,b);return mix(x,y,smoothstep(.25,.75,f-.12*(x.g-y.g)));}
+vec3 gcut(float l,vec2 q,vec2 a,vec2 b,float s){float v=s*13.+l*.7,i=floor(v),f=v-i;if(f<.36)return gone(l,q+sin(vec2(3.,7.)*i),a,b);if(f>.64)return gone(l,q+sin(vec2(3.,7.)*(i+1.)),a,b);vec3 x=gone(l,q+sin(vec2(3.,7.)*i),a,b),y=gone(l,q+sin(vec2(3.,7.)*(i+1.)),a,b);return mix(x,y,smoothstep(.38,.62,f-.10*(x.g-y.g)));}
 vec3 plain_(vec4 a,vec4 b,vec4 w,vec2 X,float F,vec2 ax,vec2 ay){
   vec3 dM=vec3(1.),dS=vec3(1.);float px=1./F;const mat2 T=mat2(.8,.6,-.6,.8);vec2 Y=T*X,bx=T*ax,by=T*ay;a.rgb*=a.rgb;b.rgb*=b.rgb;
   if(gR.z>.5){vec3 v=textureGrad(S,vec3(X/26.,7.),ax/26.,ay/26.).rgb;return b.rgb*mix(vec3(1.),v*v*4.,.45*smoothstep(.3,1.2,px));}
   if(px>.55){float k=smoothstep(.55,1.4,px),n=smoothstep(11.,24.,px)*.62;
-    if(a.a>.04){dM=mix(dM,gcut(gR.x,X/15.,ax/15.,ay/15.,w.a),k);if(n>0.)dM*=mix(vec3(1.),gone(gR.x,Y/3.9,bx/3.9,by/3.9),n);}
-    if(a.a<.96){if(w.x+w.y+w.z<.95)dS=gcut(gR.y,Y/21.,bx/21.,by/21.,w.a);
+    if(a.a>.10){dM=mix(dM,gcut(gR.x,X/15.,ax/15.,ay/15.,w.a),k);if(n>0.)dM*=mix(vec3(1.),gone(gR.x,Y/3.9,bx/3.9,by/3.9),n);}
+    if(a.a<.90){if(w.x+w.y+w.z<.95)dS=gcut(gR.y,Y/21.,bx/21.,by/21.,w.a);
       if(w.b>.03)dS=mix(dS,gone(4.,X/19.,ax/19.,ay/19.),w.b);if(w.g>.03)dS=mix(dS,gone(6.,X/42.,ax/42.,ay/42.),w.g);if(w.r>.03)dS=mix(dS,gone(5.,X/13.,ax/13.,ay/13.),w.r);
       dS=mix(vec3(1.),dS,k);if(n>0.)dS*=mix(vec3(1.),gone(w.r>.5?5.:gR.y,X/4.7,ax/4.7,ay/4.7),n);}}
-  else{if(a.a>.04)dM=mix(dM,gone(gR.x,X/96.,ax/96.,ay/96.),.6);if(a.a<.96)dS=mix(dS,gone(gR.y,Y/110.,bx/110.,by/110.),.6);}
+  else{if(a.a>.12)dM=mix(dM,gone(gR.x,X/96.,ax/96.,ay/96.),.6);if(a.a<.88)dS=mix(dS,gone(gR.y,Y/110.,bx/110.,by/110.),.6);}
   return mix(b.rgb*dS,a.rgb*dM,sat((a.a-.5)*1.7+.5+(dM.g-1.)*.55-(dS.g-1.)*.25));}
 `;
 /* ---------- voda: dno prosvítá podle hloubky, hladina odráží oblohu, proud nese vlnky a pěnu ---------- */
@@ -84,7 +85,8 @@ vec3 stream(vec3 bed,float h,vec2 fl,vec2 Q,float b,vec3 v,float d,float lit,flo
   c=mix(c,sky(R),fr);float g=max(0.,dot(R,sunD));c+=sunl*fr*(pow(g,mix(420.,70.,far))*mix(16.,3.,far)+pow(g,24.)*.18);
   /* pěna: na mělčině řeky, u moře v pásech, které běží ke břehu; okraje trhá skutečný sken */
   float fm=0.,tx=texture(waves,Q/5.3+e*.2).x;if(run>.2)fm=smoothstep(.60,.78,texture(waves,(q-vec2(1.3*t,0.))/vec2(23.,5.5)).x*.75+tx*.25)*smoothstep(.42,.08,h)*.55;
-  if(swell>.05){float z=-b,ph=z*.42/(1.+z*.03)+t*.62+ns(Q/37.,0.)*7.,cr=pow(.5+.5*sin(ph),9.)*smoothstep(26.,3.,z);fm=max(fm,cr*smoothstep(.36,.66,tx+.25*cr)*swell*1.35);fm=max(fm,smoothstep(1.5,.2,z+(tx-.5)*2.2)*.8*swell);}
+  if(swell>.05){float z=-b,ns_=ns(Q/37.,0.),ph=fract((z*.42/(1.+z*.03)+t*.62)/6.2832+ns_*1.7),I=smoothstep(0.,.05,ph)*exp(-ph*4.6)*smoothstep(23.,4.,z)*(.55+.9*ns(Q/83.+.4,0.)),lace=tx*.55+texture(waves,Q.yx/1.9-e*.3).x*.45;
+    fm=max(fm,smoothstep(.66-.36*I,.84-.36*I,lace)*min(1.,I*2.2)*min(1.,swell*1.7));fm=max(fm,smoothstep(1.3,.1,z+(lace-.5)*3.2)*(.55+.45*sin(t*.62+ns_*10.7))*.8*swell);}
   return mix(c,vec3(.80,.84,.86)*(sunl*.62+AMB*1.1),sat(fm));}
 `;
 
@@ -93,7 +95,7 @@ const NEARBY = 264, WIDELY = 3072;          // strana blízkého a širokého pl
 const LAND_V = (air, top) => `#version 300 es
 precision highp float;precision highp sampler2D;layout(location=0) in vec3 a;layout(location=1) in vec4 b;uniform mat4 VP;${air}${PLACE}
 out vec3 p,N;out vec2 g,X;out vec4 w,far_;out float cl;
-void main(){g=turn2(a.xz);X=a.xz;float r=length(a.xz),k=smoothstep(105.,205.,r),q=smoothstep(95.,150.,r);vec4 L=lie(g),C=coast(g);vec3 n=vec3(turn2(b.xz),b.y);n=normalize(mix(n,vec3(-L.gb,1.),k));
+void main(){g=turn2(a.xz);X=a.xz;float r=length(a.xz),k=smoothstep(105.,135.,r),q=smoothstep(95.,150.,r);vec4 L=lie(g),C=coast(g);vec3 n=vec3(turn2(b.xz),b.y);n=normalize(mix(n,vec3(-L.gb,1.),k));
   float h=mix(a.y,L.r,k),bk=mix(b.w*15.875,min(C.r,140.),q),lv=C.a*k;w=vec4(h,bk,lv-h,k);N=n;p=site.xyz+vec3(g,bk<0.4?max(h,lv):h);${top ? `gl_Position=vec4(X/${(NEARBY / 2).toFixed(1)},0.,1.);` : `if(r>${SPAN - 3}.)p.z-=6.;p.z-=dot(p.xy,p.xy)/12742000.;far_=vec4(haze(normalize(p)),air(length(p),p.z));cl=cloud(over(p));gl_Position=VP*vec4(p,1.);`}}`;
 /* namalovat zem: blízké plátno podle sítě osady, široké podle výšek a vody okolí; kinds = druhý průchod s druhy povrchů */
 const PAINT_V = `#version 300 es
@@ -151,7 +153,7 @@ precision highp float;out vec4 o;void main(){o=vec4(1.);}`;
 /* výšky okolí jako síť, jen pro stín hřebenů a stěn */
 const HILL_V = `#version 300 es
 precision highp float;precision highp sampler2D;uniform mat4 VP;${PLACE}
-void main(){int n=${160};int c=gl_VertexID/6,k=gl_VertexID%6;ivec2 i=ivec2(c%n,c/n)+ivec2(k==1||k==3||k==4?1:0,k==2||k==4||k==5?1:0);vec2 g=(vec2(i)/float(n)-.5)*${(WIDE * 2.1).toFixed(1)};gl_Position=VP*vec4(g,lie(g).r-.6,1.);}`;
+void main(){int n=${160};int c=gl_VertexID/6,k=gl_VertexID%6;ivec2 i=ivec2(c%n,c/n)+ivec2(k==1||k==3||k==4?1:0,k==2||k==4||k==5?1:0);vec2 g=(vec2(i)/float(n)-.5)*${(WIDE * 2.1).toFixed(1)};gl_Position=VP*vec4(g,lie(g).r-mix(5.,.6,smoothstep(90.,135.,length(g))),1.);gl_Position.z=max(gl_Position.z,-gl_Position.w);}`;
 
 /* ---------- kouř z ohnišť a střech ---------- */
 const PLUME_V = `#version 300 es
@@ -235,7 +237,7 @@ export async function village(gl, { signal, air, sun, fill, small, lean }) {
       units(); for (const i of [14, 15]) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, lit); } gl.bindFramebuffer(gl.FRAMEBUFFER, map.b); gl.viewport(0, 0, map.n, map.n); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); gl.polygonOffset(1.5, 2);
       gl.useProgram(P.homeS.p); seat(P.homeS.u, M); gl.bindVertexArray(me.home); gl.drawElements(gl.TRIANGLES, me.o.homeI.length, gl.UNSIGNED_INT, 0);
       gl.useProgram(P.rockS.p); seat(P.rockS.u, M); gl.uniform1f(P.rockS.u.least, 0); for (const { L, n } of me.rocks) { gl.bindVertexArray(L[1].v); gl.drawElementsInstanced(gl.TRIANGLES, L[1].n, gl.UNSIGNED_SHORT, 0, n); }
-      if (wide) { gl.polygonOffset(3, 4); gl.useProgram(P.hill.p); seat(P.hill.u, M); gl.bindVertexArray(bare); gl.drawArrays(gl.TRIANGLES, 0, 160 * 160 * 6); gl.polygonOffset(1.5, 2); }
+      gl.polygonOffset(3, 4); gl.useProgram(P.hill.p); seat(P.hill.u, M); gl.bindVertexArray(bare); gl.drawArrays(gl.TRIANGLES, 0, 160 * 160 * 6); gl.polygonOffset(1.5, 2);
       beds.draw(me.beds, (u) => seat(u, M), { aim: sv, focal: map.n / 2 / (wide ? WIDE : NEAR) }); if (wide) trees.cast(me, (u) => seat(u, M), sv, map.n / 2 / WIDE);
     }
     gl.disable(gl.POLYGON_OFFSET_FILL); gl.bindVertexArray(null); gl.bindFramebuffer(gl.FRAMEBUFFER, null); site.set(keep);
